@@ -53,13 +53,6 @@ INFO_JS = """() => {
   return { items, dl, home: a ? a.getAttribute('href') : '' };
 }"""
 
-READY_JS = r"""() => {
-  if (document.querySelector('.item_corp, .company_summary_item')) return true;
-  const t = document.body ? document.body.innerText : '';
-  if (/검색결과가 없습니다|검색 결과가 없습니다/.test(t)) return true;
-  return document.readyState === 'complete';
-}"""
-
 CERTS = [
     ("CGMP", re.compile(r"CGMP|우수\s*화장품\s*제조\s*및\s*품질\s*관리\s*기준", re.I)),
     ("ISO 22716", re.compile(r"ISO\s*-?\s*22716", re.I)),
@@ -134,9 +127,7 @@ class Saramin:
         if wait > 0:
             time.sleep(wait)
         try:
-            resp = self.page.goto(url, wait_until="commit", timeout=30000)
-            self.page.wait_for_function(READY_JS, timeout=30000)   # 필요한 부분이 뜨면 바로 읽는다
-            self.page.wait_for_timeout(300)
+            resp = self.page.goto(url, wait_until="domcontentloaded", timeout=30000)
         finally:
             self.last = time.time()
         return resp.status if resp else 0
@@ -299,9 +290,9 @@ def main():
                 browser = p.chromium.launch(headless=True)
             except Exception:
                 browser = p.chromium.launch(channel="chrome", headless=True)
-            ctx = browser.new_context(locale="ko-KR", user_agent=USER_AGENT)
-            # 글자만 필요하므로 그림, 글꼴, 스타일은 받지 않는다
-            ctx.route("**/*", lambda r: r.abort() if r.request.resource_type in ("image", "font", "stylesheet", "media") else r.continue_())
+            # 필요한 내용은 본문 문서에 다 있으므로 문서만 받는다
+            ctx = browser.new_context(locale="ko-KR", user_agent=USER_AGENT, java_script_enabled=False)
+            ctx.route("**/*", lambda r: r.continue_() if r.request.resource_type == "document" else r.abort())
             sar = Saramin(ctx.new_page())
             for i, t in enumerate(todo, 1):
                 try:

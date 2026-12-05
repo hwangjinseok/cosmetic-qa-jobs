@@ -61,22 +61,6 @@ COMPANY_JS = r"""() => {
 }"""
 
 
-READY_JS = r"""() => {
-  if (document.querySelector('.item_recruit')) return true;
-  const t = document.body ? document.body.innerText : '';
-  if (/검색결과가 없습니다|검색 결과가 없습니다/.test(t)) return true;
-  return document.readyState === 'complete';
-}"""
-
-
-COMPANY_READY_JS = r"""() => {
-  if (document.querySelector('.item_corp, .company_summary_item')) return true;
-  const t = document.body ? document.body.innerText : '';
-  if (/검색결과가 없습니다|검색 결과가 없습니다/.test(t)) return true;
-  return document.readyState === 'complete';
-}"""
-
-
 def csn_of(item):
     m = re.search(r"csn=([^&]+)", item.get("corp_href", ""))
     return urllib.parse.unquote(m.group(1)) if m else ""
@@ -97,11 +81,9 @@ def group_of(form):
 
 
 def fetch_company(page, csn, name):
-    resp = page.goto(COMPANY_URL.format(csn=urllib.parse.quote(csn)), wait_until="commit", timeout=30000)
+    resp = page.goto(COMPANY_URL.format(csn=urllib.parse.quote(csn)), wait_until="domcontentloaded", timeout=30000)
     if resp is None or resp.status != 200:
         raise RuntimeError(f"HTTP {resp.status if resp else '응답 없음'}")
-    page.wait_for_function(COMPANY_READY_JS, timeout=30000)
-    page.wait_for_timeout(300)
     info = page.evaluate(COMPANY_JS)
     address = re.sub(r"\s*지도보기.*$", "", info["address"]).strip()
     return {
@@ -191,17 +173,22 @@ def to_record(item, company, today):
 
 def search(page, keyword):
     url = SEARCH_URL.format(kw=urllib.parse.quote(keyword))
-    resp = page.goto(url, wait_until="commit", timeout=30000)
+    resp = page.goto(url, wait_until="domcontentloaded", timeout=30000)
     if resp is None or resp.status != 200:
         raise RuntimeError(f"HTTP {resp.status if resp else '응답 없음'}")
-    # 공고 목록(또는 결과 없음 문구)이 나타나면 바로 읽는다. 광고, 통계 스크립트까지 다 뜨기를 기다리지 않는다
-    page.wait_for_function(READY_JS, timeout=30000)
-    page.wait_for_timeout(500)
     title = page.title()
     if "사람인" not in title:
         raise RuntimeError(f"예상과 다른 페이지: {title[:40]}")
     items = page.eval_on_selector_all(".item_recruit", EXTRACT_JS)
     return [i for i in items if i["idx"] and i["title"]]
+
+
+def open_page(browser):
+    """공고와 기업정보는 본문 문서에 다 들어 있으므로 문서만 받는다.
+    그림, 글꼴, 광고와 통계 스크립트는 받지 않아 사람인 쪽 부담도 줄인다."""
+    ctx = browser.new_context(locale="ko-KR", user_agent=USER_AGENT, java_script_enabled=False)
+    ctx.route("**/*", lambda r: r.continue_() if r.request.resource_type == "document" else r.abort())
+    return ctx.new_page()
 
 
 def launch(p):
@@ -258,7 +245,7 @@ def main():
 
     with sync_playwright() as p:
         browser = launch(p)
-        page = browser.new_context(locale="ko-KR", user_agent=USER_AGENT).new_page()
+        page = open_page(browser)
 
         streak, blocked = 0, False
         for c in companies:
