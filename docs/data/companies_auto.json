@@ -84,6 +84,20 @@
   "auto": true
  },
  {
+  "id": "s-802d1b202e",
+  "name": "뉴겐코스메틱",
+  "group": "대기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=QVg1VkQ4V1owQlFMZ2RjVlJlZlNwUT09",
+  "agency": false,
+  "auto": true
+ },
+ {
   "id": "s-617f94dd86",
   "name": "뉴앤뉴",
   "group": "중소기업",
@@ -136,6 +150,20 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NHBYRVh0VXREbmJET0VMMy83SGNPQT09",
+  "agency": false,
+  "auto": true
+ },
+ {
+  "id": "s-a16148f572",
+  "name": "라이프위드코퍼레이션",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MUcramNhNU53Ly9sMDJNcmRXN2JmQT09",
   "agency": false,
   "auto": true
  },
@@ -308,6 +336,20 @@
   "auto": true
  },
  {
+  "id": "s-c296b9f21e",
+  "name": "뷰티스킨",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 서해구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VEY1OGd6andvYm1NOXVTdTZ5Qi9pZz09",
+  "agency": false,
+  "auto": true
+ },
+ {
   "id": "s-5de1172ffd",
   "name": "비알코스",
   "group": "중소기업",
@@ -332,6 +374,20 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UWJkY1FBYk0wSUFvREtqdnVOSVErZz09",
+  "agency": false,
+  "auto": true
+ },
+ {
+  "id": "s-03969c8436",
+  "name": "삼보첨단소재",
+  "group": "기타",
+  "type": "",
+  "business": "의료용품 및 기타 의약 관련제품 제조업",
+  "site": "서울 강서구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cHhka2hUUHBrMno2emV4Vmd5Q1Rndz09",
   "agency": false,
   "auto": true
  },
