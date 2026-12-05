@@ -29,7 +29,7 @@ USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmeti
 SEARCH_URL = "https://www.saramin.co.kr/zf_user/search/recruit?searchword={kw}&recruitPageCount=40"
 VIEW_URL = "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx={idx}"
 COMPANY_URL = "https://www.saramin.co.kr/zf_user/company-info/view?csn={csn}"
-MAX_NEW_COMPANIES = 60   # 한 번에 새로 확인하는 회사 수 상한
+MAX_NEW_COMPANIES = 10   # 한 번에 새로 확인하는 회사 수 상한
 AGENCY = re.compile(r"헤드헌팅|인재|파견|아웃소싱|인력|서치펌|채용대행")
 DELAY_SEC = 2.5
 BUDGET_SEC = 60 * 60   # 회사별 검색에 쓰는 시간 상한. 넘으면 남은 회사는 다음 실행으로 넘긴다
@@ -216,6 +216,7 @@ WATCHED = ["title", "deadline", "career", "education", "employment", "region"]
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--batch", type=int, default=0, help="이번에 확인할 회사 수. 지난번에 멈춘 곳부터 이어서 돈다")
     ap.add_argument("--no-discovery", action="store_true")
     ap.add_argument("--discovery-only", action="store_true")
     args = ap.parse_args()
@@ -225,6 +226,12 @@ def main():
     stamp = now.strftime("%Y-%m-%dT%H:%M:%S+09:00")
 
     companies = load("companies.json", [])
+    everyone = list(companies)
+    prev_status = load("status.json", {})
+    cursor = int(prev_status.get("cursor", 0)) % max(len(everyone), 1)
+    if args.batch:
+        # 회사 목록을 한 묶음씩 돌아가며 확인한다. 한 바퀴 돌면 처음으로 돌아온다
+        companies = [everyone[(cursor + i) % len(everyone)] for i in range(min(args.batch, len(everyone)))]
     if args.limit:
         companies = companies[: args.limit]
     if args.discovery_only:
@@ -276,7 +283,7 @@ def main():
             if ok:
                 checked_ok.add(c["id"])
             streak = 0 if ok else streak + 1
-            sources.append({"company_id": c["id"], "name": c["name"], "ok": ok, "found": count, "error": err})
+            sources.append({"company_id": c["id"], "name": c["name"], "ok": ok, "found": count, "error": err, "at": stamp})
             print(("OK  " if ok else "FAIL"), c["name"], count, err, flush=True)
             if streak >= 3:   # 사람인에 접속이 안 되는 상태면 더 두드리지 않는다
                 blocked = True
@@ -408,9 +415,18 @@ def main():
     if any_ok or not old:
         save("postings.json", postings)
 
+    # 이번에 확인하지 않은 회사는 지난 결과를 그대로 둔다
+    seen_now = {s["company_id"]: s for s in sources if s.get("company_id")}
+    seen_before = {s["company_id"]: s for s in prev_status.get("sources", []) if s.get("company_id")}
+    merged = [seen_now.get(c["id"]) or seen_before.get(c["id"]) for c in everyone]
+    sources = [s for s in merged if s] + [s for s in sources if not s.get("company_id")]
+    if args.batch and not blocked and not args.discovery_only:
+        cursor = (cursor + len(seen_now)) % max(len(everyone), 1)
     failures = [s for s in sources if not s["ok"]]
     save("status.json", {
         "last_run": stamp,
+        "cursor": cursor,
+        "checked_now": [s["name"] for s in seen_now.values()],
         "ok": any_ok,
         "open": sum(1 for r in postings if r["status"] == "open"),
         "closed": sum(1 for r in postings if r["status"] == "closed"),

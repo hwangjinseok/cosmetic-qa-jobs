@@ -48,12 +48,12 @@ a:hover { text-decoration: underline; }
 
 /* 전역 내비게이션 */
 .gnav { background: var(--black); position: relative; z-index: 3; }
-.gnav-in { max-width: 980px; margin: 0 auto; padding: 0 22px; height: 44px; display: flex; align-items: center; gap: 28px; font-size: 12px; letter-spacing: -0.12px; line-height: 1; }
-.gnav a { color: var(--body-muted); }
-.gnav a:hover { color: #fff; text-decoration: none; }
-.gnav a.on, .gnav a.brand { color: #fff; }
-.gnav a.brand { font-weight: 600; font-size: 14px; letter-spacing: -0.224px; }
-.gnav .checked { margin-left: auto; color: var(--body-muted); white-space: nowrap; }
+.gnav-in { max-width: 980px; margin: 0 auto; padding: 0 22px; height: 60px; display: flex; align-items: center; gap: 8px; font-size: 16px; letter-spacing: -0.3px; line-height: 1; }
+.gnav a { color: #fff; font-weight: 600; padding: 10px 18px; border-radius: var(--r-pill); border: 1px solid rgba(255, 255, 255, 0.28); white-space: nowrap; }
+.gnav a:hover { background: rgba(255, 255, 255, 0.14); text-decoration: none; }
+.gnav a.on { background: #fff; border-color: #fff; color: var(--black); }
+.gnav a.brand { font-size: 18px; padding: 0; margin-right: 16px; border: 0; background: none; color: #fff; }
+.gnav .checked { margin-left: auto; color: var(--body-muted); white-space: nowrap; font-size: 12px; letter-spacing: -0.12px; }
 
 /* 타일 */
 .tile { padding: 64px 0 56px; text-align: center; }
@@ -170,7 +170,9 @@ footer p { margin: 0 0 4px; }
   .cards { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 640px) {
-  .gnav-in { gap: 18px; }
+  .gnav-in { gap: 6px; padding: 0 14px; font-size: 14px; }
+  .gnav a { padding: 9px 13px; }
+  .gnav a.brand { font-size: 15px; margin-right: 6px; }
   .gnav .checked { display: none; }
   .tile { padding: 48px 0 44px; }
   .tile h1 { font-size: 34px; }

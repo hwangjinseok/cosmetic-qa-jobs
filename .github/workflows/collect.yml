@@ -2,7 +2,7 @@ name: 공고 수집과 사이트 배포
 
 on:
   schedule:
-    - cron: "0 0,9 * * *"   # 한국 시간 09:00, 18:00
+    - cron: "7,37 * * * *"   # 30분마다. 한 번에 회사 10곳씩 돌아가며 확인한다
   workflow_dispatch:
   push:
     branches: [main]
@@ -35,14 +35,14 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: 공고 수집
         if: github.event_name != 'push'
-        run: python -u collector/collect.py
+        run: python -u collector/collect.py --batch 10
         continue-on-error: true
-        timeout-minutes: 100
+        timeout-minutes: 25
       - name: 새로 들어온 회사의 정보 채우기
         if: github.event_name != 'push'
-        run: python -u collector/enrich.py --limit 40
+        run: python -u collector/enrich.py --limit 10
         continue-on-error: true
-        timeout-minutes: 30
+        timeout-minutes: 15
       - name: 수집 결과 저장
         if: github.event_name != 'push'
         run: |

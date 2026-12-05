@@ -367,13 +367,13 @@
   function initStatus() {
     getJSON("status.json").then(function (s) {
       var rows = s.sources.map(function (x) {
-        return "<tr><td>" + esc(x.name) + "</td><td>" + (x.ok ? "정상" : "<b>실패</b>") + "</td><td>" + x.found + "건</td><td>" + esc(x.error || "") + "</td></tr>";
+        return "<tr><td>" + esc(x.name) + "</td><td>" + (x.at ? fmtStamp(x.at) : "") + "</td><td>" + (x.ok ? "정상" : "<b>실패</b>") + "</td><td>" + x.found + "건</td><td>" + esc(x.error || "") + "</td></tr>";
       }).join("");
       document.getElementById("status").innerHTML =
         '<table class="plain kv"><tr><th>마지막 확인</th><td>' + fmtStamp(s.last_run) + "</td></tr>" +
         "<tr><th>접수 중</th><td>" + s.open + "건</td></tr><tr><th>마감</th><td>" + s.closed + "건</td></tr>" +
         "<tr><th>이번에 새로 찾은 공고</th><td>" + s.new + "건</td></tr><tr><th>수집 실패</th><td>" + s.failures + "곳</td></tr></table>" +
-        '<h2 class="next">출처별 결과</h2><table class="plain"><thead><tr><th>확인한 곳</th><th>결과</th><th>품질 공고</th><th>오류</th></tr></thead><tbody>' + rows + "</tbody></table>";
+        '<h2 class="next">출처별 결과</h2><table class="plain"><thead><tr><th>확인한 곳</th><th>확인 시각</th><th>결과</th><th>품질 공고</th><th>오류</th></tr></thead><tbody>' + rows + "</tbody></table>";
     });
   }
 

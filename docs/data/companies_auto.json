@@ -826,6 +826,20 @@
   "auto": true
  },
  {
+  "id": "s-e8cd8ea89e",
+  "name": "케이씨서울",
+  "group": "기타",
+  "type": "",
+  "business": "연구소·컨설팅·조사",
+  "site": "서울 강서구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dVQvc0lkbXZXckptMENEVTZoRlRXUT09",
+  "agency": false,
+  "auto": true
+ },
+ {
   "id": "s-385db7326a",
   "name": "코디",
   "group": "대기업",

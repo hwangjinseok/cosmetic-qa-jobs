@@ -1,31 +1,54 @@
 {
- "last_run": "2026-12-06T01:02:48+09:00",
- "ok": false,
- "open": 84,
+ "last_run": "2026-12-06T01:24:21+09:00",
+ "cursor": 3,
+ "checked_now": [
+  "아모레퍼시픽",
+  "LG생활건강",
+  "한국콜마"
+ ],
+ "ok": true,
+ "open": 88,
  "closed": 3,
- "new": 0,
+ "new": 4,
  "sources": [
   {
    "company_id": "amorepacific",
    "name": "아모레퍼시픽",
-   "ok": false,
-   "found": 0,
-   "error": "Page.wait_for_load_state: Timeout 30000ms exceeded."
+   "ok": true,
+   "found": 1,
+   "error": "",
+   "at": "2026-12-06T01:24:21+09:00"
   },
   {
    "company_id": "lghnh",
    "name": "LG생활건강",
-   "ok": false,
+   "ok": true,
    "found": 0,
-   "error": "Page.wait_for_load_state: Timeout 30000ms exceeded."
+   "error": "",
+   "at": "2026-12-06T01:24:21+09:00"
   },
   {
    "company_id": "kolmar",
    "name": "한국콜마",
-   "ok": false,
+   "ok": true,
    "found": 0,
-   "error": "Page.wait_for_load_state: Timeout 30000ms exceeded."
+   "error": "",
+   "at": "2026-12-06T01:24:21+09:00"
+  },
+  {
+   "company_id": null,
+   "name": "새 회사 찾기(화장품 품질보증, 화장품 QA)",
+   "ok": true,
+   "found": 48,
+   "error": ""
+  },
+  {
+   "company_id": null,
+   "name": "새 회사 정보 확인",
+   "ok": true,
+   "found": 1,
+   "error": ""
   }
  ],
- "failures": 3
+ "failures": 0
 }
