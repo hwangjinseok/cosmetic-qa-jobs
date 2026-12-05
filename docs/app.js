@@ -82,18 +82,19 @@
     return iso.slice(0, 10).replace(/-/g, ".") + " " + iso.slice(11, 16);
   }
   function side(p) {
-    if (p.status === "closed") return '<span class="post-dl">마감</span>';
-    if (!p.deadline) return '<span class="post-dl">채용 시 마감</span>';
+    if (p.status === "closed") return '<span class="post-dd">마감</span>';
+    if (!p.deadline) return '<span class="post-dd">채용 시 마감</span>';
     var left = Math.round((dayOf(p.deadline) - todayKST()) / DAY);
-    if (left < 0) return '<span class="post-dl">마감</span>';
-    return '<span class="post-dl">' + esc(fmtDay(p.deadline)) + '</span><span class="post-dd' + (left <= 3 ? " soon" : "") + '">' +
-      (left === 0 ? "오늘 마감" : "D-" + left) + "</span>";
+    if (left < 0) return '<span class="post-dd">마감</span>';
+    var clock = p.deadline_time && p.deadline_time_for === p.deadline ? " " + p.deadline_time : "";
+    return '<span class="post-dd' + (left === 0 ? " today" : left <= 3 ? " soon" : "") + '">' +
+      (left === 0 ? "오늘 마감" : "D-" + left) + '</span><span class="post-dl">' + esc(fmtDay(p.deadline) + clock) + "</span>";
   }
   function flag(p) {
     var t = todayKST();
     if (p.status !== "open") return "";
     if (t - dayOf(p.first_seen) <= 2 * DAY) return '<span class="post-new">새 공고</span>';
-    if (p.changed_at && t - dayOf(p.changed_at) <= 2 * DAY) return '<span class="post-new">내용 변경</span>';
+    if (p.changed_at && t - dayOf(p.changed_at) <= 2 * DAY) return '<span class="post-new chg">내용 변경</span>';
     return "";
   }
   function post(p, withCompany) {
@@ -132,6 +133,11 @@
   }
   function expire(p) {
     if (p.status === "open" && p.deadline && dayOf(p.deadline) < todayKST()) p.status = "closed";
+    // 오늘 마감인 공고는 마감 시각이 지나면 마감으로 본다
+    if (p.status === "open" && p.deadline && p.deadline_time && p.deadline_time_for === p.deadline && dayOf(p.deadline) === todayKST()) {
+      var k = new Date(Date.now() + 9 * 3600000), t = p.deadline_time.split(":");
+      if (k.getUTCHours() * 60 + k.getUTCMinutes() > +t[0] * 60 + +t[1]) p.status = "closed";
+    }
     return p;
   }
   function showChecked() {
@@ -219,16 +225,16 @@
 
       function card(c) {
         var i = c.info, rows = "", marks = [], meta = [];
-        if (c.cgmp) marks.push("CGMP");
-        if (c.research) marks.push("기업조사");
+        if (c.cgmp) marks.push('<span class="mark">CGMP</span>');
+        if (c.research) marks.push('<span class="mark">기업조사</span>');
         if (c.where) meta.push(c.where);
         if (i.founded) meta.push(i.founded.slice(0, 5) + " 설립");
         if (i.employees) meta.push("사원 " + i.employees);
         if (c.hand && c.site) rows += "<dt>품질 근무지</dt><dd>" + esc(c.site) + "</dd>";
         if (c.hiring) rows += "<dt>품질 채용</dt><dd>" + esc(c.hiring) + "</dd>";
-        return '<a class="card" href="company.html?id=' + encodeURIComponent(c.id) + '"><p class="grp">' + esc(c.group) + (marks.length ? "<span>" + marks.join(", ") + "</span>" : "") + "</p><h3>" + esc(c.name) + "</h3>" +
+        return '<a class="card" href="company.html?id=' + encodeURIComponent(c.id) + '"><p class="grp">' + esc(c.group) + (marks.length ? '<span class="marks">' + marks.join("") + "</span>" : "") + "</p><h3>" + esc(c.name) + "</h3>" +
           '<p class="biz">' + esc(c.business) + "</p>" + (meta.length ? '<p class="meta">' + esc(meta.join(" · ")) + "</p>" : "") + (rows ? "<dl>" + rows + "</dl>" : "") +
-          (open[c.id] ? '<span class="open">접수 중인 품질 공고 ' + open[c.id] + "건</span>" : '<span class="open none">접수 중인 품질 공고 없음</span>') + "</a>";
+          (open[c.id] ? '<span class="open">접수 중 ' + open[c.id] + "건</span>" : "") + "</a>";
       }
       function render() {
         var q = state.q.trim().toLowerCase();

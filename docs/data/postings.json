@@ -45,7 +45,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55286219",
   "status": "open",
   "first_seen": "2026-11-16T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -71,11 +71,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55297972",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-14"
  },
  {
   "id": "saramin-55301567",
@@ -101,7 +103,9 @@
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-14"
  },
  {
   "id": "saramin-55308425",
@@ -123,11 +127,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55308425",
   "status": "open",
   "first_seen": "2026-11-16T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-15"
  },
  {
   "id": "saramin-55357110",
@@ -149,7 +155,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55357110",
   "status": "open",
   "first_seen": "2026-10-21T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -175,11 +181,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55378045",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-22"
  },
  {
   "id": "saramin-55378192",
@@ -201,7 +209,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55378192",
   "status": "open",
   "first_seen": "2026-11-16T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -227,7 +235,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55396563",
   "status": "open",
   "first_seen": "2026-11-16T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -253,7 +261,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55417917",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -279,7 +287,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55437468",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -305,11 +313,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55449293",
   "status": "open",
   "first_seen": "2026-12-04T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-01"
  },
  {
   "id": "saramin-55453562",
@@ -331,7 +341,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55453562",
   "status": "open",
   "first_seen": "2026-11-02T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": "2026-12-06T00:09:40+09:00",
   "changes": [
@@ -348,7 +358,9 @@
     "to": "2026-12-06"
    }
   ],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-06"
  },
  {
   "id": "saramin-55482822",
@@ -370,7 +382,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55482822",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -422,7 +434,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55491102",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -474,11 +486,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55504633",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-06"
  },
  {
   "id": "saramin-55515470",
@@ -500,7 +514,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55515470",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -526,11 +540,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55516580",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-09"
  },
  {
   "id": "saramin-55516842",
@@ -552,11 +568,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55516842",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-09"
  },
  {
   "id": "saramin-55524717",
@@ -578,11 +596,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55524717",
   "status": "open",
   "first_seen": "2026-11-10T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-09"
  },
  {
   "id": "saramin-55532712",
@@ -604,11 +624,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55532712",
   "status": "open",
   "first_seen": "2026-11-10T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-10"
  },
  {
   "id": "saramin-55535143",
@@ -634,7 +656,9 @@
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-13"
  },
  {
   "id": "saramin-55535488",
@@ -656,11 +680,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55535488",
   "status": "open",
   "first_seen": "2026-11-10T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-09"
  },
  {
   "id": "saramin-55536210",
@@ -682,11 +708,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55536210",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-09"
  },
  {
   "id": "saramin-55536931",
@@ -708,11 +736,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55536931",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-10"
  },
  {
   "id": "saramin-55541378",
@@ -738,7 +768,9 @@
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-10"
  },
  {
   "id": "saramin-55541888",
@@ -760,11 +792,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55541888",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-11"
  },
  {
   "id": "saramin-55555838",
@@ -786,11 +820,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55555838",
   "status": "open",
   "first_seen": "2026-11-12T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-12"
  },
  {
   "id": "saramin-55558374",
@@ -812,11 +848,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55558374",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-11"
  },
  {
   "id": "saramin-55565403",
@@ -864,11 +902,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55569522",
   "status": "open",
   "first_seen": "2026-12-03T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-13"
  },
  {
   "id": "saramin-55579158",
@@ -890,11 +930,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55579158",
   "status": "open",
   "first_seen": "2026-11-17T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-16"
  },
  {
   "id": "saramin-55587221",
@@ -916,11 +958,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55587221",
   "status": "open",
   "first_seen": "2026-11-16T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-15"
  },
  {
   "id": "saramin-55600101",
@@ -942,11 +986,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55600101",
   "status": "open",
   "first_seen": "2026-11-17T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-31"
  },
  {
   "id": "saramin-55604238",
@@ -968,11 +1014,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55604238",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-18"
  },
  {
   "id": "saramin-55611239",
@@ -998,7 +1046,9 @@
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-17"
  },
  {
   "id": "saramin-55615835",
@@ -1020,11 +1070,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55615835",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-19"
  },
  {
   "id": "saramin-55616552",
@@ -1046,11 +1098,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55616552",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-19"
  },
  {
   "id": "saramin-55617220",
@@ -1072,7 +1126,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55617220",
   "status": "open",
   "first_seen": "2026-11-19T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -1124,11 +1178,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55626592",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-20"
  },
  {
   "id": "saramin-55640367",
@@ -1150,11 +1206,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55640367",
   "status": "open",
   "first_seen": "2026-11-23T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-08"
  },
  {
   "id": "saramin-55640371",
@@ -1176,11 +1234,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55640371",
   "status": "open",
   "first_seen": "2026-12-04T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-11"
  },
  {
   "id": "saramin-55640438",
@@ -1202,7 +1262,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55640438",
   "status": "open",
   "first_seen": "2026-11-23T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -1254,11 +1314,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55643752",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-22"
  },
  {
   "id": "saramin-55644387",
@@ -1280,11 +1342,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55644387",
   "status": "open",
   "first_seen": "2026-12-01T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-17"
  },
  {
   "id": "saramin-55645969",
@@ -1306,11 +1370,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55645969",
   "status": "open",
   "first_seen": "2026-11-23T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-31"
  },
  {
   "id": "saramin-55648726",
@@ -1332,11 +1398,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55648726",
   "status": "open",
   "first_seen": "2026-11-23T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-23"
  },
  {
   "id": "saramin-55655301",
@@ -1358,11 +1426,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55655301",
   "status": "open",
   "first_seen": "2026-11-24T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-09"
  },
  {
   "id": "saramin-55655431",
@@ -1384,11 +1454,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55655431",
   "status": "open",
   "first_seen": "2026-12-01T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-24"
  },
  {
   "id": "saramin-55655472",
@@ -1410,11 +1482,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55655472",
   "status": "open",
   "first_seen": "2026-11-24T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-23"
  },
  {
   "id": "saramin-55657264",
@@ -1436,7 +1510,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55657264",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -1466,7 +1540,9 @@
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-28"
  },
  {
   "id": "saramin-55665111",
@@ -1488,11 +1564,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55665111",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-25"
  },
  {
   "id": "saramin-55668863",
@@ -1518,7 +1596,9 @@
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-06"
  },
  {
   "id": "saramin-55669838",
@@ -1540,7 +1620,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55669838",
   "status": "open",
   "first_seen": "2026-11-25T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -1566,7 +1646,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55669862",
   "status": "open",
   "first_seen": "2026-11-25T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -1592,11 +1672,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55675916",
   "status": "open",
   "first_seen": "2026-12-06T00:13:31+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-26"
  },
  {
   "id": "saramin-55675931",
@@ -1618,7 +1700,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55675931",
   "status": "open",
   "first_seen": "2026-11-26T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -1644,7 +1726,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55678493",
   "status": "open",
   "first_seen": "2026-11-26T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -1670,11 +1752,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55681665",
   "status": "open",
   "first_seen": "2026-11-26T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-26"
  },
  {
   "id": "saramin-55688600",
@@ -1696,11 +1780,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55688600",
   "status": "open",
   "first_seen": "2026-11-27T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-27"
  },
  {
   "id": "saramin-55692239",
@@ -1722,11 +1808,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55692239",
   "status": "open",
   "first_seen": "2026-11-27T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-27"
  },
  {
   "id": "saramin-55696770",
@@ -1778,7 +1866,9 @@
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-14"
  },
  {
   "id": "saramin-55700534",
@@ -1800,7 +1890,7 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55700534",
   "status": "open",
   "first_seen": "2026-11-30T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
@@ -1826,11 +1916,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55701871",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-06"
  },
  {
   "id": "saramin-55702087",
@@ -1852,11 +1944,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55702087",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-06"
  },
  {
   "id": "saramin-55702099",
@@ -1878,11 +1972,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55702099",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-29"
  },
  {
   "id": "saramin-55702872",
@@ -1904,11 +2000,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55702872",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-30"
  },
  {
   "id": "saramin-55704597",
@@ -1930,11 +2028,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55704597",
   "status": "open",
   "first_seen": "2026-11-30T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-30"
  },
  {
   "id": "saramin-55706744",
@@ -1956,11 +2056,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55706744",
   "status": "open",
   "first_seen": "2026-11-30T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-15"
  },
  {
   "id": "saramin-55716277",
@@ -1982,11 +2084,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55716277",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-31"
  },
  {
   "id": "saramin-55718678",
@@ -2008,11 +2112,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55718678",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-31"
  },
  {
   "id": "saramin-55721421",
@@ -2034,11 +2140,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55721421",
   "status": "open",
   "first_seen": "2026-12-01T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-14"
  },
  {
   "id": "saramin-55728179",
@@ -2064,7 +2172,9 @@
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-01"
  },
  {
   "id": "saramin-55729884",
@@ -2086,11 +2196,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55729884",
   "status": "open",
   "first_seen": "2026-12-02T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-31"
  },
  {
   "id": "saramin-55731243",
@@ -2116,7 +2228,9 @@
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-17"
  },
  {
   "id": "saramin-55735493",
@@ -2142,7 +2256,9 @@
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-01"
  },
  {
   "id": "saramin-55740790",
@@ -2164,11 +2280,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55740790",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-02"
  },
  {
   "id": "saramin-55741566",
@@ -2190,11 +2308,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55741566",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-02"
  },
  {
   "id": "saramin-55744664",
@@ -2216,11 +2336,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55744664",
   "status": "open",
   "first_seen": "2026-12-03T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-02-01"
  },
  {
   "id": "saramin-55744852",
@@ -2242,11 +2364,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55744852",
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-02"
  },
  {
   "id": "saramin-55744890",
@@ -2268,11 +2392,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55744890",
   "status": "open",
   "first_seen": "2026-12-03T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-02"
  },
  {
   "id": "saramin-55745902",
@@ -2294,11 +2420,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55745902",
   "status": "open",
   "first_seen": "2026-12-03T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-02"
  },
  {
   "id": "saramin-55747698",
@@ -2320,11 +2448,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55747698",
   "status": "open",
   "first_seen": "2026-12-03T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-18"
  },
  {
   "id": "saramin-55752513",
@@ -2346,11 +2476,13 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55752513",
   "status": "open",
   "first_seen": "2026-12-04T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:39:46+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-03"
  },
  {
   "id": "saramin-55757266",
@@ -2372,10 +2504,12 @@
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55757266",
   "status": "open",
   "first_seen": "2026-12-04T00:00:00+09:00",
-  "last_seen": "2026-12-06T01:28:31+09:00",
+  "last_seen": "2026-12-06T02:35:16+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0
+  "miss": 0,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2027-01-03"
  }
 ]

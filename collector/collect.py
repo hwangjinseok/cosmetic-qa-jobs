@@ -29,6 +29,8 @@ USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmeti
 SEARCH_URL = "https://www.saramin.co.kr/zf_user/search/recruit?searchword={kw}&recruitPageCount=40"
 VIEW_URL = "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx={idx}"
 COMPANY_URL = "https://www.saramin.co.kr/zf_user/company-info/view?csn={csn}"
+DETAIL_URL = "https://www.saramin.co.kr/zf_user/jobs/view?rec_idx={idx}"   # 마감 시간이 적힌 공고 상세
+CLOSING = re.compile(r"<dt[^>]*>\s*마감일\s*</dt>\s*<dd>\s*(\d{4})\.(\d{2})\.(\d{2})\s+(\d{2}):(\d{2})")
 MAX_NEW_COMPANIES = 10   # 한 번에 새로 확인하는 회사 수 상한
 AGENCY = re.compile(r"헤드헌팅|인재|파견|아웃소싱|인력|서치펌|채용대행")
 DELAY_SEC = 2.5
@@ -184,6 +186,17 @@ def search(page, keyword):
     return [i for i in items if i["idx"] and i["title"]]
 
 
+def closing_time(page, idx):
+    """공고 상세에 적힌 마감 일시를 (날짜, 시각) 으로 돌려준다. 적혀 있지 않으면 (None, None)."""
+    resp = page.goto(DETAIL_URL.format(idx=idx), wait_until="domcontentloaded", timeout=30000)
+    if resp is None or resp.status != 200:
+        raise RuntimeError(f"HTTP {resp.status if resp else '응답 없음'}")
+    m = CLOSING.search(page.content())
+    if not m:
+        return None, None
+    return f"{m.group(1)}-{m.group(2)}-{m.group(3)}", f"{m.group(4)}:{m.group(5)}"
+
+
 def open_page(browser):
     """공고와 기업정보는 본문 문서에 다 들어 있으므로 문서만 받는다.
     그림, 글꼴, 광고와 통계 스크립트는 받지 않아 사람인 쪽 부담도 줄인다."""
@@ -219,6 +232,7 @@ def main():
     ap.add_argument("--batch", type=int, default=0, help="이번에 확인할 회사 수. 지난번에 멈춘 곳부터 이어서 돈다")
     ap.add_argument("--no-discovery", action="store_true")
     ap.add_argument("--discovery-only", action="store_true")
+    ap.add_argument("--times", type=int, default=15, help="이번에 마감 시간을 확인할 공고 수 상한")
     args = ap.parse_args()
 
     now = datetime.now(KST)
@@ -363,6 +377,8 @@ def main():
                     changed_at = stamp
             if not rec["registered"] and prev.get("registered"):
                 rec["company_id"], rec["company"], rec["registered"] = prev["company_id"], prev["company"], True
+            if rec["deadline"] and prev.get("deadline_time_for") == rec["deadline"]:
+                rec["deadline_time"], rec["deadline_time_for"] = prev.get("deadline_time"), prev["deadline_time_for"]
             rec.update({"status": "open", "first_seen": prev["first_seen"], "last_seen": stamp, "closed_at": None,
                         "changed_at": changed_at, "changes": changes[-10:], "miss": 0})
         result[pid] = rec
@@ -410,6 +426,28 @@ def main():
     for rec in result.values():
         if rec["status"] == "open" and rec.get("deadline") and rec["deadline"] < today.isoformat():
             rec["status"], rec["closed_at"] = "closed", rec["deadline"]
+
+    # 5. 마감일이 있는 공고는 상세 화면에서 마감 시각을 한 번 확인해 둔다. 마감이 가까운 것부터
+    need = [r for r in result.values() if r["status"] == "open" and r.get("source") == "사람인"
+            and r.get("deadline") and r.get("deadline_time_for") != r["deadline"]]
+    need.sort(key=lambda r: r["deadline"])
+    if need and args.times and not blocked:
+        got = 0
+        with sync_playwright() as p:
+            browser = launch(p)
+            page = open_page(browser)
+            for rec in need[: args.times]:
+                try:
+                    day, clock = closing_time(page, rec["id"].split("-")[1])
+                    rec["deadline_time"] = clock if day == rec["deadline"] else None
+                    rec["deadline_time_for"] = rec["deadline"]
+                    got += 1
+                except Exception as e:
+                    print("FAIL 마감 시간", rec["id"], str(e).splitlines()[0][:100], flush=True)
+                    break
+                time.sleep(DELAY_SEC)
+            browser.close()
+        print("마감 시간", got, "/", len(need), flush=True)
 
     postings = sorted(result.values(), key=lambda r: r["id"])
     if any_ok or not old:
