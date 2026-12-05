@@ -1,23 +1,23 @@
 {
- "last_run": "2026-12-06T04:12:07+09:00",
- "ci_run": "2026-12-06T04:12:07+09:00",
- "cursor": 43,
+ "last_run": "2026-12-06T04:42:16+09:00",
+ "ci_run": "2026-12-06T04:42:16+09:00",
+ "cursor": 53,
  "checked_now": [
-  "비나우",
-  "아이패밀리에스씨",
-  "클리오",
-  "잇츠한불",
-  "마녀공장",
-  "HK이노엔",
-  "현대바이오랜드",
-  "앱솔브랩",
-  "아이아이컴바인드",
-  "아이리스브라이트"
+  "포컴퍼니",
+  "코스알엑스",
+  "인터코스코리아",
+  "고운세상코스메틱",
+  "신세계인터내셔날",
+  "동원시스템즈",
+  "이니스프리",
+  "에뛰드",
+  "에스쁘아",
+  "달바글로벌"
  ],
  "ok": true,
  "open": 143,
  "closed": 3,
- "new": 2,
+ "new": 0,
  "sources": [
   {
    "company_id": "amorepacific",
@@ -376,12 +376,102 @@
    "fails": 0
   },
   {
+   "company_id": "forcompany",
+   "name": "포컴퍼니",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:42:16+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "cosrx",
+   "name": "코스알엑스",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:42:16+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "intercos",
+   "name": "인터코스코리아",
+   "ok": false,
+   "found": 0,
+   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%9D%B8%ED%84%B0%E",
+   "at": "2026-12-06T04:42:16+09:00",
+   "fails": 1
+  },
+  {
+   "company_id": "gowoonsesang",
+   "name": "고운세상코스메틱",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:42:16+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "shinsegaeintl",
+   "name": "신세계인터내셔날",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:42:16+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "dongwonsystems",
+   "name": "동원시스템즈",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:42:16+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "innisfree",
+   "name": "이니스프리",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:42:16+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "etude",
+   "name": "에뛰드",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:42:16+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "espoir",
+   "name": "에스쁘아",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:42:16+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "dalba",
+   "name": "달바글로벌",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:42:16+09:00",
+   "fails": 0
+  },
+  {
    "company_id": null,
    "name": "사람인 검색(화장품 품질보증, 화장품 QA)",
    "ok": true,
-   "found": 48,
+   "found": 51,
    "error": "",
-   "at": "2026-12-06T04:12:07+09:00"
+   "at": "2026-12-06T04:42:16+09:00"
   },
   {
    "company_id": null,
@@ -389,8 +479,8 @@
    "ok": true,
    "found": 42,
    "error": "",
-   "at": "2026-12-06T04:12:07+09:00"
+   "at": "2026-12-06T04:42:16+09:00"
   }
  ],
- "failures": 0
+ "failures": 1
 }
