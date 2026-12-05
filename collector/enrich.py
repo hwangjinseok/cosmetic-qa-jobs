@@ -53,6 +53,13 @@ INFO_JS = """() => {
   return { items, dl, home: a ? a.getAttribute('href') : '' };
 }"""
 
+READY_JS = r"""() => {
+  if (document.querySelector('.item_corp, .company_summary_item')) return true;
+  const t = document.body ? document.body.innerText : '';
+  if (/검색결과가 없습니다|검색 결과가 없습니다/.test(t)) return true;
+  return document.readyState === 'complete';
+}"""
+
 CERTS = [
     ("CGMP", re.compile(r"CGMP|우수\s*화장품\s*제조\s*및\s*품질\s*관리\s*기준", re.I)),
     ("ISO 22716", re.compile(r"ISO\s*-?\s*22716", re.I)),
@@ -128,7 +135,8 @@ class Saramin:
             time.sleep(wait)
         try:
             resp = self.page.goto(url, wait_until="commit", timeout=30000)
-            self.page.wait_for_load_state("domcontentloaded", timeout=30000)
+            self.page.wait_for_function(READY_JS, timeout=30000)   # 필요한 부분이 뜨면 바로 읽는다
+            self.page.wait_for_timeout(300)
         finally:
             self.last = time.time()
         return resp.status if resp else 0

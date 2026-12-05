@@ -61,6 +61,22 @@ COMPANY_JS = r"""() => {
 }"""
 
 
+READY_JS = r"""() => {
+  if (document.querySelector('.item_recruit')) return true;
+  const t = document.body ? document.body.innerText : '';
+  if (/검색결과가 없습니다|검색 결과가 없습니다/.test(t)) return true;
+  return document.readyState === 'complete';
+}"""
+
+
+COMPANY_READY_JS = r"""() => {
+  if (document.querySelector('.item_corp, .company_summary_item')) return true;
+  const t = document.body ? document.body.innerText : '';
+  if (/검색결과가 없습니다|검색 결과가 없습니다/.test(t)) return true;
+  return document.readyState === 'complete';
+}"""
+
+
 def csn_of(item):
     m = re.search(r"csn=([^&]+)", item.get("corp_href", ""))
     return urllib.parse.unquote(m.group(1)) if m else ""
@@ -84,8 +100,8 @@ def fetch_company(page, csn, name):
     resp = page.goto(COMPANY_URL.format(csn=urllib.parse.quote(csn)), wait_until="commit", timeout=30000)
     if resp is None or resp.status != 200:
         raise RuntimeError(f"HTTP {resp.status if resp else '응답 없음'}")
-    page.wait_for_load_state("domcontentloaded", timeout=30000)
-    page.wait_for_timeout(1200)
+    page.wait_for_function(COMPANY_READY_JS, timeout=30000)
+    page.wait_for_timeout(300)
     info = page.evaluate(COMPANY_JS)
     address = re.sub(r"\s*지도보기.*$", "", info["address"]).strip()
     return {
@@ -178,8 +194,9 @@ def search(page, keyword):
     resp = page.goto(url, wait_until="commit", timeout=30000)
     if resp is None or resp.status != 200:
         raise RuntimeError(f"HTTP {resp.status if resp else '응답 없음'}")
-    page.wait_for_load_state("domcontentloaded", timeout=30000)
-    page.wait_for_timeout(1500)
+    # 공고 목록(또는 결과 없음 문구)이 나타나면 바로 읽는다. 광고, 통계 스크립트까지 다 뜨기를 기다리지 않는다
+    page.wait_for_function(READY_JS, timeout=30000)
+    page.wait_for_timeout(500)
     title = page.title()
     if "사람인" not in title:
         raise RuntimeError(f"예상과 다른 페이지: {title[:40]}")
