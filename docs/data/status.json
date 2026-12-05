@@ -1,11 +1,23 @@
 {
- "last_run": "2026-12-06T03:35:12+09:00",
- "cursor": 33,
- "checked_now": [],
+ "last_run": "2026-12-06T04:12:07+09:00",
+ "ci_run": "2026-12-06T04:12:07+09:00",
+ "cursor": 43,
+ "checked_now": [
+  "비나우",
+  "아이패밀리에스씨",
+  "클리오",
+  "잇츠한불",
+  "마녀공장",
+  "HK이노엔",
+  "현대바이오랜드",
+  "앱솔브랩",
+  "아이아이컴바인드",
+  "아이리스브라이트"
+ ],
  "ok": true,
- "open": 141,
+ "open": 143,
  "closed": 3,
- "new": 42,
+ "new": 2,
  "sources": [
   {
    "company_id": "amorepacific",
@@ -274,12 +286,102 @@
    "at": "2026-12-06T03:18:38+09:00"
   },
   {
+   "company_id": "benow",
+   "name": "비나우",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:12:07+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "ifamilysc",
+   "name": "아이패밀리에스씨",
+   "ok": true,
+   "found": 1,
+   "error": "",
+   "at": "2026-12-06T04:12:07+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "clio",
+   "name": "클리오",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:12:07+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "itshanbul",
+   "name": "잇츠한불",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:12:07+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "manyo",
+   "name": "마녀공장",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:12:07+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "hkinnon",
+   "name": "HK이노엔",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:12:07+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "hyundaibioland",
+   "name": "현대바이오랜드",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:12:07+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "absolvelab",
+   "name": "앱솔브랩",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:12:07+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "iicombined",
+   "name": "아이아이컴바인드",
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-06T04:12:07+09:00",
+   "fails": 0
+  },
+  {
+   "company_id": "irisbright",
+   "name": "아이리스브라이트",
+   "ok": true,
+   "found": 1,
+   "error": "",
+   "at": "2026-12-06T04:12:07+09:00",
+   "fails": 0
+  },
+  {
    "company_id": null,
    "name": "사람인 검색(화장품 품질보증, 화장품 QA)",
    "ok": true,
-   "found": 50,
+   "found": 48,
    "error": "",
-   "at": "2026-12-06T03:35:12+09:00"
+   "at": "2026-12-06T04:12:07+09:00"
   },
   {
    "company_id": null,
@@ -287,7 +389,7 @@
    "ok": true,
    "found": 42,
    "error": "",
-   "at": "2026-12-06T03:35:12+09:00"
+   "at": "2026-12-06T04:12:07+09:00"
   }
  ],
  "failures": 0
