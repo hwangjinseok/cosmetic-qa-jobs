@@ -378,7 +378,7 @@ def main():
 
     # 잡코리아 공고의 회사 이름으로 회사를 찾는 표: 이름 -> (id, 표시 이름, 직접 넣은 회사인지)
     owners = {}
-    for c in load("companies_gmp.json", []) + auto:
+    for c in load("companies_kcia.json", []) + load("companies_gmp.json", []) + auto:
         if not c.get("agency"):
             owners[norm(c["name"])] = (c["id"], re.sub(r"\(주\)|㈜|주식회사", "", c["name"]).strip(), False)
     for a, c in by_alias.items():
@@ -486,6 +486,15 @@ def main():
                             continue
                         if AGENCY.search(item["corp"]):
                             continue
+                        if norm(item["corp"]) not in owners:
+                            # 회사 탭에 없는 회사는 이름만 넣어 둔다. 기업정보는 enrich.py 가 뒤에 채운다
+                            name = re.sub(r"\(주\)|㈜|주식회사|\(유\)", "", item["corp"]).strip()
+                            cid = "j-" + hashlib.md5(norm(item["corp"]).encode("utf-8")).hexdigest()[:10]
+                            if cid not in auto_ids:
+                                auto.append({"id": cid, "name": name, "group": "", "type": "", "business": "", "site": " ".join(item["region"].split(" ")[:2]),
+                                             "hiring": "", "process": "", "career_url": "", "saramin_url": "", "agency": False, "auto": True})
+                                auto_ids.add(cid)
+                            owners[norm(item["corp"])] = (cid, name, False)
                         rec = jk_record(item, owners.get(norm(item["corp"])))
                         if same_job_key(rec) in have or rec["id"] in found:
                             continue

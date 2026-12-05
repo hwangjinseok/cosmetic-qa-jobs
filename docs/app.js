@@ -24,13 +24,16 @@
   function normName(n) {
     return cleanName(n).replace(/\s/g, "").toLowerCase();
   }
+  function domainOf(u) {
+    return u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[\/?#].*$/, "");
+  }
   function shortAddr(a) {
     return a ? a.split(" ").slice(0, 2).join(" ") : "";
   }
   // 직접 넣은 회사, 공고에서 찾은 회사, GMP 적합업소를 합친다. 같은 이름은 앞의 것 하나로 모으고 회사 정보를 붙인다
   var idmap = {};
   function getCompanies() {
-    return Promise.all([getJSON("companies.json"), opt("companies_auto.json", []), opt("companies_gmp.json", []), opt("company_info.json", {})]).then(function (r) {
+    return Promise.all([getJSON("companies.json"), opt("companies_auto.json", []), opt("companies_gmp.json", []), opt("company_info.json", {}), opt("companies_kcia.json", [])]).then(function (r) {
       var seen = {}, out = [];
       r[0].forEach(function (c) {
         c.hand = true;
@@ -48,6 +51,11 @@
         if (e) { idmap[c.id] = e.id; e.cgmp = c.cgmp; e.cgmp_base = c.cgmp_base; return; }
         seen[k] = c; out.push(c);
       });
+      r[4].forEach(function (c) {
+        var k = normName(c.name), e = seen[k];
+        if (e) { idmap[c.id] = e.id; e.kcia = c.kcia; if (!e.homepage) e.homepage = c.homepage; return; }
+        seen[k] = c; out.push(c);
+      });
       out.forEach(function (c) {
         var i = c.info = r[3][c.id] || {};
         if (!c.group) c.group = i.group || "기타";
@@ -56,6 +64,7 @@
         c.kind = c.type === "ODM" || c.type === "제조" ? "제조, ODM" : c.type;
         c.where = c.hand ? shortAddr(i.address) : (c.site || shortAddr(i.address));
         c.saramin_url = i.saramin_url || c.saramin_url || "";
+        c.homepage = c.homepage || i.homepage || "";
       });
       return out;
     });
@@ -232,9 +241,11 @@
         if (i.employees) meta.push("사원 " + i.employees);
         if (c.hand && c.site) rows += "<dt>품질 근무지</dt><dd>" + esc(c.site) + "</dd>";
         if (c.hiring) rows += "<dt>품질 채용</dt><dd>" + esc(c.hiring) + "</dd>";
-        return '<a class="card" href="company.html?id=' + encodeURIComponent(c.id) + '"><p class="grp">' + esc(c.group) + (marks.length ? '<span class="marks">' + marks.join("") + "</span>" : "") + "</p><h3>" + esc(c.name) + "</h3>" +
+        var foot = (open[c.id] ? '<span class="open">접수 중 ' + open[c.id] + "건</span>" : "") +
+          (c.homepage ? '<a class="home" href="' + esc(c.homepage) + '" target="_blank" rel="noopener" title="회사 홈페이지">' + esc(domainOf(c.homepage)) + "</a>" : "");
+        return '<div class="card"><p class="grp">' + esc(c.group) + (marks.length ? '<span class="marks">' + marks.join("") + "</span>" : "") + '</p><h3><a class="card-link" href="company.html?id=' + encodeURIComponent(c.id) + '">' + esc(c.name) + "</a></h3>" +
           '<p class="biz">' + esc(c.business) + "</p>" + (meta.length ? '<p class="meta">' + esc(meta.join(" · ")) + "</p>" : "") + (rows ? "<dl>" + rows + "</dl>" : "") +
-          (open[c.id] ? '<span class="open">접수 중 ' + open[c.id] + "건</span>" : "") + "</a>";
+          (foot ? '<p class="foot">' + foot + "</p>" : "") + "</div>";
       }
       function render() {
         var q = state.q.trim().toLowerCase();
@@ -320,7 +331,7 @@
         .filter(function (r) { return r[1]; })
         .map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("");
       var cta = (c.career_url ? '<a class="btn" href="' + esc(c.career_url) + '" target="_blank" rel="noopener">채용 사이트</a>' : "") +
-        (i.homepage ? '<a class="btn' + (c.career_url ? " ghost" : "") + '" href="' + esc(i.homepage) + '" target="_blank" rel="noopener">홈페이지</a>' : "") +
+        (c.homepage ? '<a class="btn' + (c.career_url ? " ghost" : "") + '" href="' + esc(c.homepage) + '" target="_blank" rel="noopener">홈페이지</a>' : "") +
         (c.saramin_url ? '<a class="btn ghost" href="' + esc(c.saramin_url) + '" target="_blank" rel="noopener">사람인 기업정보</a>' : "") +
         (c.research ? '<a class="btn ghost" href="#research">기업조사 보기</a>' : "");
 
@@ -332,7 +343,8 @@
       }).join("");
 
       var rows = [["설립", i.founded], ["기업형태", i.form], ["사원수", i.employees], ["매출액", i.revenue], ["업종", i.industry],
-        ["사업내용", i.business], ["대표자", i.ceo], ["주소", i.address], ["홈페이지에 표기된 인증", (i.certs || []).join(", ")]]
+        ["사업내용", i.business], ["대표자", i.ceo], ["주소", i.address], ["홈페이지에 표기된 인증", (i.certs || []).join(", ")],
+        ["대한화장품협회", c.kcia || ""]]
         .filter(function (r) { return r[1]; })
         .map(function (r) { return "<tr><th>" + r[0] + "</th><td>" + esc(r[1]) + "</td></tr>"; }).join("");
       var infoHtml = rows ? "<h2>회사 정보</h2>" + (i.csn ? '<p class="caption">사람인 기업정보, ' + esc(i.checked.replace(/-/g, ".")) + " 확인</p>" : "") +

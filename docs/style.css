@@ -134,7 +134,11 @@ select.chip { -webkit-appearance: none; appearance: none; padding-right: 30px; b
 /* 회사 카드 */
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .card { display: flex; flex-direction: column; background: var(--canvas); color: var(--ink); border: 1px solid var(--hairline); border-radius: 14px; padding: 16px 18px; }
-a.card:hover { text-decoration: none; border-color: #c7c7cc; }
+.card { position: relative; }
+.card:hover { border-color: #c7c7cc; }
+.card-link { color: inherit; }
+.card-link:hover { text-decoration: none; }
+.card-link::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
 .card .grp { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 22px; margin: 0 0 6px; font-size: 12px; letter-spacing: -0.12px; line-height: 1.3; color: var(--ink-48); }
 .card .marks { display: flex; gap: 4px; }
 .card .mark { padding: 2px 7px; border-radius: 6px; background: var(--parchment); color: var(--ink-80); font-weight: 600; white-space: nowrap; }
@@ -144,8 +148,11 @@ a.card:hover { text-decoration: none; border-color: #c7c7cc; }
 .card dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--divider-soft); font-size: 13px; letter-spacing: -0.12px; line-height: 1.45; }
 .card dt { color: var(--ink-48); white-space: nowrap; }
 .card dd { margin: 0; }
-.card .open { align-self: flex-start; margin-top: auto; padding: 3px 10px; border-radius: var(--r-pill); background: var(--tint-blue); font-size: 13px; font-weight: 600; letter-spacing: -0.12px; color: var(--primary); }
-.card dl + .open, .card .meta + .open, .card .biz + .open { margin-top: 12px; }
+.card .foot { display: flex; align-items: center; gap: 10px; margin: auto 0 0; padding-top: 12px; }
+.card .home { position: relative; z-index: 1; margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; letter-spacing: -0.12px; }
+.card .home::after { content: " \2197"; }
+.card .open { flex: none; padding: 3px 10px; border-radius: var(--r-pill); background: var(--tint-blue); font-size: 13px; font-weight: 600; letter-spacing: -0.12px; color: var(--primary); }
+
 
 /* 월별 */
 .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; max-width: 640px; }

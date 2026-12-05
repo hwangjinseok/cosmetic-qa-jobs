@@ -86,7 +86,7 @@ def save(name, obj):
 
 
 def targets():
-    """직접 넣은 회사, 공고에서 찾은 회사, GMP 적합업소 순으로 합치고 같은 이름은 앞의 것만 남긴다."""
+    """직접 넣은 회사, 공고에서 찾은 회사, GMP 적합업소, 대한화장품협회 회원사 순으로 합치고 같은 이름은 앞의 것만 남긴다."""
     seen, out = {}, []
     for c in load("companies.json", []):
         names = [c["name"]] + c.get("aliases", [])
@@ -104,6 +104,11 @@ def targets():
             continue
         seen[norm(c["name"])] = c["id"]
         out.append({"id": c["id"], "names": [c["name"]], "hint": c.get("site", ""), "csn": "", "kind": "gmp"})
+    for c in load("companies_kcia.json", []):
+        if norm(c["name"]) in seen:
+            continue
+        seen[norm(c["name"])] = c["id"]
+        out.append({"id": c["id"], "names": [c["name"]], "hint": c.get("site", ""), "csn": "", "kind": "kcia"})
     return out
 
 
