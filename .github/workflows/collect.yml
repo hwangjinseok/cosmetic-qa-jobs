@@ -1,10 +1,8 @@
 name: 공고 수집과 사이트 배포
 
 on:
-  # GitHub 서버에서는 사람인 페이지가 열리지 않아 정해진 시각 수집은 꺼 둔다.
-  # 수집은 수집기를 돌릴 수 있는 컴퓨터에서 하고, 결과를 올리면 여기서 배포한다.
-  # schedule:
-  #   - cron: "0 0,9 * * *"   # 한국 시간 09:00, 18:00
+  schedule:
+    - cron: "0 0,9 * * *"   # 한국 시간 09:00, 18:00
   workflow_dispatch:
   push:
     branches: [main]
@@ -39,12 +37,12 @@ jobs:
         if: github.event_name != 'push'
         run: python -u collector/collect.py
         continue-on-error: true
-        timeout-minutes: 40
+        timeout-minutes: 100
       - name: 새로 들어온 회사의 정보 채우기
         if: github.event_name != 'push'
         run: python -u collector/enrich.py --limit 40
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 30
       - name: 수집 결과 저장
         if: github.event_name != 'push'
         run: |
@@ -52,6 +50,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data
           git diff --cached --quiet || git commit -m "공고 데이터 갱신"
+          git pull --rebase
           git push
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

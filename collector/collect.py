@@ -32,6 +32,7 @@ COMPANY_URL = "https://www.saramin.co.kr/zf_user/company-info/view?csn={csn}"
 MAX_NEW_COMPANIES = 60   # 한 번에 새로 확인하는 회사 수 상한
 AGENCY = re.compile(r"헤드헌팅|인재|파견|아웃소싱|인력|서치펌|채용대행")
 DELAY_SEC = 2.5
+BUDGET_SEC = 60 * 60   # 회사별 검색에 쓰는 시간 상한. 넘으면 남은 회사는 다음 실행으로 넘긴다
 
 COMPANY_KEYWORDS = ["{name} 품질", "{name} QA"]
 DISCOVERY_KEYWORDS = ["화장품 품질보증", "화장품 QA"]
@@ -247,8 +248,11 @@ def main():
         browser = launch(p)
         page = open_page(browser)
 
-        streak, blocked = 0, False
+        streak, blocked, started = 0, False, time.time()
         for c in companies:
+            if time.time() - started > BUDGET_SEC:
+                print("시간 상한에 걸려 남은 회사는 다음 실행으로 넘김", flush=True)
+                break
             ok, count, err = True, 0, ""
             for tmpl in COMPANY_KEYWORDS:
                 kw = tmpl.format(name=c["name"])
