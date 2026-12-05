@@ -1,9 +1,17 @@
 name: 공고 수집과 사이트 배포
 
+# 수집은 30분에 한 번, 회사 10곳씩 돌아가며 한다.
+# 수집을 마친 실행이 30분 간격을 맞춰 다음 실행을 직접 부른다.
+# 예약(schedule)은 이 이어달리기가 끊겼을 때 다시 시작시키는 용도다.
 on:
   schedule:
-    - cron: "7,37 * * * *"   # 30분마다. 한 번에 회사 10곳씩 돌아가며 확인한다
+    - cron: "7,37 * * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "지난 수집 뒤 25분이 안 지났어도 바로 수집"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ["docs/**", "collector/**", ".github/workflows/**"]
@@ -13,38 +21,58 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   collect-and-deploy:
     runs-on: ubuntu-latest
+    # 수집과 배포는 한 번에 하나만 돈다
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      collected: ${{ steps.gate.outputs.go }}
+      started: ${{ steps.gate.outputs.started }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 기다리는 사이 다른 실행이 저장한 결과까지 받는다
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Playwright 설치
+      - id: gate
+        name: 지난 수집 뒤 25분이 지났는지 확인
         if: github.event_name != 'push'
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          python - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os, time
+          from datetime import datetime
+          last = json.load(open("docs/data/status.json", encoding="utf-8")).get("last_run")
+          age = time.time() - datetime.fromisoformat(last).timestamp() if last else 1e9
+          go = os.environ.get("FORCE") == "true" or age >= 25 * 60
+          print("go=" + ("true" if go else "false"))
+          print("started=%d" % time.time())
+          EOF
+      - name: Playwright 설치
+        if: steps.gate.outputs.go == 'true'
         run: |
           pip install -r collector/requirements.txt
           python -m playwright install --with-deps chromium
       - name: 공고 수집
-        if: github.event_name != 'push'
+        if: steps.gate.outputs.go == 'true'
         run: python -u collector/collect.py --batch 10
         continue-on-error: true
         timeout-minutes: 25
       - name: 새로 들어온 회사의 정보 채우기
-        if: github.event_name != 'push'
+        if: steps.gate.outputs.go == 'true'
         run: python -u collector/enrich.py --limit 10
         continue-on-error: true
         timeout-minutes: 15
       - name: 수집 결과 저장
-        if: github.event_name != 'push'
+        if: steps.gate.outputs.go == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -58,3 +86,21 @@ jobs:
           path: docs
       - id: deploy
         uses: actions/deploy-pages@v5
+
+  # 수집을 한 실행만 다음 실행을 부른다. 수집을 건너뛴 실행은 여기서 끝나므로 이어달리기가 여러 갈래로 늘지 않는다
+  next:
+    needs: collect-and-deploy
+    if: always() && needs.collect-and-deploy.outputs.collected == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      actions: write
+    steps:
+      - name: 30분 간격을 맞춰 다음 수집 부르기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STARTED: ${{ needs.collect-and-deploy.outputs.started }}
+        run: |
+          wait=$(( STARTED + 1800 - $(date +%s) ))
+          if [ "$wait" -gt 0 ]; then echo "다음 수집까지 ${wait}초 대기"; sleep "$wait"; fi
+          gh workflow run collect.yml --repo "$GITHUB_REPOSITORY" --ref main
