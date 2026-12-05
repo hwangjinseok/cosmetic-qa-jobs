@@ -36,6 +36,21 @@ AGENCY = re.compile(r"헤드헌팅|인재|파견|아웃소싱|인력|서치펌|�
 DELAY_SEC = 2.5
 BUDGET_SEC = 60 * 60   # 회사별 검색에 쓰는 시간 상한. 넘으면 남은 회사는 다음 실행으로 넘긴다
 
+RETRY_WAIT = 6        # 접속이 끊기거나 늦으면 이만큼 쉬고 한 번만 더 받아 본다
+RETRY_MAX = 5         # 지난번에 실패한 회사를 한 번에 몇 곳까지 먼저 다시 확인할지
+RETRY_TRIES = 3       # 같은 회사를 연속 몇 번까지 먼저 다시 확인할지. 넘으면 제 차례를 기다린다
+
+JK_SEARCH_URL = "https://www.jobkorea.co.kr/Search/?stext={kw}&tabType=recruit&Page_No={page}"
+JK_VIEW_URL = "https://www.jobkorea.co.kr/Recruit/GI_Read/{idx}"
+JK_PAGES = 2          # 검색어마다 읽는 쪽수(한 쪽에 20건)
+# 검색 화면 본문에 함께 실려 오는 공고 자료에서 등록일과 접수 마감일을 읽는다
+JK_ITEM = re.compile(r'\{\\"id\\":\\"(\d+)\\",\\"legacyJobNo\\"[^{}]*?\\"createdAt\\":\\"(\d{4}-\d{2}-\d{2})[^{}]*?'
+                     r'\\"applicationPeriod\\":\{\\"start\\":\\"[^"\\]*\\",\\"end\\":\\"(\d{4}-\d{2}-\d{2})')
+JK_VALID = re.compile(r'"validThrough":\s*"(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})')
+JK_EDU = re.compile(r'"educationRequirements":\s*"([^"]*)"')
+JK_EMP = re.compile(r'"employmentType":\s*"([^"]*)"')
+JK_EMP_KO = {"FULL_TIME": "정규직", "CONTRACTOR": "계약직", "TEMPORARY": "계약직", "INTERN": "인턴", "PART_TIME": "파트타임"}
+
 COMPANY_KEYWORDS = ["{name} 품질", "{name} QA"]
 DISCOVERY_KEYWORDS = ["화장품 품질보증", "화장품 QA"]
 
@@ -51,6 +66,16 @@ EXTRACT_JS = """els => els.map(e => ({
   sector: (e.querySelector('.job_sector')?.innerText || '').trim(),
   idx: e.getAttribute('value') || ''
 }))"""
+
+
+JK_EXTRACT_JS = r"""els => els.map(e => {
+  const t = e.querySelector('a[data-sentry-component="Title"]');
+  const title = (t?.innerText || '').trim();
+  const href = t?.getAttribute('href') || '';
+  const chips = [...e.querySelectorAll('[data-sentry-component="GrayChip"]')].map(c => c.innerText.trim());
+  const corp = [...e.querySelectorAll('a[href*="GI_Read"]')].map(a => a.innerText.trim()).filter(x => x && x !== title)[0] || '';
+  return {idx: (href.match(/GI_Read\/(\d+)/) || [])[1] || '', title, corp, region: chips[0] || '', sector: chips[1] || '', text: e.innerText || ''};
+})"""
 
 
 COMPANY_JS = r"""() => {
@@ -174,11 +199,76 @@ def to_record(item, company, today):
     }
 
 
+def fetch(page, url):
+    """화면 하나를 받는다. 접속이 끊기거나 늦으면 잠깐 쉬고 한 번만 더 받아 본다.
+    접근을 거절하는 응답(403, 429)은 다시 두드리지 않는다."""
+    for attempt in (1, 2):
+        try:
+            resp = page.goto(url, wait_until="domcontentloaded", timeout=30000)
+            if resp is not None and resp.status in (403, 429):
+                return resp
+            if resp is None or resp.status != 200:
+                raise RuntimeError(f"HTTP {resp.status if resp else '응답 없음'}")
+            return resp
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(RETRY_WAIT)
+
+
+def jk_search(page, keyword, pageno):
+    resp = fetch(page, JK_SEARCH_URL.format(kw=urllib.parse.quote(keyword), page=pageno))
+    if resp.status != 200:
+        raise RuntimeError(f"HTTP {resp.status}")
+    dates = {m.group(1): (m.group(2), m.group(3)) for m in JK_ITEM.finditer(page.content())}
+    out = []
+    for i in page.eval_on_selector_all('[data-sentry-component="CardJob"]', JK_EXTRACT_JS):
+        if not i["idx"] or not i["title"]:
+            continue
+        i["posted"], i["end"] = dates.get(i["idx"], (None, None))
+        out.append(i)
+    return out
+
+
+def jk_record(item, owner):
+    """owner: (회사 id, 표시 이름, 직접 넣은 회사인지) 또는 None"""
+    career = ""
+    for line in item["text"].split("\n"):
+        line = line.strip().split("•")[0].strip()
+        if re.match(r"신입|경력", line) and "지원 가능" not in line and len(line) <= 14:
+            career = line
+    end = item["end"] if item["end"] and item["end"] < "2060" else None   # 상시채용은 먼 날짜로 적혀 있다
+    region = item["region"]
+    return {
+        "id": "jobkorea-" + item["idx"],
+        "source": "잡코리아",
+        "company_id": owner[0] if owner else None,
+        "company": owner[1] if owner else re.sub(r"\(주\)|㈜|주식회사", "", item["corp"]).strip(),
+        "registered": bool(owner and owner[2]),
+        "title": item["title"],
+        "job": classify(item["title"]),
+        "entry": ("신입" in career) or ("경력무관" in career),
+        "career": career,
+        "education": "",
+        "employment": "",
+        "region": region,
+        "sido": region.split(" ")[0] if region else "",
+        "deadline": end,
+        "deadline_text": "" if end else "상시채용",
+        "posted": item["posted"],
+        "url": JK_VIEW_URL.format(idx=item["idx"]),
+    }
+
+
+def same_job_key(rec):
+    return norm(rec["company"]) + "|" + re.sub(r"[\W_]", "", rec["title"]).lower()
+
+
 def search(page, keyword):
     url = SEARCH_URL.format(kw=urllib.parse.quote(keyword))
-    resp = page.goto(url, wait_until="domcontentloaded", timeout=30000)
-    if resp is None or resp.status != 200:
-        raise RuntimeError(f"HTTP {resp.status if resp else '응답 없음'}")
+    resp = fetch(page, url)
+    if resp.status != 200:
+        raise RuntimeError(f"HTTP {resp.status}")
     title = page.title()
     if "사람인" not in title:
         raise RuntimeError(f"예상과 다른 페이지: {title[:40]}")
@@ -186,11 +276,24 @@ def search(page, keyword):
     return [i for i in items if i["idx"] and i["title"]]
 
 
-def closing_time(page, idx):
+def closing_time(page, rec):
     """공고 상세에 적힌 마감 일시를 (날짜, 시각) 으로 돌려준다. 적혀 있지 않으면 (None, None)."""
-    resp = page.goto(DETAIL_URL.format(idx=idx), wait_until="domcontentloaded", timeout=30000)
-    if resp is None or resp.status != 200:
-        raise RuntimeError(f"HTTP {resp.status if resp else '응답 없음'}")
+    idx = rec["id"].split("-")[1]
+    if rec["source"] == "잡코리아":
+        resp = fetch(page, JK_VIEW_URL.format(idx=idx))
+        if resp.status != 200:
+            raise RuntimeError(f"HTTP {resp.status}")
+        html = page.content()
+        edu, emp = JK_EDU.search(html), JK_EMP.search(html)
+        if edu and not rec.get("education"):
+            rec["education"] = edu.group(1)
+        if emp and not rec.get("employment"):
+            rec["employment"] = JK_EMP_KO.get(emp.group(1), "")
+        m = JK_VALID.search(html)
+        return (m.group(1), m.group(2)) if m else (None, None)
+    resp = fetch(page, DETAIL_URL.format(idx=idx))
+    if resp.status != 200:
+        raise RuntimeError(f"HTTP {resp.status}")
     m = CLOSING.search(page.content())
     if not m:
         return None, None
@@ -233,6 +336,8 @@ def main():
     ap.add_argument("--no-discovery", action="store_true")
     ap.add_argument("--discovery-only", action="store_true")
     ap.add_argument("--times", type=int, default=15, help="이번에 마감 시간을 확인할 공고 수 상한")
+    ap.add_argument("--retry-only", action="store_true", help="지난번에 실패한 회사만 다시 확인")
+    ap.add_argument("--no-jobkorea", action="store_true")
     args = ap.parse_args()
 
     now = datetime.now(KST)
@@ -243,9 +348,22 @@ def main():
     everyone = list(companies)
     prev_status = load("status.json", {})
     cursor = int(prev_status.get("cursor", 0)) % max(len(everyone), 1)
+    prev_src = {s["company_id"]: s for s in prev_status.get("sources", []) if s.get("company_id")}
+
+    def fails_of(cid):
+        s = prev_src.get(cid, {})
+        return s.get("fails", 0 if s.get("ok", True) else 1)
+
+    # 지난번에 실패한 회사는 다음 실행에서 먼저 다시 확인한다. 연속 RETRY_TRIES 번까지만
+    retry = [c for c in everyone if 0 < fails_of(c["id"]) < RETRY_TRIES]
+    batch_ids = set()
     if args.batch:
         # 회사 목록을 한 묶음씩 돌아가며 확인한다. 한 바퀴 돌면 처음으로 돌아온다
-        companies = [everyone[(cursor + i) % len(everyone)] for i in range(min(args.batch, len(everyone)))]
+        batch = [everyone[(cursor + i) % len(everyone)] for i in range(min(args.batch, len(everyone)))]
+        batch_ids = {c["id"] for c in batch}
+        companies = [c for c in retry if c["id"] not in batch_ids][:RETRY_MAX] + batch
+    if args.retry_only:
+        companies = retry
     if args.limit:
         companies = companies[: args.limit]
     if args.discovery_only:
@@ -258,8 +376,17 @@ def main():
         for a in c["aliases"]:
             by_alias[norm(a)] = c
 
+    # 잡코리아 공고의 회사 이름으로 회사를 찾는 표: 이름 -> (id, 표시 이름, 직접 넣은 회사인지)
+    owners = {}
+    for c in load("companies_gmp.json", []) + auto:
+        if not c.get("agency"):
+            owners[norm(c["name"])] = (c["id"], re.sub(r"\(주\)|㈜|주식회사", "", c["name"]).strip(), False)
+    for a, c in by_alias.items():
+        owners[a] = (c["id"], c["name"], True)
+
     info = load("company_info.json", {})   # enrich.py 가 채운 회사별 기업정보(사람인 회사 번호 포함)
     old = {p["id"]: p for p in load("postings.json", [])}
+    jk_ok = False
     found = {}            # id -> record
     checked_ok = set()    # 이번에 확인에 성공한 company_id
     discovery_ok = False
@@ -297,7 +424,8 @@ def main():
             if ok:
                 checked_ok.add(c["id"])
             streak = 0 if ok else streak + 1
-            sources.append({"company_id": c["id"], "name": c["name"], "ok": ok, "found": count, "error": err, "at": stamp})
+            sources.append({"company_id": c["id"], "name": c["name"], "ok": ok, "found": count, "error": err, "at": stamp,
+                            "fails": 0 if ok else fails_of(c["id"]) + 1})
             print(("OK  " if ok else "FAIL"), c["name"], count, err, flush=True)
             if streak >= 3:   # 사람인에 접속이 안 되는 상태면 더 두드리지 않는다
                 blocked = True
@@ -328,8 +456,45 @@ def main():
                     discovery_ok = False
                     print("FAIL 새 회사 찾기", kw, str(e).splitlines()[0][:120])
                 time.sleep(DELAY_SEC)
-            sources.append({"company_id": None, "name": "새 회사 찾기(화장품 품질보증, 화장품 QA)", "ok": discovery_ok, "found": dcount, "error": ""})
-            print(("OK  " if discovery_ok else "FAIL"), "새 회사 찾기", dcount)
+            sources.append({"company_id": None, "name": "사람인 검색(화장품 품질보증, 화장품 QA)", "ok": discovery_ok, "found": dcount, "error": "", "at": stamp})
+            print(("OK  " if discovery_ok else "FAIL"), "새 회사 찾기", dcount, flush=True)
+
+        # 잡코리아: 같은 검색어로 찾는다. 사람인에 이미 있는 같은 회사, 같은 제목의 공고는 넣지 않는다
+        if not args.no_discovery and not args.no_jobkorea and not args.retry_only:
+            jk_ok, jcount, jerr = True, 0, ""
+            have = {same_job_key(r) for r in found.values()}
+            have |= {same_job_key(r) for r in old.values() if r.get("source") == "사람인" and r["status"] == "open"}
+            for kw in DISCOVERY_KEYWORDS:
+                seen_ids = set()
+                for pageno in range(1, JK_PAGES + 1):
+                    try:
+                        items = jk_search(page, kw, pageno)
+                    except Exception as e:
+                        jk_ok, jerr = False, str(e).splitlines()[0][:120]
+                        print("FAIL 잡코리아", kw, jerr, flush=True)
+                        break
+                    finally:
+                        time.sleep(DELAY_SEC)
+                    fresh = [i for i in items if i["idx"] not in seen_ids]
+                    if not fresh:
+                        break
+                    seen_ids |= {i["idx"] for i in fresh}
+                    for item in fresh:
+                        if not QUALITY_TITLE.search(item["title"]):
+                            continue
+                        if not COSMETIC.search(item["title"] + " " + item["sector"] + " " + item["corp"]):
+                            continue
+                        if AGENCY.search(item["corp"]):
+                            continue
+                        rec = jk_record(item, owners.get(norm(item["corp"])))
+                        if same_job_key(rec) in have or rec["id"] in found:
+                            continue
+                        found[rec["id"]] = rec
+                        jcount += 1
+                if not jk_ok:
+                    break
+            sources.append({"company_id": None, "name": "잡코리아 검색(화장품 품질보증, 화장품 QA)", "ok": jk_ok, "found": jcount, "error": jerr, "at": stamp})
+            print(("OK  " if jk_ok else "FAIL"), "잡코리아", jcount, flush=True)
 
         # 새로 본 회사의 기업 규모와 업종을 한 번만 확인해 둔다
         added = 0
@@ -357,7 +522,7 @@ def main():
     auto.sort(key=lambda c: c["name"])
     save("companies_auto.json", auto)
 
-    any_ok = bool(checked_ok) or discovery_ok
+    any_ok = bool(checked_ok) or discovery_ok or jk_ok
     result = {}
 
     # 1. 이번에 보인 공고: 새로 넣거나 고친다
@@ -366,11 +531,17 @@ def main():
         if prev is None:
             # 첫 수집 때는 이미 올라와 있던 공고이므로 등록일을 발견일로 쓴다
             first = stamp if old or not rec["posted"] else rec["posted"] + "T00:00:00+09:00"
+            # 올라온 지 여러 날 된 공고를 뒤늦게 찾은 경우에는 새 공고로 표시하지 않는다
+            if rec["posted"] and rec["posted"] < (today - timedelta(days=2)).isoformat():
+                first = rec["posted"] + "T00:00:00+09:00"
             rec.update({"status": "open", "first_seen": first, "last_seen": stamp, "closed_at": None,
                         "changed_at": None, "changes": [], "miss": 0})
         else:
             changes = list(prev.get("changes", []))
             changed_at = prev.get("changed_at")
+            for f in ("education", "employment"):   # 목록에 없어 상세에서 채운 값은 이어받는다
+                if not rec.get(f) and prev.get(f):
+                    rec[f] = prev[f]
             for f in WATCHED:
                 if prev.get(f) != rec.get(f):
                     changes.append({"at": stamp, "field": f, "from": prev.get(f), "to": rec.get(f)})
@@ -389,7 +560,12 @@ def main():
             continue
         rec = dict(prev)
         if rec["status"] == "open":
-            if rec["registered"]:
+            if rec.get("source") == "잡코리아":
+                # 마감일이 없는 공고는 잡코리아 검색에 일주일 넘게 안 보이면 마감으로 본다
+                last = datetime.fromisoformat(rec["last_seen"])
+                if jk_ok and not rec.get("deadline") and now - last > timedelta(days=7):
+                    rec["status"], rec["closed_at"] = "closed", stamp
+            elif rec["registered"]:
                 verified = rec["company_id"] in checked_ok
                 if verified:
                     rec["miss"] = rec.get("miss", 0) + 1
@@ -414,7 +590,7 @@ def main():
 
     # 분류는 매번 제목으로 다시 매긴다
     for rec in result.values():
-        if rec.get("source") == "사람인":
+        if rec.get("source") in ("사람인", "잡코리아"):
             rec["job"] = classify(rec["title"])
 
     # 손으로 고친 값(overrides.json)을 덮어쓴다
@@ -428,23 +604,26 @@ def main():
             rec["status"], rec["closed_at"] = "closed", rec["deadline"]
 
     # 5. 마감일이 있는 공고는 상세 화면에서 마감 시각을 한 번 확인해 둔다. 마감이 가까운 것부터
-    need = [r for r in result.values() if r["status"] == "open" and r.get("source") == "사람인"
+    need = [r for r in result.values() if r["status"] == "open" and r.get("source") in ("사람인", "잡코리아")
             and r.get("deadline") and r.get("deadline_time_for") != r["deadline"]]
     need.sort(key=lambda r: r["deadline"])
-    if need and args.times and not blocked:
+    if need and args.times and (not blocked or any(r["source"] == "잡코리아" for r in need)):
+        if blocked:
+            need = [r for r in need if r["source"] == "잡코리아"]
         got = 0
         with sync_playwright() as p:
             browser = launch(p)
             page = open_page(browser)
             for rec in need[: args.times]:
                 try:
-                    day, clock = closing_time(page, rec["id"].split("-")[1])
+                    day, clock = closing_time(page, rec)
                     rec["deadline_time"] = clock if day == rec["deadline"] else None
                     rec["deadline_time_for"] = rec["deadline"]
                     got += 1
                 except Exception as e:
                     print("FAIL 마감 시간", rec["id"], str(e).splitlines()[0][:100], flush=True)
-                    break
+                    if rec["source"] == "사람인":
+                        break
                 time.sleep(DELAY_SEC)
             browser.close()
         print("마감 시간", got, "/", len(need), flush=True)
@@ -458,8 +637,8 @@ def main():
     seen_before = {s["company_id"]: s for s in prev_status.get("sources", []) if s.get("company_id")}
     merged = [seen_now.get(c["id"]) or seen_before.get(c["id"]) for c in everyone]
     sources = [s for s in merged if s] + [s for s in sources if not s.get("company_id")]
-    if args.batch and not blocked and not args.discovery_only:
-        cursor = (cursor + len(seen_now)) % max(len(everyone), 1)
+    if args.batch and not blocked and not args.discovery_only and not args.retry_only:
+        cursor = (cursor + sum(1 for i in seen_now if i in batch_ids)) % max(len(everyone), 1)
     failures = [s for s in sources if not s["ok"]]
     save("status.json", {
         "last_run": stamp,

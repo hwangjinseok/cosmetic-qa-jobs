@@ -11,7 +11,7 @@
 - `docs/data/company_info.json` 회사별 기업정보(설립, 기업형태, 사원수, 주소, 홈페이지, 인증 표기). `collector/enrich.py`가 만듦
 - `docs/data/manual.json` 직접 넣는 공고(자사 채용 사이트에만 올라온 공고)
 - `docs/data/postings.json`, `status.json` 수집기가 만드는 파일. 직접 고치지 않음
-- `collector/collect.py` 공고 수집기(Playwright)
+- `collector/collect.py` 공고 수집기(Playwright). 사람인은 회사별 검색과 화장품 품질 검색, 잡코리아는 화장품 품질 검색. 실패한 회사는 다음 실행에서 먼저 다시 확인(연속 3번까지)
 - `collector/enrich.py` 사람인 기업정보와 회사 홈페이지에서 회사 정보를 채움. 한 번 채운 회사는 건너뜀
 - `collector/gmp.py` `collector/sources/gmp_날짜.json`(식약처 현황 표)을 회사 목록으로 바꿈. 새 현황이 나오면 표 파일만 바꿔 넣고 실행
 - `.github/workflows/collect.yml` 한국 시간 09시, 18시에 수집하고 배포
