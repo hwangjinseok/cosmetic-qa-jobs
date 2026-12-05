@@ -104,7 +104,11 @@
         : esc(p.company);
     }
     var head = co + flag(p);
-    var meta = ['<span class="tag">' + esc(p.job) + "</span>"];
+    // QA 와 QC 를 따로 표시한다. 둘 다 뽑는 공고는 표지를 두 개 붙인다
+    var meta = [p.job === "QA/QC" ? '<span class="tag qa">QA</span><span class="tag qc">QC</span>'
+      : p.job === "QA" ? '<span class="tag qa">QA</span>'
+      : p.job === "QC" ? '<span class="tag qc">QC</span>'
+      : '<span class="tag">' + esc(p.job) + "</span>"];
     [p.career, p.region, p.employment, p.education].forEach(function (v) { if (v) meta.push("<span>" + esc(v) + "</span>"); });
     meta.push('<span class="src">' + esc(p.source) + "</span>");
     return '<li class="post' + (p.status === "closed" ? " closed" : "") + '"><div class="post-main">' +

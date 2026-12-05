@@ -105,6 +105,9 @@ select.chip { -webkit-appearance: none; appearance: none; padding-right: 30px; b
 .post-title:hover { color: var(--primary); text-decoration: none; }
 .post-meta { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; line-height: 1.43; letter-spacing: -0.224px; color: var(--ink-80); align-items: center; }
 .tag { background: var(--pearl); border: 3px solid var(--divider-soft); border-radius: var(--r-md); padding: 1px 9px; font-weight: 600; color: var(--ink); }
+.tag.qa { background: var(--primary); border-color: var(--primary); color: #fff; }
+.tag.qc { background: var(--ink); border-color: var(--ink); color: #fff; }
+.post.closed .tag.qa, .post.closed .tag.qc { background: var(--pearl); border-color: var(--divider-soft); }
 .post-meta .src { color: var(--ink-48); }
 .post-side { text-align: right; white-space: nowrap; }
 .post-dl { display: block; font-size: 17px; }

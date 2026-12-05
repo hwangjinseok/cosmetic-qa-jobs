@@ -50,7 +50,7 @@ EXTRACT_JS = """els => els.map(e => ({
 }))"""
 
 
-COMPANY_JS = """() => {
+COMPANY_JS = r"""() => {
   const items = [...document.querySelectorAll('.company_summary_item')].map(e => (e.textContent || '').replace(/\s+/g, ' ').trim());
   const dl = {};
   document.querySelectorAll('dl dt').forEach(dt => {
@@ -109,9 +109,11 @@ def norm(name):
 
 
 def classify(title):
+    """제목에 적힌 말 그대로 나눈다. 품질보증, QA 는 QA. 품질관리, QC, 검사는 QC. 둘 다 적혀 있으면 QA/QC."""
     t = re.sub(r"\s", "", title).upper()
-    qa = bool(re.search(r"품질보증|QA|Q\.A|GMP|인증|심사", t))
-    qc = bool(re.search(r"QC|Q\.C|품질관리|검사|시험|분석|미생물", t))
+    both = bool(re.search(r"QAC|QA/C", t))
+    qa = both or bool(re.search(r"품질보증|QA|Q\.A", t))
+    qc = both or bool(re.search(r"품질관리|QC|Q\.C|품질검사|검사원|입고검사|완제품검사|미생물", t))
     if qa and qc:
         return "QA/QC"
     if qa:
@@ -241,6 +243,7 @@ def main():
         browser = launch(p)
         page = browser.new_context(locale="ko-KR", user_agent=USER_AGENT).new_page()
 
+        streak, blocked = 0, False
         for c in companies:
             ok, count, err = True, 0, ""
             for tmpl in COMPANY_KEYWORDS:
@@ -264,10 +267,15 @@ def main():
                 time.sleep(DELAY_SEC)
             if ok:
                 checked_ok.add(c["id"])
+            streak = 0 if ok else streak + 1
             sources.append({"company_id": c["id"], "name": c["name"], "ok": ok, "found": count, "error": err})
-            print(("OK  " if ok else "FAIL"), c["name"], count, err)
+            print(("OK  " if ok else "FAIL"), c["name"], count, err, flush=True)
+            if streak >= 3:   # 사람인에 접속이 안 되는 상태면 더 두드리지 않는다
+                blocked = True
+                print("연속 실패로 수집 중단", flush=True)
+                break
 
-        if not args.no_discovery:
+        if not args.no_discovery and not blocked:
             discovery_ok = True
             dcount = 0
             for kw in DISCOVERY_KEYWORDS:
@@ -372,6 +380,11 @@ def main():
         rec.update({"status": "open", "first_seen": prev.get("first_seen", stamp), "last_seen": stamp,
                     "closed_at": None, "changed_at": None, "changes": [], "miss": 0})
         result[rec["id"]] = rec
+
+    # 분류는 매번 제목으로 다시 매긴다
+    for rec in result.values():
+        if rec.get("source") == "사람인":
+            rec["job"] = classify(rec["title"])
 
     # 손으로 고친 값(overrides.json)을 덮어쓴다
     for pid, fields in load("overrides.json", {}).items():

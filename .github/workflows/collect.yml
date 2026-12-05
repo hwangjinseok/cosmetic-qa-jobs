@@ -33,11 +33,13 @@ jobs:
           pip install -r collector/requirements.txt
           python -m playwright install --with-deps chromium
       - name: 공고 수집
-        run: python collector/collect.py
+        run: python -u collector/collect.py
         continue-on-error: true
+        timeout-minutes: 40
       - name: 새로 들어온 회사의 정보 채우기
-        run: python collector/enrich.py --limit 40
+        run: python -u collector/enrich.py --limit 40
         continue-on-error: true
+        timeout-minutes: 15
       - name: 수집 결과 저장
         run: |
           git config user.name "github-actions[bot]"
