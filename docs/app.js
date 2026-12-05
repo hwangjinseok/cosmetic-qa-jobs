@@ -1,0 +1,382 @@
+(function () {
+  "use strict";
+
+  var DAY = 86400000;
+  var WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function getJSON(name) {
+    return fetch("data/" + name + "?t=" + Date.now()).then(function (r) {
+      if (!r.ok) throw new Error(name);
+      return r.json();
+    });
+  }
+  function opt(name, empty) {
+    return getJSON(name).catch(function () { return empty; });
+  }
+  function cleanName(n) {
+    return n.replace(/\(구[ ,].*$/, "").replace(/\(주\)|㈜|주식회사|\(유\)|유한회사/g, "").trim();
+  }
+  function normName(n) {
+    return cleanName(n).replace(/\s/g, "").toLowerCase();
+  }
+  function shortAddr(a) {
+    return a ? a.split(" ").slice(0, 2).join(" ") : "";
+  }
+  // 직접 넣은 회사, 공고에서 찾은 회사, GMP 적합업소를 합친다. 같은 이름은 앞의 것 하나로 모으고 회사 정보를 붙인다
+  var idmap = {};
+  function getCompanies() {
+    return Promise.all([getJSON("companies.json"), opt("companies_auto.json", []), opt("companies_gmp.json", []), opt("company_info.json", {})]).then(function (r) {
+      var seen = {}, out = [];
+      r[0].forEach(function (c) {
+        c.hand = true;
+        [c.name].concat(c.aliases || []).forEach(function (n) { seen[normName(n)] = c; });
+        out.push(c);
+      });
+      r[1].forEach(function (c) {
+        if (c.agency) return;
+        var k = normName(c.name);
+        if (seen[k]) { idmap[c.id] = seen[k].id; if (!seen[k].saramin_url) seen[k].saramin_url = c.saramin_url; return; }
+        c.name = cleanName(c.name); seen[k] = c; out.push(c);
+      });
+      r[2].forEach(function (c) {
+        var k = normName(c.name), e = seen[k];
+        if (e) { idmap[c.id] = e.id; e.cgmp = c.cgmp; e.cgmp_base = c.cgmp_base; return; }
+        seen[k] = c; out.push(c);
+      });
+      out.forEach(function (c) {
+        var i = c.info = r[3][c.id] || {};
+        if (!c.group) c.group = i.group || "기타";
+        if (!c.hand && i.business) c.business = i.business;
+        if (!c.type && /화장품/.test(c.business + " " + (i.industry || "")) && /제조/.test(c.business + " " + (i.industry || ""))) c.type = "제조";
+        c.kind = c.type === "ODM" || c.type === "제조" ? "제조, ODM" : c.type;
+        c.where = c.hand ? shortAddr(i.address) : (c.site || shortAddr(i.address));
+        c.saramin_url = i.saramin_url || c.saramin_url || "";
+      });
+      return out;
+    });
+  }
+  function ownerOf(p) {
+    if (p.company_id && idmap[p.company_id]) p.company_id = idmap[p.company_id];
+    return p;
+  }
+  var known = {};
+  // 한국 시간 기준 오늘 날짜(자정)
+  function todayKST() {
+    var k = new Date(Date.now() + 9 * 3600000);
+    return Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate());
+  }
+  function dayOf(iso) {
+    var p = iso.slice(0, 10).split("-");
+    return Date.UTC(+p[0], +p[1] - 1, +p[2]);
+  }
+  function fmtDay(iso) {
+    var d = new Date(dayOf(iso));
+    return (d.getUTCMonth() + 1) + "." + d.getUTCDate() + "(" + WEEK[d.getUTCDay()] + ")";
+  }
+  function fmtStamp(iso) {
+    return iso.slice(0, 10).replace(/-/g, ".") + " " + iso.slice(11, 16);
+  }
+  function side(p) {
+    if (p.status === "closed") return '<span class="post-dl">마감</span>';
+    if (!p.deadline) return '<span class="post-dl">채용 시 마감</span>';
+    var left = Math.round((dayOf(p.deadline) - todayKST()) / DAY);
+    if (left < 0) return '<span class="post-dl">마감</span>';
+    return '<span class="post-dl">' + esc(fmtDay(p.deadline)) + '</span><span class="post-dd' + (left <= 3 ? " soon" : "") + '">' +
+      (left === 0 ? "오늘 마감" : "D-" + left) + "</span>";
+  }
+  function flag(p) {
+    var t = todayKST();
+    if (p.status !== "open") return "";
+    if (t - dayOf(p.first_seen) <= 2 * DAY) return '<span class="post-new">새 공고</span>';
+    if (p.changed_at && t - dayOf(p.changed_at) <= 2 * DAY) return '<span class="post-new">내용 변경</span>';
+    return "";
+  }
+  function post(p, withCompany) {
+    var co = "";
+    if (withCompany) {
+      co = p.company_id && known[p.company_id]
+        ? '<a href="company.html?id=' + encodeURIComponent(p.company_id) + '">' + esc(p.company) + "</a>"
+        : esc(p.company);
+    }
+    var head = co + flag(p);
+    var meta = ['<span class="tag">' + esc(p.job) + "</span>"];
+    [p.career, p.region, p.employment, p.education].forEach(function (v) { if (v) meta.push("<span>" + esc(v) + "</span>"); });
+    meta.push('<span class="src">' + esc(p.source) + "</span>");
+    return '<li class="post' + (p.status === "closed" ? " closed" : "") + '"><div class="post-main">' +
+      (head ? '<p class="post-co">' + head + "</p>" : "") +
+      '<a class="post-title" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a>" +
+      '<p class="post-meta">' + meta.join("") + "</p></div>" +
+      '<div class="post-side">' + side(p) + "</div></li>";
+  }
+  function postList(items, withCompany) {
+    return '<ul class="posts">' + items.map(function (p) { return post(p, withCompany); }).join("") + "</ul>";
+  }
+  function byDeadline(a, b) {
+    if (a.status !== b.status) return a.status === "open" ? -1 : 1;
+    var x = a.deadline || "9999", y = b.deadline || "9999";
+    if (a.status === "closed") return x < y ? 1 : x > y ? -1 : 0;
+    return x < y ? -1 : x > y ? 1 : 0;
+  }
+  function byNewest(a, b) {
+    var x = a.posted || a.first_seen.slice(0, 10), y = b.posted || b.first_seen.slice(0, 10);
+    return x < y ? 1 : x > y ? -1 : 0;
+  }
+  function expire(p) {
+    if (p.status === "open" && p.deadline && dayOf(p.deadline) < todayKST()) p.status = "closed";
+    return p;
+  }
+  function showChecked() {
+    getJSON("status.json").then(function (s) {
+      var el = document.getElementById("checked");
+      if (el) el.textContent = "마지막 확인 " + fmtStamp(s.last_run);
+    }).catch(function () {});
+  }
+
+  // 공고 목록
+  function initPostings() {
+    Promise.all([getJSON("postings.json"), getCompanies()]).then(function (res) {
+      var posts = res[0].map(expire).map(ownerOf), types = {}, groups = {}, researched = {};
+      res[1].forEach(function (c) { types[c.id] = c.kind; groups[c.id] = c.group; known[c.id] = 1; if (c.research) researched[c.id] = 1; });
+      var state = { job: "all", entry: false, registered: false, closed: false, type: "", group: "", sido: "", sort: "deadline", q: "" };
+      var box = document.getElementById("list"), count = document.getElementById("count");
+
+      var sidos = {};
+      posts.forEach(function (p) { if (p.sido) sidos[p.sido] = 1; });
+      var sel = document.getElementById("f-sido");
+      Object.keys(sidos).sort().forEach(function (s) {
+        var o = document.createElement("option"); o.value = s; o.textContent = s; sel.appendChild(o);
+      });
+
+      function render() {
+        var q = state.q.trim().toLowerCase();
+        var items = posts.filter(function (p) {
+          if (!state.closed && p.status !== "open") return false;
+          if (state.job === "QA" && p.job !== "QA" && p.job !== "QA/QC") return false;
+          if (state.job === "QC" && p.job !== "QC" && p.job !== "QA/QC") return false;
+          if (state.entry && !p.entry) return false;
+          if (state.registered && !researched[p.company_id]) return false;
+          if (state.type && types[p.company_id] !== state.type) return false;
+          if (state.group && groups[p.company_id] !== state.group) return false;
+          if (state.sido && p.sido !== state.sido) return false;
+          if (q && (p.company + " " + p.title + " " + p.region).toLowerCase().indexOf(q) < 0) return false;
+          return true;
+        });
+        items.sort(state.sort === "deadline" ? byDeadline : byNewest);
+        count.textContent = "공고 " + items.length + "건";
+        box.innerHTML = items.length ? postList(items, true) : '<p class="empty">조건에 맞는 공고가 없습니다.</p>';
+      }
+
+      var jobs = document.querySelectorAll("[data-job]");
+      jobs.forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.job = b.dataset.job;
+          jobs.forEach(function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+          render();
+        });
+      });
+      document.querySelectorAll("[data-toggle]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var k = b.dataset.toggle;
+          state[k] = !state[k];
+          b.classList.toggle("on", state[k]);
+          b.setAttribute("aria-pressed", state[k]);
+          render();
+        });
+      });
+      [["f-type", "type"], ["f-group", "group"], ["f-sido", "sido"], ["f-sort", "sort"]].forEach(function (m) {
+        document.getElementById(m[0]).addEventListener("change", function (e) { state[m[1]] = e.target.value; render(); });
+      });
+      document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
+      render();
+    }).catch(function () {
+      document.getElementById("list").innerHTML = '<p class="empty">공고를 불러오지 못했습니다.</p>';
+    });
+  }
+
+  // 회사 목록
+  function initCompanies() {
+    Promise.all([getCompanies(), getJSON("postings.json")]).then(function (res) {
+      var all = res[0], open = {};
+      res[1].map(expire).map(ownerOf).forEach(function (p) { if (p.status === "open" && p.company_id) open[p.company_id] = (open[p.company_id] || 0) + 1; });
+      var state = { group: "", kind: "", research: false, cgmp: false, open: false, q: "" };
+      var box = document.getElementById("companies"), count = document.getElementById("count"), tabs = document.getElementById("f-group");
+
+      var order = ["대기업", "중견기업", "중소기업", "기타"], n = {};
+      all.forEach(function (c) { n[c.group] = (n[c.group] || 0) + 1; });
+      tabs.innerHTML = '<button type="button" class="chip on" data-group="" aria-pressed="true">전체 ' + all.length + "</button>" +
+        order.filter(function (g) { return n[g]; }).map(function (g) {
+          return '<button type="button" class="chip" data-group="' + g + '" aria-pressed="false">' + g + " " + n[g] + "</button>";
+        }).join("");
+
+      function card(c) {
+        var i = c.info, rows = "", marks = [], meta = [];
+        if (c.cgmp) marks.push("CGMP");
+        if (c.research) marks.push("기업조사");
+        if (c.where) meta.push(c.where);
+        if (i.founded) meta.push(i.founded.slice(0, 5) + " 설립");
+        if (i.employees) meta.push("사원 " + i.employees);
+        if (c.hand && c.site) rows += "<dt>품질 근무지</dt><dd>" + esc(c.site) + "</dd>";
+        if (c.hiring) rows += "<dt>품질 채용</dt><dd>" + esc(c.hiring) + "</dd>";
+        return '<a class="card" href="company.html?id=' + encodeURIComponent(c.id) + '"><p class="grp">' + esc(c.group) + (marks.length ? "<span>" + marks.join(", ") + "</span>" : "") + "</p><h3>" + esc(c.name) + "</h3>" +
+          '<p class="biz">' + esc(c.business) + "</p>" + (meta.length ? '<p class="meta">' + esc(meta.join(" · ")) + "</p>" : "") + (rows ? "<dl>" + rows + "</dl>" : "") +
+          (open[c.id] ? '<span class="open">접수 중인 품질 공고 ' + open[c.id] + "건</span>" : '<span class="open none">접수 중인 품질 공고 없음</span>') + "</a>";
+      }
+      function render() {
+        var q = state.q.trim().toLowerCase();
+        var items = all.filter(function (c) {
+          if (state.group && c.group !== state.group) return false;
+          if (state.kind && c.kind !== state.kind) return false;
+          if (state.research && !c.research) return false;
+          if (state.cgmp && !c.cgmp) return false;
+          if (state.open && !open[c.id]) return false;
+          if (q && (c.name + " " + c.business + " " + c.site + " " + (c.info.address || "") + " " + (c.info.industry || "")).toLowerCase().indexOf(q) < 0) return false;
+          return true;
+        });
+        items.sort(function (a, b) {
+          var ra = a.research ? 0 : a.hiring ? 1 : 2, rb = b.research ? 0 : b.hiring ? 1 : 2;
+          if (ra !== rb) return ra - rb;
+          var d = (open[b.id] || 0) - (open[a.id] || 0);
+          return d || a.name.localeCompare(b.name, "ko");
+        });
+        count.textContent = "회사 " + items.length + "곳";
+        box.innerHTML = items.length ? '<div class="cards">' + items.map(card).join("") + "</div>" : '<p class="empty">조건에 맞는 회사가 없습니다.</p>';
+      }
+      tabs.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-group]");
+        if (!b) return;
+        state.group = b.dataset.group;
+        tabs.querySelectorAll("[data-group]").forEach(function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+        render();
+      });
+      document.querySelectorAll("[data-toggle]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var k = b.dataset.toggle;
+          state[k] = !state[k];
+          b.classList.toggle("on", state[k]);
+          b.setAttribute("aria-pressed", state[k]);
+          render();
+        });
+      });
+      document.getElementById("f-kind").addEventListener("change", function (e) { state.kind = e.target.value; render(); });
+      document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
+      render();
+    });
+  }
+
+  // 기업조사 본문을 절 단위 카드로 나눈다
+  function researchCards(html) {
+    var tmp = document.createElement("div");
+    tmp.innerHTML = html;
+    tmp.querySelectorAll("div.blk").forEach(function (d) {
+      while (d.firstChild) d.parentNode.insertBefore(d.firstChild, d);
+      d.remove();
+    });
+    tmp.querySelectorAll("table").forEach(function (t) {
+      var w = document.createElement("div"); w.className = "tbl";
+      t.parentNode.insertBefore(w, t); w.appendChild(t);
+    });
+    var out = document.createElement("div"), card = null;
+    Array.prototype.slice.call(tmp.childNodes).forEach(function (n) {
+      if (n.nodeType === 3 && !n.textContent.trim()) return;
+      if (!card || n.nodeName === "H2") {
+        card = document.createElement("section"); card.className = "rcard"; out.appendChild(card);
+      }
+      if (n.nodeName === "H2") n.textContent = n.textContent.replace(/^\d+\.\s*/, "");
+      card.appendChild(n);
+    });
+    return out.innerHTML;
+  }
+
+  // 회사 상세
+  function initCompany() {
+    var id = new URLSearchParams(location.search).get("id");
+    Promise.all([getCompanies(), getJSON("postings.json")]).then(function (res) {
+      id = idmap[id] || id;
+      var c = res[0].filter(function (x) { return x.id === id; })[0];
+      var box = document.getElementById("company");
+      if (!c) { box.innerHTML = '<section class="section"><div class="wrap"><p class="empty">회사를 찾지 못했습니다.</p></div></section>'; return; }
+      document.title = c.name + " | 화장품 품질 채용";
+      var mine = res[1].map(expire).map(ownerOf).filter(function (p) { return p.company_id === id; });
+      var i = c.info;
+      var open = mine.filter(function (p) { return p.status === "open"; }).sort(byDeadline);
+      var closed = mine.filter(function (p) { return p.status !== "open"; }).sort(byDeadline);
+
+      var facts = [[c.hand ? "품질 근무지" : c.gmp ? "제조소" : "위치", c.site], ["품질 채용", c.hiring], ["전형", c.process]]
+        .filter(function (r) { return r[1]; })
+        .map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("");
+      var cta = (c.career_url ? '<a class="btn" href="' + esc(c.career_url) + '" target="_blank" rel="noopener">채용 사이트</a>' : "") +
+        (i.homepage ? '<a class="btn' + (c.career_url ? " ghost" : "") + '" href="' + esc(i.homepage) + '" target="_blank" rel="noopener">홈페이지</a>' : "") +
+        (c.saramin_url ? '<a class="btn ghost" href="' + esc(c.saramin_url) + '" target="_blank" rel="noopener">사람인 기업정보</a>' : "") +
+        (c.research ? '<a class="btn ghost" href="#research">기업조사 보기</a>' : "");
+
+      var months = [];
+      for (var k = 0; k < 12; k++) months.push(0);
+      mine.forEach(function (p) { var d = p.posted || p.first_seen.slice(0, 10); months[+d.slice(5, 7) - 1]++; });
+      var monthHtml = months.map(function (n, m) {
+        return '<div class="' + (n ? "has" : "") + '"><b>' + (n || "") + "</b>" + (m + 1) + "월</div>";
+      }).join("");
+
+      var rows = [["설립", i.founded], ["기업형태", i.form], ["사원수", i.employees], ["매출액", i.revenue], ["업종", i.industry],
+        ["사업내용", i.business], ["대표자", i.ceo], ["주소", i.address], ["홈페이지에 표기된 인증", (i.certs || []).join(", ")]]
+        .filter(function (r) { return r[1]; })
+        .map(function (r) { return "<tr><th>" + r[0] + "</th><td>" + esc(r[1]) + "</td></tr>"; }).join("");
+      var infoHtml = rows ? "<h2>회사 정보</h2>" + (i.csn ? '<p class="caption">사람인 기업정보, ' + esc(i.checked.replace(/-/g, ".")) + " 확인</p>" : "") +
+        '<table class="plain kv">' + rows + "</table>" : "";
+      if (c.cgmp) {
+        infoHtml += '<h2' + (rows ? ' class="next"' : "") + '>CGMP 적합업소</h2><p class="caption">식약처 화장품 GMP 적합업소 현황, ' + esc(c.cgmp_base.replace(/-/g, ".")) + " 기준</p>" +
+          '<table class="plain"><thead><tr><th>제조소</th><th>적합 판정일</th><th>범위</th></tr></thead><tbody>' +
+          c.cgmp.map(function (g) { return "<tr><td>" + esc(g.address) + "</td><td>" + esc(g.date.replace(/-/g, ".")) + "</td><td>" + esc(g.scope) + "</td></tr>"; }).join("") + "</tbody></table>";
+      }
+
+      box.innerHTML =
+        '<header class="tile parchment"><div class="wrap"><p class="eyebrow">' + esc(c.group) + (c.type ? ", " + esc(c.type) : "") + "</p><h1>" + esc(c.name) + "</h1>" +
+        '<p class="lead">' + esc(c.business) + "</p>" + (i.desc ? '<p class="desc">' + esc(i.desc) + "</p>" : "") + '<div class="cta">' + cta + "</div></div>" +
+        (facts ? '<dl class="facts">' + facts + "</dl>" : "") + "</header>" +
+        '<section class="section"><div class="wrap"><h2>접수 중인 품질 공고</h2>' +
+        (open.length ? postList(open, false) : '<p class="empty">접수 중인 품질 공고가 없습니다.</p>') +
+        (closed.length ? '<h2 class="next">지난 공고</h2>' + postList(closed, false) : "") +
+        (mine.length ? '<h2 class="next">품질 공고가 올라온 달</h2><div class="months">' + monthHtml + "</div>" : "") +
+        "</div></section>" +
+        (infoHtml ? '<section class="section info"><div class="wrap">' + infoHtml + "</div></section>" : "") +
+        (c.research ? '<section class="section parchment" id="research"><div class="wrap"><h2>기업조사</h2><p class="caption" id="research-note"></p><div class="research" id="research-body"></div></div></section>' : "");
+
+      if (!c.research) return;
+      fetch("data/company/" + encodeURIComponent(id) + ".html?t=" + Date.now()).then(function (r) {
+        if (!r.ok) throw new Error("none");
+        return r.text();
+      }).then(function (html) {
+        document.getElementById("research-note").textContent = "2026년 12월 5일 조사";
+        document.getElementById("research-body").innerHTML = researchCards(html);
+      }).catch(function () {
+        document.getElementById("research").remove();
+        var g = box.querySelector('.btn.ghost[href="#research"]'); if (g) g.remove();
+      });
+    });
+  }
+
+  // 수집 현황
+  function initStatus() {
+    getJSON("status.json").then(function (s) {
+      var rows = s.sources.map(function (x) {
+        return "<tr><td>" + esc(x.name) + "</td><td>" + (x.ok ? "정상" : "<b>실패</b>") + "</td><td>" + x.found + "건</td><td>" + esc(x.error || "") + "</td></tr>";
+      }).join("");
+      document.getElementById("status").innerHTML =
+        '<table class="plain kv"><tr><th>마지막 확인</th><td>' + fmtStamp(s.last_run) + "</td></tr>" +
+        "<tr><th>접수 중</th><td>" + s.open + "건</td></tr><tr><th>마감</th><td>" + s.closed + "건</td></tr>" +
+        "<tr><th>이번에 새로 찾은 공고</th><td>" + s.new + "건</td></tr><tr><th>수집 실패</th><td>" + s.failures + "곳</td></tr></table>" +
+        '<h2 class="next">출처별 결과</h2><table class="plain"><thead><tr><th>확인한 곳</th><th>결과</th><th>품질 공고</th><th>오류</th></tr></thead><tbody>' + rows + "</tbody></table>";
+    });
+  }
+
+  var page = document.body.dataset.page;
+  showChecked();
+  if (page === "postings") initPostings();
+  if (page === "companies") initCompanies();
+  if (page === "company") initCompany();
+  if (page === "status") initStatus();
+})();

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화장품 품질 채용 | QA, QC 공고</title>
+<meta name="description" content="화장품 회사의 품질보증(QA), 품질관리(QC) 채용 공고와 회사 정보">
+<link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="postings">
+<nav class="gnav"><div class="gnav-in">
+  <a class="brand" href="index.html">화장품 품질 채용</a>
+  <a href="index.html" class="on">공고</a>
+  <a href="companies.html">회사</a>
+  <a href="status.html">수집 현황</a>
+  <span class="checked" id="checked"></span>
+</div></nav>
+<header class="tile parchment"><div class="wrap">
+  <h1>화장품 품질 공고</h1>
+</div></header>
+<div class="subnav"><div class="wrap">
+  <button type="button" class="chip on" data-job="all" aria-pressed="true">전체</button>
+  <button type="button" class="chip" data-job="QA" aria-pressed="false">QA</button>
+  <button type="button" class="chip" data-job="QC" aria-pressed="false">QC</button>
+  <span class="gap"></span>
+  <button type="button" class="chip" data-toggle="entry" aria-pressed="false">신입 가능</button>
+  <button type="button" class="chip" data-toggle="registered" aria-pressed="false">조사한 회사만</button>
+  <button type="button" class="chip" data-toggle="closed" aria-pressed="false">마감 포함</button>
+  <span class="gap"></span>
+  <select class="chip" id="f-group" aria-label="기업 규모">
+    <option value="">규모 전체</option><option>대기업</option><option>중견기업</option><option>중소기업</option>
+  </select>
+  <select class="chip" id="f-type" aria-label="업종">
+    <option value="">업종 전체</option><option>브랜드사</option><option>제조, ODM</option><option>용기</option><option>원료</option><option>유통</option>
+  </select>
+  <select class="chip" id="f-sido" aria-label="지역"><option value="">지역 전체</option></select>
+  <select class="chip" id="f-sort" aria-label="정렬">
+    <option value="deadline">마감 임박순</option><option value="newest">최근 등록순</option>
+  </select>
+  <input class="search" type="search" id="f-q" placeholder="회사, 공고 제목 검색" aria-label="검색">
+</div></div>
+<main class="section"><div class="wrap">
+  <p class="count" id="count"></p>
+  <div id="list"></div>
+</div></main>
+<footer><div class="wrap">
+  <p>공고 출처: 사람인, 각 회사 채용 사이트</p>
+  <p>회사 정보 출처: 사람인 기업정보, 각 회사 홈페이지, 식약처 화장품 GMP 적합업소 현황</p>
+</div></footer>
+<script src="app.js"></script>
+</body>
+</html>

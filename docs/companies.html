@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회사 | 화장품 품질 채용</title>
+<meta name="description" content="화장품 회사의 품질보증(QA), 품질관리(QC) 채용 공고와 회사 정보">
+<link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="companies">
+<nav class="gnav"><div class="gnav-in">
+  <a class="brand" href="index.html">화장품 품질 채용</a>
+  <a href="index.html">공고</a>
+  <a href="companies.html" class="on">회사</a>
+  <a href="status.html">수집 현황</a>
+  <span class="checked" id="checked"></span>
+</div></nav>
+<header class="tile parchment"><div class="wrap">
+  <h1>회사</h1>
+</div></header>
+<div class="subnav"><div class="wrap wide">
+  <span class="tabs" id="f-group"></span>
+  <span class="gap"></span>
+  <select class="chip" id="f-kind" aria-label="업종">
+    <option value="">업종 전체</option><option>브랜드사</option><option>제조, ODM</option><option>용기</option><option>원료</option><option>유통</option>
+  </select>
+  <button type="button" class="chip" data-toggle="cgmp" aria-pressed="false">CGMP 적합업소</button>
+  <button type="button" class="chip" data-toggle="research" aria-pressed="false">기업조사 있음</button>
+  <button type="button" class="chip" data-toggle="open" aria-pressed="false">접수 중 공고 있음</button>
+  <input class="search" type="search" id="f-q" placeholder="회사 이름, 업종, 지역 검색" aria-label="검색">
+</div></div>
+<main class="section"><div class="wrap wide">
+  <p class="count" id="count"></p>
+  <div id="companies"></div>
+</div></main>
+<footer><div class="wrap">
+  <p>공고 출처: 사람인, 각 회사 채용 사이트</p>
+  <p>회사 정보 출처: 사람인 기업정보, 각 회사 홈페이지, 식약처 화장품 GMP 적합업소 현황</p>
+</div></footer>
+<script src="app.js"></script>
+</body>
+</html>
