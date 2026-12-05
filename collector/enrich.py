@@ -184,6 +184,9 @@ class Saramin:
         return {k: v for k, v in out.items() if v}
 
 
+SIDO_WORDS = {"서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"}
+
+
 def score(info, hint):
     text = info.get("industry", "") + " " + info.get("business", "")
     s = 0
@@ -191,9 +194,11 @@ def score(info, hint):
         s += 3
     elif RELATED.search(text):
         s += 1
-    for token in [x for x in re.split(r"[,\s]+", hint) if x]:
+    # 시·군·구가 맞으면 2점. 시·도만 같은 것은 같은 회사라는 근거가 못 된다
+    for token in [x for x in re.split(r"[,\s]+", hint) if x and x not in SIDO_WORDS]:
         if token in info.get("address", ""):
-            s += 1
+            s += 2
+            break
     if AGENCY.search(info.get("industry", "")):
         s -= 5
     return s
@@ -207,7 +212,7 @@ def find(sar, t):
     for n in t["names"]:
         if norm(n) not in [norm(x) for x in names]:
             names.append(n)
-    need = 1 if t["kind"] == "hand" else 2   # 직접 넣은 회사는 이름이 분명하므로 기준을 낮춘다
+    need = 2   # 화장품 업종이거나, 소재지 시·군·구가 맞아야 받아들인다(이름만 같은 다른 회사를 막는다)
     for n in names[:2]:
         cands = sar.candidates(n)
         if not cands:

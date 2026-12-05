@@ -33,7 +33,7 @@
   // 직접 넣은 회사, 공고에서 찾은 회사, GMP 적합업소를 합친다. 같은 이름은 앞의 것 하나로 모으고 회사 정보를 붙인다
   var idmap = {};
   function getCompanies() {
-    return Promise.all([getJSON("companies.json"), opt("companies_auto.json", []), opt("companies_gmp.json", []), opt("company_info.json", {}), opt("companies_kcia.json", [])]).then(function (r) {
+    return Promise.all([getJSON("companies.json"), opt("companies_auto.json", []), opt("companies_gmp.json", []), opt("company_info.json", {}), opt("companies_kcia.json", []), opt("homepages.json", {})]).then(function (r) {
       var seen = {}, out = [];
       r[0].forEach(function (c) {
         c.hand = true;
@@ -64,7 +64,7 @@
         c.kind = c.type === "ODM" || c.type === "제조" ? "제조, ODM" : c.type;
         c.where = c.hand ? shortAddr(i.address) : (c.site || shortAddr(i.address));
         c.saramin_url = i.saramin_url || c.saramin_url || "";
-        c.homepage = c.homepage || i.homepage || "";
+        c.homepage = c.homepage || i.homepage || r[5][c.id] || "";
       });
       return out;
     });
