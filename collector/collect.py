@@ -11,6 +11,7 @@ docs/data/postings.json 과 docs/data/status.json 을 갱신한다.
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -651,6 +652,8 @@ def main():
     failures = [s for s in sources if not s["ok"]]
     save("status.json", {
         "last_run": stamp,
+        # GitHub 에서 돈 수집 시각. 워크플로가 다음 수집을 할지 정할 때 이것만 본다(다른 곳에서 돌린 수집은 세지 않는다)
+        "ci_run": stamp if os.environ.get("GITHUB_ACTIONS") else prev_status.get("ci_run"),
         "cursor": cursor,
         "checked_now": [s["name"] for s in seen_now.values()],
         "ok": any_ok,

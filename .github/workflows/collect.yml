@@ -42,7 +42,7 @@ jobs:
         with:
           python-version: "3.12"
       - id: gate
-        name: 지난 수집 뒤 25분이 지났는지 확인
+        name: GitHub 에서 한 지난 수집 뒤 25분이 지났는지 확인
         if: github.event_name != 'push'
         env:
           FORCE: ${{ inputs.force }}
@@ -50,7 +50,7 @@ jobs:
           python - <<'EOF' >> "$GITHUB_OUTPUT"
           import json, os, time
           from datetime import datetime
-          last = json.load(open("docs/data/status.json", encoding="utf-8")).get("last_run")
+          last = json.load(open("docs/data/status.json", encoding="utf-8")).get("ci_run")
           age = time.time() - datetime.fromisoformat(last).timestamp() if last else 1e9
           go = os.environ.get("FORCE") == "true" or age >= 25 * 60
           print("go=" + ("true" if go else "false"))
