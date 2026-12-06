@@ -224,6 +224,34 @@
   "auto": true
  },
  {
+  "id": "s-fff915d793",
+  "name": "라피끄",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "충남 천안시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ZDNIUkpDaTBKK0ZvQTFPcER3SWpSdz09",
+  "agency": false,
+  "auto": true
+ },
+ {
+  "id": "s-a33f10d223",
+  "name": "랩플러스",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "충북 청주시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=OTF3ZnN3SVZLYWVNRm1SRE9NT0dGZz09",
+  "agency": false,
+  "auto": true
+ },
+ {
   "id": "s-4932af4964",
   "name": "리베코스",
   "group": "기타",
@@ -500,6 +528,20 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cHhka2hUUHBrMno2emV4Vmd5Q1Rndz09",
+  "agency": false,
+  "auto": true
+ },
+ {
+  "id": "s-d421f2f427",
+  "name": "설옥화장품",
+  "group": "기타",
+  "type": "",
+  "business": "화장품·뷰티",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SmxzTzZvVUQ1WjIreC9yaEgxTmtJZz09",
   "agency": false,
   "auto": true
  },
