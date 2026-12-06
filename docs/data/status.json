@@ -1,32 +1,36 @@
 {
- "last_run": "2026-12-06T23:49:48+09:00",
- "ci_run": "2026-12-06T23:49:48+09:00",
- "cursor": 8,
+ "last_run": "2026-12-07T00:20:22+09:00",
+ "ci_run": "2026-12-07T00:20:22+09:00",
+ "cursor": 18,
  "checked_now": [
-  "신안피앤씨",
-  "실리콘투",
   "아모레퍼시픽",
-  "LG생활건강",
-  "한국콜마",
   "연우",
-  "코스모코스",
   "코스비전",
-  "애경산업",
-  "CJ올리브영"
+  "CJ올리브영",
+  "코스맥스",
+  "코스메카코리아",
+  "씨앤씨인터내셔널",
+  "메가코스",
+  "엔코스",
+  "그린코스",
+  "코코스팩",
+  "코스맥스네오",
+  "삼화",
+  "미원상사"
  ],
  "ok": true,
- "open": 151,
- "closed": 3,
+ "open": 145,
+ "closed": 9,
  "new": 0,
  "sources": [
   {
    "company_id": "amorepacific",
    "name": "아모레퍼시픽",
-   "ok": false,
-   "found": 1,
-   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%95%84%EB%AA%A8%E",
-   "at": "2026-12-06T23:49:48+09:00",
-   "fails": 1
+   "ok": true,
+   "found": 0,
+   "error": "",
+   "at": "2026-12-07T00:20:22+09:00",
+   "fails": 0
   },
   {
    "company_id": "lghnh",
@@ -49,11 +53,11 @@
   {
    "company_id": "yonwoo",
    "name": "연우",
-   "ok": false,
+   "ok": true,
    "found": 0,
-   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%97%B0%EC%9A%B0%2",
-   "at": "2026-12-06T23:49:48+09:00",
-   "fails": 1
+   "error": "",
+   "at": "2026-12-07T00:20:22+09:00",
+   "fails": 0
   },
   {
    "company_id": "cosmocos",
@@ -67,11 +71,11 @@
   {
    "company_id": "cosvision",
    "name": "코스비전",
-   "ok": false,
+   "ok": true,
    "found": 0,
-   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%BD%94%EC%8A%A4%E",
-   "at": "2026-12-06T23:49:48+09:00",
-   "fails": 1
+   "error": "",
+   "at": "2026-12-07T00:20:22+09:00",
+   "fails": 0
   },
   {
    "company_id": "aekyung",
@@ -85,11 +89,11 @@
   {
    "company_id": "oliveyoung",
    "name": "CJ올리브영",
-   "ok": false,
+   "ok": true,
    "found": 0,
-   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=CJ%EC%98%AC%EB%A6%AC",
-   "at": "2026-12-06T23:49:48+09:00",
-   "fails": 1
+   "error": "",
+   "at": "2026-12-07T00:20:22+09:00",
+   "fails": 0
   },
   {
    "company_id": "cosmax",
@@ -97,7 +101,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-06T19:48:28+09:00",
+   "at": "2026-12-07T00:20:22+09:00",
    "fails": 0
   },
   {
@@ -106,7 +110,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-06T19:48:28+09:00",
+   "at": "2026-12-07T00:20:22+09:00",
    "fails": 0
   },
   {
@@ -115,7 +119,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-06T19:48:28+09:00",
+   "at": "2026-12-07T00:20:22+09:00",
    "fails": 0
   },
   {
@@ -124,7 +128,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-06T19:48:28+09:00",
+   "at": "2026-12-07T00:20:22+09:00",
    "fails": 0
   },
   {
@@ -133,7 +137,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-06T19:48:28+09:00",
+   "at": "2026-12-07T00:20:22+09:00",
    "fails": 0
   },
   {
@@ -142,7 +146,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-06T20:18:23+09:00",
+   "at": "2026-12-07T00:20:22+09:00",
    "fails": 0
   },
   {
@@ -151,7 +155,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-06T20:18:23+09:00",
+   "at": "2026-12-07T00:20:22+09:00",
    "fails": 0
   },
   {
@@ -160,7 +164,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-06T20:18:23+09:00",
+   "at": "2026-12-07T00:20:22+09:00",
    "fails": 0
   },
   {
@@ -169,7 +173,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-06T20:18:23+09:00",
+   "at": "2026-12-07T00:20:22+09:00",
    "fails": 0
   },
   {
@@ -178,7 +182,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-06T20:18:23+09:00",
+   "at": "2026-12-07T00:20:22+09:00",
    "fails": 0
   },
   {
@@ -788,18 +792,18 @@
    "company_id": null,
    "name": "사람인 검색(화장품 품질보증, 화장품 QA)",
    "ok": true,
-   "found": 46,
+   "found": 48,
    "error": "",
-   "at": "2026-12-06T23:49:48+09:00"
+   "at": "2026-12-07T00:20:22+09:00"
   },
   {
    "company_id": null,
    "name": "잡코리아 검색(화장품 품질보증, 화장품 QA)",
    "ok": true,
-   "found": 42,
+   "found": 41,
    "error": "",
-   "at": "2026-12-06T23:49:48+09:00"
+   "at": "2026-12-07T00:20:22+09:00"
   }
  ],
- "failures": 4
+ "failures": 0
 }
