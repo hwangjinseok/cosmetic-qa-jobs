@@ -56,6 +56,20 @@
   "auto": true
  },
  {
+  "id": "s-1aba09b4c0",
+  "name": "남방에프.씨",
+  "group": "중소기업",
+  "type": "",
+  "business": "산업용 가스 제조업",
+  "site": "충남 아산시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=aUMrMzdTS0FlUkJRelU0NzdFNTRiUT09",
+  "agency": false,
+  "auto": true
+ },
+ {
   "id": "s-2f2e7c4240",
   "name": "네오메디컬",
   "group": "기타",
@@ -710,6 +724,20 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Qms4REhRMjZTZEVPUktYUWE1ZXhlUT09",
+  "agency": false,
+  "auto": true
+ },
+ {
+  "id": "s-57053bb6c9",
+  "name": "아이팩",
+  "group": "중견기업",
+  "type": "",
+  "business": "포장용 플라스틱 성형용기 제조업",
+  "site": "경기 포천시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=N0dOL2RLYnAzLzBPblV4RXN6YzJqUT09",
   "agency": false,
   "auto": true
  },
