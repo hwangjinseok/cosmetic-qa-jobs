@@ -418,7 +418,7 @@
   // 회사 상세
   function initCompany() {
     var id = new URLSearchParams(location.search).get("id");
-    Promise.all([getCompanies(), getJSON("postings.json"), opt("recalls.json", null)]).then(function (res) {
+    Promise.all([getCompanies(), getJSON("postings.json"), opt("recalls.json", null), opt("essays.json", null)]).then(function (res) {
       id = idmap[id] || id;
       var c = res[0].filter(function (x) { return x.id === id; })[0];
       var box = document.getElementById("company");
@@ -455,6 +455,16 @@
         infoHtml += '<h2' + (rows ? ' class="next"' : "") + '>CGMP 적합업소</h2><p class="caption">식약처 화장품 GMP 적합업소 현황, ' + esc(c.cgmp_base.replace(/-/g, ".")) + " 기준</p>" +
           '<div class="tbl"><table class="plain cg"><thead><tr><th>제조소</th><th>적합 판정일</th><th>범위</th></tr></thead><tbody>' +
           c.cgmp.map(function (g) { return "<tr><td>" + esc(g.address) + "</td><td>" + esc(g.date.replace(/-/g, ".")) + "</td><td>" + esc(g.scope) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+      }
+
+      if (res[3]) {
+        var en = 0, ek = "";
+        Object.keys(res[3].companies).forEach(function (k) {
+          if ((idmap[k] || k) !== c.id) return;
+          var m = res[3].companies[k].items.filter(function (x) { return x.qs && x.qs.length; }).length;
+          if (m > en) { en = m; ek = k; }
+        });
+        if (en) infoHtml += '<p class="more"><a href="essay.html?c=' + encodeURIComponent(ek) + '">자기소개서 문항 ' + en + "건</a></p>";
       }
 
       var recallHtml = "";
@@ -761,7 +771,20 @@
     opt("recalls.json", null).then(function (d) {
       if (!d || !d.items.length) return;
       document.getElementById("recall-note").textContent = "소비자24 리콜-화장품, " + d.checked.replace(/-/g, ".") + " 확인";
+      var kinds = [["미생물", /미생물|변패|세균|진균/], ["사용할 수 없는 원료", /사용할 수 없는|금지|색소|기준\s*초과|검출/], ["표시·기재", /표시|기재|라벨|사용기한|위변조|변조/],
+        ["기능성 주원료 함량", /함량|기능성/], ["그 밖", /./]], n = {}, used = {};
+      d.items.forEach(function (x) { for (var k = 0; k < kinds.length; k++) if (kinds[k][1].test(x.reason)) { n[kinds[k][0]] = (n[kinds[k][0]] || 0) + 1; break; } });
+      document.getElementById("recall-stat").innerHTML = '<ul class="bars static">' + kinds.filter(function (k) { return n[k[0]]; }).map(function (k) {
+        var pct = Math.round(n[k[0]] / d.items.length * 100);
+        return '<li><div class="bar"><span class="bar-name">' + k[0] + '</span><span class="bar-track"><span class="bar-fill" style="width:' + pct + '%"></span></span><span class="bar-n"><b>' + pct + "%</b>" + n[k[0]] + "건</span></div></li>";
+      }).join("") + "</ul>";
       document.getElementById("recalls").innerHTML = recallRows(d.items, true);
+      if (d.overseas && d.overseas.length) {
+        document.getElementById("overseas-note").textContent = "한국소비자원 소비자위해감시시스템 위해정보 처리속보, " + d.overseas.length + "건";
+        document.getElementById("overseas").innerHTML = '<div class="tbl"><table class="plain rc"><thead><tr><th>게시일</th><th>내용</th></tr></thead><tbody>' + d.overseas.map(function (x) {
+          return "<tr data-find><td>" + esc(x.date.replace(/-/g, ".")) + '</td><td><a href="https://www.ciss.go.kr/www/selectBbsNttPrductView.do?key=738&bKnd=brknews&nttNo=' + encodeURIComponent(x.no) + '" target="_blank" rel="noopener">' + esc(x.title) + "</a></td></tr>";
+        }).join("") + "</tbody></table></div>";
+      }
       apply();
     });
   }
@@ -794,6 +817,106 @@
     });
   }
 
+  // 자기소개서: 문항 유형과 유형별 작성 팁
+  var ESSAY_TYPES = [
+    { key: "motive", label: "지원 동기", re: /지원\s*(동기|이유|계기)|지원한\s*(동기|이유)|지원하게 된|왜\s.*(지원|선택)|선택하는 기준|입사.{0,6}(동기|이유)/,
+      tips: ["첫 문장에 회사를 고른 이유와 QA를 고른 이유를 함께", "회사 근거는 채용 공고, 사업보고서, CGMP·ISO 22716 인증, 수출 국가, 최근 식약처 소식에서", "브랜드사는 책임판매업자의 품질 책임, ODM은 고객사 실사와 다품종 생산을 근거로", "제품을 좋아한다는 말보다 그 회사 품질 업무에서 맡고 싶은 일"] },
+    { key: "job", label: "직무 역량", re: /직무|역량|전문성|강점|경쟁력|준비|차별/,
+      tips: ["공고의 담당업무, 자격요건에 나온 단어를 그대로 가져와 경험과 짝짓기", "실험 수업, 졸업 연구, 인턴에서 기록·검증·기준 준수가 드러난 장면 하나를 깊게", "자격증과 교육은 나열보다 배운 내용 한 가지를 업무와 연결", "숫자로: 시료 수, 반복 횟수, 오차, 기간"] },
+    { key: "vision", label: "입사 후 포부", re: /포부|입사\s*후|비전|커리어|\d+\s*년\s*(후|뒤)|이루고\s*싶|목표.{0,12}(직무|회사|입사)|계획/,
+      tips: ["1 ~ 2년, 3 ~ 5년으로 나눠 맡을 업무 이름으로", "회사가 실제로 하는 일(신공장, 해외 인증, 수출국 확대)과 연결", "전문가가 되겠다는 말 대신 문서, 일탈, 실사 대응처럼 구체적인 업무"] },
+    { key: "team", label: "협업·갈등", re: /갈등|협업|협력|팀|공동|소통|설득|의견|조직|구성원|타인|함께/,
+      tips: ["상황, 내 역할, 행동, 결과 순서", "일정과 기준이 부딪힌 장면이면 QA 업무와 바로 이어짐", "상대를 탓하지 않고 데이터와 규정으로 합의한 과정", "결과는 숫자 또는 이후 달라진 방식"] },
+    { key: "goal", label: "도전·목표 달성", re: /도전|목표|성취|끝까지|완수|열정|몰입|최선|주도/,
+      tips: ["목표가 어려웠던 이유 한 줄, 행동을 가장 길게", "계획을 세우고 점검한 방법(체크리스트, 기록)", "결과와 배운 점을 직무와 연결"] },
+    { key: "solve", label: "문제 해결·실패", re: /문제|실패|어려움|위기|극복|역경|실수|한계|좌절/,
+      tips: ["원인 분석, 조치, 재발 방지 순서. CAPA 흐름과 같음", "실패는 내 판단에서 나온 것, 업무에 치명적이지 않은 것", "같은 실수를 막으려고 만든 장치(기록 양식, 이중 확인)"] },
+    { key: "growth", label: "성장 과정·가치관", re: /성장\s*과정|가치관|인생|영향|신념|좌우명|살아오|중요하게\s*생각/,
+      tips: ["연대기 대신 지금의 일하는 방식이 만들어진 사건 하나", "원칙 준수, 기록 습관, 책임감처럼 품질 직무와 닿는 가치"] },
+    { key: "self", label: "성격 장단점", re: /장점|단점|장단점|성격|보완|약점/,
+      tips: ["장점은 사례와 함께, 단점은 고치는 방법과 지금의 상태", "꼼꼼함이 속도 문제로 이어질 때 우선순위를 정하는 방법"] },
+    { key: "idea", label: "창의·개선", re: /창의|새로운|혁신|개선|변화|아이디어|차별화|효율/,
+      tips: ["기존 방식의 불편, 바꾼 방법, 효과 순서", "작은 개선도 소재: 양식 정리, 실험 순서 변경, 엑셀 자동화"] },
+    { key: "industry", label: "회사·산업 이해", re: /당사|브랜드|제품|산업|트렌드|시장|화장품|뷰티|소명|인재상|핵심\s*가치|이슈|고객/,
+      tips: ["품질 관점의 이슈: 수출국 규제(MoCRA, CPNP, NMPA), 회수 사례, 기능성·자외선 차단 규정", "소식 탭의 최근 고시, 보도자료를 근거로", "제품 분석은 전성분, 표시사항, 사용기한 표기처럼 품질의 눈으로"] },
+    { key: "rule", label: "원칙·윤리", re: /원칙|윤리|정직|규정|규칙|양심|신뢰|책임감/,
+      tips: ["손해를 보더라도 기준을 지킨 사례", "출하 일정 압박 속 부적합 판정과 같은 구조로"] },
+    { key: "free", label: "자기소개·자유", re: /자기\s*소개|자유|본인을.{0,12}(소개|표현)|키워드|한\s*문장/,
+      tips: ["키워드 하나, 근거 경험 둘", "다른 문항과 겹치지 않는 소재"] }
+  ];
+  function essayTypes(q) {
+    var out = ESSAY_TYPES.filter(function (t) { return t.re.test(q); });
+    return out.length > 3 ? out.slice(0, 3) : out;
+  }
+
+  // 자기소개서: 회사를 골라 연도별 문항을 본다
+  function initEssay() {
+    Promise.all([opt("essays.json", null), getCompanies()]).then(function (res) {
+      var d = res[0], list = [], state = { co: "", qa: false, type: "", q: "", more: 30 };
+      var box = document.getElementById("essays"), count = document.getElementById("count"), sel = document.getElementById("f-co");
+      document.getElementById("tips").innerHTML = '<div class="asks cv">' + ESSAY_TYPES.map(function (t) {
+        return "<details><summary>" + esc(t.label) + "</summary><ul>" + t.tips.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details>";
+      }).join("") + "</div>";
+      if (!d) { box.innerHTML = '<p class="empty">아직 받은 문항이 없습니다.</p>'; return; }
+      document.getElementById("checked-on").textContent = (d.checked || "").replace(/-/g, ".") + " 확인";
+      Object.keys(d.companies).forEach(function (cid) {
+        var c = d.companies[cid];
+        c.items.forEach(function (x) {
+          if (!x.qs || !x.qs.length) return;
+          list.push({ cid: cid, home: idmap[cid] || cid, name: c.name, x: x, qa: /품질|QA|QC|Quality/i.test(x.job),
+            types: x.qs.map(function (q) { return essayTypes(q[0]); }), text: (c.name + " " + x.job + " " + x.qs.map(function (q) { return q[0]; }).join(" ")).toLowerCase() });
+        });
+      });
+      list.sort(function (a, b) { return b.x.year - a.x.year || (b.x.half > a.x.half ? 1 : b.x.half < a.x.half ? -1 : 0) || a.name.localeCompare(b.name, "ko"); });
+      var per = {};
+      list.forEach(function (e) { per[e.cid] = (per[e.cid] || 0) + 1; });
+      sel.innerHTML = '<option value="">회사 전체</option>' + Object.keys(per).sort(function (a, b) { return d.companies[a].name.localeCompare(d.companies[b].name, "ko"); })
+        .map(function (cid) { return '<option value="' + esc(cid) + '">' + esc(d.companies[cid].name) + " " + per[cid] + "</option>"; }).join("");
+      var want = new URLSearchParams(location.search).get("c");
+      if (want) Object.keys(per).forEach(function (cid) { if (cid === want || idmap[cid] === want) state.co = cid; });
+      sel.value = state.co;
+
+      function render() {
+        var q = state.q.trim().toLowerCase();
+        var base = list.filter(function (e) { return (!state.co || e.cid === state.co) && (!state.qa || e.qa) && (!q || e.text.indexOf(q) >= 0); });
+        var n = {}, total = 0;
+        base.forEach(function (e) { e.types.forEach(function (ts) { total++; ts.forEach(function (t) { n[t.key] = (n[t.key] || 0) + 1; }); }); });
+        var items = base.filter(function (e) { return !state.type || e.types.some(function (ts) { return ts.some(function (t) { return t.key === state.type; }); }); });
+        count.textContent = base.length + "건 · 문항 " + total + "개";
+        sel.classList.toggle("set", !!state.co);
+        var bars = ESSAY_TYPES.filter(function (t) { return n[t.key]; }).sort(function (a, b) { return n[b.key] - n[a.key]; });
+        document.getElementById("types").innerHTML = bars.length ? '<ul class="bars">' + bars.map(function (t) {
+          var pct = Math.round(n[t.key] / total * 100);
+          return '<li><button type="button" class="bar' + (t.key === state.type ? " on" : "") + '" data-type="' + t.key + '" aria-pressed="' + (t.key === state.type) + '"><span class="bar-name">' + esc(t.label) +
+            '</span><span class="bar-track"><span class="bar-fill" style="width:' + Math.max(pct, 1) + '%"></span></span><span class="bar-n"><b>' + pct + "%</b>" + n[t.key] + "개</span></button></li>";
+        }).join("") + "</ul>" : "";
+        box.innerHTML = items.length ? items.slice(0, state.more).map(function (e) {
+          var x = e.x;
+          return '<section class="essay" data-find><div class="essay-head"><h3><a href="company.html?id=' + encodeURIComponent(e.home) + '">' + esc(e.name) + "</a></h3>" +
+            '<p class="post-meta">' + (x.year ? "<span>" + x.year + "년 " + esc(x.half) + "</span>" : "") + (x.kind ? "<span>" + esc(x.kind) + "</span>" : "") +
+            (x.job ? '<span class="tag' + (e.qa ? " qa" : "") + '">' + esc(x.job) + "</span>" : "") + '<a class="src" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.src) + "</a></p></div>" +
+            '<ol class="qs">' + x.qs.map(function (qq, i) {
+              var ts = e.types[i];
+              return "<li" + (state.type && !ts.some(function (t) { return t.key === state.type; }) ? ' class="dim"' : "") + "><p>" + esc(qq[0]) + "</p>" +
+                '<p class="post-meta">' + (qq[1] ? '<span class="tag">' + qq[1].toLocaleString() + "자</span>" : "") + ts.map(function (t) { return '<span class="tag qc">' + esc(t.label) + "</span>"; }).join("") + "</p>" +
+                (ts.length ? '<details class="tip"><summary>작성 팁</summary><ul>' + ts.map(function (t) { return t.tips.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join(""); }).join("") + "</ul></details>" : "") + "</li>";
+            }).join("") + "</ol></section>";
+          }).join("") + (items.length > state.more ? '<button type="button" class="chip more-btn" id="more">더 보기 ' + (items.length - state.more) + "건</button>" : "")
+          : '<p class="empty">해당하는 문항이 없습니다.</p>';
+      }
+      sel.addEventListener("change", function () { state.co = sel.value; state.more = 30; state.type = ""; render(); });
+      document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; state.more = 30; render(); });
+      var qa = document.querySelector("[data-qa]");
+      qa.addEventListener("click", function () { state.qa = !state.qa; qa.classList.toggle("on", state.qa); qa.setAttribute("aria-pressed", state.qa); state.more = 30; render(); });
+      document.addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-type]");
+        if (b) { state.type = state.type === b.dataset.type ? "" : b.dataset.type; render(); return; }
+        if (ev.target.id === "more") { state.more += 30; render(); }
+      });
+      render();
+    });
+  }
+
   var page = document.body.dataset.page;
   favCount();
   showChecked();
@@ -806,4 +929,5 @@
   if (page === "exams") initExams();
   if (page === "guide") initGuide();
   if (page === "news") initNews();
+  if (page === "essay") initEssay();
 })();

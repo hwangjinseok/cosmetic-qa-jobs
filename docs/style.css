@@ -313,6 +313,28 @@ footer p { margin: 0 0 2px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
+/* 자기소개서 */
+.essay { background: var(--white); border-radius: var(--r-card); padding: 22px 24px; margin: 0 0 10px; }
+.essay-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0 0 14px; }
+.essay-head h3 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; }
+.essay-head h3 a { color: inherit; text-decoration: none; }
+.essay-head .post-meta { margin: 0; }
+.essay-head .src { color: var(--blue-text); text-decoration: none; }
+.qs { margin: 0; padding: 0 0 0 22px; display: grid; gap: 16px; }
+.qs li::marker { font-weight: 800; color: var(--g600); }
+.qs li > p { margin: 0 0 6px; font-size: 16px; line-height: 1.6; color: var(--g900); }
+.qs li > .post-meta { margin: 0 0 6px; }
+.qs li.dim { opacity: 0.4; }
+.tip summary { display: inline-block; cursor: pointer; font-size: 14px; font-weight: 700; color: var(--blue-text); list-style: none; }
+.tip summary::-webkit-details-marker { display: none; }
+.tip ul { margin: 8px 0 0; padding: 12px 16px 12px 34px; background: var(--g50); border-radius: 12px; font-size: 14.5px; line-height: 1.6; color: var(--g700); }
+.more-btn { display: block; margin: 14px auto 0; }
+a.chip { text-decoration: none; }
+.bars.static .bar { cursor: default; }
+.guide h2.next { margin-top: 36px; }
+.terms.one { grid-template-columns: minmax(0, 1fr); }
+
+
 @media (max-width: 1068px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gnav .checked { display: none; }

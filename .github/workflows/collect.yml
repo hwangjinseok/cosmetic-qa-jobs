@@ -76,6 +76,11 @@ jobs:
         run: python -u collector/pay.py --limit 10
         continue-on-error: true
         timeout-minutes: 5
+      - name: 회사별 자기소개서 문항 받기
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/essays.py --limit 3
+        continue-on-error: true
+        timeout-minutes: 8
       - name: 식약처 화장품 소식 받기(하루 한 번)
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/news.py

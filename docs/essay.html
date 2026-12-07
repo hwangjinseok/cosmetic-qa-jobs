@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자기소개서 | 화장품 품질 채용</title>
+<meta name="description" content="화장품 회사별 자기소개서 문항과 문항 유형별 작성 팁">
+<link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="essay">
+<nav class="gnav"><div class="gnav-in">
+  <a class="brand" href="index.html" aria-label="화장품 품질 채용"><span>화장품 품질 채용</span></a>
+  <a href="index.html">공고</a>
+  <a href="companies.html">회사</a>
+  <a href="saved.html">즐겨찾기<b class="n" id="fav-n"></b></a>
+  <a href="keywords.html">우대사항</a>
+  <a href="exams.html">시험 일정</a>
+  <a href="guide.html">용어·면접</a>
+  <a href="essay.html" class="on">자기소개서</a>
+  <a href="news.html">소식</a>
+  <a href="status.html">수집 현황</a>
+  <span class="checked" id="checked"></span>
+</div></nav>
+<header class="tile parchment slim"><div class="wrap">
+  <h1>자기소개서</h1>
+  <p class="count" id="count"></p>
+  <p class="count sub" id="checked-on"></p>
+  <input class="search" type="search" id="f-q" placeholder="회사, 직무, 문항 검색" aria-label="검색">
+</div></header>
+<div class="subnav"><div class="wrap">
+  <select class="chip" id="f-co" aria-label="회사"></select>
+  <button type="button" class="chip" data-qa aria-pressed="false">품질 직무</button>
+  <a class="chip" href="#tip">작성 팁</a>
+  <a class="chip" href="#source">QA 소재</a>
+</div></div>
+<main class="section list"><div class="wrap">
+
+<section class="guide">
+  <h2>문항 유형</h2>
+  <div id="types"></div>
+</section>
+
+<section class="guide">
+  <h2>회사별 문항</h2>
+  <div id="essays"></div>
+</section>
+
+<section class="guide" id="tip">
+  <h2>문항 유형별 작성 팁</h2>
+  <div id="tips"></div>
+</section>
+
+<section class="guide">
+  <h2>글자 수별 구성</h2>
+  <dl class="terms">
+    <div><dt>300 ~ 500자</dt><dd>결론 한 문장, 사례 하나, 직무 연결 한 문장. 배경 설명은 한 줄로.</dd></div>
+    <div><dt>700 ~ 800자</dt><dd>소제목, 상황 두 문장, 행동 네다섯 문장, 결과와 배운 점. 행동이 절반 이상.</dd></div>
+    <div><dt>1,000자 이상</dt><dd>사례 둘 또는 한 사례를 단계별로. 문단마다 첫 문장에 요지.</dd></div>
+    <div><dt>여러 가지를 묻는 문항</dt><dd>1), 2), 3)처럼 물은 순서대로 번호를 붙여 답. 빠진 항목이 없는지 확인.</dd></div>
+    <div><dt>글자 수 기준</dt><dd>공백 포함인지 제외인지, 자 기준인지 byte 기준인지 지원서 화면에서 확인. 제한의 90% 이상 채우기.</dd></div>
+    <div><dt>제출 전 확인</dt><dd>회사명, 브랜드명, 직무명 오기. 다른 회사 지원서에서 가져온 문장. 맞춤법.</dd></div>
+  </dl>
+</section>
+
+<section class="guide" id="source">
+  <h2>화장품 QA 지원자가 쓸 소재</h2>
+  <dl class="terms">
+    <div><dt>전공 실험 수업</dt><dd>분석화학, 기기분석, 미생물 실험에서 실험노트 기록, 검량선 작성, 반복 측정과 오차 확인, 시약 라벨 관리.</dd></div>
+    <div><dt>졸업 연구 · 학부연구생</dt><dd>시험법을 정하고 조건을 바꿔 가며 검증한 과정. 결과가 기준에서 벗어났을 때 원인을 찾은 순서.</dd></div>
+    <div><dt>인턴 · 현장실습</dt><dd>SOP를 읽고 따라 한 업무, 기록서 작성, 점검표, 교육 이수. 본 문서 이름을 정확히.</dd></div>
+    <div><dt>아르바이트</dt><dd>위생 점검, 유통기한 관리, 재고 선입선출, 고객 불만 응대. 정해진 절차를 지킨 장면.</dd></div>
+    <div><dt>자격증 · 교육</dt><dd>맞춤형화장품조제관리사, 화학분석기사, 품질경영기사, GMP·ISO 22716 교육. 배운 조항이나 기준 한 가지를 업무와 연결.</dd></div>
+    <div><dt>팀 프로젝트 · 동아리</dt><dd>일정과 완성도가 부딪혔을 때 기준을 정하고 설득한 경험. 역할 분담표, 회의록처럼 남긴 기록.</dd></div>
+    <div><dt>엑셀 · 데이터</dt><dd>함수, 피벗으로 데이터를 정리한 경험. 측정값 추이를 그래프로 본 경험은 경향 분석과 연결.</dd></div>
+    <div><dt>외국어</dt><dd>영문 논문·규정 읽기, 영문 메일. 해외 인허가 서류, 고객사 실사 대응과 연결.</dd></div>
+    <div><dt>회사 조사</dt><dd>회사 탭의 CGMP 적합업소 여부, 유형, 사업 내용. 소식 탭의 최근 고시. 공고의 담당업무와 우대사항.</dd></div>
+    <div><dt>쓰지 않는 표현</dt><dd>꼼꼼한 성격이라는 말만 있는 문장, 제품 애용 경험만 있는 지원 동기, 근거 없는 최고·최초.</dd></div>
+  </dl>
+</section>
+
+</div></main>
+<footer><div class="wrap">
+  <p>문항 출처: 잡코리아 합격자소서, 링커리어 합격 자소서. 문항과 글자 수만 싣고 원문은 각 사이트로 연결</p>
+</div></footer>
+<script src="app.js"></script>
+</body>
+</html>

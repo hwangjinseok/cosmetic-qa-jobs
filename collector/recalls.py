@@ -2,6 +2,8 @@
 
 - 원자료는 식약처 의약품통합정보시스템의 회수·폐기 공표이고, 소비자24 가 같은 내용을 싣는다.
 - robots.txt 가 허용하는 주소만 받는다. 허용되지 않으면 아무것도 받지 않고 끝낸다.
+- 해외에서 회수된 화장품의 국내 판매차단 안내는 한국소비자원 소비자위해감시시스템 목록에서 제목과 날짜만 받는다.
+- 목록에서 내려간 공표도 지우지 않고 남겨 둔다.
 - 하루에 한 번만 받는다(--force 로 바로 받을 수 있다). 목록 한 번, 새로 올라온 건만 상세 한 번씩.
 """
 import argparse
@@ -24,6 +26,9 @@ LIST_URL = BASE + "selectRecallInfoInternalList.do?hbrdSe=1&searchCondition1=020
 DETAIL_URL = BASE + "selectRecallInfoInternalDetail.do?recallSn={sn}&searchCondition1=0206"
 DELAY_SEC = 2.5
 MAX_PAGES = 5
+CISS = "https://www.ciss.go.kr"
+CISS_LIST = CISS + "/www/selectBbsNttPrductList.do?key=738&pKnd=&bKnd=brknews&searchCnd=SJ&searchKrwd=%ED%99%94%EC%9E%A5%ED%92%88&pageUnit=50&pageIndex=1"
+CISS_VIEW = CISS + "/www/selectBbsNttPrductView.do?key=738&bKnd=brknews&nttNo={no}"
 
 ITEM = re.compile(r'<li class="structured-item">(.*?)(?=<li class="structured-item">|</ul>\s*</div>\s*<div class="pag|\Z)', re.S)
 PAIR = re.compile(r'<strong class="key">\s*(.*?)\s*</strong>\s*<span class="value">(.*?)</span>', re.S)
@@ -42,6 +47,28 @@ def get(url):
 def field(html, key):
     m = re.search(r'"%s"\s*:\s*"(.*?)"\s*[\n\r,}]' % re.escape(key), html)
     return unescape(m.group(1)).strip() if m else ""
+
+
+def overseas(old):
+    """해외 리콜 화장품 판매차단 안내. 제목, 날짜, 글 번호만."""
+    try:
+        rp = urllib.robotparser.RobotFileParser()
+        rp.parse(get(CISS + "/robots.txt").splitlines())
+        if not rp.can_fetch(USER_AGENT, CISS_LIST):
+            return old
+        time.sleep(DELAY_SEC)
+        html = get(CISS_LIST)
+    except Exception as e:
+        print("FAIL 해외", str(e)[:80])
+        return old
+    known = {x["no"]: x for x in old}
+    for tr in re.findall(r"<tr.*?</tr>", html, re.S):
+        no = re.search(r"nttNo=(\d+)", tr)
+        day = re.search(r"(\d{4})\.(\d{2})\.(\d{2})", tr)
+        a = re.search(r"<a[^>]*nttNo=[^>]*>(.*?)</a>", tr, re.S)
+        if no and day and a and "화장품" in text(a.group(1)):
+            known[no.group(1)] = {"no": no.group(1), "title": text(a.group(1)), "date": "-".join(day.groups())}
+    return sorted(known.values(), key=lambda x: (x["date"], x["no"]), reverse=True)
 
 
 def main():
@@ -100,9 +127,13 @@ def main():
             continue
         row.update({"maker": field(html, "제조사"), "lot": field(html, "제조번호"), "kind": field(html, "리콜구분"), "reason": field(html, "결함의 내용")})
         new += 1
+    for sn, prev in known.items():
+        if sn not in seen:
+            rows.append(prev)
     rows.sort(key=lambda r: (r["start"], r["sn"]), reverse=True)
-    path.write_text(json.dumps({"checked": today, "source": "소비자24 리콜-화장품(식품의약품안전처 공표)", "items": rows}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"회수 공표 {len(rows)}건, 새로 읽은 상세 {new}건")
+    abroad = overseas(old.get("overseas") or [])
+    path.write_text(json.dumps({"checked": today, "source": "소비자24 리콜-화장품(식품의약품안전처 공표)", "items": rows, "overseas": abroad}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"회수 공표 {len(rows)}건, 새로 읽은 상세 {new}건, 해외 판매차단 {len(abroad)}건")
 
 
 if __name__ == "__main__":

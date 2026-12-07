@@ -1,0 +1,263 @@
+"""회사별 자기소개서 문항을 잡코리아 합격자소서와 링커리어 합격 자소서에서 받아 docs/data/essays.json 에 저장한다.
+
+- 받는 것은 회사, 연도·반기, 채용 구분, 직무, 문항과 글자 수 제한뿐이다. 답변과 합격자 정보는 저장하지 않는다.
+- robots.txt 가 허용하는 주소만, 로그인 없이 받는다. 허용되지 않으면 아무것도 받지 않고 끝낸다.
+- 대상은 대기업·중견기업과 직접 정리한 회사. 회사마다 30일에 한 번 다시 확인한다.
+- 요청이 한 번이라도 막히면(403, 429 등) 다시 시도하지 않고 그 자리에서 멈춘다.
+"""
+import argparse
+import json
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+import urllib.robotparser
+from datetime import date, datetime, timedelta, timezone
+from html import unescape
+from pathlib import Path
+
+DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
+KST = timezone(timedelta(hours=9))
+USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmetic-qa-jobs)"
+HOST = "https://www.jobkorea.co.kr"
+LIST_URL = HOST + "/starter/PassAssay?schTxt={q}&Page={page}"
+VIEW_URL = HOST + "/starter/PassAssay/View/{id}"
+DELAY_SEC = 2.5
+RECHECK_DAYS = 30
+MAX_PAGES = 2
+MAX_NEW = 14
+LK_HOST = "https://linkareer.com"
+LK_LIST = LK_HOST + "/cover-letter/search?organizationName={q}&page={page}&sort=PASSED_AT&tab=all"
+LK_VIEW = LK_HOST + "/cover-letter/{id}"
+NEXT = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
+Q_HEAD = re.compile(r"^\s*(?:\[?\s*(?:문항|질문|항목)?\s*\d{1,2}\s*\]?\s*[.)\]:]|Q\s*\d{1,2}\s*[.):]?|[①-⑩]|\[[^\]]{2,30}\])\s*")
+Q_LIMIT = re.compile(r"[\[(]?\s*(?:최대|최소|공백\s*포함)?\s*(\d{3,4})\s*(?:자|byte)\s*(?:이내|내외|이상|이하)?[^)\]]{0,12}[\])]?\s*$", re.I)
+Q_ASK = re.compile(r"주세요|주십시오|주시오|하시오|하세요|바랍니다|바람|기술|서술|작성|무엇|\?|말씀|소개|설명")
+BIG = ("대기업", "중견기업")
+
+
+def norm(name):
+    name = re.sub(r"\(주\)|㈜|주식회사|\(유\)|유한회사", "", name or "")
+    return re.sub(r"[\s·.,&()\-]", "", name).lower()
+
+
+def text(html):
+    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", html))).strip()
+
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Language": "ko"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def load(name, default):
+    p = DATA / name
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else default
+
+
+def targets():
+    """(id, 이름, 다른 이름들) 목록. 직접 정리한 회사 전부와 대기업·중견기업."""
+    info = load("company_info.json", {})
+    out, seen = [], set()
+    for c in load("companies.json", []):
+        out.append((c["id"], c["name"], c.get("aliases") or []))
+        seen.add(norm(c["name"]))
+    for fname in ("companies_auto.json", "companies_gmp.json", "companies_kcia.json"):
+        for c in load(fname, []):
+            if c.get("agency") or c.get("not_cosmetic"):
+                continue
+            group = c.get("group") or (info.get(c["id"]) or {}).get("group")
+            name = re.sub(r"\(주\)|㈜|주식회사", "", c["name"]).strip()
+            if group in BIG and norm(name) not in seen:
+                seen.add(norm(name))
+                out.append((c["id"], name, []))
+    return out
+
+
+def parse_list(html):
+    i = html.find('<ul class="selfLists">')
+    block = html[i:html.find("</ul>", i)] if i >= 0 else ""
+    rows = []
+    for li in re.findall(r"<li.*?</li>", block, re.S):
+        vid = re.search(r"/PassAssay/View/(\d+)", li)
+        name = re.search(r'class="titTx">(.*?)<', li, re.S)
+        if not vid or not name:
+            continue
+        when = re.search(r'class="career">(.*?)<', li, re.S)
+        fields = [text(x) for x in re.findall(r'class="field">(.*?)<', li, re.S)]
+        m = re.match(r"(\d{4})년\s*(상반기|하반기)?", text(when.group(1)) if when else "")
+        rows.append({"id": vid.group(1), "company": text(name.group(1)), "year": int(m.group(1)) if m else 0,
+                     "half": (m.group(2) or "") if m else "", "kind": fields[0] if fields else "",
+                     "job": fields[1] if len(fields) > 1 else ""})
+    return rows
+
+
+LIMIT_TAIL = re.compile(r"\s*[\[(（<]?\s*(?:최대|최소|공백\s*포함|한글)?\s*(\d{1,2},\d{3}|\d{3,4})\s*(?:자|byte)[^\])）>]{0,14}[\])）>]?\s*$", re.I)
+
+
+def split_limit(q):
+    """문항 끝의 글자 수 제한 표기를 떼어 (문항, 글자 수)로 돌려준다."""
+    m = LIMIT_TAIL.search(q)
+    if m:
+        n = int(m.group(1).replace(",", ""))
+        if 100 <= n <= 5000 and len(q[:m.start()].strip()) >= 6:
+            return q[:m.start()].strip(), n
+    m = re.search(r"\s*[\[(]\s*(\d),?$", q)
+    if m:
+        return q[:m.start()].strip(), int(m.group(1)) * 1000
+    return q, 0
+
+
+def parse_view(html):
+    i = html.find('<dl class="qnaLists">')
+    block = html[i:html.find("</dl>", i)] if i >= 0 else ""
+    out = []
+    for dt in re.findall(r"<dt.*?</dt>", block, re.S):
+        tx = re.search(r'<span class="tx">(.*?)</span>', dt, re.S)
+        if not tx:
+            continue
+        q, limit = split_limit(text(tx.group(1)))
+        if limit:
+            out.append([q, limit])
+            continue
+        m = re.match(r"^(.*\D)\s+(\d{3,4})\s*(자|byte|Byte)?$", q)
+        if m and 100 <= int(m.group(2)) <= 5000:
+            q, limit = m.group(1).strip(), int(m.group(2))
+        q = re.sub(r"\s*[\[(]?\s*(최대|최소)?\s*\d{3,4}\s*(자|byte)\s*(이내|내외|이상)?\s*[\])]?\s*$", "", q, flags=re.I).strip() or q
+        if len(q) >= 4:
+            out.append([q, limit])
+    return out
+
+
+def apollo(html):
+    m = NEXT.search(html)
+    if not m:
+        return {}
+    return json.loads(m.group(1)).get("props", {}).get("pageProps", {}).get("__APOLLO_STATE__", {})
+
+
+def lk_list(html):
+    rows = []
+    for key, n in apollo(html).items():
+        if not key.startswith("CoverLetter:"):
+            continue
+        year, half = 0, ""
+        if n.get("passedAt"):
+            d = datetime.fromtimestamp(int(n["passedAt"]) / 1000, KST)
+            year, half = d.year, "하반기" if d.month >= 7 else "상반기"
+        types = n.get("types") or []
+        rows.append({"id": str(n["id"]), "company": n.get("organizationName") or "", "year": year, "half": half,
+                     "kind": "인턴" if "INTERN" in types else "신입" if "NEWCOMER" in types else "", "job": (n.get("role") or "").strip()})
+    return rows
+
+
+def lk_questions(html):
+    """본문에서 문항으로 보이는 줄만 고른다. 답변 줄은 저장하지 않는다."""
+    body = ""
+    for key, n in apollo(html).items():
+        if key.startswith("CoverLetter:") and n.get("content"):
+            body = n["content"]
+    out = []
+    for line in re.split(r"\n+", body):
+        line = re.sub(r"\s+", " ", line).strip()
+        if not (8 <= len(line) <= 330) or not Q_HEAD.match(line):
+            continue
+        lim = Q_LIMIT.search(line)
+        if not lim and not Q_ASK.search(line):
+            continue
+        q = Q_LIMIT.sub("", line).strip() if lim else line
+        q = Q_HEAD.sub("", q, count=1).strip() if re.match(r"^\s*(\[?\s*(문항|질문|항목)?\s*\d|Q\s*\d|[①-⑩])", q) else q
+        if len(q) >= 6 and all(q != x[0] for x in out):
+            out.append([q, int(lim.group(1)) if lim else 0])
+    return out[:12]
+
+
+SOURCES = [
+    {"key": "jk", "name": "잡코리아", "host": HOST, "list": LIST_URL, "view": VIEW_URL, "rows": parse_list, "qs": parse_view, "full": 20},
+    {"key": "lk", "name": "링커리어", "host": LK_HOST, "list": LK_LIST, "view": LK_VIEW, "rows": lk_list, "qs": lk_questions, "full": 20},
+]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=4, help="한 번에 확인할 회사 수")
+    ap.add_argument("--force", action="store_true")
+    args = ap.parse_args()
+    path = DATA / "essays.json"
+    data = load("essays.json", {"companies": {}})
+    today = datetime.now(KST).date()
+
+    todo = []
+    for cid, name, aliases in targets():
+        prev = data["companies"].get(cid)
+        if prev and not args.force and (today - date.fromisoformat(prev["checked"])).days < RECHECK_DAYS:
+            continue
+        todo.append((cid, name, aliases))
+    todo = todo[:args.limit]
+    if not todo:
+        print("확인할 회사 없음")
+        return
+
+    sources = []
+    for src in SOURCES:
+        rp = urllib.robotparser.RobotFileParser()
+        rp.parse(get(src["host"] + "/robots.txt").splitlines())
+        if rp.can_fetch(USER_AGENT, src["list"].format(q="x", page=1)) and rp.can_fetch(USER_AGENT, src["view"].format(id="1")):
+            sources.append(src)
+        else:
+            print(src["name"], "robots.txt 가 허용하지 않아 받지 않음")
+    if not sources:
+        return
+
+    def save():
+        data["checked"] = today.isoformat()
+        for c in data["companies"].values():
+            for item in c["items"]:
+                for q in item["qs"]:
+                    if not q[1]:
+                        q[0], q[1] = split_limit(q[0])
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+    for cid, name, aliases in todo:
+        prev = data["companies"].get(cid) or {"items": []}
+        known = {x["id"]: x for x in prev["items"]}
+        names = {norm(n) for n in [name] + list(aliases)}
+        found = 0
+        try:
+            for src in sources:
+                rows = []
+                for page in range(1, MAX_PAGES + 1):
+                    time.sleep(DELAY_SEC)
+                    got = src["rows"](get(src["list"].format(q=urllib.parse.quote(name), page=page)))
+                    rows += [r for r in got if norm(r["company"]) in names]
+                    if len(got) < src["full"]:
+                        break
+                rows.sort(key=lambda r: (r["year"], r["half"] == "하반기"), reverse=True)
+                found += len(rows)
+                new = 0
+                for r in rows:
+                    key = src["key"] + "-" + r["id"]
+                    if key in known:
+                        continue
+                    if new >= MAX_NEW:
+                        break
+                    time.sleep(DELAY_SEC)
+                    qs = src["qs"](get(src["view"].format(id=r["id"])))
+                    new += 1
+                    known[key] = {"id": key, "src": src["name"], "url": src["view"].format(id=r["id"]), "year": r["year"], "half": r["half"],
+                                  "kind": r["kind"], "job": r["job"], "qs": qs}
+        except Exception as e:
+            print("FAIL", cid, str(e)[:100])
+            save()
+            sys.exit(1)
+        items = sorted(known.values(), key=lambda x: (x["year"], x["half"] == "하반기", x["id"]), reverse=True)
+        data["companies"][cid] = {"name": name, "checked": today.isoformat(), "items": items}
+        print(cid, name, "목록", found, "저장", len(items), "문항 있음", sum(1 for x in items if x["qs"]), flush=True)
+        save()
+    save()
+
+
+if __name__ == "__main__":
+    main()

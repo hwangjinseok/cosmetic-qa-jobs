@@ -4,7 +4,7 @@ from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 MENU = [("index.html", "공고"), ("companies.html", "회사"), ("saved.html", '즐겨찾기<b class="n" id="fav-n"></b>'),
-        ("keywords.html", "우대사항"), ("exams.html", "시험 일정"), ("guide.html", "용어·면접"), ("news.html", "소식"), ("status.html", "수집 현황")]
+        ("keywords.html", "우대사항"), ("exams.html", "시험 일정"), ("guide.html", "용어·면접"), ("essay.html", "자기소개서"), ("news.html", "소식"), ("status.html", "수집 현황")]
 ACTIVE = {"company.html": "companies.html"}
 NL = chr(10)
 
