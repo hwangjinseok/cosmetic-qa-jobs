@@ -1050,6 +1050,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-4698053ae9",
+  "name": "오엔뷰",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 부평구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=amNONkNVYWNSMk9YdW1DdDYvZzNqQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-62525b9cf2",
   "name": "와이엔케이바이오코스",
   "group": "중소기업",
