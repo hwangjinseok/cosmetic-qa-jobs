@@ -148,6 +148,9 @@ def mark_companies(auto, info, postings, listed=()):
     표시된 회사는 회사 탭에 나오지 않는다. 기업정보가 뒤에 채워져 근거가 생기면 다시 나온다.
     돌려주는 값: 공고 제목에도 화장품이 없는 not_cosmetic 회사의 id. 이 회사들의 공고는 공고 목록에도 넣지 않는다.
     """
+    def loose(name):   # 남방에프.씨 와 남방에프씨 처럼 점만 다른 이름을 같은 회사로 본다
+        return re.sub(r"[.·\-]", "", norm(name))
+    listed = {loose(n) for n in listed}
     titles = {}
     for p in postings:
         titles.setdefault(p.get("company_id"), []).append(p.get("title", ""))
@@ -158,7 +161,7 @@ def mark_companies(auto, info, postings, listed=()):
         business = i.get("business", "")
         c["agency"] = bool(AGENCY_NAME.search(c["name"]) or AGENCY.search(industry) or AGENCY_INDUSTRY.search(industry)
                            or AGENCY_BUSINESS.search(business))
-        c["not_cosmetic"] = (not c["agency"] and norm(c["name"]) not in listed
+        c["not_cosmetic"] = (not c["agency"] and loose(c["name"]) not in listed
                              and not COSMETIC_COMPANY.search(" ".join([c["name"], industry, business])))
         if c["not_cosmetic"] and not COSMETIC_COMPANY.search(" ".join(titles.get(c["id"], []))):
             off_topic.add(c["id"])

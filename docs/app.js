@@ -22,7 +22,7 @@
     return n.replace(/\(구[ ,].*$/, "").replace(/\(주\)|㈜|주식회사|\(유\)|유한회사/g, "").trim();
   }
   function normName(n) {
-    return cleanName(n).replace(/\s/g, "").toLowerCase();
+    return cleanName(n).replace(/[\s.·\-]/g, "").toLowerCase();
   }
   function domainOf(u) {
     return u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[\/?#].*$/, "");
