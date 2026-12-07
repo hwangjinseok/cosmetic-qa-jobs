@@ -19,6 +19,8 @@
 <header class="tile parchment slim"><div class="wrap">
   <h1>화장품 품질 공고</h1>
   <p class="count" id="count"></p>
+  <input class="search" type="search" id="f-q" placeholder="회사, 공고 제목 검색" aria-label="검색">
+  <dl class="stats" id="stats"></dl>
 </div></header>
 <div class="subnav"><div class="wrap">
   <button type="button" class="chip on" data-job="all" aria-pressed="true">전체</button>
@@ -39,7 +41,6 @@
   <select class="chip" id="f-sort" aria-label="정렬">
     <option value="deadline">마감 임박순</option><option value="newest">최근 등록순</option>
   </select>
-  <input class="search" type="search" id="f-q" placeholder="회사, 공고 제목 검색" aria-label="검색">
 </div></div>
 <main class="section list"><div class="wrap">
   <div id="list"></div>

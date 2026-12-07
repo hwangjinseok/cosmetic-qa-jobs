@@ -171,6 +171,15 @@
         var o = document.createElement("option"); o.value = s; o.textContent = s; sel.appendChild(o);
       });
 
+      var live = posts.filter(function (p) { return p.status === "open"; }), t0 = todayKST();
+      function num(f) { return live.filter(f).length; }
+      document.getElementById("stats").innerHTML = [
+        ["hot", "오늘 마감", num(function (p) { return p.deadline && dayOf(p.deadline) === t0; })],
+        ["", "3일 안 마감", num(function (p) { return p.deadline && dayOf(p.deadline) - t0 <= 3 * DAY; })],
+        ["new", "새 공고", num(function (p) { return t0 - dayOf(p.first_seen) <= 2 * DAY; })],
+        ["", "신입 가능", num(function (p) { return p.entry; })]
+      ].map(function (r) { return '<div class="' + r[0] + '"><dt>' + r[1] + "</dt><dd>" + r[2] + "<small>건</small></dd></div>"; }).join("");
+
       function render() {
         var q = state.q.trim().toLowerCase();
         var items = posts.filter(function (p) {
@@ -186,7 +195,7 @@
           return true;
         });
         items.sort(state.sort === "deadline" ? byDeadline : byNewest);
-        count.textContent = "공고 " + items.length + "건";
+        count.textContent = items.length + "건";
         box.innerHTML = items.length ? postList(items, true) : '<p class="empty">조건에 맞는 공고가 없습니다.</p>';
       }
 
@@ -264,7 +273,7 @@
           var d = (open[b.id] || 0) - (open[a.id] || 0);
           return d || a.name.localeCompare(b.name, "ko");
         });
-        count.textContent = "회사 " + items.length + "곳";
+        count.textContent = items.length + "곳";
         box.innerHTML = items.length ? '<div class="cards">' + items.map(card).join("") + "</div>" : '<p class="empty">조건에 맞는 회사가 없습니다.</p>';
       }
       tabs.addEventListener("click", function (e) {
@@ -351,8 +360,8 @@
         '<table class="plain kv">' + rows + "</table>" : "";
       if (c.cgmp) {
         infoHtml += '<h2' + (rows ? ' class="next"' : "") + '>CGMP 적합업소</h2><p class="caption">식약처 화장품 GMP 적합업소 현황, ' + esc(c.cgmp_base.replace(/-/g, ".")) + " 기준</p>" +
-          '<table class="plain"><thead><tr><th>제조소</th><th>적합 판정일</th><th>범위</th></tr></thead><tbody>' +
-          c.cgmp.map(function (g) { return "<tr><td>" + esc(g.address) + "</td><td>" + esc(g.date.replace(/-/g, ".")) + "</td><td>" + esc(g.scope) + "</td></tr>"; }).join("") + "</tbody></table>";
+          '<div class="tbl"><table class="plain cg"><thead><tr><th>제조소</th><th>적합 판정일</th><th>범위</th></tr></thead><tbody>' +
+          c.cgmp.map(function (g) { return "<tr><td>" + esc(g.address) + "</td><td>" + esc(g.date.replace(/-/g, ".")) + "</td><td>" + esc(g.scope) + "</td></tr>"; }).join("") + "</tbody></table></div>";
       }
 
       box.innerHTML =
@@ -385,13 +394,14 @@
   function initStatus() {
     getJSON("status.json").then(function (s) {
       var rows = s.sources.map(function (x) {
-        return "<tr><td>" + esc(x.name) + "</td><td>" + (x.at ? fmtStamp(x.at) : "") + "</td><td>" + (x.ok ? "정상" : "<b>실패</b>") + "</td><td>" + x.found + "건</td><td>" + esc(x.error || "") + "</td></tr>";
+        return "<tr><td>" + esc(x.name) + "</td><td>" + (x.at ? fmtStamp(x.at) : "") + "</td><td>" + (x.ok ? '<span class="ok">정상</span>' : '<span class="bad">실패</span>') + "</td><td>" + x.found + "건</td><td>" + esc(x.error || "") + "</td></tr>";
       }).join("");
+      function tile(cls, label, n, unit) { return '<div class="' + cls + '"><dt>' + label + "</dt><dd>" + n + "<small>" + unit + "</small></dd></div>"; }
       document.getElementById("status").innerHTML =
-        '<table class="plain kv"><tr><th>마지막 확인</th><td>' + fmtStamp(s.last_run) + "</td></tr>" +
-        "<tr><th>접수 중</th><td>" + s.open + "건</td></tr><tr><th>마감</th><td>" + s.closed + "건</td></tr>" +
-        "<tr><th>이번에 새로 찾은 공고</th><td>" + s.new + "건</td></tr><tr><th>수집 실패</th><td>" + s.failures + "곳</td></tr></table>" +
-        '<h2 class="next">출처별 결과</h2><table class="plain"><thead><tr><th>확인한 곳</th><th>확인 시각</th><th>결과</th><th>품질 공고</th><th>오류</th></tr></thead><tbody>' + rows + "</tbody></table>";
+        '<dl class="stats five"><div><dt>마지막 확인</dt><dd class="txt">' + fmtStamp(s.last_run) + "</dd></div>" +
+        tile("", "접수 중", s.open, "건") + tile("", "마감", s.closed, "건") + tile("new", "이번에 새로 찾은 공고", s.new, "건") +
+        tile(s.failures ? "hot" : "", "수집 실패", s.failures, "곳") + "</dl>" +
+        '<h2 class="next">출처별 결과</h2><div class="tbl"><table class="plain"><thead><tr><th>확인한 곳</th><th>확인 시각</th><th>결과</th><th>품질 공고</th><th>오류</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
     });
   }
 
