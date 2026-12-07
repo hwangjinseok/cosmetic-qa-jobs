@@ -34,6 +34,12 @@ DETAIL_URL = "https://www.saramin.co.kr/zf_user/jobs/view?rec_idx={idx}"   # 마
 CLOSING = re.compile(r"<dt[^>]*>\s*마감일\s*</dt>\s*<dd>\s*(\d{4})\.(\d{2})\.(\d{2})\s+(\d{2}):(\d{2})")
 MAX_NEW_COMPANIES = 10   # 한 번에 새로 확인하는 회사 수 상한
 AGENCY = re.compile(r"헤드헌팅|인재|파견|아웃소싱|인력|서치펌|채용대행")
+# 회사 이름, 사람인 업종, 사업 내용으로 채용 대행사를 가린다
+AGENCY_NAME = re.compile(r"맨파워|에이치알|(?<![A-Za-z])HR(?![A-Za-z])|(?<!리)[서써]치|헤드헌|커리어")
+AGENCY_INDUSTRY = re.compile(r"고용 알선|인사관리|경영 컨설팅업")
+AGENCY_BUSINESS = re.compile(r"헤드헌팅|채용대행|인사컨설팅")
+# 회사 탭에 넣을 화장품 회사인지 볼 때 쓰는 낱말(화장비누는 화장품이다)
+COSMETIC_COMPANY = re.compile(r"화장품|코스메틱|뷰티|cosmetic|비누", re.I)
 DELAY_SEC = 2.5
 BUDGET_SEC = 60 * 60   # 회사별 검색에 쓰는 시간 상한. 넘으면 남은 회사는 다음 실행으로 넘긴다
 
@@ -133,6 +139,26 @@ def fetch_company(page, csn, name):
 
 def norm(name):
     return re.sub(r"\(주\)|㈜|주식회사|\(유\)|\s", "", name).lower()
+
+
+def mark_companies(auto, info, postings, listed=()):
+    """공고에서 자동으로 들어온 회사에 채용 대행사(agency), 화장품과 무관한 회사(not_cosmetic) 표시를 한다.
+
+    화장품 회사로 보는 근거: 식약처, 협회 목록에 있거나, 회사 이름, 사람인 업종과 사업 내용, 그 회사가 낸 공고 제목 중 한 곳에 화장품이 나온다.
+    표시된 회사는 회사 탭에 나오지 않고, not_cosmetic 회사의 공고는 공고 목록에도 넣지 않는다.
+    """
+    titles = {}
+    for p in postings:
+        titles.setdefault(p.get("company_id"), []).append(p.get("title", ""))
+    for c in auto:
+        i = info.get(c["id"], {})
+        industry = c.get("business", "") + " " + i.get("industry", "")
+        business = i.get("business", "")
+        c["agency"] = bool(AGENCY_NAME.search(c["name"]) or AGENCY.search(industry) or AGENCY_INDUSTRY.search(industry)
+                           or AGENCY_BUSINESS.search(business))
+        evidence = " ".join([c["name"], industry, business] + titles.get(c["id"], []))
+        c["not_cosmetic"] = not c["agency"] and norm(c["name"]) not in listed and not COSMETIC_COMPANY.search(evidence)
+    return {c["id"] for c in auto if c["not_cosmetic"]}
 
 
 def classify(title):
@@ -529,6 +555,8 @@ def main():
             print("새 회사", added, "/", len(pending))
         browser.close()
 
+    listed = {norm(c["name"]) for c in load("companies_kcia.json", []) + load("companies_gmp.json", [])} | set(by_alias)
+    off_topic = mark_companies(auto, info, list(old.values()) + list(found.values()), listed)
     auto.sort(key=lambda c: c["name"])
     save("companies_auto.json", auto)
 
@@ -607,6 +635,9 @@ def main():
     for pid, fields in load("overrides.json", {}).items():
         if pid in result:
             result[pid].update(fields)
+
+    # 화장품과 무관한 회사의 공고는 넣지 않는다
+    result = {pid: rec for pid, rec in result.items() if pid.startswith("manual-") or rec.get("company_id") not in off_topic}
 
     # 4. 마감일이 지난 공고는 마감
     for rec in result.values():

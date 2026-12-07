@@ -30,7 +30,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.redeploy.outputs.page_url }}
     outputs:
       collected: ${{ steps.gate.outputs.go }}
       started: ${{ steps.gate.outputs.started }}
@@ -85,6 +85,14 @@ jobs:
         with:
           path: docs
       - id: deploy
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      # 올린 파일이 아직 안 보인다며 배포가 실패하는 때가 있어, 잠시 뒤 한 번만 다시 한다
+      - name: 배포 실패 시 30초 대기
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: redeploy
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
   # 수집을 한 실행만 다음 실행을 부른다. 수집을 건너뛴 실행은 여기서 끝나므로 이어달리기가 여러 갈래로 늘지 않는다

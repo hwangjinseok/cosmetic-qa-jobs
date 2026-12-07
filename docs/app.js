@@ -41,7 +41,7 @@
         out.push(c);
       });
       r[1].forEach(function (c) {
-        if (c.agency) return;
+        if (c.agency || c.not_cosmetic) return;
         var k = normName(c.name);
         if (seen[k]) { idmap[c.id] = seen[k].id; if (!seen[k].saramin_url) seen[k].saramin_url = c.saramin_url; return; }
         c.name = cleanName(c.name); seen[k] = c; out.push(c);
