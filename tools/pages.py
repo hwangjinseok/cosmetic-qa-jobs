@@ -1,0 +1,25 @@
+"""모든 화면의 상단 메뉴를 한 번에 맞춘다. 메뉴를 바꾸면 이 파일을 고치고 `python tools/pages.py` 를 돌린다."""
+import re
+from pathlib import Path
+
+DOCS = Path(__file__).resolve().parent.parent / "docs"
+MENU = [("index.html", "공고"), ("companies.html", "회사"), ("saved.html", '즐겨찾기<b class="n" id="fav-n"></b>'),
+        ("keywords.html", "우대사항"), ("exams.html", "시험 일정"), ("guide.html", "용어·면접"), ("status.html", "수집 현황")]
+ACTIVE = {"company.html": "companies.html"}
+NL = chr(10)
+
+
+def nav(page):
+    on = ACTIVE.get(page, page)
+    links = NL.join('  <a href="%s"%s>%s</a>' % (href, ' class="on"' if href == on else "", label) for href, label in MENU)
+    return ('<nav class="gnav"><div class="gnav-in">' + NL
+            + '  <a class="brand" href="index.html" aria-label="화장품 품질 채용"><span>화장품 품질 채용</span></a>' + NL
+            + links + NL + '  <span class="checked" id="checked"></span>' + NL + '</div></nav>')
+
+
+for f in sorted(DOCS.glob("*.html")):
+    s = f.read_text(encoding="utf-8")
+    new = re.sub(r'<nav class="gnav">.*?</nav>', lambda m: nav(f.name), s, count=1, flags=re.S)
+    if new != s:
+        f.write_text(new, encoding="utf-8", newline=NL)
+        print("메뉴 고침", f.name)

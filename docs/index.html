@@ -10,9 +10,13 @@
 </head>
 <body data-page="postings">
 <nav class="gnav"><div class="gnav-in">
-  <a class="brand" href="index.html">화장품 품질 채용</a>
+  <a class="brand" href="index.html" aria-label="화장품 품질 채용"><span>화장품 품질 채용</span></a>
   <a href="index.html" class="on">공고</a>
   <a href="companies.html">회사</a>
+  <a href="saved.html">즐겨찾기<b class="n" id="fav-n"></b></a>
+  <a href="keywords.html">우대사항</a>
+  <a href="exams.html">시험 일정</a>
+  <a href="guide.html">용어·면접</a>
   <a href="status.html">수집 현황</a>
   <span class="checked" id="checked"></span>
 </div></nav>
@@ -28,6 +32,7 @@
   <button type="button" class="chip" data-job="QC" aria-pressed="false">QC</button>
   <span class="gap"></span>
   <button type="button" class="chip" data-toggle="entry" aria-pressed="false">신입 가능</button>
+  <button type="button" class="chip" data-toggle="pay" aria-pressed="false">급여 공개</button>
   <button type="button" class="chip" data-toggle="registered" aria-pressed="false">조사한 회사만</button>
   <button type="button" class="chip" data-toggle="closed" aria-pressed="false">마감 포함</button>
   <span class="gap"></span>

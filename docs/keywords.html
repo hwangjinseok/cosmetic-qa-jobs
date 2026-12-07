@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우대사항 | 화장품 품질 채용</title>
+<meta name="description" content="화장품 품질 공고의 자격요건과 우대사항에 나오는 조건">
+<link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="keywords">
+<nav class="gnav"><div class="gnav-in">
+  <a class="brand" href="index.html" aria-label="화장품 품질 채용"><span>화장품 품질 채용</span></a>
+  <a href="index.html">공고</a>
+  <a href="companies.html">회사</a>
+  <a href="saved.html">즐겨찾기<b class="n" id="fav-n"></b></a>
+  <a href="keywords.html" class="on">우대사항</a>
+  <a href="exams.html">시험 일정</a>
+  <a href="guide.html">용어·면접</a>
+  <a href="status.html">수집 현황</a>
+  <span class="checked" id="checked"></span>
+</div></nav>
+<header class="tile parchment slim"><div class="wrap">
+  <h1>자격요건·우대사항</h1>
+  <p class="count" id="count"></p>
+</div></header>
+<div class="subnav"><div class="wrap">
+  <button type="button" class="chip" data-job="all" aria-pressed="false">전체</button>
+  <button type="button" class="chip on" data-job="QA" aria-pressed="true">QA</button>
+  <button type="button" class="chip" data-job="QC" aria-pressed="false">QC</button>
+  <span class="gap"></span>
+  <button type="button" class="chip" data-toggle="entry" aria-pressed="false">신입 가능</button>
+  <button type="button" class="chip" data-toggle="closed" aria-pressed="false">마감 포함</button>
+</div></div>
+<main class="section list"><div class="wrap">
+  <h2>공고 본문에 나온 비율</h2>
+  <div id="keywords"></div>
+  <div id="list"></div>
+</div></main>
+<footer><div class="wrap">
+  <p>공고 출처: 사람인, 잡코리아</p>
+</div></footer>
+<script src="app.js"></script>
+</body>
+</html>

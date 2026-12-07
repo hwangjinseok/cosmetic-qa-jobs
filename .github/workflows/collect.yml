@@ -71,6 +71,11 @@ jobs:
         run: python -u collector/enrich.py --limit 10
         continue-on-error: true
         timeout-minutes: 15
+      - name: 회수·판매중지 공표 받기(하루 한 번)
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/recalls.py
+        continue-on-error: true
+        timeout-minutes: 5
       - name: 수집 결과 저장
         if: steps.gate.outputs.go == 'true'
         run: |

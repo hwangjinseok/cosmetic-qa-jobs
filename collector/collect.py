@@ -9,6 +9,7 @@ docs/data/postings.json 과 docs/data/status.json 을 갱신한다.
     python collector/collect.py --no-discovery   새 회사 찾기 생략
 """
 import argparse
+from html import unescape
 import hashlib
 import json
 import os
@@ -57,6 +58,45 @@ JK_VALID = re.compile(r'"validThrough":\s*"(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})')
 JK_EDU = re.compile(r'"educationRequirements":\s*"([^"]*)"')
 JK_EMP = re.compile(r'"employmentType":\s*"([^"]*)"')
 JK_EMP_KO = {"FULL_TIME": "정규직", "CONTRACTOR": "계약직", "TEMPORARY": "계약직", "INTERN": "인턴", "PART_TIME": "파트타임"}
+
+# 공고 상세에서 읽는 급여와 본문. 본문은 저장하지 않고, 아래 낱말이 나오는지만 남긴다
+JK_BODY_URL = "https://www.jobkorea.co.kr/Recruit/GI_Read_Comt_Ifrm?Gno={idx}"
+SR_SALARY = re.compile(r"<dt>\s*급여\s*</dt>\s*<dd>(.*?)</dd>", re.S)
+JK_SALARY = re.compile(r'<meta name="description" content="[^"]*?급여\s*:\s*([^"]*?)\s*,\s*마감일')
+SR_BODY = re.compile(r'<div class="user_content.*?(?=<div class="jv_cont jv_(?!detail))', re.S)
+DETAIL_VER = 1   # 아래 낱말 목록을 바꾸면 올린다. 올리면 공고 상세를 한 번씩 다시 읽는다
+TAGS = [
+    ("CGMP·GMP", r"GMP|우수화장품"),
+    ("ISO 22716", r"ISO\s*-?\s*22716"),
+    ("ISO 9001", r"ISO\s*-?\s*9001"),
+    ("맞춤형화장품조제관리사", r"조제\s*관리사"),
+    ("화학분석기사·기능사", r"화학\s*분석\s*(기사|기능사|산업기사)|화학분석"),
+    ("품질경영기사", r"품질\s*경영\s*(산업)?\s*기사"),
+    ("책임판매관리자", r"책임\s*판매\s*관리자"),
+    ("관련 전공", r"전공|학과"),
+    ("실사·심사 대응", r"실사|심사\s*대응|감사\s*대응|Audit|오딧"),
+    ("문서 관리(SOP·기준서)", r"SOP|기준서|표준서|문서\s*관리|문서\s*작성|제조기록"),
+    ("일탈·CAPA", r"일탈|CAPA|시정\s*(및|·|/)?\s*예방"),
+    ("변경관리", r"변경\s*관리"),
+    ("밸리데이션", r"밸리데이션|validation|적격성"),
+    ("클레임·고객 불만", r"클레임|불만|VOC|컴플레인"),
+    ("협력사·외주 관리", r"협력\s*(사|업체)|외주|수탁"),
+    ("원료·자재 입고검사", r"입고\s*검사|수입\s*검사|원료\s*검사|자재\s*검사|부자재"),
+    ("공정·출하 검사", r"공정\s*검사|출하\s*(검사|승인)|완제품\s*검사"),
+    ("안정성시험", r"안정성"),
+    ("미생물 시험", r"미생물"),
+    ("이화학·기기분석", r"이화학|기기\s*분석|HPLC|(?<![A-Za-z])GC(?![A-Za-z])|ICP|UV"),
+    ("기능성화장품", r"기능성"),
+    ("해외 인허가", r"CPNP|MoCRA|FDA|NMPA|위생허가|인허가|해외\s*인증"),
+    ("표시·광고 검토", r"표시\s*[·/ㆍ]?\s*광고|표시\s*사항|라벨"),
+    ("영어", r"영어|TOEIC|토익|OPIc|오픽|외국어|어학"),
+    ("중국어", r"중국어|HSK"),
+    ("엑셀·MS Office", r"엑셀|Excel|MS\s*-?\s*Office|오피스|파워포인트|(?<![A-Za-z])OA(?![A-Za-z])"),
+    ("ERP·SAP", r"ERP|SAP|MES"),
+    ("운전면허", r"운전"),
+    ("인근 거주", r"인근\s*거주|거주자"),
+]
+TAGS = [(label, re.compile(rx, re.I)) for label, rx in TAGS]
 
 COMPANY_KEYWORDS = ["{name} 품질", "{name} QA"]
 DISCOVERY_KEYWORDS = ["화장품 품질보증", "화장품 QA"]
@@ -310,8 +350,29 @@ def search(page, keyword):
     return [i for i in items if i["idx"] and i["title"]]
 
 
+def plain(html):
+    """HTML 에서 글자만 남긴다."""
+    t = re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S | re.I)
+    t = unescape(re.sub(r"<[^>]+>", " ", t))
+    return re.sub(r"\s+", " ", t.replace("\xa0", " ")).strip()
+
+
+def clean_pay(text):
+    """급여 칸에 딸려 오는 최저임금 안내 같은 글자를 떼어 낸다."""
+    text = re.split(r"\s*(근무형태\s*)?상세\s*보기|\s*최저임금", text)[0]
+    return re.sub(r"\s+(?=만?원)", "", text).strip()
+
+
+def read_body(rec, text):
+    """본문에 나오는 낱말을 표시해 둔다. 본문이 그림뿐이라 글자가 거의 없으면 tags 를 비워 둔다(None)."""
+    text = re.sub(r"상세내용을 입력하세요", " ", text)
+    rec["tags"] = [label for label, rx in TAGS if rx.search(text)] if len(text) >= 80 else None
+    rec["detail_v"] = DETAIL_VER
+
+
 def closing_time(page, rec):
-    """공고 상세에 적힌 마감 일시를 (날짜, 시각) 으로 돌려준다. 적혀 있지 않으면 (None, None)."""
+    """공고 상세에 적힌 마감 일시를 (날짜, 시각) 으로 돌려준다. 적혀 있지 않으면 (None, None).
+    같은 화면에 있는 급여와 본문 낱말도 rec 에 채운다."""
     idx = rec["id"].split("-")[1]
     if rec["source"] == "잡코리아":
         resp = fetch(page, JK_VIEW_URL.format(idx=idx))
@@ -323,12 +384,25 @@ def closing_time(page, rec):
             rec["education"] = edu.group(1)
         if emp and not rec.get("employment"):
             rec["employment"] = JK_EMP_KO.get(emp.group(1), "")
+        pay = JK_SALARY.search(html)
+        rec["salary"] = clean_pay(unescape(pay.group(1))) if pay else ""
         m = JK_VALID.search(html)
-        return (m.group(1), m.group(2)) if m else (None, None)
+        when = (m.group(1), m.group(2)) if m else (None, None)
+        time.sleep(DELAY_SEC)
+        resp = fetch(page, JK_BODY_URL.format(idx=idx))   # 본문은 따로 받는 화면에 있다
+        if resp.status != 200:
+            raise RuntimeError(f"HTTP {resp.status}")
+        read_body(rec, plain(page.content()))
+        return when
     resp = fetch(page, DETAIL_URL.format(idx=idx))
     if resp.status != 200:
         raise RuntimeError(f"HTTP {resp.status}")
-    m = CLOSING.search(page.content())
+    html = page.content()
+    pay = SR_SALARY.search(html)
+    rec["salary"] = clean_pay(plain(pay.group(1))) if pay else ""
+    body = SR_BODY.search(html)
+    read_body(rec, plain(body.group(0)) if body else "")
+    m = CLOSING.search(html)
     if not m:
         return None, None
     return f"{m.group(1)}-{m.group(2)}-{m.group(3)}", f"{m.group(4)}:{m.group(5)}"
@@ -595,6 +669,9 @@ def main():
                 rec["company_id"], rec["company"], rec["registered"] = prev["company_id"], prev["company"], True
             if rec["deadline"] and prev.get("deadline_time_for") == rec["deadline"]:
                 rec["deadline_time"], rec["deadline_time_for"] = prev.get("deadline_time"), prev["deadline_time_for"]
+            for f in ("salary", "tags", "detail_v"):   # 상세에서 읽어 둔 값
+                if f in prev:
+                    rec[f] = prev[f]
             rec.update({"status": "open", "first_seen": prev["first_seen"], "last_seen": stamp, "closed_at": None,
                         "changed_at": changed_at, "changes": changes[-10:], "miss": 0})
         result[pid] = rec
@@ -651,10 +728,10 @@ def main():
         if rec["status"] == "open" and rec.get("deadline") and rec["deadline"] < today.isoformat():
             rec["status"], rec["closed_at"] = "closed", rec["deadline"]
 
-    # 5. 마감일이 있는 공고는 상세 화면에서 마감 시각을 한 번 확인해 둔다. 마감이 가까운 것부터
+    # 5. 공고 상세 화면에서 마감 시각, 급여, 본문 낱말을 한 번 확인해 둔다. 마감이 가까운 것부터
     need = [r for r in result.values() if r["status"] == "open" and r.get("source") in ("사람인", "잡코리아")
-            and r.get("deadline") and r.get("deadline_time_for") != r["deadline"]]
-    need.sort(key=lambda r: r["deadline"])
+            and ((r.get("deadline") and r.get("deadline_time_for") != r["deadline"]) or r.get("detail_v") != DETAIL_VER)]
+    need.sort(key=lambda r: r.get("deadline") or "9999")
     if need and args.times and (not blocked or any(r["source"] == "잡코리아" for r in need)):
         if blocked:
             need = [r for r in need if r["source"] == "잡코리아"]
@@ -665,8 +742,9 @@ def main():
             for rec in need[: args.times]:
                 try:
                     day, clock = closing_time(page, rec)
-                    rec["deadline_time"] = clock if day == rec["deadline"] else None
-                    rec["deadline_time_for"] = rec["deadline"]
+                    if rec.get("deadline"):
+                        rec["deadline_time"] = clock if day == rec["deadline"] else None
+                        rec["deadline_time_for"] = rec["deadline"]
                     got += 1
                 except Exception as e:
                     print("FAIL 마감 시간", rec["id"], str(e).splitlines()[0][:100], flush=True)
