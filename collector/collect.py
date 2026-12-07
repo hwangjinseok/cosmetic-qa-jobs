@@ -64,7 +64,7 @@ JK_BODY_URL = "https://www.jobkorea.co.kr/Recruit/GI_Read_Comt_Ifrm?Gno={idx}"
 SR_SALARY = re.compile(r"<dt>\s*급여\s*</dt>\s*<dd>(.*?)</dd>", re.S)
 JK_SALARY = re.compile(r'<meta name="description" content="[^"]*?급여\s*:\s*([^"]*?)\s*,\s*마감일')
 SR_BODY = re.compile(r'<div class="user_content.*?(?=<div class="jv_cont jv_(?!detail))', re.S)
-DETAIL_VER = 1   # 아래 낱말 목록을 바꾸면 올린다. 올리면 공고 상세를 한 번씩 다시 읽는다
+DETAIL_VER = 2   # 아래 낱말 목록을 바꾸면 올린다. 올리면 공고 상세를 한 번씩 다시 읽는다
 TAGS = [
     ("CGMP·GMP", r"GMP|우수화장품"),
     ("ISO 22716", r"ISO\s*-?\s*22716"),
@@ -97,6 +97,12 @@ TAGS = [
     ("인근 거주", r"인근\s*거주|거주자"),
 ]
 TAGS = [(label, re.compile(rx, re.I)) for label, rx in TAGS]
+# 본문을 담당업무, 자격요건, 우대사항 단락으로 나눌 때 찾는 소제목
+SECTIONS = re.compile(
+    r"(?P<work>담당\s*업무|주요\s*업무|업무\s*내용|수행\s*업무|직무\s*내용|모집\s*분야|모집\s*부문)"
+    r"|(?P<must>자격\s*요건|지원\s*자격|자격\s*조건|자격\s*사항|필수\s*(?:요건|사항|조건)|응시\s*자격)"
+    r"|(?P<plus>우대\s*(?:사항|조건|요건))"
+    r"|(?P<etc>근무\s*조건|근무\s*환경|근무\s*형태|복리\s*후생|전형\s*절차|전형\s*방법|접수\s*기간|접수\s*방법|지원\s*방법|제출\s*서류|유의\s*사항|기타\s*사항)")
 
 COMPANY_KEYWORDS = ["{name} 품질", "{name} QA"]
 DISCOVERY_KEYWORDS = ["화장품 품질보증", "화장품 QA"]
@@ -367,6 +373,19 @@ def read_body(rec, text):
     """본문에 나오는 낱말을 표시해 둔다. 본문이 그림뿐이라 글자가 거의 없으면 tags 를 비워 둔다(None)."""
     text = re.sub(r"상세내용을 입력하세요", " ", text)
     rec["tags"] = [label for label, rx in TAGS if rx.search(text)] if len(text) >= 80 else None
+    # 소제목이 있는 공고는 단락별로도 남긴다. 소제목이 없으면 그 단락 값은 None
+    parts = {"work": "", "must": "", "plus": ""}
+    marks = [(m.start(), m.end(), m.lastgroup) for m in SECTIONS.finditer(text)] if rec["tags"] is not None else []
+    for i, (a, b, name) in enumerate(marks):
+        seg = text[b: marks[i + 1][0] if i + 1 < len(marks) else len(text)]
+        if name == "must" and i + 1 < len(marks) and marks[i + 1][2] == "plus" and len(seg.strip(" 및/·,ㆍ&")) < 4:
+            name = "both"   # "자격요건 및 우대사항" 처럼 한 제목으로 묶인 경우
+            seg = text[marks[i + 1][1]: marks[i + 2][0] if i + 2 < len(marks) else len(text)]
+        for key in (("must", "plus") if name == "both" else (name,)):
+            if key in parts:
+                parts[key] += " " + seg
+    for key, seg in parts.items():
+        rec["tags_" + key] = [label for label, rx in TAGS if rx.search(seg)] if len(seg.strip()) >= 10 else None
     rec["detail_v"] = DETAIL_VER
 
 
@@ -669,7 +688,7 @@ def main():
                 rec["company_id"], rec["company"], rec["registered"] = prev["company_id"], prev["company"], True
             if rec["deadline"] and prev.get("deadline_time_for") == rec["deadline"]:
                 rec["deadline_time"], rec["deadline_time_for"] = prev.get("deadline_time"), prev["deadline_time_for"]
-            for f in ("salary", "tags", "detail_v"):   # 상세에서 읽어 둔 값
+            for f in ("salary", "tags", "tags_work", "tags_must", "tags_plus", "detail_v"):   # 상세에서 읽어 둔 값
                 if f in prev:
                     rec[f] = prev[f]
             rec.update({"status": "open", "first_seen": prev["first_seen"], "last_seen": stamp, "closed_at": None,

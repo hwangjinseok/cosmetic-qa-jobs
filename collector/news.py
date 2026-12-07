@@ -1,0 +1,95 @@
+"""식약처 누리집에서 화장품 관련 보도자료, 제·개정 고시, 입법·행정예고, 공지의 제목을 받아 docs/data/news.json 에 저장한다.
+
+- 제목, 날짜, 담당부서, 원문 주소만 남긴다. 본문과 첨부파일은 받지 않는다.
+- robots.txt 가 허용하는 주소만 받는다. 하루에 한 번만 받는다(--force 로 바로 받을 수 있다).
+"""
+import argparse
+import json
+import re
+import time
+import urllib.parse
+import urllib.request
+import urllib.robotparser
+from datetime import datetime, timedelta, timezone
+from html import unescape
+from pathlib import Path
+
+DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
+KST = timezone(timedelta(hours=9))
+USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmetic-qa-jobs)"
+HOST = "https://www.mfds.go.kr"
+BOARDS = [("m_99", "보도자료"), ("m_207", "고시 제·개정"), ("m_209", "입법·행정예고"), ("m_74", "공지")]
+LIST_URL = HOST + "/brd/{board}/list.do?srchWord=" + urllib.parse.quote("화장품") + "&srchTp=0&page={page}"
+VIEW_URL = HOST + "/brd/{board}/view.do?seq={seq}"
+PAGES = 2
+DELAY_SEC = 2.5
+KEEP = 300
+
+ITEM = re.compile(r"<li>\s*<div class=\"num\">(.*?)(?=<li>\s*<div class=\"num\">|</ul>\s*</div>\s*<!--|\Z)", re.S)
+LINK = re.compile(r'<a href="\./view\.do\?seq=(\d+)[^"]*"[^>]*class="title"[^>]*>(.*?)</a>', re.S)
+DAY = re.compile(r'<div class="right_column">\s*(\d{4}-\d{2}-\d{2})')
+DEPT = re.compile(r"담당부서\s*\|\s*(.*?)\s*</p>", re.S)
+
+
+def text(html):
+    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", html))).strip()
+
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Language": "ko"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--force", action="store_true")
+    args = ap.parse_args()
+    path = DATA / "news.json"
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"items": []}
+    today = datetime.now(KST).date().isoformat()
+    if old.get("checked") == today and not args.force:
+        print("오늘 이미 받음")
+        return
+    rp = urllib.robotparser.RobotFileParser()
+    rp.parse(get(HOST + "/robots.txt").splitlines())
+    items = {(x["board"], x["seq"]): x for x in old["items"]}
+    new = 0
+    for board, kind in BOARDS:
+        for page in range(1, PAGES + 1):
+            url = LIST_URL.format(board=board, page=page)
+            if not rp.can_fetch(USER_AGENT, url):
+                print("robots.txt 가 허용하지 않아 건너뜀", board)
+                break
+            time.sleep(DELAY_SEC)
+            try:
+                html = get(url)
+            except Exception as e:
+                print("FAIL", board, page, str(e)[:80])
+                break
+            got = 0
+            for block in ITEM.findall(html):
+                link, day = LINK.search(block), DAY.search(block)
+                if not link or not day:
+                    continue
+                title = text(link.group(2))
+                got += 1
+                if "화장품" not in title and "화장 " not in title:   # 본문에만 화장품이 나오는 글은 뺀다
+                    continue
+                key = (board, link.group(1))
+                new += key not in items
+                dept = DEPT.search(block)
+                items[key] = {"board": board, "kind": kind, "seq": link.group(1), "title": title, "date": day.group(1),
+                              "dept": text(dept.group(1)) if dept else "", "url": VIEW_URL.format(board=board, seq=link.group(1))}
+            if got < 10:
+                break
+    rows = sorted(items.values(), key=lambda x: (x["date"], x["seq"]), reverse=True)[:KEEP]
+    if not rows:
+        print("받은 글이 없음")
+        return
+    path.write_text(json.dumps({"checked": today, "items": rows}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"식약처 소식 {len(rows)}건, 새 글 {new}건")
+
+
+if __name__ == "__main__":
+    main()

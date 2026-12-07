@@ -71,6 +71,16 @@ jobs:
         run: python -u collector/enrich.py --limit 10
         continue-on-error: true
         timeout-minutes: 15
+      - name: 회사 평균연봉 채우기
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/pay.py --limit 10
+        continue-on-error: true
+        timeout-minutes: 5
+      - name: 식약처 화장품 소식 받기(하루 한 번)
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/news.py
+        continue-on-error: true
+        timeout-minutes: 5
       - name: 회수·판매중지 공표 받기(하루 한 번)
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/recalls.py

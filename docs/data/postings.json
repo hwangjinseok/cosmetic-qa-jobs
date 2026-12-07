@@ -28,7 +28,10 @@
   "miss": 0,
   "salary": "연봉 3,000만원 이상(면접 후 결정)",
   "tags": [],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": [],
+  "tags_plus": null
  },
  {
   "id": "jobkorea-50167765",
@@ -67,7 +70,23 @@
    "공정·출하 검사",
    "엑셀·MS Office"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "일탈·CAPA",
+   "공정·출하 검사"
+  ],
+  "tags_must": [
+   "엑셀·MS Office"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "실사·심사 대응"
+  ]
  },
  {
   "id": "jobkorea-50199034",
@@ -141,7 +160,18 @@
    "클레임·고객 불만",
    "원료·자재 입고검사"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만"
+  ],
+  "tags_must": [
+   "원료·자재 입고검사"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "실사·심사 대응"
+  ]
  },
  {
   "id": "jobkorea-50217395",
@@ -262,7 +292,10 @@
   "miss": 0,
   "salary": "회사 내규에 따름",
   "tags": null,
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "jobkorea-50310577",
@@ -302,7 +335,27 @@
    "해외 인허가",
    "표시·광고 검토"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "책임판매관리자",
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "표시·광고 검토"
+  ],
+  "tags_must": [
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "안정성시험"
+  ],
+  "tags_plus": [
+   "책임판매관리자",
+   "실사·심사 대응",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "표시·광고 검토"
+  ]
  },
  {
   "id": "jobkorea-50316684",
@@ -371,7 +424,23 @@
    "영어",
    "엑셀·MS Office"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "실사·심사 대응",
+   "기능성화장품",
+   "해외 인허가",
+   "표시·광고 검토"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "CGMP·GMP",
+   "관련 전공",
+   "문서 관리(SOP·기준서)",
+   "기능성화장품",
+   "해외 인허가",
+   "영어",
+   "엑셀·MS Office"
+  ]
  },
  {
   "id": "jobkorea-50323803",
@@ -408,7 +477,19 @@
    "원료·자재 입고검사",
    "영어"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "변경관리",
+   "협력사·외주 관리",
+   "원료·자재 입고검사"
+  ],
+  "tags_must": [
+   "원료·자재 입고검사"
+  ],
+  "tags_plus": [
+   "관련 전공",
+   "영어"
+  ]
  },
  {
   "id": "jobkorea-50326190",
@@ -446,7 +527,16 @@
    "협력사·외주 관리",
    "표시·광고 검토"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": [
+   "문서 관리(SOP·기준서)"
+  ],
+  "tags_plus": [
+   "클레임·고객 불만",
+   "협력사·외주 관리",
+   "표시·광고 검토"
+  ]
  },
  {
   "id": "jobkorea-50334718",
@@ -483,7 +573,10 @@
    "원료·자재 입고검사",
    "엑셀·MS Office"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": [],
+  "tags_plus": []
  },
  {
   "id": "jobkorea-50338709",
@@ -523,7 +616,27 @@
    "해외 인허가",
    "표시·광고 검토"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "책임판매관리자",
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "표시·광고 검토"
+  ],
+  "tags_must": [
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "안정성시험"
+  ],
+  "tags_plus": [
+   "책임판매관리자",
+   "실사·심사 대응",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "표시·광고 검토"
+  ]
  },
  {
   "id": "jobkorea-50341710",
@@ -560,7 +673,22 @@
    "기능성화장품",
    "엑셀·MS Office"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [],
+  "tags_must": [
+   "관련 전공",
+   "문서 관리(SOP·기준서)",
+   "미생물 시험",
+   "기능성화장품",
+   "엑셀·MS Office"
+  ],
+  "tags_plus": [
+   "관련 전공",
+   "문서 관리(SOP·기준서)",
+   "미생물 시험",
+   "기능성화장품",
+   "엑셀·MS Office"
+  ]
  },
  {
   "id": "jobkorea-50342447",
@@ -591,7 +719,10 @@
   "miss": 0,
   "salary": "회사 내규에 따름(면접 후 결정)",
   "tags": null,
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "jobkorea-50348060",
@@ -628,7 +759,20 @@
    "밸리데이션",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "문서 관리(SOP·기준서)",
+   "밸리데이션"
+  ],
+  "tags_must": [
+   "관련 전공"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "관련 전공",
+   "인근 거주"
+  ]
  },
  {
   "id": "jobkorea-50351130",
@@ -664,7 +808,18 @@
    "원료·자재 입고검사",
    "이화학·기기분석"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "실사·심사 대응",
+   "원료·자재 입고검사"
+  ],
+  "tags_must": [
+   "관련 전공"
+  ],
+  "tags_plus": [
+   "관련 전공",
+   "이화학·기기분석"
+  ]
  },
  {
   "id": "jobkorea-50361305",
@@ -773,7 +928,10 @@
   "miss": 0,
   "salary": "회사 내규에 따름",
   "tags": [],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [],
+  "tags_must": [],
+  "tags_plus": []
  },
  {
   "id": "jobkorea-50403157",
@@ -809,7 +967,18 @@
    "미생물 시험",
    "해외 인허가"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "미생물 시험",
+   "해외 인허가"
+  ],
+  "tags_must": [
+   "미생물 시험"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "관련 전공"
+  ]
  },
  {
   "id": "jobkorea-50413243",
@@ -840,7 +1009,10 @@
   "miss": 0,
   "salary": "연봉 3,000만원 이상(면접 후 결정)",
   "tags": null,
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "jobkorea-50414611",
@@ -909,7 +1081,10 @@
    "해외 인허가",
    "표시·광고 검토"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "jobkorea-50417618",
@@ -946,7 +1121,22 @@
    "해외 인허가",
    "표시·광고 검토"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "책임판매관리자",
+   "문서 관리(SOP·기준서)",
+   "해외 인허가",
+   "표시·광고 검토"
+  ],
+  "tags_must": [
+   "책임판매관리자",
+   "관련 전공",
+   "해외 인허가"
+  ],
+  "tags_plus": [
+   "관련 전공",
+   "해외 인허가"
+  ]
  },
  {
   "id": "jobkorea-50422463",
@@ -1080,7 +1270,13 @@
    "CGMP·GMP",
    "협력사·외주 관리"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "협력사·외주 관리"
+  ],
+  "tags_must": [],
+  "tags_plus": []
  },
  {
   "id": "jobkorea-50452989",
@@ -1214,7 +1410,16 @@
    "원료·자재 입고검사",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "원료·자재 입고검사"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "인근 거주"
+  ]
  },
  {
   "id": "jobkorea-50462674",
@@ -1252,7 +1457,20 @@
    "ERP·SAP",
    "운전면허"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": [
+   "문서 관리(SOP·기준서)",
+   "원료·자재 입고검사"
+  ],
+  "tags_plus": [
+   "문서 관리(SOP·기준서)",
+   "협력사·외주 관리",
+   "원료·자재 입고검사",
+   "해외 인허가",
+   "ERP·SAP",
+   "운전면허"
+  ]
  },
  {
   "id": "jobkorea-50467428",
@@ -1405,7 +1623,22 @@
    "미생물 시험",
    "이화학·기기분석"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": [
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "미생물 시험",
+   "이화학·기기분석"
+  ],
+  "tags_plus": [
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "미생물 시험",
+   "이화학·기기분석"
+  ]
  },
  {
   "id": "jobkorea-50483001",
@@ -1443,7 +1676,21 @@
    "공정·출하 검사",
    "엑셀·MS Office"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "공정·출하 검사"
+  ],
+  "tags_must": [
+   "CGMP·GMP",
+   "관련 전공",
+   "엑셀·MS Office"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "관련 전공"
+  ]
  },
  {
   "id": "jobkorea-50487291",
@@ -1474,7 +1721,10 @@
   "miss": 0,
   "salary": "회사 내규에 따름",
   "tags": null,
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "jobkorea-50493022",
@@ -1562,7 +1812,10 @@
   "deadline_time_for": "2026-12-13",
   "salary": "면접 후 결정",
   "tags": null,
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "saramin-55286219",
@@ -1625,7 +1878,14 @@
    "원료·자재 입고검사",
    "중국어"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "원료·자재 입고검사"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "중국어"
+  ]
  },
  {
   "id": "saramin-55301567",
@@ -1659,7 +1919,13 @@
    "협력사·외주 관리",
    "원료·자재 입고검사"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "협력사·외주 관리",
+   "원료·자재 입고검사"
+  ],
+  "tags_must": [],
+  "tags_plus": null
  },
  {
   "id": "saramin-55308425",
@@ -1695,7 +1961,17 @@
    "공정·출하 검사",
    "엑셀·MS Office"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "원료·자재 입고검사",
+   "공정·출하 검사"
+  ],
+  "tags_must": [
+   "문서 관리(SOP·기준서)"
+  ],
+  "tags_plus": [
+   "엑셀·MS Office"
+  ]
  },
  {
   "id": "saramin-55357110",
@@ -1790,7 +2066,13 @@
    "CGMP·GMP",
    "미생물 시험"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "미생물 시험"
+  ],
+  "tags_must": [],
+  "tags_plus": []
  },
  {
   "id": "saramin-55378192",
@@ -1859,7 +2141,14 @@
    "원료·자재 입고검사",
    "미생물 시험"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "협력사·외주 관리",
+   "원료·자재 입고검사",
+   "미생물 시험"
+  ],
+  "tags_must": [],
+  "tags_plus": []
  },
  {
   "id": "saramin-55396563",
@@ -1956,7 +2245,12 @@
   "tags": [
    "문서 관리(SOP·기준서)"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "문서 관리(SOP·기준서)"
+  ],
+  "tags_must": [],
+  "tags_plus": []
  },
  {
   "id": "saramin-55417917",
@@ -2089,7 +2383,13 @@
    "클레임·고객 불만",
    "협력사·외주 관리"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "클레임·고객 불만",
+   "협력사·외주 관리"
+  ],
+  "tags_must": [],
+  "tags_plus": null
  },
  {
   "id": "saramin-55453529",
@@ -2120,7 +2420,10 @@
   "miss": 0,
   "salary": "면접 후 결정",
   "tags": null,
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "saramin-55453562",
@@ -2374,7 +2677,20 @@
    "엑셀·MS Office",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "ISO 22716",
+   "문서 관리(SOP·기준서)"
+  ],
+  "tags_must": [
+   "관련 전공",
+   "엑셀·MS Office"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "문서 관리(SOP·기준서)",
+   "인근 거주"
+  ]
  },
  {
   "id": "saramin-55516842",
@@ -2412,7 +2728,20 @@
    "엑셀·MS Office",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "ISO 22716",
+   "문서 관리(SOP·기준서)"
+  ],
+  "tags_must": [
+   "관련 전공",
+   "엑셀·MS Office"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "문서 관리(SOP·기준서)",
+   "인근 거주"
+  ]
  },
  {
   "id": "saramin-55517762",
@@ -2448,7 +2777,16 @@
    "문서 관리(SOP·기준서)",
    "ERP·SAP"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "ISO 9001",
+   "ERP·SAP"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "문서 관리(SOP·기준서)"
+  ]
  },
  {
   "id": "saramin-55520205",
@@ -2512,7 +2850,10 @@
   "miss": 0,
   "salary": "면접 후 결정",
   "tags": [],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "saramin-55532491",
@@ -2552,7 +2893,27 @@
    "해외 인허가",
    "표시·광고 검토"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "책임판매관리자",
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "표시·광고 검토"
+  ],
+  "tags_must": [
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "안정성시험"
+  ],
+  "tags_plus": [
+   "책임판매관리자",
+   "실사·심사 대응",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "표시·광고 검토"
+  ]
  },
  {
   "id": "saramin-55532712",
@@ -2593,7 +2954,21 @@
    "엑셀·MS Office",
    "ERP·SAP"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "일탈·CAPA",
+   "공정·출하 검사"
+  ],
+  "tags_must": [
+   "관련 전공",
+   "엑셀·MS Office",
+   "ERP·SAP"
+  ],
+  "tags_plus": [
+   "영어"
+  ]
  },
  {
   "id": "saramin-55535143",
@@ -2639,7 +3014,30 @@
    "엑셀·MS Office",
    "운전면허"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": [
+   "관련 전공",
+   "원료·자재 입고검사",
+   "영어",
+   "엑셀·MS Office"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "관련 전공",
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "협력사·외주 관리",
+   "원료·자재 입고검사",
+   "공정·출하 검사",
+   "이화학·기기분석",
+   "표시·광고 검토",
+   "영어",
+   "엑셀·MS Office",
+   "운전면허"
+  ]
  },
  {
   "id": "saramin-55535488",
@@ -2676,7 +3074,20 @@
    "밸리데이션",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "문서 관리(SOP·기준서)",
+   "밸리데이션"
+  ],
+  "tags_must": [
+   "관련 전공"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "관련 전공",
+   "인근 거주"
+  ]
  },
  {
   "id": "saramin-55536210",
@@ -2716,7 +3127,23 @@
    "해외 인허가",
    "표시·광고 검토"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "해외 인허가",
+   "표시·광고 검토"
+  ],
+  "tags_must": [
+   "해외 인허가"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "관련 전공",
+   "해외 인허가"
+  ]
  },
  {
   "id": "saramin-55536931",
@@ -2756,7 +3183,22 @@
    "미생물 시험",
    "이화학·기기분석"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "ISO 22716",
+   "책임판매관리자",
+   "클레임·고객 불만",
+   "협력사·외주 관리",
+   "원료·자재 입고검사"
+  ],
+  "tags_must": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "책임판매관리자",
+   "미생물 시험",
+   "이화학·기기분석"
+  ],
+  "tags_plus": []
  },
  {
   "id": "saramin-55541378",
@@ -2823,7 +3265,19 @@
    "관련 전공",
    "클레임·고객 불만"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "클레임·고객 불만"
+  ],
+  "tags_must": [
+   "관련 전공"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "ISO 22716"
+  ]
  },
  {
   "id": "saramin-55542901",
@@ -2863,7 +3317,22 @@
    "운전면허",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "ISO 9001",
+   "문서 관리(SOP·기준서)",
+   "밸리데이션",
+   "이화학·기기분석"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "ISO 9001",
+   "화학분석기사·기능사",
+   "관련 전공",
+   "문서 관리(SOP·기준서)",
+   "운전면허",
+   "인근 거주"
+  ]
  },
  {
   "id": "saramin-55553217",
@@ -2897,7 +3366,16 @@
    "공정·출하 검사",
    "운전면허"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "공정·출하 검사"
+  ],
+  "tags_must": [
+   "공정·출하 검사"
+  ],
+  "tags_plus": [
+   "운전면허"
+  ]
  },
  {
   "id": "saramin-55555838",
@@ -2933,7 +3411,21 @@
    "실사·심사 대응",
    "영어"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "실사·심사 대응"
+  ],
+  "tags_must": [
+   "CGMP·GMP",
+   "관련 전공",
+   "실사·심사 대응",
+   "영어"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "실사·심사 대응"
+  ]
  },
  {
   "id": "saramin-55555906",
@@ -3002,7 +3494,18 @@
    "원료·자재 입고검사",
    "엑셀·MS Office"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "원료·자재 입고검사"
+  ],
+  "tags_must": [
+   "문서 관리(SOP·기준서)"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "관련 전공",
+   "엑셀·MS Office"
+  ]
  },
  {
   "id": "saramin-55563349",
@@ -3044,7 +3547,25 @@
    "ERP·SAP",
    "운전면허"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": [
+   "책임판매관리자",
+   "문서 관리(SOP·기준서)",
+   "협력사·외주 관리",
+   "ERP·SAP",
+   "운전면허"
+  ],
+  "tags_plus": [
+   "클레임·고객 불만",
+   "협력사·외주 관리",
+   "원료·자재 입고검사",
+   "해외 인허가",
+   "영어",
+   "엑셀·MS Office",
+   "ERP·SAP",
+   "운전면허"
+  ]
  },
  {
   "id": "saramin-55565403",
@@ -3112,7 +3633,22 @@
    "이화학·기기분석",
    "해외 인허가"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "일탈·CAPA",
+   "해외 인허가"
+  ],
+  "tags_must": [
+   "관련 전공"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "미생물 시험",
+   "이화학·기기분석",
+   "해외 인허가"
+  ]
  },
  {
   "id": "saramin-55579158",
@@ -3151,7 +3687,16 @@
    "엑셀·MS Office",
    "운전면허"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": [
+   "관련 전공",
+   "엑셀·MS Office"
+  ],
+  "tags_plus": [
+   "영어",
+   "운전면허"
+  ]
  },
  {
   "id": "saramin-55582373",
@@ -3187,7 +3732,18 @@
    "일탈·CAPA",
    "엑셀·MS Office"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)"
+  ],
+  "tags_must": [
+   "문서 관리(SOP·기준서)",
+   "엑셀·MS Office"
+  ],
+  "tags_plus": [
+   "일탈·CAPA"
+  ]
  },
  {
   "id": "saramin-55587221",
@@ -3262,7 +3818,19 @@
    "문서 관리(SOP·기준서)",
    "클레임·고객 불만"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "CGMP·GMP",
+   "실사·심사 대응",
+   "클레임·고객 불만"
+  ]
  },
  {
   "id": "saramin-55604238",
@@ -3300,7 +3868,23 @@
    "해외 인허가",
    "표시·광고 검토"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": [
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "해외 인허가",
+   "표시·광고 검토"
+  ],
+  "tags_plus": [
+   "책임판매관리자",
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "해외 인허가",
+   "표시·광고 검토"
+  ]
  },
  {
   "id": "saramin-55607160",
@@ -3336,7 +3920,15 @@
    "안정성시험",
    "해외 인허가"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": [
+   "관련 전공",
+   "클레임·고객 불만",
+   "안정성시험",
+   "해외 인허가"
+  ],
+  "tags_plus": null
  },
  {
   "id": "saramin-55611239",
@@ -3407,7 +3999,17 @@
    "원료·자재 입고검사",
    "미생물 시험"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "원료·자재 입고검사",
+   "미생물 시험"
+  ],
+  "tags_must": [
+   "문서 관리(SOP·기준서)"
+  ],
+  "tags_plus": [
+   "CGMP·GMP"
+  ]
  },
  {
   "id": "saramin-55616552",
@@ -3444,7 +4046,18 @@
    "이화학·기기분석",
    "기능성화장품"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "문서 관리(SOP·기준서)",
+   "이화학·기기분석",
+   "기능성화장품"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "이화학·기기분석"
+  ]
  },
  {
   "id": "saramin-55617220",
@@ -3547,7 +4160,10 @@
   "tags": [
    "해외 인허가"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "saramin-55632136",
@@ -3615,7 +4231,21 @@
    "해외 인허가",
    "영어"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "일탈·CAPA",
+   "원료·자재 입고검사",
+   "해외 인허가"
+  ],
+  "tags_must": [
+   "관련 전공",
+   "영어"
+  ],
+  "tags_plus": [
+   "해외 인허가"
+  ]
  },
  {
   "id": "saramin-55640371",
@@ -3649,7 +4279,13 @@
    "CGMP·GMP",
    "공정·출하 검사"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "공정·출하 검사"
+  ],
+  "tags_must": [],
+  "tags_plus": null
  },
  {
   "id": "saramin-55640438",
@@ -3691,7 +4327,14 @@
    "문서 관리(SOP·기준서)",
    "클레임·고객 불만"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만"
+  ],
+  "tags_must": [],
+  "tags_plus": null
  },
  {
   "id": "saramin-55640443",
@@ -3737,7 +4380,20 @@
    "해외 인허가",
    "영어"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "일탈·CAPA",
+   "원료·자재 입고검사",
+   "해외 인허가"
+  ],
+  "tags_must": [
+   "관련 전공",
+   "해외 인허가",
+   "영어"
+  ],
+  "tags_plus": null
  },
  {
   "id": "saramin-55643752",
@@ -3849,7 +4505,23 @@
    "기능성화장품",
    "해외 인허가"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "ISO 22716",
+   "문서 관리(SOP·기준서)",
+   "원료·자재 입고검사",
+   "미생물 시험",
+   "기능성화장품",
+   "해외 인허가"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "문서 관리(SOP·기준서)",
+   "미생물 시험",
+   "이화학·기기분석"
+  ]
  },
  {
   "id": "saramin-55647479",
@@ -3926,7 +4598,19 @@
    "해외 인허가",
    "표시·광고 검토"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "문서 관리(SOP·기준서)",
+   "해외 인허가",
+   "표시·광고 검토"
+  ],
+  "tags_must": [
+   "문서 관리(SOP·기준서)"
+  ],
+  "tags_plus": [
+   "관련 전공",
+   "해외 인허가"
+  ]
  },
  {
   "id": "saramin-55654828",
@@ -3998,7 +4682,15 @@
    "실사·심사 대응",
    "클레임·고객 불만"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "실사·심사 대응",
+   "클레임·고객 불만"
+  ],
+  "tags_must": [],
+  "tags_plus": null
  },
  {
   "id": "saramin-55655431",
@@ -4034,7 +4726,16 @@
    "협력사·외주 관리",
    "운전면허"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "실사·심사 대응",
+   "클레임·고객 불만",
+   "협력사·외주 관리"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "운전면허"
+  ]
  },
  {
   "id": "saramin-55655472",
@@ -4166,7 +4867,18 @@
    "협력사·외주 관리",
    "엑셀·MS Office"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "실사·심사 대응",
+   "클레임·고객 불만",
+   "협력사·외주 관리"
+  ],
+  "tags_must": [
+   "책임판매관리자"
+  ],
+  "tags_plus": [
+   "CGMP·GMP"
+  ]
  },
  {
   "id": "saramin-55665111",
@@ -4197,7 +4909,10 @@
   "miss": 0,
   "salary": "면접 후 결정",
   "tags": null,
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "saramin-55666937",
@@ -4267,7 +4982,10 @@
   "tags": [
    "원료·자재 입고검사"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "saramin-55668863",
@@ -4390,7 +5108,17 @@
    "일탈·CAPA",
    "해외 인허가"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "실사·심사 대응",
+   "일탈·CAPA"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "CGMP·GMP"
+  ]
  },
  {
   "id": "saramin-55675931",
@@ -4452,7 +5180,12 @@
   "tags": [
    "협력사·외주 관리"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "협력사·외주 관리"
+  ],
+  "tags_must": [],
+  "tags_plus": null
  },
  {
   "id": "saramin-55678493",
@@ -4520,7 +5253,12 @@
   "tags": [
    "공정·출하 검사"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "공정·출하 검사"
+  ],
+  "tags_must": [],
+  "tags_plus": null
  },
  {
   "id": "saramin-55681665",
@@ -4555,7 +5293,18 @@
    "이화학·기기분석",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [],
+  "tags_must": [
+   "맞춤형화장품조제관리사",
+   "이화학·기기분석",
+   "인근 거주"
+  ],
+  "tags_plus": [
+   "맞춤형화장품조제관리사",
+   "이화학·기기분석",
+   "인근 거주"
+  ]
  },
  {
   "id": "saramin-55688600",
@@ -4593,7 +5342,22 @@
    "운전면허",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": [
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "협력사·외주 관리",
+   "공정·출하 검사"
+  ],
+  "tags_plus": [
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "협력사·외주 관리",
+   "공정·출하 검사",
+   "운전면허",
+   "인근 거주"
+  ]
  },
  {
   "id": "saramin-55689153",
@@ -4653,7 +5417,10 @@
   "miss": 0,
   "salary": "면접 후 결정",
   "tags": null,
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "saramin-55692239",
@@ -4692,7 +5459,19 @@
    "운전면허",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "실사·심사 대응",
+   "클레임·고객 불만",
+   "협력사·외주 관리",
+   "공정·출하 검사"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "원료·자재 입고검사",
+   "운전면허",
+   "인근 거주"
+  ]
  },
  {
   "id": "saramin-55696770",
@@ -4772,7 +5551,33 @@
    "운전면허",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "문서 관리(SOP·기준서)"
+  ],
+  "tags_must": [
+   "CGMP·GMP",
+   "관련 전공",
+   "실사·심사 대응",
+   "일탈·CAPA",
+   "변경관리",
+   "밸리데이션",
+   "영어"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "실사·심사 대응",
+   "일탈·CAPA",
+   "변경관리",
+   "밸리데이션",
+   "미생물 시험",
+   "기능성화장품",
+   "해외 인허가",
+   "영어",
+   "ERP·SAP",
+   "운전면허",
+   "인근 거주"
+  ]
  },
  {
   "id": "saramin-55700534",
@@ -4927,7 +5732,17 @@
    "영어",
    "엑셀·MS Office"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "해외 인허가"
+  ],
+  "tags_must": [
+   "영어",
+   "엑셀·MS Office"
+  ],
+  "tags_plus": [
+   "해외 인허가"
+  ]
  },
  {
   "id": "saramin-55704597",
@@ -4967,7 +5782,31 @@
    "클레임·고객 불만",
    "해외 인허가"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "일탈·CAPA",
+   "클레임·고객 불만",
+   "해외 인허가"
+  ],
+  "tags_must": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "관련 전공",
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "해외 인허가"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "일탈·CAPA"
+  ]
  },
  {
   "id": "saramin-55706744",
@@ -5006,7 +5845,25 @@
    "표시·광고 검토",
    "영어"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "해외 인허가",
+   "표시·광고 검토"
+  ],
+  "tags_must": [
+   "원료·자재 입고검사",
+   "표시·광고 검토"
+  ],
+  "tags_plus": [
+   "책임판매관리자",
+   "문서 관리(SOP·기준서)",
+   "해외 인허가",
+   "표시·광고 검토",
+   "영어"
+  ]
  },
  {
   "id": "saramin-55713647",
@@ -5042,7 +5899,16 @@
    "원료·자재 입고검사",
    "운전면허"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "원료·자재 입고검사"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "운전면허"
+  ]
  },
  {
   "id": "saramin-55716277",
@@ -5073,7 +5939,10 @@
   "miss": 0,
   "salary": "면접 후 결정",
   "tags": null,
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "saramin-55718176",
@@ -5104,7 +5973,10 @@
   "miss": 0,
   "salary": "면접 후 결정",
   "tags": [],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "saramin-55718678",
@@ -5135,7 +6007,10 @@
   "miss": 0,
   "salary": "면접 후 결정",
   "tags": null,
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "saramin-55720305",
@@ -5168,7 +6043,14 @@
   "tags": [
    "원료·자재 입고검사"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "원료·자재 입고검사"
+  ],
+  "tags_must": [
+   "원료·자재 입고검사"
+  ],
+  "tags_plus": null
  },
  {
   "id": "saramin-55721421",
@@ -5204,7 +6086,16 @@
    "클레임·고객 불만",
    "영어"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만"
+  ],
+  "tags_must": [
+   "영어"
+  ],
+  "tags_plus": null
  },
  {
   "id": "saramin-55728179",
@@ -5237,7 +6128,10 @@
   "tags": [
    "관련 전공"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [],
+  "tags_must": [],
+  "tags_plus": []
  },
  {
   "id": "saramin-55729884",
@@ -5268,7 +6162,10 @@
   "miss": 0,
   "salary": "면접 후 결정",
   "tags": [],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "saramin-55731243",
@@ -5306,7 +6203,17 @@
    "표시·광고 검토",
    "영어"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": [
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "해외 인허가",
+   "표시·광고 검토",
+   "영어"
+  ],
+  "tags_plus": null
  },
  {
   "id": "saramin-55733333",
@@ -5368,7 +6275,12 @@
   "tags": [
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [],
+  "tags_must": [],
+  "tags_plus": [
+   "인근 거주"
+  ]
  },
  {
   "id": "saramin-55735090",
@@ -5431,7 +6343,10 @@
   "miss": 0,
   "salary": "면접 후 결정",
   "tags": null,
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "saramin-55740790",
@@ -5467,7 +6382,18 @@
    "실사·심사 대응",
    "클레임·고객 불만"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "ISO 22716",
+   "실사·심사 대응",
+   "클레임·고객 불만"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "실사·심사 대응"
+  ]
  },
  {
   "id": "saramin-55741566",
@@ -5504,7 +6430,17 @@
    "엑셀·MS Office",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "미생물 시험"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "관련 전공",
+   "문서 관리(SOP·기준서)",
+   "엑셀·MS Office",
+   "인근 거주"
+  ]
  },
  {
   "id": "saramin-55744664",
@@ -5576,7 +6512,16 @@
    "미생물 시험",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "관련 전공",
+   "미생물 시험"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "인근 거주"
+  ]
  },
  {
   "id": "saramin-55744890",
@@ -5615,7 +6560,19 @@
    "영어",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "밸리데이션",
+   "해외 인허가",
+   "영어"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "인근 거주"
+  ]
  },
  {
   "id": "saramin-55745357",
@@ -5648,7 +6605,10 @@
   "tags": [
    "운전면허"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "saramin-55745902",
@@ -5684,7 +6644,17 @@
    "공정·출하 검사",
    "미생물 시험"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "원료·자재 입고검사",
+   "공정·출하 검사",
+   "미생물 시험"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "관련 전공",
+   "미생물 시험"
+  ]
  },
  {
   "id": "saramin-55747698",
@@ -5722,7 +6692,21 @@
    "공정·출하 검사",
    "엑셀·MS Office"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "공정·출하 검사"
+  ],
+  "tags_must": [
+   "CGMP·GMP",
+   "관련 전공",
+   "엑셀·MS Office"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "관련 전공"
+  ]
  },
  {
   "id": "saramin-55752513",
@@ -5757,7 +6741,15 @@
    "관련 전공",
    "원료·자재 입고검사"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "원료·자재 입고검사"
+  ],
+  "tags_must": [
+   "관련 전공"
+  ],
+  "tags_plus": []
  },
  {
   "id": "saramin-55757266",
@@ -5788,7 +6780,10 @@
   "miss": 0,
   "salary": "면접 후 결정",
   "tags": [],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "saramin-55757281",
@@ -5863,7 +6858,26 @@
    "ERP·SAP",
    "운전면허"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "실사·심사 대응",
+   "일탈·CAPA",
+   "클레임·고객 불만",
+   "협력사·외주 관리",
+   "원료·자재 입고검사",
+   "기능성화장품",
+   "해외 인허가",
+   "ERP·SAP"
+  ],
+  "tags_must": [
+   "책임판매관리자"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "관련 전공",
+   "이화학·기기분석",
+   "운전면허"
+  ]
  },
  {
   "id": "saramin-55765363",
@@ -5898,7 +6912,14 @@
    "문서 관리(SOP·기준서)",
    "클레임·고객 불만"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만"
+  ],
+  "tags_must": [],
+  "tags_plus": []
  },
  {
   "id": "saramin-55767548",
@@ -5937,7 +6958,19 @@
    "이화학·기기분석",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "공정·출하 검사",
+   "이화학·기기분석"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "관련 전공",
+   "인근 거주"
+  ]
  },
  {
   "id": "saramin-55767851",
@@ -5978,7 +7011,24 @@
    "미생물 시험",
    "엑셀·MS Office"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "ISO 22716",
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "원료·자재 입고검사"
+  ],
+  "tags_must": [
+   "문서 관리(SOP·기준서)",
+   "협력사·외주 관리",
+   "엑셀·MS Office"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "책임판매관리자",
+   "미생물 시험"
+  ]
  },
  {
   "id": "saramin-55768238",
@@ -6045,7 +7095,10 @@
   "miss": 0,
   "salary": "면접 후 결정",
   "tags": null,
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": null,
+  "tags_plus": null
  },
  {
   "id": "saramin-55768837",
@@ -6086,7 +7139,25 @@
    "해외 인허가",
    "표시·광고 검토"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "책임판매관리자",
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "기능성화장품",
+   "해외 인허가",
+   "표시·광고 검토"
+  ],
+  "tags_must": [
+   "책임판매관리자",
+   "표시·광고 검토"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "관련 전공",
+   "해외 인허가"
+  ]
  },
  {
   "id": "saramin-55768850",
@@ -6130,7 +7201,28 @@
    "영어",
    "엑셀·MS Office"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "문서 관리(SOP·기준서)",
+   "일탈·CAPA",
+   "변경관리",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "안정성시험",
+   "표시·광고 검토"
+  ],
+  "tags_must": [
+   "문서 관리(SOP·기준서)",
+   "원료·자재 입고검사",
+   "엑셀·MS Office"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "ISO 22716",
+   "책임판매관리자",
+   "영어"
+  ]
  },
  {
   "id": "saramin-55769567",
@@ -6167,7 +7259,19 @@
    "운전면허",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "문서 관리(SOP·기준서)"
+  ],
+  "tags_must": [
+   "관련 전공"
+  ],
+  "tags_plus": [
+   "CGMP·GMP",
+   "관련 전공",
+   "운전면허",
+   "인근 거주"
+  ]
  },
  {
   "id": "saramin-55769977",
@@ -6235,7 +7339,15 @@
    "관련 전공",
    "원료·자재 입고검사"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "CGMP·GMP",
+   "원료·자재 입고검사"
+  ],
+  "tags_must": [
+   "관련 전공"
+  ],
+  "tags_plus": []
  },
  {
   "id": "saramin-55771273",
@@ -6273,7 +7385,18 @@
    "운전면허",
    "인근 거주"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "ISO 22716",
+   "원료·자재 입고검사",
+   "공정·출하 검사"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "문서 관리(SOP·기준서)",
+   "운전면허",
+   "인근 거주"
+  ]
  },
  {
   "id": "saramin-55773084",
@@ -6311,7 +7434,17 @@
    "표시·광고 검토",
    "영어"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": null,
+  "tags_must": [
+   "문서 관리(SOP·기준서)",
+   "클레임·고객 불만",
+   "원료·자재 입고검사",
+   "해외 인허가",
+   "표시·광고 검토",
+   "영어"
+  ],
+  "tags_plus": null
  },
  {
   "id": "saramin-55773164",
@@ -6347,7 +7480,16 @@
    "이화학·기기분석",
    "기능성화장품"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "공정·출하 검사",
+   "이화학·기기분석",
+   "기능성화장품"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "CGMP·GMP"
+  ]
  },
  {
   "id": "saramin-55775102",
@@ -6388,6 +7530,25 @@
    "엑셀·MS Office",
    "ERP·SAP"
   ],
-  "detail_v": 1
+  "detail_v": 2,
+  "tags_work": [
+   "ISO 22716",
+   "문서 관리(SOP·기준서)",
+   "원료·자재 입고검사",
+   "기능성화장품",
+   "해외 인허가",
+   "표시·광고 검토",
+   "ERP·SAP"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "ISO 22716",
+   "관련 전공",
+   "문서 관리(SOP·기준서)",
+   "해외 인허가",
+   "표시·광고 검토",
+   "엑셀·MS Office",
+   "ERP·SAP"
+  ]
  }
 ]

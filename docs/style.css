@@ -232,6 +232,27 @@ select.chip.state.set { background-color: var(--blue-soft); color: var(--blue-te
 .post-meta .pay { padding: 2px 8px; border-radius: 6px; background: var(--orange-soft); color: var(--orange); font-size: 13px; font-weight: 700; }
 .post.closed .pay { background: var(--g100); color: var(--g600); }
 
+/* 필터 기억, 메모, 비교, 자격증 안내 */
+.chip.reset { background: none; color: var(--g600); text-decoration: underline; text-underline-offset: 3px; padding-left: 6px; padding-right: 6px; }
+select.chip.set { background-color: var(--g900); color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+select.chip.set option { color: var(--g900); background: #fff; }
+.post-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; }
+.post-note .when { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: var(--r-chip); background: var(--g100); font-size: 14px; font-weight: 600; color: var(--g700); }
+.post-note .when.set { background: var(--orange-soft); color: var(--orange); }
+.post-note .when input { border: 0; background: none; color: inherit; font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; padding: 0; min-width: 112px; }
+.post-note .memo { flex: 1 1 220px; min-width: 0; height: 36px; padding: 0 12px; border: 0; border-radius: var(--r-chip); background: var(--g100); color: var(--g900); font: inherit; font-size: 14px; }
+.post-note .memo::placeholder { color: var(--g600); }
+.post-note .memo:focus, .post-note .when:focus-within { outline: 0; box-shadow: inset 0 0 0 2px var(--blue); }
+.post-note select.chip.state { height: 36px; padding-top: 0; padding-bottom: 0; }
+table.plain.cmp th:first-child { width: 150px; background: var(--g50); }
+table.plain.cmp thead th { font-size: 16px; font-weight: 800; color: var(--g900); min-width: 180px; }
+table.plain.cmp thead th a { color: inherit; }
+.tbl table.plain.cmp td:nth-child(2) { white-space: normal; }
+.xinfo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+.xinfo div { background: var(--white); border-radius: 16px; padding: 14px 18px; }
+.xinfo dt { font-size: 13px; font-weight: 600; color: var(--g600); margin: 0 0 3px; }
+.xinfo dd { margin: 0; font-size: 15px; line-height: 1.55; color: var(--g800); }
+
 /* 조건 막대 */
 .bars { list-style: none; margin: 0; padding: 10px; display: grid; gap: 2px; background: var(--white); border-radius: var(--r-card); }
 .bar { width: 100%; display: grid; grid-template-columns: 200px 1fr 104px; align-items: center; gap: 16px; padding: 11px 14px; border: 0; border-radius: 12px; background: none; color: var(--g900); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; transition: background .12s; }
@@ -275,6 +296,7 @@ table.plain.ex tr.past td { color: var(--g400); }
 .asks summary::before { content: "Q"; flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--blue-soft); color: var(--blue-text); font-size: 14px; font-weight: 800; letter-spacing: 0; }
 .asks summary::after { content: ""; flex: none; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--g400); border-bottom: 2px solid var(--g400); transform: rotate(45deg); transition: transform .15s; }
 .asks details[open] summary::after { transform: rotate(-135deg); }
+.asks.cv summary::before { content: "✎"; }
 .asks ul { margin: 0; padding: 0 22px 20px 78px; font-size: 15px; line-height: 1.6; color: var(--g700); }
 .asks li { margin: 0 0 5px; }
 table.plain.lim td:first-child, table.plain.rc td:first-child { font-weight: 700; white-space: nowrap; }
@@ -317,6 +339,9 @@ footer p { margin: 0 0 2px; }
   .stats.n3 div { border-left: 0; }
   .exam-head { flex-wrap: wrap; gap: 2px 12px; }
   .fav.wide { font-size: 15px; }
+  .xinfo { grid-template-columns: minmax(0, 1fr); }
+  .post-note .memo { flex-basis: 100%; }
+  table.plain.cmp th:first-child { width: 96px; white-space: normal; }
   .tile { padding: 32px 0 28px; }
   .tile.slim { padding: 24px 0 2px; }
   .tile h1 { font-size: 30px; }
