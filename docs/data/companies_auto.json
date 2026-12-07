@@ -225,6 +225,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-32271b3d42",
+  "name": "동방비앤에이치",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=aG5PSlFWS0djV2RpT2lOV3dXSTd0dz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-d223fcd36c",
   "name": "디킨코스메틱",
   "group": "",
