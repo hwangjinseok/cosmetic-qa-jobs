@@ -142,23 +142,27 @@ def norm(name):
 
 
 def mark_companies(auto, info, postings, listed=()):
-    """공고에서 자동으로 들어온 회사에 채용 대행사(agency), 화장품과 무관한 회사(not_cosmetic) 표시를 한다.
+    """공고에서 자동으로 들어온 회사에 채용 대행사(agency), 화장품 회사가 아닌 회사(not_cosmetic) 표시를 한다.
 
-    화장품 회사로 보는 근거: 식약처, 협회 목록에 있거나, 회사 이름, 사람인 업종과 사업 내용, 그 회사가 낸 공고 제목 중 한 곳에 화장품이 나온다.
-    표시된 회사는 회사 탭에 나오지 않고, not_cosmetic 회사의 공고는 공고 목록에도 넣지 않는다.
+    화장품 회사로 보는 근거: 식약처, 협회 목록에 있거나, 회사 이름, 사람인 업종과 사업 내용 중 한 곳에 화장품이 나온다.
+    표시된 회사는 회사 탭에 나오지 않는다. 기업정보가 뒤에 채워져 근거가 생기면 다시 나온다.
+    돌려주는 값: 공고 제목에도 화장품이 없는 not_cosmetic 회사의 id. 이 회사들의 공고는 공고 목록에도 넣지 않는다.
     """
     titles = {}
     for p in postings:
         titles.setdefault(p.get("company_id"), []).append(p.get("title", ""))
+    off_topic = set()
     for c in auto:
         i = info.get(c["id"], {})
         industry = c.get("business", "") + " " + i.get("industry", "")
         business = i.get("business", "")
         c["agency"] = bool(AGENCY_NAME.search(c["name"]) or AGENCY.search(industry) or AGENCY_INDUSTRY.search(industry)
                            or AGENCY_BUSINESS.search(business))
-        evidence = " ".join([c["name"], industry, business] + titles.get(c["id"], []))
-        c["not_cosmetic"] = not c["agency"] and norm(c["name"]) not in listed and not COSMETIC_COMPANY.search(evidence)
-    return {c["id"] for c in auto if c["not_cosmetic"]}
+        c["not_cosmetic"] = (not c["agency"] and norm(c["name"]) not in listed
+                             and not COSMETIC_COMPANY.search(" ".join([c["name"], industry, business])))
+        if c["not_cosmetic"] and not COSMETIC_COMPANY.search(" ".join(titles.get(c["id"], []))):
+            off_topic.add(c["id"])
+    return off_topic
 
 
 def classify(title):
