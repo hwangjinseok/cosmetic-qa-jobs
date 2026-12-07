@@ -434,6 +434,20 @@
   "auto": true
  },
  {
+  "id": "s-cc78618998",
+  "name": "본코스메틱",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 검단구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cFdHMFFEK0cxVmVUSHJRTjdmZkVOZz09",
+  "agency": false,
+  "auto": true
+ },
+ {
   "id": "s-9cad9644e5",
   "name": "부강코스메틱",
   "group": "중소기업",
@@ -570,6 +584,20 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=U3N3LytMMWsvai9YT2VCdjBPakNvdz09",
+  "agency": false,
+  "auto": true
+ },
+ {
+  "id": "s-483112930c",
+  "name": "솔레오코스메틱",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 평택시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Sm1MSHBlL2Z3SlNKK3hRSDlKSjlrQT09",
   "agency": false,
   "auto": true
  },
