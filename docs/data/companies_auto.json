@@ -660,6 +660,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-293c56f56d",
+  "name": "스킨솔루션",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 평택시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dGc1ZlJ1NjI2ejNTTWRHU2IyVVc4QT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-6db61256b2",
   "name": "스킨이데아",
   "group": "",
@@ -900,6 +915,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-a21b8f0e3e",
+  "name": "에스엘코스메틱",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 시흥시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WEFGaEFuY1Bwcy8zcHhEdEliM2hBZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-a4bc136c80",
   "name": "에스엠코스",
   "group": "중소기업",
@@ -970,6 +1000,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-2c8c776045",
+  "name": "엘리온코스메틱",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VFFFZ1FJaFJQTERKNXkzTjk1cTgzZz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -1633,6 +1678,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "s-b9a8b0182e",
+  "name": "헬킨바이오",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-cbe30a3c7e",
