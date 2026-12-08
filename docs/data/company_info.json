@@ -3981,6 +3981,25 @@
   "revenue": "176억 4,177만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RzQ3TDJIWWlaWFNJZ1BHOU9GaHVWdz09"
  },
+ "j-ee806c7038": {
+  "address": "인천 남동구 청능대로 309",
+  "business": "화장품 제조업",
+  "ceo": "명창용",
+  "checked": "2026-12-09",
+  "csn": "VFFFZ1FJaFJQTERKNXkzTjk1cTgzZz09",
+  "employees": "14명",
+  "founded": "2024년 6월 17일",
+  "industry": "화장품 제조업",
+  "revenue": "18억 140만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VFFFZ1FJaFJQTERKNXkzTjk1cTgzZz09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,065",
+   "min": "2,730",
+   "max": "5,802"
+  },
+  "pay_checked": "2026-12-08"
+ },
  "j-f5e858f0e7": {
   "address": "경기 부천시 오정구 신흥로362번길 23, 4층,5층",
   "business": "화장품 패키지/충진",
