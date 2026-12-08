@@ -8424,6 +8424,29 @@
   "revenue": "809억 1,556만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MGlDSTlPeWcrT3hIcGdtV0RHRm9Hdz09"
  },
+ "s-6614f5969c": {
+  "address": "충북 청주시 흥덕구 오송읍 오송생명2로 68",
+  "business": "화장품 제조",
+  "ceo": "박성민",
+  "checked": "2026-12-08",
+  "csn": "K0c3YTFBWndoT1FMeFpmZWlBNEFFQT09",
+  "employees": "20명",
+  "form": "중소기업, 주식회사, 외부감사법인, 수출입 기업",
+  "founded": "2006년 4월 5일",
+  "group": "중소기업",
+  "home_checked": "2026-12-08",
+  "homepage": "http://www.coseed.co.kr",
+  "industry": "화장품 제조업",
+  "revenue": "139억 5,992만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=K0c3YTFBWndoT1FMeFpmZWlBNEFFQT09",
+  "pay": {
+   "year": 2025,
+   "avg": "5,998",
+   "min": "3,411",
+   "max": "6,757"
+  },
+  "pay_checked": "2026-12-08"
+ },
  "s-6725568119": {
   "address": "충북 음성군 금왕읍 유촌산단로 45",
   "business": "화장품,화장품 제조업",

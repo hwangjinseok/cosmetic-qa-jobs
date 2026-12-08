@@ -1380,6 +1380,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-6614f5969c",
+  "name": "코씨드바이오팜",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "충북 청주시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=K0c3YTFBWndoT1FMeFpmZWlBNEFFQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-57be2f9e95",
   "name": "코테온",
   "group": "중소기업",

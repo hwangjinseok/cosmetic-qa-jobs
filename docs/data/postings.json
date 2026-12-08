@@ -24,17 +24,17 @@
   "tags_work": null,
   "tags_must": [],
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-10-11T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50167765",
@@ -82,17 +82,17 @@
    "ISO 22716",
    "실사·심사 대응"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-10-14T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50199034",
@@ -136,17 +136,17 @@
    "관련 전공",
    "문서 관리(SOP·기준서)"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-10-19T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50206328",
@@ -187,17 +187,17 @@
    "CGMP·GMP",
    "실사·심사 대응"
   ],
+  "cond": [
+   "수습기간"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-10-20T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습기간"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50217395",
@@ -228,17 +228,17 @@
   ],
   "tags_must": [],
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-10-21T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50237808",
@@ -263,17 +263,17 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-10-26T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50244673",
@@ -298,17 +298,17 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-10-26T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50284242",
@@ -335,15 +335,15 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-02T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "jobkorea-50310577",
@@ -396,18 +396,18 @@
    "원료·자재 입고검사",
    "표시·광고 검토"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-11-05T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "정규직 전환",
    "수습기간"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-11-05T00:00:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "jobkorea-50316684",
@@ -534,17 +534,17 @@
    "관련 전공",
    "영어"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-07T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50326190",
@@ -584,19 +584,19 @@
    "협력사·외주 관리",
    "표시·광고 검토"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-11-09T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "정규직 전환",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-11-09T00:00:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "jobkorea-50334718",
@@ -629,18 +629,18 @@
   "tags_work": null,
   "tags_must": [],
   "tags_plus": [],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-11-12T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "기숙사",
    "정규직 전환"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-11-12T00:00:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "jobkorea-50338709",
@@ -693,17 +693,17 @@
    "원료·자재 입고검사",
    "표시·광고 검토"
   ],
+  "cond": [
+   "정규직 전환"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-10T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "정규직 전환"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50341710",
@@ -748,17 +748,17 @@
    "기능성화장품",
    "엑셀·MS Office"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-10T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50342447",
@@ -785,17 +785,17 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-10T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50348060",
@@ -838,17 +838,17 @@
    "관련 전공",
    "인근 거주"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-11T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50351130",
@@ -888,15 +888,15 @@
    "관련 전공",
    "이화학·기기분석"
   ],
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-12T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "jobkorea-50361305",
@@ -1001,15 +1001,15 @@
    "CGMP·GMP",
    "엑셀·MS Office"
   ],
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-15T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "jobkorea-50403055",
@@ -1036,17 +1036,17 @@
   "tags_work": [],
   "tags_must": [],
   "tags_plus": [],
+  "cond": [
+   "수습 1개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-20T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 1개월"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50403157",
@@ -1086,15 +1086,15 @@
    "CGMP·GMP",
    "관련 전공"
   ],
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-20T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "jobkorea-50413243",
@@ -1121,17 +1121,17 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-23T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50414611",
@@ -1158,15 +1158,15 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-23T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "jobkorea-50416441",
@@ -1200,17 +1200,17 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-23T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50417618",
@@ -1255,15 +1255,15 @@
    "관련 전공",
    "해외 인허가"
   ],
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-23T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "jobkorea-50422463",
@@ -1304,17 +1304,17 @@
    "문서 관리(SOP·기준서)",
    "영어"
   ],
+  "cond": [
+   "식사·식대"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-24T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "식사·식대"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50434629",
@@ -1341,15 +1341,15 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-26T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "jobkorea-50435974",
@@ -1378,15 +1378,15 @@
    "관련 전공"
   ],
   "tags_plus": null,
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-26T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "jobkorea-50441318",
@@ -1419,15 +1419,15 @@
   ],
   "tags_must": [],
   "tags_plus": [],
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-27T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "jobkorea-50452989",
@@ -1504,18 +1504,18 @@
   "tags_plus": [
    "CGMP·GMP"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-11-30T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "수습기간"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-11-30T00:00:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "jobkorea-50458098",
@@ -1540,15 +1540,15 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-30T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "jobkorea-50459274",
@@ -1586,17 +1586,17 @@
   "tags_plus": [
    "인근 거주"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-01T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50462674",
@@ -1640,15 +1640,15 @@
    "ERP·SAP",
    "운전면허"
   ],
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-01T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "jobkorea-50467428",
@@ -1675,15 +1675,15 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-03T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "jobkorea-50474593",
@@ -1741,18 +1741,18 @@
    "이화학·기기분석",
    "운전면허"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-02T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "수습기간"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-02T00:00:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "jobkorea-50474902",
@@ -1799,15 +1799,15 @@
   "tags_plus": [
    "해외 인허가"
   ],
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-02T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "jobkorea-50477604",
@@ -1852,17 +1852,17 @@
    "미생물 시험",
    "이화학·기기분석"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-03T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "jobkorea-50483001",
@@ -1907,15 +1907,15 @@
    "CGMP·GMP",
    "관련 전공"
   ],
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-06T03:35:12+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "jobkorea-50487291",
@@ -1942,15 +1942,15 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-06T03:35:12+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "jobkorea-50493022",
@@ -1979,15 +1979,15 @@
   ],
   "tags_must": [],
   "tags_plus": null,
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-07T09:53:44+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "saramin-55209496",
@@ -2076,17 +2076,17 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-16T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55297972",
@@ -2120,18 +2120,18 @@
   "tags_plus": [
    "중국어"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "정규직 전환",
    "수습 2개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55301567",
@@ -2252,17 +2252,17 @@
   ],
   "tags_must": [],
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-10-21T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55366770",
@@ -2332,18 +2332,18 @@
   ],
   "tags_must": [],
   "tags_plus": [],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55378192",
@@ -2378,17 +2378,17 @@
   ],
   "tags_must": [],
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-16T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55395883",
@@ -2456,17 +2456,17 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-16T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55401670",
@@ -2599,19 +2599,19 @@
    "엑셀·MS Office",
    "인근 거주"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "통근버스",
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55424928",
@@ -2839,17 +2839,17 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55490347",
@@ -2911,18 +2911,18 @@
    "운전면허",
    "인근 거주"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55494492",
@@ -3008,18 +3008,18 @@
    "관련 전공"
   ],
   "tags_plus": null,
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55516580",
@@ -3036,7 +3036,7 @@
   "region": "충북 음성군",
   "sido": "충북",
   "deadline": "2026-12-09",
-  "deadline_text": "~ 12/09(수)",
+  "deadline_text": "내일마감",
   "posted": "2026-11-09",
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55516580",
   "deadline_time": "23:59",
@@ -3063,17 +3063,17 @@
    "문서 관리(SOP·기준서)",
    "인근 거주"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55516842",
@@ -3090,7 +3090,7 @@
   "region": "경기 수원시 영통구",
   "sido": "경기",
   "deadline": "2026-12-09",
-  "deadline_text": "~ 12/09(수)",
+  "deadline_text": "내일마감",
   "posted": "2026-11-09",
   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55516842",
   "deadline_time": "23:59",
@@ -3117,17 +3117,17 @@
    "문서 관리(SOP·기준서)",
    "인근 거주"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55517762",
@@ -3246,10 +3246,13 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-10T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": "2026-12-08T00:30:17+09:00",
   "changes": [
@@ -3267,9 +3270,8 @@
    }
   ],
   "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-09"
  },
  {
   "id": "saramin-55532491",
@@ -3569,18 +3571,18 @@
    "관련 전공",
    "해외 인허가"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55536931",
@@ -3628,18 +3630,18 @@
    "이화학·기기분석"
   ],
   "tags_plus": [],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55541378",
@@ -3718,17 +3720,17 @@
    "CGMP·GMP",
    "ISO 22716"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55542901",
@@ -3878,17 +3880,17 @@
    "CGMP·GMP",
    "실사·심사 대응"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-12T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55555906",
@@ -3972,17 +3974,17 @@
    "관련 전공",
    "엑셀·MS Office"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55563349",
@@ -4336,17 +4338,17 @@
    "실사·심사 대응",
    "클레임·고객 불만"
   ],
+  "cond": [
+   "식사·식대"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-17T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "식사·식대"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55604238",
@@ -4393,17 +4395,17 @@
    "해외 인허가",
    "표시·광고 검토"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55607160",
@@ -4537,15 +4539,15 @@
   "tags_plus": [
    "CGMP·GMP"
   ],
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "saramin-55616552",
@@ -4647,17 +4649,17 @@
    "관련 전공",
    "표시·광고 검토"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-19T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55619499",
@@ -4727,15 +4729,15 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "saramin-55632136",
@@ -5031,17 +5033,17 @@
   "tags_work": [],
   "tags_must": [],
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55644387",
@@ -5098,18 +5100,18 @@
    "원료·자재 입고검사",
    "이화학·기기분석"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-01T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-01T00:00:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55645969",
@@ -5158,18 +5160,18 @@
    "미생물 시험",
    "이화학·기기분석"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-11-23T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "정규직 전환",
    "수습 2개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-11-23T00:00:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55647479",
@@ -5271,17 +5273,17 @@
    "관련 전공",
    "해외 인허가"
   ],
+  "cond": [
+   "식사·식대"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-23T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "식사·식대"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55654828",
@@ -5379,7 +5381,9 @@
    }
   ],
   "miss": 0,
-  "cond": []
+  "cond": [],
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-09"
  },
  {
   "id": "saramin-55655431",
@@ -5488,17 +5492,17 @@
    "영어",
    "인근 거주"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-24T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55657264",
@@ -5571,17 +5575,17 @@
    "해외 인허가",
    "ERP·SAP"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55658327",
@@ -5661,17 +5665,17 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55666937",
@@ -5970,19 +5974,19 @@
   ],
   "tags_must": [],
   "tags_plus": null,
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-11-26T00:00:00+09:00",
-  "last_seen": "2026-12-07T21:28:28+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "통근버스",
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-11-26T00:00:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55678493",
@@ -6107,18 +6111,18 @@
    "이화학·기기분석",
    "인근 거주"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-11-26T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-11-26T00:00:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55688600",
@@ -6292,17 +6296,17 @@
    "운전면허",
    "인근 거주"
   ],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-11-27T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55696770",
@@ -6541,18 +6545,18 @@
    "관련 전공"
   ],
   "tags_plus": [],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55702872",
@@ -6590,20 +6594,20 @@
   "tags_plus": [
    "해외 인허가"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "통근버스",
    "식사·식대",
    "정규직 전환",
    "수습기간"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55704597",
@@ -6805,15 +6809,15 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "saramin-55718176",
@@ -6877,15 +6881,15 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": []
+  "miss": 0
  },
  {
   "id": "saramin-55720305",
@@ -7042,17 +7046,17 @@
   "tags_work": null,
   "tags_must": null,
   "tags_plus": null,
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-02T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55731243",
@@ -7297,18 +7301,18 @@
    "ISO 22716",
    "실사·심사 대응"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55741566",
@@ -7348,18 +7352,18 @@
    "엑셀·MS Office",
    "인근 거주"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55744664",
@@ -7398,19 +7402,19 @@
    "CGMP·GMP",
    "관련 전공"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-03T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "정규직 전환",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-03T00:00:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55744852",
@@ -7448,18 +7452,18 @@
   "tags_plus": [
    "인근 거주"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-06T00:09:40+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-06T00:09:40+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55744890",
@@ -7503,18 +7507,18 @@
   "tags_plus": [
    "인근 거주"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-03T00:00:00+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-03T00:00:00+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55745357",
@@ -7930,19 +7934,19 @@
    "관련 전공",
    "인근 거주"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-07T11:24:32+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "통근버스",
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-07T11:24:32+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55767851",
@@ -7993,18 +7997,18 @@
    "책임판매관리자",
    "미생물 시험"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-07T11:24:32+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-07T11:24:32+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55768238",
@@ -8144,19 +8148,19 @@
    "관련 전공",
    "해외 인허가"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-07T11:24:32+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "통근버스",
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-07T11:24:32+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55768850",
@@ -8214,19 +8218,19 @@
    "책임판매관리자",
    "영어"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-07T11:24:32+09:00",
-  "last_seen": "2026-12-07T22:29:00+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "통근버스",
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-07T11:24:32+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55769567",
@@ -8268,19 +8272,19 @@
    "운전면허",
    "인근 거주"
   ],
-  "detail_v": 3,
-  "status": "open",
-  "first_seen": "2026-12-07T11:24:32+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
-  "closed_at": null,
-  "changed_at": null,
-  "changes": [],
-  "miss": 0,
   "cond": [
    "통근버스",
    "식사·식대",
    "수습 3개월"
-  ]
+  ],
+  "detail_v": 3,
+  "status": "open",
+  "first_seen": "2026-12-07T11:24:32+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0
  },
  {
   "id": "saramin-55769977",
@@ -8357,17 +8361,17 @@
    "관련 전공"
   ],
   "tags_plus": [],
+  "cond": [
+   "수습 3개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-07T11:54:38+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 3개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55771273",
@@ -8507,17 +8511,17 @@
   "tags_plus": [
    "CGMP·GMP"
   ],
+  "cond": [
+   "수습 2개월"
+  ],
   "detail_v": 3,
   "status": "open",
   "first_seen": "2026-12-07T15:26:13+09:00",
-  "last_seen": "2026-12-08T01:10:20+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
   "closed_at": null,
   "changed_at": null,
   "changes": [],
-  "miss": 0,
-  "cond": [
-   "수습 2개월"
-  ]
+  "miss": 0
  },
  {
   "id": "saramin-55774509",
@@ -8618,5 +8622,62 @@
   "cond": [
    "수습 3개월"
   ]
+ },
+ {
+  "id": "saramin-55781155",
+  "source": "사람인",
+  "company_id": "s-6614f5969c",
+  "company": "코씨드바이오팜",
+  "registered": false,
+  "title": "(주)코씨드바이오팜 계열사 화장품 품질보증 및 품질관리(QA/QC)",
+  "job": "QA/QC",
+  "entry": false,
+  "career": "경력7년↑",
+  "education": "대졸↑",
+  "employment": "정규직",
+  "region": "충북 청주시 흥덕구",
+  "sido": "충북",
+  "deadline": "2026-12-31",
+  "deadline_text": "~ 12/31(목)",
+  "posted": "2026-12-08",
+  "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55781155",
+  "status": "open",
+  "first_seen": "2026-12-08T09:58:32+09:00",
+  "last_seen": "2026-12-08T09:58:32+09:00",
+  "closed_at": null,
+  "changed_at": null,
+  "changes": [],
+  "miss": 0,
+  "salary": "면접 후 결정",
+  "cond": [
+   "통근버스",
+   "식사·식대"
+  ],
+  "tags": [
+   "CGMP·GMP",
+   "ISO 9001",
+   "관련 전공",
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "일탈·CAPA",
+   "클레임·고객 불만",
+   "영어"
+  ],
+  "tags_work": [
+   "ISO 9001",
+   "실사·심사 대응",
+   "문서 관리(SOP·기준서)",
+   "일탈·CAPA",
+   "클레임·고객 불만"
+  ],
+  "tags_must": [],
+  "tags_plus": [
+   "CGMP·GMP",
+   "관련 전공",
+   "클레임·고객 불만"
+  ],
+  "detail_v": 3,
+  "deadline_time": "23:59",
+  "deadline_time_for": "2026-12-31"
  }
 ]
