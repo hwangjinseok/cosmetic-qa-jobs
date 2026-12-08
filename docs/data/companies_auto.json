@@ -960,6 +960,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "j-ee806c7038",
+  "name": "엘리온코스메틱",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-196428d99c",
   "name": "엘씨엠테크놀러지",
   "group": "중소기업",
