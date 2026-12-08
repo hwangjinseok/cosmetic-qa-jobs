@@ -720,6 +720,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-bea1f72fda",
+  "name": "신도피앤지",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bUFDZmwyaTUxLzlzamxyZzM5cmZuZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-9146addf31",
   "name": "씨디알아이",
   "group": "중소기업",
@@ -1195,6 +1210,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MzJobytxb1dOc0hoL1dSZmh2aC9RQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-17fab3f73c",
+  "name": "제닉",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 성남시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UDlCc1dQa1VjMndXcnlhLzlhRUhEQT09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false

@@ -9052,6 +9052,29 @@
   "pay_checked": "2026-12-07",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NWtqL1crZTg0emVVVHVVRWVmd3FlUT09"
  },
+ "s-bea1f72fda": {
+  "address": "인천 남동구 남동서로270번길 28",
+  "business": "마스크팩 제조",
+  "ceo": "안도현",
+  "checked": "2026-12-08",
+  "csn": "bUFDZmwyaTUxLzlzamxyZzM5cmZuZz09",
+  "employees": "35명",
+  "form": "중소기업, 수출입 기업",
+  "founded": "2014년 3월 21일",
+  "group": "중소기업",
+  "home_checked": "2026-12-08",
+  "homepage": "http://www.sindopng.com",
+  "industry": "화장품 제조업",
+  "revenue": "203억 5,161만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bUFDZmwyaTUxLzlzamxyZzM5cmZuZz09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,694",
+   "min": "3,070",
+   "max": "6,247"
+  },
+  "pay_checked": "2026-12-08"
+ },
  "s-c0b4f2dae6": {
   "address": "인천 남동구 은봉로 100",
   "business": "화장품 제조/전자상거래",
