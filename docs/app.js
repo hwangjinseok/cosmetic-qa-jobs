@@ -265,7 +265,7 @@
       res[1].forEach(function (c) { types[c.id] = c.kind; groups[c.id] = c.group; known[c.id] = 1; if (c.research) researched[c.id] = 1; });
       var state = { job: "all", entry: false, registered: false, closed: false, pay: false, dorm: false, bus: false, meal: false, noshift: false, type: "", group: "", sido: "", emp: "", sort: "deadline", q: "" };
       var mem = memory("postings", state, ["q"]), SELECTS = [["f-type", "type"], ["f-group", "group"], ["f-sido", "sido"], ["f-emp", "emp"], ["f-sort", "sort"]];
-      var CONDS = [["dorm", "기숙사"], ["bus", "통근버스"], ["meal", "식사 제공"]];
+      var CONDS = [["dorm", "기숙사"], ["bus", "통근버스"], ["meal", "식사·식대"]];
       function has(p, v) { return (p.cond || []).indexOf(v) >= 0; }
       var box = document.getElementById("list"), count = document.getElementById("count");
 

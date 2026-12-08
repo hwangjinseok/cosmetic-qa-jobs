@@ -2,14 +2,14 @@ name: 공고 수집과 사이트 배포
 
 # 수집은 30분에 한 번, 회사 10곳씩 돌아가며 한다.
 # 수집을 마친 실행이 30분 간격을 맞춰 다음 실행을 직접 부른다.
-# 예약(schedule)은 이 이어달리기가 끊겼을 때 다시 시작시키는 용도다.
+# 예약(schedule)과 올리기(push)는 이 이어달리기가 끊겼을 때(지난 수집 뒤 45분 넘게 조용할 때) 다시 시작시키는 용도다.
 on:
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:
     inputs:
       force:
-        description: "지난 수집 뒤 25분이 안 지났어도 바로 수집"
+        description: "지난 수집 뒤 시간이 얼마 안 지났어도 바로 수집"
         type: boolean
         default: false
   push:
@@ -42,17 +42,20 @@ jobs:
         with:
           python-version: "3.12"
       - id: gate
-        name: GitHub 에서 한 지난 수집 뒤 25분이 지났는지 확인
-        if: github.event_name != 'push'
+        name: GitHub 에서 한 지난 수집 뒤 시간이 충분히 지났는지 확인
         env:
           FORCE: ${{ inputs.force }}
+          EVENT: ${{ github.event_name }}
         run: |
           python - <<'EOF' >> "$GITHUB_OUTPUT"
           import json, os, time
           from datetime import datetime
           last = json.load(open("docs/data/status.json", encoding="utf-8")).get("ci_run")
           age = time.time() - datetime.fromisoformat(last).timestamp() if last else 1e9
-          go = os.environ.get("FORCE") == "true" or age >= 25 * 60
+          # 이어달리기로 불린 실행은 앞 실행이 시작하고 30분 뒤에 온다. 앞 실행의 준비가 10분 넘게 걸린 날에도 건너뛰지 않게 10분만 본다.
+          # 예약과 올리기는 이어달리기가 살아 있는 동안(수집 간격 30분)에는 끼어들지 않게 45분을 본다.
+          limit = (10 if os.environ.get("EVENT") == "workflow_dispatch" else 45) * 60
+          go = os.environ.get("FORCE") == "true" or age >= limit
           print("go=" + ("true" if go else "false"))
           print("started=%d" % time.time())
           EOF
