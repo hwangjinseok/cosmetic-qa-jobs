@@ -8437,15 +8437,15 @@
   "home_checked": "2026-12-08",
   "homepage": "http://www.coseed.co.kr",
   "industry": "화장품 제조업",
-  "revenue": "139억 5,992만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=K0c3YTFBWndoT1FMeFpmZWlBNEFFQT09",
   "pay": {
-   "year": 2025,
    "avg": "5,998",
+   "max": "6,757",
    "min": "3,411",
-   "max": "6,757"
+   "year": 2025
   },
-  "pay_checked": "2026-12-08"
+  "pay_checked": "2026-12-08",
+  "revenue": "139억 5,992만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=K0c3YTFBWndoT1FMeFpmZWlBNEFFQT09"
  },
  "s-6725568119": {
   "address": "충북 음성군 금왕읍 유촌산단로 45",
