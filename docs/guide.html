@@ -33,8 +33,22 @@
   <button type="button" class="chip" data-part="limit" aria-pressed="false">기준</button>
   <button type="button" class="chip" data-part="ask" aria-pressed="false">면접 질문</button>
   <button type="button" class="chip" data-part="recall" aria-pressed="false">회수 사례</button>
+  <span class="gap"></span>
+  <button type="button" class="chip drill-on" data-part="drill" aria-pressed="false">연습</button>
 </div></div>
 <main class="section list"><div class="wrap">
+
+<section class="drill" id="drill" hidden>
+  <div class="drill-top">
+    <button type="button" class="chip on" data-drill="ask" aria-pressed="true">면접 질문</button>
+    <button type="button" class="chip" data-drill="term" aria-pressed="false">용어</button>
+    <select class="chip" id="d-scope" aria-label="범위"></select>
+    <button type="button" class="chip" data-dopt="weak" aria-pressed="false">미흡만</button>
+    <button type="button" class="chip" data-dopt="flip" aria-pressed="false" hidden>뜻 보고 맞히기</button>
+  </div>
+  <div class="drill-prog" id="d-prog"></div>
+  <div class="drill-card" id="d-card"></div>
+</section>
 
 <section class="guide" data-group="term">
   <h2>법규·제도</h2>

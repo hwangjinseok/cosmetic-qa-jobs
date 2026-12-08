@@ -64,7 +64,7 @@ JK_BODY_URL = "https://www.jobkorea.co.kr/Recruit/GI_Read_Comt_Ifrm?Gno={idx}"
 SR_SALARY = re.compile(r"<dt>\s*급여\s*</dt>\s*<dd>(.*?)</dd>", re.S)
 JK_SALARY = re.compile(r'<meta name="description" content="[^"]*?급여\s*:\s*([^"]*?)\s*,\s*마감일')
 SR_BODY = re.compile(r'<div class="user_content.*?(?=<div class="jv_cont jv_(?!detail))', re.S)
-DETAIL_VER = 2   # 아래 낱말 목록을 바꾸면 올린다. 올리면 공고 상세를 한 번씩 다시 읽는다
+DETAIL_VER = 3   # 아래 낱말 목록을 바꾸면 올린다. 올리면 공고 상세를 한 번씩 다시 읽는다
 TAGS = [
     ("CGMP·GMP", r"GMP|우수화장품"),
     ("ISO 22716", r"ISO\s*-?\s*22716"),
@@ -103,6 +103,20 @@ SECTIONS = re.compile(
     r"|(?P<must>자격\s*요건|지원\s*자격|자격\s*조건|자격\s*사항|필수\s*(?:요건|사항|조건)|응시\s*자격)"
     r"|(?P<plus>우대\s*(?:사항|조건|요건))"
     r"|(?P<etc>근무\s*조건|근무\s*환경|근무\s*형태|복리\s*후생|전형\s*절차|전형\s*방법|접수\s*기간|접수\s*방법|지원\s*방법|제출\s*서류|유의\s*사항|기타\s*사항)")
+
+# 근무 조건. 본문과 함께, 공고 상세의 근무형태·근무일시·복리후생 칸에서도 찾는다
+COND = [
+    ("기숙사", r"기숙사|사택|숙소\s*(제공|지원|운영)|숙식\s*제공"),
+    ("통근버스", r"통근\s*버스|셔틀\s*버스|통근\s*차량|출퇴근\s*(버스|차량)"),
+    ("교대근무", r"[2-4]\s*교대|교대\s*(근무|제)|주\s*[/·ㆍ]?\s*야\s*간?\s*(2?\s*교대|근무)"),
+    ("식사 제공", r"구내\s*식당|사내\s*식당|[조중석]식\s*(제공|지원)|식사\s*(제공|지원)|식대|식비"),
+    ("정규직 전환", r"정규직\s*전환|전환\s*(가능|검토)|전환형"),
+]
+COND = [(label, re.compile(rx)) for label, rx in COND]
+PROBATION = re.compile(r"수습\s*(?:기간)?\s*:?\s*\(?\s*(\d{1,2})\s*개월|수습")
+SR_SUMMARY = re.compile(r'<div class="jv_cont jv_summary.*?(?=최저임금|<div class="jv_cont )', re.S)
+SR_BENEFIT = re.compile(r'<div class="jv_cont jv_benefit.*?(?=근무지위치|<div class="jv_cont )', re.S)
+JK_GUIDE = re.compile(r"모집요강.*?(?=접수기간|기업\s*정보|$)", re.S)
 
 COMPANY_KEYWORDS = ["{name} 품질", "{name} QA"]
 DISCOVERY_KEYWORDS = ["화장품 품질보증", "화장품 QA"]
@@ -369,9 +383,15 @@ def clean_pay(text):
     return re.sub(r"\s+(?=만?원)", "", text).strip()
 
 
-def read_body(rec, text):
-    """본문에 나오는 낱말을 표시해 둔다. 본문이 그림뿐이라 글자가 거의 없으면 tags 를 비워 둔다(None)."""
+def read_body(rec, text, around=""):
+    """본문에 나오는 낱말을 표시해 둔다. 본문이 그림뿐이라 글자가 거의 없으면 tags 를 비워 둔다(None).
+    around 는 본문 밖의 근무형태·근무일시·복리후생 칸 글자로, 근무 조건을 찾을 때만 함께 본다."""
     text = re.sub(r"상세내용을 입력하세요", " ", text)
+    both = around + " " + text
+    rec["cond"] = [label for label, rx in COND if rx.search(both)]
+    m = PROBATION.search(around) or PROBATION.search(text)
+    if m:
+        rec["cond"].append("수습 " + str(int(m.group(1))) + "개월" if m.group(1) and 0 < int(m.group(1)) <= 12 else "수습기간")
     rec["tags"] = [label for label, rx in TAGS if rx.search(text)] if len(text) >= 80 else None
     # 소제목이 있는 공고는 단락별로도 남긴다. 소제목이 없으면 그 단락 값은 None
     parts = {"work": "", "must": "", "plus": ""}
@@ -407,11 +427,12 @@ def closing_time(page, rec):
         rec["salary"] = clean_pay(unescape(pay.group(1))) if pay else ""
         m = JK_VALID.search(html)
         when = (m.group(1), m.group(2)) if m else (None, None)
+        guide = JK_GUIDE.search(plain(html))
         time.sleep(DELAY_SEC)
         resp = fetch(page, JK_BODY_URL.format(idx=idx))   # 본문은 따로 받는 화면에 있다
         if resp.status != 200:
             raise RuntimeError(f"HTTP {resp.status}")
-        read_body(rec, plain(page.content()))
+        read_body(rec, plain(page.content()), guide.group(0) if guide else "")
         return when
     resp = fetch(page, DETAIL_URL.format(idx=idx))
     if resp.status != 200:
@@ -420,7 +441,8 @@ def closing_time(page, rec):
     pay = SR_SALARY.search(html)
     rec["salary"] = clean_pay(plain(pay.group(1))) if pay else ""
     body = SR_BODY.search(html)
-    read_body(rec, plain(body.group(0)) if body else "")
+    read_body(rec, plain(body.group(0)) if body else "",
+              " ".join(plain(x.group(0)) for x in (SR_SUMMARY.search(html), SR_BENEFIT.search(html)) if x))
     m = CLOSING.search(html)
     if not m:
         return None, None
@@ -688,7 +710,7 @@ def main():
                 rec["company_id"], rec["company"], rec["registered"] = prev["company_id"], prev["company"], True
             if rec["deadline"] and prev.get("deadline_time_for") == rec["deadline"]:
                 rec["deadline_time"], rec["deadline_time_for"] = prev.get("deadline_time"), prev["deadline_time_for"]
-            for f in ("salary", "tags", "tags_work", "tags_must", "tags_plus", "detail_v"):   # 상세에서 읽어 둔 값
+            for f in ("salary", "tags", "tags_work", "tags_must", "tags_plus", "cond", "detail_v"):   # 상세에서 읽어 둔 값
                 if f in prev:
                     rec[f] = prev[f]
             rec.update({"status": "open", "first_seen": prev["first_seen"], "last_seen": stamp, "closed_at": None,

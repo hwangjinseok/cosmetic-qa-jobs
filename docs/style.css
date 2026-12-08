@@ -229,6 +229,9 @@ table.plain .ok { color: var(--green); font-weight: 700; }
 .gnav a .n:empty { display: none; }
 select.chip.state { background-color: var(--g100); font-size: 14px; padding-top: 9px; padding-bottom: 9px; }
 select.chip.state.set { background-color: var(--blue-soft); color: var(--blue-text); }
+.post-meta .cond { padding: 2px 8px; border-radius: 6px; background: var(--g100); color: var(--g700); font-size: 13px; font-weight: 700; }
+.post-meta .cond.warn { background: var(--red-soft); color: var(--red); }
+.post-meta .cond + .cond { margin-left: -6px; }
 .post-meta .pay { padding: 2px 8px; border-radius: 6px; background: var(--orange-soft); color: var(--orange); font-size: 13px; font-weight: 700; }
 .post.closed .pay { background: var(--g100); color: var(--g600); }
 
@@ -335,6 +338,58 @@ a.chip { text-decoration: none; }
 .terms.one { grid-template-columns: minmax(0, 1fr); }
 
 
+.chip.drill-on { background: var(--blue-soft); color: var(--blue-text); }
+.chip.drill-on.on { background: var(--blue-strong); color: #fff; }
+.drill { max-width: 760px; margin: 0 auto; padding-top: 10px; scroll-margin-top: 136px; }
+.drill-top { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.drill-prog { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 14px; }
+.drill-track { flex: 1 1 100%; display: flex; height: 8px; border-radius: 4px; background: var(--g200); overflow: hidden; }
+.drill-track .ok { background: var(--green); }
+.drill-track .weak { background: var(--orange); }
+.drill-n { display: flex; gap: 14px; font-size: 14px; color: var(--g600); font-variant-numeric: tabular-nums; }
+.drill-n b { font-weight: 700; }
+.drill-n .ok { color: var(--green); }
+.drill-n .weak { color: var(--orange); }
+.drill-prog .chip.reset { margin-left: auto; padding-top: 0; padding-bottom: 0; font-size: 14px; }
+.drill-card { background: var(--white); border-radius: var(--r-card); padding: 28px 30px 26px; }
+.drill-card > .empty { padding: 40px 0; }
+.drill-meta { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 14px; font-weight: 700; color: var(--g600); }
+.drill-meta .d-pos { margin-left: auto; font-variant-numeric: tabular-nums; }
+.d-mark { padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+.d-mark.ok { background: var(--green-soft); color: var(--green); }
+.d-mark.weak { background: var(--orange-soft); color: var(--orange); }
+.drill-q { font-size: 26px; font-weight: 800; line-height: 1.4; letter-spacing: -0.03em; min-height: 74px; }
+.drill-q.small { font-size: 19px; font-weight: 600; line-height: 1.6; }
+.drill-card textarea { display: block; width: 100%; margin: 18px 0 0; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--g100); color: var(--g900); font: inherit; font-size: 15.5px; line-height: 1.6; resize: vertical; }
+.drill-card textarea::placeholder { color: var(--g600); }
+.drill-card textarea:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--blue); }
+.drill-time { margin: 8px 2px 0; text-align: right; font-size: 13px; font-weight: 700; color: var(--g600); font-variant-numeric: tabular-nums; }
+.drill-back { margin: 18px 0 0; padding: 16px 20px; border-radius: 14px; background: var(--blue-soft); font-size: 16px; line-height: 1.65; color: var(--g800); }
+.drill-back.big { font-size: 22px; font-weight: 800; color: var(--blue-text); }
+.drill-back ul { margin: 0; padding: 0 0 0 20px; }
+.drill-back li { margin: 0 0 4px; }
+.drill-back .mine { display: none; }
+.drill-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 22px 0 0; }
+.drill-btns .btn { padding: 14px 8px; text-align: center; }
+.drill-btns .btn.ghost { background: var(--g100); }
+.drill-btns .btn.ghost:hover { background: var(--g200); }
+.drill-btns .btn.weak { background: var(--orange-soft); color: var(--orange); }
+.drill-btns .btn.weak:hover { background: #ffe6c2; }
+.asks details[data-mark] summary::before { content: "✓"; background: var(--green-soft); color: var(--green); }
+.asks details[data-mark="weak"] summary::before { content: "!"; background: var(--orange-soft); color: var(--orange); }
+.asks .mine { margin: 0 22px 20px 60px; padding: 12px 16px; border-radius: 12px; background: var(--g50); font-size: 15px; line-height: 1.6; color: var(--g800); white-space: pre-wrap; }
+.terms > div[data-mark] dt::after { content: "준비됨"; margin-left: 8px; padding: 2px 7px; border-radius: 6px; background: var(--green-soft); color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: 0; vertical-align: 2px; }
+.terms > div[data-mark="weak"] dt::after { content: "미흡"; background: var(--orange-soft); color: var(--orange); }
+.season-kv { max-width: 720px; margin-top: 10px; }
+.seasons { display: grid; gap: 6px; max-width: 720px; }
+.seasons > div { display: grid; grid-template-columns: 64px 1fr 1fr; gap: 6px; align-items: stretch; }
+.seasons .yr { display: grid; place-items: center; font-size: 15px; font-weight: 800; color: var(--g700); font-variant-numeric: tabular-nums; }
+.seasons .hf { background: var(--white); border-radius: 12px; padding: 10px 14px; min-height: 60px; font-size: 14px; line-height: 1.5; color: var(--g600); }
+.seasons .hf.has { background: var(--blue-soft); color: var(--blue-text); }
+.seasons .hf b { display: block; font-size: 12px; font-weight: 800; color: inherit; opacity: .75; }
+.seasons .hf span { display: block; font-weight: 700; }
+.seasons .hf .qa { color: var(--g900); }
+.months.ym { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
 @media (max-width: 1068px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gnav .checked { display: none; }
@@ -342,6 +397,12 @@ a.chip { text-decoration: none; }
   .gnav-in::-webkit-scrollbar { display: none; }
 }
 @media (max-width: 640px) {
+  .drill-card { padding: 22px 20px 20px; }
+  .drill-q { font-size: 21px; min-height: 60px; }
+  .drill-btns { grid-template-columns: repeat(2, 1fr); }
+  .drill-top { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .asks .mine { margin-left: 18px; margin-right: 18px; }
+  .seasons > div { grid-template-columns: 48px 1fr 1fr; }
   .wrap, .gnav-in, .facts { padding-left: 16px; padding-right: 16px; }
   .gnav-in { height: 56px; gap: 0; }
   .gnav a { font-size: 15px; padding: 9px 10px; }

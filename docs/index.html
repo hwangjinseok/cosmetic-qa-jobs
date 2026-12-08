@@ -45,9 +45,17 @@
     <option value="">업종 전체</option><option>브랜드사</option><option>제조, ODM</option><option>용기</option><option>원료</option><option>유통</option>
   </select>
   <select class="chip" id="f-sido" aria-label="지역"><option value="">지역 전체</option></select>
+  <select class="chip" id="f-emp" aria-label="고용형태">
+    <option value="">고용형태 전체</option><option>정규직</option><option>계약직</option><option>인턴</option>
+  </select>
   <select class="chip" id="f-sort" aria-label="정렬">
     <option value="deadline">마감 임박순</option><option value="newest">최근 등록순</option>
   </select>
+  <span class="gap"></span>
+  <button type="button" class="chip" data-toggle="dorm" aria-pressed="false">기숙사</button>
+  <button type="button" class="chip" data-toggle="bus" aria-pressed="false">통근버스</button>
+  <button type="button" class="chip" data-toggle="meal" aria-pressed="false">식사 제공</button>
+  <button type="button" class="chip" data-toggle="noshift" aria-pressed="false">교대근무 제외</button>
   <button type="button" class="chip reset" data-reset hidden>초기화</button>
 </div></div>
 <main class="section list"><div class="wrap">
