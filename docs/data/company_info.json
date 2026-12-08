@@ -9065,15 +9065,15 @@
   "home_checked": "2026-12-08",
   "homepage": "http://www.sindopng.com",
   "industry": "화장품 제조업",
-  "revenue": "203억 5,161만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bUFDZmwyaTUxLzlzamxyZzM5cmZuZz09",
   "pay": {
-   "year": 2025,
    "avg": "4,694",
+   "max": "6,247",
    "min": "3,070",
-   "max": "6,247"
+   "year": 2025
   },
-  "pay_checked": "2026-12-08"
+  "pay_checked": "2026-12-08",
+  "revenue": "203억 5,161만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bUFDZmwyaTUxLzlzamxyZzM5cmZuZz09"
  },
  "s-c0b4f2dae6": {
   "address": "인천 남동구 은봉로 100",
