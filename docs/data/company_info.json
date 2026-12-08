@@ -8008,7 +8008,14 @@
   "founded": "2021년 8월 13일",
   "industry": "화장품 제조업",
   "revenue": "101억 6,816만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dGc1ZlJ1NjI2ejNTTWRHU2IyVVc4QT09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dGc1ZlJ1NjI2ejNTTWRHU2IyVVc4QT09",
+  "pay": {
+   "year": 2025,
+   "avg": "5,361",
+   "min": "3,171",
+   "max": "6,771"
+  },
+  "pay_checked": "2026-12-08"
  },
  "s-2bf2cf766e": {
   "address": "경기 부천시 원미구 조마루로385번길 92, 1114호, 1115호 (원미동,부천테크노밸리 유1센터)",
@@ -8882,7 +8889,14 @@
   "founded": "2020년 4월 3일",
   "industry": "화장품 제조업",
   "revenue": "83억 5,330만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WEFGaEFuY1Bwcy8zcHhEdEliM2hBZz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WEFGaEFuY1Bwcy8zcHhEdEliM2hBZz09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,303",
+   "min": "2,806",
+   "max": "5,963"
+  },
+  "pay_checked": "2026-12-08"
  },
  "s-a33f10d223": {
   "address": "충북 청주시 흥덕구 봉명로 31, 10층 1014호, 1015호, 1016호 (복대동,티원타워)",
