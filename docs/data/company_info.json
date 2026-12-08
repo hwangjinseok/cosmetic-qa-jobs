@@ -3990,15 +3990,15 @@
   "employees": "14명",
   "founded": "2024년 6월 17일",
   "industry": "화장품 제조업",
-  "revenue": "18억 140만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VFFFZ1FJaFJQTERKNXkzTjk1cTgzZz09",
   "pay": {
-   "year": 2025,
    "avg": "4,065",
+   "max": "5,802",
    "min": "2,730",
-   "max": "5,802"
+   "year": 2025
   },
-  "pay_checked": "2026-12-08"
+  "pay_checked": "2026-12-08",
+  "revenue": "18억 140만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VFFFZ1FJaFJQTERKNXkzTjk1cTgzZz09"
  },
  "j-f5e858f0e7": {
   "address": "경기 부천시 오정구 신흥로362번길 23, 4층,5층",
