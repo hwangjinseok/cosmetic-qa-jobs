@@ -190,6 +190,8 @@
     if (p.changed_at && t - dayOf(p.changed_at) <= 2 * DAY) return '<span class="post-new chg">내용 변경</span>';
     return "";
   }
+  var CARD_COND = ["기숙사", "통근버스", "정규직 전환", "교대근무"], fresh = {};
+  var DOT = '<span class="dot" title="지난 방문 뒤 올라온 공고"></span>';
   function post(p, withCompany, extra) {
     var co = "";
     shown[p.id] = p;
@@ -198,7 +200,7 @@
         ? '<a href="company.html?id=' + encodeURIComponent(p.company_id) + '">' + esc(p.company) + "</a>"
         : esc(p.company);
     }
-    var head = co + flag(p);
+    var head = (fresh[p.id] ? DOT : "") + co + flag(p);
     // QA 와 QC 를 따로 표시한다. 둘 다 뽑는 공고는 표지를 두 개 붙인다
     var meta = [p.job === "QA/QC" ? '<span class="tag qa">QA</span><span class="tag qc">QC</span>'
       : p.job === "QA" ? '<span class="tag qa">QA</span>'
@@ -206,7 +208,11 @@
       : '<span class="tag">' + esc(p.job) + "</span>"];
     [p.career, p.region, p.employment, p.education].forEach(function (v) { if (v) meta.push("<span>" + esc(v) + "</span>"); });
     if (payOf(p)) meta.push('<span class="pay">' + esc(payOf(p)) + "</span>");
-    (p.cond || []).forEach(function (v) { meta.push('<span class="cond' + (v === "교대근무" ? " warn" : "") + '">' + esc(v) + "</span>"); });
+    // 카드에는 공고를 가르는 조건만 싣는다. 수습은 3개월이 아닐 때만
+    (p.cond || []).forEach(function (v) {
+      if (CARD_COND.indexOf(v) < 0 && !(/^수습 \d+개월$/.test(v) && v !== "수습 3개월")) return;
+      meta.push('<span class="cond' + (v === "교대근무" ? " warn" : "") + '">' + esc(v) + "</span>");
+    });
     meta.push('<span class="src">' + esc(p.source) + "</span>");
     return '<li class="post' + (p.status === "closed" ? " closed" : "") + '"><div class="post-main">' +
       (head ? '<p class="post-co">' + head + "</p>" : "") +
@@ -251,6 +257,14 @@
     }
     return p;
   }
+  // 지난 방문 시각. 3시간 넘게 지나서 다시 오면 새 방문으로 친다
+  function lastVisit() {
+    var v = store("cqj.visit"), now = Date.now();
+    if (!v.last) v = { prev: 0, last: now };
+    else if (now - v.last > 3 * 3600000) v = { prev: v.last, last: now };
+    keep("cqj.visit", v);
+    return v.prev;
+  }
   function showChecked() {
     getJSON("status.json").then(function (s) {
       var el = document.getElementById("checked");
@@ -263,11 +277,18 @@
     Promise.all([getJSON("postings.json"), getCompanies()]).then(function (res) {
       var posts = res[0].map(expire).map(ownerOf), types = {}, groups = {}, researched = {};
       res[1].forEach(function (c) { types[c.id] = c.kind; groups[c.id] = c.group; known[c.id] = 1; if (c.research) researched[c.id] = 1; });
-      var state = { job: "all", entry: false, registered: false, closed: false, pay: false, dorm: false, bus: false, meal: false, noshift: false, type: "", group: "", sido: "", emp: "", sort: "deadline", q: "" };
-      var mem = memory("postings", state, ["q"]), SELECTS = [["f-type", "type"], ["f-group", "group"], ["f-sido", "sido"], ["f-emp", "emp"], ["f-sort", "sort"]];
+      var state = { job: "all", entry: false, registered: false, closed: false, pay: false, dorm: false, bus: false, meal: false, noshift: false, type: "", group: "", sido: "", emp: "", sort: "deadline", q: "", fresh: false };
+      var mem = memory("postings", state, ["q", "fresh"]), SELECTS = [["f-type", "type"], ["f-group", "group"], ["f-sido", "sido"], ["f-emp", "emp"], ["f-sort", "sort"]];
       var CONDS = [["dorm", "기숙사"], ["bus", "통근버스"], ["meal", "식사·식대"]];
       function has(p, v) { return (p.cond || []).indexOf(v) >= 0; }
       var box = document.getElementById("list"), count = document.getElementById("count");
+      var more = document.getElementById("f-more"), panel = document.getElementById("fpanel");
+      var PANEL = ["registered", "closed", "pay", "dorm", "bus", "meal", "noshift", "type", "group", "sido", "emp"];
+      var shift = document.querySelector('[data-toggle="noshift"]');
+      shift.hidden = !posts.some(function (p) { return p.status === "open" && has(p, "교대근무"); });
+      if (shift.hidden) state.noshift = false;
+      var prev = lastVisit(), nFresh = 0;
+      if (prev) posts.forEach(function (p) { if (p.status === "open" && Date.parse(p.first_seen) > prev) { fresh[p.id] = 1; nFresh++; } });
 
       var sidos = {};
       posts.forEach(function (p) { if (p.sido) sidos[p.sido] = 1; });
@@ -281,9 +302,13 @@
       document.getElementById("stats").innerHTML = [
         ["hot", "오늘 마감", num(function (p) { return p.deadline && dayOf(p.deadline) === t0; })],
         ["", "3일 안 마감", num(function (p) { return p.deadline && dayOf(p.deadline) - t0 <= 3 * DAY; })],
-        ["new", "새 공고", num(function (p) { return t0 - dayOf(p.first_seen) <= 2 * DAY; })],
+        prev ? ["new" + (nFresh ? " pick" : ""), DOT + "지난 방문 뒤", nFresh]
+          : ["new", "새 공고", num(function (p) { return t0 - dayOf(p.first_seen) <= 2 * DAY; })],
         ["", "신입 가능", num(function (p) { return p.entry; })]
-      ].map(function (r) { return '<div class="' + r[0] + '"><dt>' + r[1] + "</dt><dd>" + r[2] + "<small>건</small></dd></div>"; }).join("");
+      ].map(function (r) {
+        return '<div class="' + r[0] + '"' + (/pick/.test(r[0]) ? ' role="button" tabindex="0" aria-pressed="false"' : "") + "><dt>" + r[1] + "</dt><dd>" + r[2] + "<small>건</small></dd></div>";
+      }).join("");
+      var pick = document.querySelector("#stats .pick");
 
       function render() {
         var q = state.q.trim().toLowerCase();
@@ -300,11 +325,16 @@
           if (state.emp && (p.employment || "").indexOf(state.emp) < 0) return false;
           for (var k = 0; k < CONDS.length; k++) if (state[CONDS[k][0]] && !has(p, CONDS[k][1])) return false;
           if (state.noshift && has(p, "교대근무")) return false;
+          if (state.fresh && !fresh[p.id]) return false;
           if (q && (p.company + " " + p.title + " " + p.region).toLowerCase().indexOf(q) < 0) return false;
           return true;
         });
         items.sort(state.sort === "deadline" ? byDeadline : byNewest);
         mem.save();
+        var n = PANEL.filter(function (k) { return state[k]; }).length;
+        document.getElementById("f-n").textContent = n || "";
+        more.classList.toggle("set", n > 0);
+        if (pick) { pick.classList.toggle("on", state.fresh); pick.setAttribute("aria-pressed", state.fresh); }
         count.textContent = items.length + "건";
         box.innerHTML = items.length ? postList(items, true) : '<p class="empty">조건에 맞는 공고가 없습니다.</p>';
       }
@@ -319,7 +349,17 @@
       SELECTS.forEach(function (m) {
         document.getElementById(m[0]).addEventListener("change", function (e) { state[m[1]] = e.target.value; redraw(); });
       });
-      document.querySelector("[data-reset]").addEventListener("click", function () { mem.reset(); redraw(); });
+      document.querySelector("[data-reset]").addEventListener("click", function () { mem.reset(); state.fresh = false; redraw(); });
+      more.addEventListener("click", function () {
+        var open = panel.hidden;
+        panel.hidden = !open;
+        more.setAttribute("aria-expanded", open);
+        if (open) panel.scrollIntoView({ block: "nearest" });
+      });
+      if (pick) {
+        pick.addEventListener("click", function () { state.fresh = !state.fresh; render(); });
+        pick.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick.click(); } });
+      }
       paint(state, SELECTS);
       document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
       render();
@@ -799,12 +839,12 @@
 
   // 용어·면접: 검색어가 들어간 항목만 남긴다
   function initGuide() {
-    var q = document.getElementById("f-q"), tabs = document.querySelectorAll("[data-part]"), part = "";
+    var q = document.getElementById("f-q"), tabs = document.querySelectorAll("[data-part]"), part = "", PARTS = { term: ["term", "field"] };
     function apply() {
       var v = q.value.trim().toLowerCase();
       document.querySelectorAll("[data-find]").forEach(function (el) { el.hidden = !!v && el.textContent.toLowerCase().indexOf(v) < 0; });
       document.querySelectorAll("[data-group]").forEach(function (g) {
-        g.hidden = !g.querySelector("[data-find]:not([hidden])") || (!!part && g.dataset.group !== part);
+        g.hidden = !g.querySelector("[data-find]:not([hidden])") || (!!part && (PARTS[part] || [part]).indexOf(g.dataset.group) < 0);
       });
     }
     q.addEventListener("input", function () {
