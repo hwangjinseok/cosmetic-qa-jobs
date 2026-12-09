@@ -270,6 +270,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-c82300733b",
+  "name": "대덕랩코",
+  "group": "중소기업",
+  "type": "",
+  "business": "계면활성제 제조업",
+  "site": "대전 유성구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VDUvTVd5OVNzdEszdFE1VGxQT0JoUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "j-ddd36ded63",
   "name": "대림코스메틱",
   "group": "",
@@ -340,6 +355,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-d0a3dc2331",
+  "name": "더부움",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WklMWE96MGVSNUYxa2g3Z0JlS01EZz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -735,6 +765,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-4fd20da332",
+  "name": "미누스토리",
+  "group": "중소기업",
+  "type": "",
+  "business": "건강기능식품 제조업",
+  "site": "경기 평택시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ZllWeWYzaHlOSU5YTy8zMERKV2FaZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-8cb3021300",
   "name": "미영",
   "group": "",
@@ -866,6 +911,36 @@
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=enJOQ0VzSnNOZ1djOGVzbTBUcjZadz09",
   "agency": true,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-e5d8e508eb",
+  "name": "벨로바코스메틱",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=emtaTloyWW1LeHpPdW1aMDA3eis4dz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-594ddb54e8",
+  "name": "벨리오",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Um5XK21SQWdmOXAreUpBeTAyOGhGQT09",
+  "agency": false,
   "auto": true,
   "not_cosmetic": false
  },
@@ -1812,7 +1887,7 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bmpBMno3Qmx6WVBRU0c0YkxwU21zUT09",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "j-ee806c7038",
@@ -1962,7 +2037,22 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-aca7c8273e",
+  "name": "오브코스(AUBECOS)",
+  "group": "기타",
+  "type": "",
+  "business": "화장품·뷰티",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=S0JGS1FYeHdmUzBMNTNIbkdPaCszZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
  },
  {
   "id": "s-74e640be4f",
@@ -2112,7 +2202,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "j-1c303d28f3",
@@ -2755,6 +2845,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=THo2d0RUaC9waGlDK3RpY1pSZXY4dz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "s-ff1f4bdca6",
+  "name": "크릭컴퍼니",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "경기 성남시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=QXZrekE2ZUMyYlZOUkcxem9hdXZKdz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": true
