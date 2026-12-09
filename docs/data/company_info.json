@@ -3858,6 +3858,9 @@
   "pay_checked": "2026-12-07",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WHhxSGlLd1BSK1g3S25BdDRqZUZaQT09"
  },
+ "j-58086084e9": {
+  "checked": "2026-12-09"
+ },
  "j-5f1a300af8": {
   "checked": "2026-12-06"
  },
@@ -3932,6 +3935,46 @@
  "j-9735c6c267": {
   "checked": "2026-12-06"
  },
+ "j-986bc090fd": {
+  "address": "경기 안양시 만안구 오리로 58, 101호 201호 301호",
+  "business": "의료기기 제조/화장품,화장용품 도소매",
+  "ceo": "권종욱",
+  "checked": "2026-12-09",
+  "csn": "SHY5MHhSWEU4L2NwZ2U2ck1CYmx0UT09",
+  "founded": "2023년 6월 1일",
+  "industry": "그 외 기타 의료용 기기 제조업",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SHY5MHhSWEU4L2NwZ2U2ck1CYmx0UT09",
+  "pay": {
+   "year": 2025,
+   "avg": "5,361",
+   "min": "3,171",
+   "max": "6,607"
+  },
+  "pay_checked": "2026-12-09"
+ },
+ "j-a84e1bf4bf": {
+  "address": "서울 강남구 삼성로85길 32, 8층 (대치동,동보빌딩)",
+  "business": "화장품 도소매,제조",
+  "ceo": "송영석",
+  "checked": "2026-12-09",
+  "csn": "YnliVVFpUkMyWEpyelFoaDRtRmdUZz09",
+  "employees": "14명",
+  "form": "중소기업, 주식회사, 외부감사법인, 수출입 기업",
+  "founded": "2011년 4월 13일",
+  "group": "중소기업",
+  "home_checked": "2026-12-09",
+  "homepage": "http://www.laoncomm.com",
+  "industry": "화장품 및 화장용품 도매업",
+  "revenue": "215억 4,315만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=YnliVVFpUkMyWEpyelFoaDRtRmdUZz09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,348",
+   "min": "2,798",
+   "max": "5,782"
+  },
+  "pay_checked": "2026-12-09"
+ },
  "j-b1bcafc19f": {
   "address": "서울 강남구 논현로132길 13",
   "ceo": "최규석",
@@ -3980,6 +4023,17 @@
   "pay_checked": "2026-12-07",
   "revenue": "176억 4,177만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RzQ3TDJIWWlaWFNJZ1BHOU9GaHVWdz09"
+ },
+ "j-ddd36ded63": {
+  "address": "경기 시흥시 은계중앙로306번길 40, 은계대림지식산업센터 1층 101호, 4층 401호",
+  "business": "화장품 제조업,화장품 및 화장용품 도매업",
+  "ceo": "전일재",
+  "checked": "2026-12-09",
+  "csn": "MzkyNWxMd256ZC9DbXFpUStRR1NQQT09",
+  "employees": "9명",
+  "founded": "2026년 4월 9일",
+  "industry": "화장품 제조업",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MzkyNWxMd256ZC9DbXFpUStRR1NQQT09"
  },
  "j-ee806c7038": {
   "address": "인천 남동구 청능대로 309",
@@ -9220,6 +9274,18 @@
   "revenue": "356억 9,770만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=K2RQS3ZNaGkrRlV0K01xWGxvN2c2Zz09"
  },
+ "s-c77295e831": {
+  "address": "경기 성남시 수정구 복정로 17, 3층 (복정동,벽산빌딩)",
+  "business": "화장품용기 제조,도소매/디자인",
+  "ceo": "우미숙",
+  "checked": "2026-12-09",
+  "csn": "cEVGc011WDAvVk5OdDVlMFlUUlQ3dz09",
+  "employees": "42명",
+  "founded": "2022년 1월 20일",
+  "industry": "포장용 플라스틱 성형용기 제조업",
+  "revenue": "65억 6,169만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cEVGc011WDAvVk5OdDVlMFlUUlQ3dz09"
+ },
  "s-cbe30a3c7e": {
   "address": "인천 남동구 청능대로 359",
   "business": "화장품,비누,세정제 제조/부동산임대",
@@ -9815,6 +9881,58 @@
  },
  "vtcosmetics": {
   "checked": "2026-12-06"
+ },
+ "w-857fe0dfc9": {
+  "address": "경기 화성시 만세구 마도면 마도공단로2길 19",
+  "business": "금형,플라스틱사출 제조",
+  "ceo": "변영광",
+  "checked": "2026-12-09",
+  "csn": "eGx2R3ZRZkV1MHRiOHh1TmdPb3dIZz09",
+  "employees": "39명",
+  "founded": "2015년 3월 3일",
+  "industry": "주형 및 금형 제조업",
+  "revenue": "65억 8,559만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eGx2R3ZRZkV1MHRiOHh1TmdPb3dIZz09"
+ },
+ "w-92bf821da4": {
+  "address": "경기 평택시 서탄면 마두길 104-8, 104-9",
+  "business": "포장용 유리용기 제조",
+  "ceo": "최종서",
+  "checked": "2026-12-09",
+  "csn": "dEFvZlQ2b1VNVjVFZ3p6bG93SnF2Zz09",
+  "employees": "35명",
+  "form": "중소기업, 주식회사, 병역특례 인증업체, 수출입 기업",
+  "founded": "2005년 4월 12일",
+  "group": "중소기업",
+  "home_checked": "2026-12-09",
+  "homepage": "http://kugilglass.com",
+  "industry": "포장용 유리용기 제조업",
+  "revenue": "194억 6,781만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dEFvZlQ2b1VNVjVFZ3p6bG93SnF2Zz09"
+ },
+ "w-b910df6aa6": {
+  "address": "경기 김포시 월곶면 비석동로 18-9",
+  "business": "크레인,하역,산업기계,철구조물 제조/기계설비공사,전기공사/산업자재 도소매/부동산 임대/설계 용역",
+  "ceo": "강승화/김성철",
+  "checked": "2026-12-09",
+  "csn": "R0FZR3dub0dIRGRrbXpSV1ZCYVVQUT09",
+  "employees": "5명",
+  "founded": "2014년 3월 28일",
+  "industry": "기타 물품 취급장비 제조업",
+  "revenue": "14억 4,146만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=R0FZR3dub0dIRGRrbXpSV1ZCYVVQUT09"
+ },
+ "w-d0ba5cbd53": {
+  "address": "인천 남동구 남동서로53번길 38, 비동 3층 305호,306호",
+  "business": "화장품,포장용기 일체,화장품원료,포장용기 일체,화장품,홈페이지 제작,화장품연구,디자인,마케팅대행",
+  "ceo": "한지현",
+  "checked": "2026-12-09",
+  "csn": "WklMWE96MGVSNUYxa2g3Z0JlS01EZz09",
+  "employees": "9명",
+  "founded": "2015년 1월 30일",
+  "industry": "화장품 제조업",
+  "revenue": "5억 5,086만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WklMWE96MGVSNUYxa2g3Z0JlS01EZz09"
  },
  "yonwoo": {
   "address": "인천 서해구 가좌로84번길 13",

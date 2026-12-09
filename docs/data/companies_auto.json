@@ -15,6 +15,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "w-92bf821da4",
+  "name": "국일",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 평택시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-24bd5613cd",
   "name": "그레이스앤파트너스",
   "group": "기타",
@@ -150,6 +165,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-28f5ab97b7",
+  "name": "뉴셀렉트",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "서울 성동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-617f94dd86",
   "name": "뉴앤뉴",
   "group": "중소기업",
@@ -210,6 +240,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-ddd36ded63",
+  "name": "대림코스메틱",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 시흥시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-76007fbd6e",
   "name": "더마라인",
   "group": "중소기업",
@@ -220,6 +265,36 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NHBYRVh0VXREbmJET0VMMy83SGNPQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "w-d0ba5cbd53",
+  "name": "더부움",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "j-986bc090fd",
+  "name": "더뷰티팩토리",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 안양시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -238,6 +313,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "w-857fe0dfc9",
+  "name": "동기피엔아이",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-32271b3d42",
@@ -270,6 +360,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "w-b910df6aa6",
+  "name": "두성기업",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 김포시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "j-d223fcd36c",
   "name": "디킨코스메틱",
   "group": "",
@@ -283,6 +388,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "j-a84e1bf4bf",
+  "name": "라온커머스",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-a16148f572",
@@ -330,6 +450,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-c77295e831",
+  "name": "럭스팩코리아",
+  "group": "중소기업",
+  "type": "",
+  "business": "포장용 플라스틱 성형용기 제조업",
+  "site": "경기 성남시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cEVGc011WDAvVk5OdDVlMFlUUlQ3dz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-4932af4964",
   "name": "리베코스",
   "group": "기타",
@@ -355,6 +490,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VEhkS0V2MUlRN0w4Y2YwcXB5VzdTdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "j-58086084e9",
+  "name": "마그나코스메틱",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 평택시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -405,6 +555,36 @@
   "not_cosmetic": false
  },
  {
+  "id": "w-cf2a0cfdb6",
+  "name": "명광",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 미추홀구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "w-949c8559d8",
+  "name": "명인화장품",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 김포시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-b1bcafc19f",
   "name": "모에브인터내셔널",
   "group": "",
@@ -435,6 +615,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-8cb3021300",
+  "name": "미영",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-efc920827e",
   "name": "바이노텍",
   "group": "중소기업",
@@ -448,6 +643,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "w-7876eb39e4",
+  "name": "바이오네이처",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-f7be9c7ade",
@@ -540,6 +750,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-e8b3fd4581",
+  "name": "부건코스메틱",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "서울 영등포구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-702fbd3e95",
   "name": "뷰케이코리아",
   "group": "중소기업",
@@ -600,6 +825,51 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-c8f4aa54c3",
+  "name": "뷰티에이",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 부천시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-ce77b58a75",
+  "name": "브로우맥스",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "w-de7780a380",
+  "name": "비씨팩",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 파주시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-5de1172ffd",
   "name": "비알코스",
   "group": "중소기업",
@@ -645,6 +915,36 @@
   "not_cosmetic": true
  },
  {
+  "id": "w-59e10e1424",
+  "name": "새롬코스메틱",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 연천군",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-02a21dedff",
+  "name": "서진브로우텍",
+  "group": "중소기업",
+  "type": "",
+  "business": "그 외 기타 플라스틱 제품 제조업",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SW1kU0JxRkdmdys1cWZnVVUrTWM5QT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-d421f2f427",
   "name": "설옥화장품",
   "group": "기타",
@@ -658,6 +958,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "w-668a45f7d5",
+  "name": "성룡인쇄",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-603d1f3c7c",
@@ -885,6 +1200,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-b080910b06",
+  "name": "아이젤",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-57053bb6c9",
   "name": "아이팩",
   "group": "중견기업",
@@ -898,6 +1228,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "w-c2d2c74d8d",
+  "name": "애드민",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "충남 천안시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-dd8c2ce159",
@@ -945,6 +1290,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-d96d5912a1",
+  "name": "에스앤씨코스앤드트레이딩",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 및 화장용품 도매업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NTkwMXlTYnRMVWdqZUpCc3RtRXZUZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-a21b8f0e3e",
   "name": "에스엘코스메틱",
   "group": "중소기업",
@@ -955,6 +1315,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WEFGaEFuY1Bwcy8zcHhEdEliM2hBZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "j-96b26b33b1",
+  "name": "에스엘피코스메틱",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -973,6 +1348,36 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "j-4450e1dc5c",
+  "name": "에이스제약",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 양평군",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "w-fc2bc71da8",
+  "name": "에이유솔루션",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-de62c58074",
@@ -1140,6 +1545,36 @@
   "not_cosmetic": false
  },
  {
+  "id": "w-c19298224d",
+  "name": "오가닉케이코스메틱",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경북 구미시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "w-0b68cb6299",
+  "name": "오브코스(AUBECOS)",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-74e640be4f",
   "name": "오션스인터내셔널",
   "group": "중소기업",
@@ -1168,6 +1603,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "w-dbeca8e3e0",
+  "name": "오에이티씨",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "서울 금천구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-4698053ae9",
@@ -1215,6 +1665,36 @@
   "not_cosmetic": false
  },
  {
+  "id": "w-6961e874d4",
+  "name": "유니팩",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "j-1c303d28f3",
+  "name": "유라이크",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 안양시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-7798f9d804",
   "name": "유한코스메틱",
   "group": "중소기업",
@@ -1243,6 +1723,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "j-1da9c06f88",
+  "name": "이루팩",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 외",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-7a5b1c671c",
@@ -1320,6 +1815,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-227bd712bb",
+  "name": "정성코스메틱",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "세종 전의면",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MThWSFc3bit4eWNuUGVaYTZLVm5wdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-17fab3f73c",
   "name": "제닉",
   "group": "중소기업",
@@ -1345,6 +1855,36 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VkhVelkxKzdBN3ZiRnhuZ1pleTNNQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "w-9f4bc3328c",
+  "name": "제이나 (JAINA Co.,Ltd.)",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 수원시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "w-499ef8c0cb",
+  "name": "제이바이오앤코스메틱",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 서해구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -1380,6 +1920,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-29c5302b7d",
+  "name": "제이제이클럽",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-3751db3450",
   "name": "제이케이서치",
   "group": "중소기업",
@@ -1393,6 +1948,21 @@
   "agency": true,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "j-6e2714c4c5",
+  "name": "제이티코스",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-43e992aa40",
@@ -1455,6 +2025,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-22681932f9",
+  "name": "천일정공",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 부천시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-12e880e035",
   "name": "커리어플랜",
   "group": "중소기업",
@@ -1485,6 +2070,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-cde3fad4e3",
+  "name": "케이코스텍",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-385db7326a",
   "name": "코디",
   "group": "대기업",
@@ -1498,6 +2098,36 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "j-ac1f11436a",
+  "name": "코스랩코리아",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 부평구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "j-59afa0ef25",
+  "name": "코스크리에타",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "j-485e4672f6",
@@ -1545,6 +2175,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "w-cdcda2575e",
+  "name": "쿠모 용인지점",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 용인시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-85b4959057",
   "name": "큐아",
   "group": "중소기업",
@@ -1558,6 +2203,36 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": true
+ },
+ {
+  "id": "j-ff2361f439",
+  "name": "키스템프",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 성남시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "s-adf1c71b16",
+  "name": "태남메디코스",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "충북 음성군",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MCtpalVGZUFMZnNtSmJpL0tnLzJWUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
  },
  {
   "id": "j-2e25a2fc84",
@@ -1650,6 +2325,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "w-8ebf5bc7b7",
+  "name": "프로페셔날핸즈인핸즈코리아",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "j-c549eef66b",
   "name": "피스코",
   "group": "",
@@ -1686,6 +2376,66 @@
   "type": "",
   "business": "",
   "site": "서울 금천구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "j-b929a5b7b9",
+  "name": "하이뷰티",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 평택시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "w-c218cafc4c",
+  "name": "하이뷰티(HYBEAUTYCo.,Ltd.)",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 평택시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-6b8f64c20b",
+  "name": "하이뷰티(HYBEAUTYCo.,Ltd.)",
+  "group": "기타",
+  "type": "",
+  "business": "화장품·뷰티",
+  "site": "경기 평택시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=THZnR3huTlhnQXFBVHN6eHhRVDAzQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "j-8c52e0bc04",
+  "name": "한스코스",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 남동구",
   "hiring": "",
   "process": "",
   "career_url": "",
@@ -1768,5 +2518,20 @@
   "agency": true,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "w-2f5a41299b",
+  "name": "（주）코빅스",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "전북 남원시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  }
 ]
