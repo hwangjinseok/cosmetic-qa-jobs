@@ -9488,6 +9488,18 @@
   "revenue": "1,192억 4,078만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dGZaYUlOd1Z5YXZjTVBadnVGMzhnZz09"
  },
+ "s-a1ae20fc47": {
+  "address": "인천 연수구 송도미래로 101 송도 B&H Plex",
+  "ceo": "이지원",
+  "checked": "2026-12-10",
+  "csn": "Wm1RVzZxZkFDL09reWxTMjlSd1MrQT09",
+  "founded": "1980년 5월 1일",
+  "home_checked": "2026-12-10",
+  "home_error": "URLError",
+  "homepage": "http://www.e-ucl.co.kr",
+  "industry": "화장품·뷰티",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Wm1RVzZxZkFDL09reWxTMjlSd1MrQT09"
+ },
  "s-a1b5296600": {
   "address": "인천 서해구 장고개로243번길 26-2",
   "business": "미용기기 제조/화장품 도소매,수출,통신판매",
@@ -9658,6 +9670,15 @@
   },
   "pay_checked": "2026-12-07",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VkhVelkxKzdBN3ZiRnhuZ1pleTNNQT09"
+ },
+ "s-aafbb514f7": {
+  "address": "경기 화성시 만세구 향남읍 발안공단로1길 47",
+  "ceo": "이동훈",
+  "checked": "2026-12-10",
+  "csn": "b3lVMEtBUXc4c25VYWxvNko3K2s3QT09",
+  "employees": "5명",
+  "industry": "기타서비스업",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=b3lVMEtBUXc4c25VYWxvNko3K2s3QT09"
  },
  "s-ac26082ea1": {
   "address": "서울 영등포구 양평로25길 8, 401호 어반322",

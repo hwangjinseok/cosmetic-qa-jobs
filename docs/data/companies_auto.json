@@ -2280,6 +2280,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-aafbb514f7",
+  "name": "엠큐브코스메틱",
+  "group": "기타",
+  "type": "",
+  "business": "기타서비스업",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=b3lVMEtBUXc4c25VYWxvNko3K2s3QT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-fd73b3d57f",
   "name": "연제",
   "group": "중소기업",
@@ -2545,6 +2560,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-a1ae20fc47",
+  "name": "유씨엘송도지점",
+  "group": "기타",
+  "type": "",
+  "business": "화장품·뷰티",
+  "site": "인천 연수구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Wm1RVzZxZkFDL09reWxTMjlSd1MrQT09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -3162,7 +3192,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-385db7326a",
@@ -3192,7 +3222,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-a40ebcf619",
@@ -3222,7 +3252,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-4bb170c9e5",
@@ -3297,7 +3327,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-85b4959057",
@@ -3430,6 +3460,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=YmFJK3dwNHBrRUZHaFhOd044SEhSQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-443a15a723",
+  "name": "티에스큐씨",
+  "group": "중소기업",
+  "type": "",
+  "business": "치약, 비누 및 기타 세제 제조업",
+  "site": "경북 경산시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=d05UT1hkN1BYRkdZaFd3WWF1MkNadz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
