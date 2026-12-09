@@ -1200,6 +1200,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-cd99cc4d4d",
+  "name": "소키씨앤티",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 평택시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=c2ZpQkYrZDJqVXprWENkdTcwOUEvZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-483112930c",
   "name": "솔레오코스메틱",
   "group": "중소기업",
@@ -1692,7 +1707,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-de62c58074",
@@ -1725,6 +1740,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-038089b9e1",
+  "name": "에이치앤지코퍼레이션",
+  "group": "중소기업",
+  "type": "",
+  "business": "상품 종합 도매업",
+  "site": "서울 서초구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VEN4bWxvMXk4VWVON3RDSVBuTlFvZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-ed61e12cd5",
   "name": "에이코스팩",
   "group": "중소기업",
@@ -1737,7 +1767,7 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=c1ZNMG9SM0JvMDhmZ1l4QTFPUkNhUT09",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-c3f939df5e",
@@ -1765,6 +1795,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "s-2e2fbdae04",
+  "name": "에프에스디",
+  "group": "중소기업",
+  "type": "",
+  "business": "응용 소프트웨어 개발 및 공급업",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bmpBMno3Qmx6WVBRU0c0YkxwU21zUT09",
   "agency": false,
   "auto": true,
   "not_cosmetic": true
@@ -1980,6 +2025,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-28795e927f",
+  "name": "옥시젠디벨롭먼트",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eFVvVEVJUjFmaEtYbFVlQ3hOQi8vZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-62525b9cf2",
   "name": "와이엔케이바이오코스",
   "group": "중소기업",
@@ -2020,6 +2080,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WHhxSGlLd1BSK1g3S25BdDRqZUZaQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-ef2d554b13",
+  "name": "위노바",
+  "group": "기타",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 평택시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=d09henAxeGZFaklYcU5jTVZaNk1tdz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -2140,6 +2215,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=d3RNR3h3MmlobDkvM1VMVlBJdTBpQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-a18574979e",
+  "name": "이앤씨",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 용인시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dGZaYUlOd1Z5YXZjTVBadnVGMzhnZz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -2565,6 +2655,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-a40ebcf619",
+  "name": "코스원",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 안산시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SHFWTGFBWXNhL0dSZERpalRrd2hGZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-59afa0ef25",
   "name": "코스크리에타",
   "group": "",
@@ -2740,6 +2845,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MDk1ekU2RlA0YkZJOVlVdHlFMUhkdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-e94ec0bac4",
+  "name": "파머스그레인코리아",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "충남 공주시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=V1cwbDh3dWNFSE5JTjZXVWVMVjk4dz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false

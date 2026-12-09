@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T20:32:53+09:00",
+ "at": "2026-12-09T23:45:20+09:00",
  "sites": [
   {
    "key": "ap",
@@ -10,8 +10,9 @@
    "found": 0,
    "total": 16,
    "read": 16,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "kolmar",
@@ -22,8 +23,9 @@
    "found": 0,
    "total": 15,
    "read": 15,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "cosmax",
@@ -34,8 +36,9 @@
    "found": 0,
    "total": 3,
    "read": 3,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "cosmecca",
@@ -46,8 +49,9 @@
    "found": 1,
    "total": 7,
    "read": 7,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "neopharm",
@@ -58,8 +62,9 @@
    "found": 0,
    "total": 1,
    "read": 1,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "dkpharm",
@@ -70,8 +75,9 @@
    "found": 0,
    "total": 8,
    "read": 8,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "lg",
@@ -84,7 +90,7 @@
    "read": 2,
    "empty": false,
    "error": "",
-   "at": "2026-12-09T20:32:53+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "ak",
@@ -95,8 +101,9 @@
    "found": 0,
    "total": 23,
    "read": 23,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "oliveyoung",
@@ -107,8 +114,9 @@
    "found": 3,
    "total": 188,
    "read": 188,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "cnc",
@@ -119,8 +127,9 @@
    "found": 1,
    "total": 13,
    "read": 13,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "samhwa",
@@ -128,11 +137,12 @@
    "name": "삼화",
    "url": "https://samhwa.career.greetinghr.com",
    "ok": true,
-   "found": 0,
+   "found": 1,
    "total": 5,
    "read": 5,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "forcompany",
@@ -143,8 +153,9 @@
    "found": 0,
    "total": 10,
    "read": 10,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "dalba",
@@ -155,8 +166,9 @@
    "found": 0,
    "total": 34,
    "read": 34,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "ifamilysc",
@@ -167,8 +179,9 @@
    "found": 1,
    "total": 14,
    "read": 14,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "brand501",
@@ -179,8 +192,9 @@
    "found": 0,
    "total": 4,
    "read": 4,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "boosters",
@@ -191,8 +205,9 @@
    "found": 0,
    "total": 14,
    "read": 14,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "ahc",
@@ -203,8 +218,9 @@
    "found": 0,
    "total": 2,
    "read": 2,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "siliconii",
@@ -215,8 +231,9 @@
    "found": 0,
    "total": 24,
    "read": 24,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "megacos",
@@ -226,9 +243,10 @@
    "ok": true,
    "found": 2,
    "total": 12,
-   "read": 12,
+   "read": 10,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "goodai",
@@ -238,9 +256,10 @@
    "ok": true,
    "found": 2,
    "total": 36,
-   "read": 36,
+   "read": 20,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "celimax",
@@ -250,9 +269,10 @@
    "ok": true,
    "found": 0,
    "total": 51,
-   "read": 51,
+   "read": 25,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "oliveinter",
@@ -262,9 +282,10 @@
    "ok": true,
    "found": 0,
    "total": 47,
-   "read": 40,
+   "read": 17,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "cosrx",
@@ -275,8 +296,9 @@
    "found": 0,
    "total": 5,
    "read": 5,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "irisbright",
@@ -287,8 +309,9 @@
    "found": 1,
    "total": 9,
    "read": 9,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "founders",
@@ -296,11 +319,12 @@
    "name": "더파운더즈",
    "url": "https://thefounders.kr",
    "ok": true,
-   "found": 1,
+   "found": 2,
    "total": 105,
-   "read": 45,
+   "read": 30,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "apr",
@@ -308,11 +332,12 @@
    "name": "에이피알",
    "url": "https://apr-careers.com",
    "ok": true,
-   "found": 3,
+   "found": 2,
    "total": 55,
-   "read": 40,
+   "read": 25,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "torriden",
@@ -323,8 +348,9 @@
    "found": 1,
    "total": 20,
    "read": 20,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "benow",
@@ -333,11 +359,11 @@
    "url": "https://benow.co.kr",
    "ok": true,
    "found": 0,
-   "total": 33,
-   "read": 25,
+   "total": 34,
+   "read": 11,
    "empty": false,
    "error": "",
-   "at": "2026-12-09T20:32:53+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "tonymoly",
@@ -348,8 +374,9 @@
    "found": 0,
    "total": 10,
    "read": 10,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "sunjinbs",
@@ -360,8 +387,9 @@
    "found": 0,
    "total": 10,
    "read": 10,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   },
   {
    "key": "ctk",
@@ -371,9 +399,10 @@
    "ok": true,
    "found": 0,
    "total": 17,
-   "read": 17,
+   "read": 10,
+   "empty": false,
    "error": "",
-   "at": "2026-12-09T20:09:57+09:00"
+   "at": "2026-12-09T23:45:20+09:00"
   }
  ],
  "postings": [
@@ -486,6 +515,29 @@
    "deadline_time_for": null,
    "posted": "2026-09-08",
    "url": "https://cnccosmetic.career.greetinghr.com/ko/o/236140"
+  },
+  {
+   "id": "career-samhwa-155513",
+   "source": "자사 채용 사이트",
+   "site": "samhwa",
+   "company_id": "samhwa",
+   "company": "삼화",
+   "registered": true,
+   "title": "[국내영업] 화장품 용기 판매 영업사원 모집",
+   "job": "품질",
+   "entry": true,
+   "career": "경력무관",
+   "education": "",
+   "employment": "정규직",
+   "region": "경기 의왕시",
+   "sido": "경기",
+   "deadline": null,
+   "deadline_text": "채용 시 마감",
+   "deadline_time": null,
+   "deadline_time_for": null,
+   "posted": "2025-09-01",
+   "url": "https://samhwa.career.greetinghr.com/ko/o/155513",
+   "bundle": true
   },
   {
    "id": "career-ifamilysc-245789",
@@ -642,6 +694,28 @@
    "url": "https://thefounders.kr/job_posting/O7ti78b1"
   },
   {
+   "id": "career-founders-XSk9taQJ",
+   "source": "자사 채용 사이트",
+   "site": "founders",
+   "company_id": "founders",
+   "company": "더파운더즈",
+   "registered": true,
+   "title": "[ANUA] SCM 품질팀 아르바이트",
+   "job": "품질",
+   "entry": true,
+   "career": "경력무관",
+   "education": "",
+   "employment": "",
+   "region": "서울 강남구",
+   "sido": "서울",
+   "deadline": null,
+   "deadline_text": "채용 시 마감",
+   "deadline_time": null,
+   "deadline_time_for": null,
+   "posted": "2026-10-30",
+   "url": "https://thefounders.kr/job_posting/XSk9taQJ"
+  },
+  {
    "id": "career-apr-5EB5icpQ",
    "source": "자사 채용 사이트",
    "site": "apr",
@@ -686,28 +760,6 @@
    "url": "https://apr-careers.com/job_posting/6IGvWF7O"
   },
   {
-   "id": "career-apr-gso5OYUn",
-   "source": "자사 채용 사이트",
-   "site": "apr",
-   "company_id": "apr",
-   "company": "에이피알",
-   "registered": true,
-   "title": "[R&D] 피부미용 의료기기 및 뷰티 디바이스 품질 검증 경력사원 모집",
-   "job": "품질",
-   "entry": false,
-   "career": "경력 2~5년",
-   "education": "",
-   "employment": "정규직",
-   "region": "서울 금천구",
-   "sido": "서울",
-   "deadline": null,
-   "deadline_text": "채용 시 마감",
-   "deadline_time": null,
-   "deadline_time_for": null,
-   "posted": "2026-11-03",
-   "url": "https://apr-careers.com/job_posting/gso5OYUn"
-  },
-  {
    "id": "career-torriden-romzw8sL",
    "source": "자사 채용 사이트",
    "site": "torriden",
@@ -745,7 +797,17 @@
   "career-ak-247657": false,
   "career-oliveyoung-241348": false,
   "career-oliveyoung-211325": false,
-  "career-oliveyoung-211292": false
+  "career-oliveyoung-211292": false,
+  "career-dkpharm-133948": false,
+  "career-dkpharm-95579": false,
+  "career-cnc-226708": false,
+  "career-samhwa-155513": true,
+  "career-forcompany-151791": false,
+  "career-forcompany-151851": false,
+  "career-forcompany-151852": false,
+  "career-ifamilysc-247824": false,
+  "career-brand501-164479": false,
+  "career-megacos-xSPFeLtB": false
  },
  "memo": {
   "megacos": {
@@ -1124,6 +1186,41 @@
     "title": "[밀크터치] 제품기획 담당자",
     "closed": false,
     "at": "2026-12-09T20:09:57+09:00"
+   },
+   "oxSwkYS3": {
+    "title": "[마미케어] 글로벌 마케팅 팀장",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "qLHlQCv7": {
+    "title": "[올리브인터내셔널] 한국 마케팅 리드",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "qPsezulV": {
+    "title": "[북미/유럽본부] 러시아/CIS B2B 영업 팀장",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "rbrYhsC6": {
+    "title": "[밀크터치] 글로벌 인플루언서 마케터",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "vF6SqF81": {
+    "title": "[북미/유럽본부] 아마존 광고 매니저 (SA·DSP)",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "xN3jkiUU": {
+    "title": "[북미/유럽본부] 글로벌 SNS 운영 매니저",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "ymTvZZKc": {
+    "title": "[APAC+사업본부] 대만 D2C 사업 담당자",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
    }
   },
   "cosrx": {},
@@ -1278,13 +1375,88 @@
     "title": "[ANUA] 글로벌 그로스 전략 기획",
     "closed": false,
     "at": "2026-12-09T20:09:57+09:00"
+   },
+   "Q7QG1LQg": {
+    "title": "[ANUA] 글로벌 어카운트 채용전환형 인턴",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "QFMHi19j": {
+    "title": "[ANUA] 홍콩 인플루언서 마케팅 매니저",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "SS9HNvsA": {
+    "title": "[ANUA] Global Retail Marketing (Senior Manager~Lead)",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "UWQpyAkh": {
+    "title": "[디자인랩] BX 디자이너 채용전환형 인턴",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "VXt4PwNx": {
+    "title": "[ANUA] 일본사업 그로스 전략 Sr.매니저~리드급",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "Vkqvrx5w": {
+    "title": "[ANUA] 한국 퍼포먼스마케팅 단기 인턴",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "VmwjUxrE": {
+    "title": "[ANUA] 글로벌 세일즈 Sr.매니저",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "W3MbtN8x": {
+    "title": "[ANUA] 북미 인플루언서 마케팅 매니저",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "WjQfFYDi": {
+    "title": "[프롬랩스] 헤어케어 브랜드 북미 인플루언서 마케팅 Sr. 매니저 (US)",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "XSk9taQJ": {
+    "title": "[ANUA] SCM 품질팀 아르바이트",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "XcGvA9Sm": {
+    "title": "[ANUA] 북미 B2C 채널 아마존 매니저",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "YJ70xChQ": {
+    "title": "[ANUA] 홍콩/대만 콘텐츠 마케팅 채용전환형 인턴",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "ZkVoJwX7": {
+    "title": "[SCM] 한국 S&OP Sr. Manager",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "bbpuKlkb": {
+    "title": "[피플] GA 총무 Manager",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
+   },
+   "blpZbvZB": {
+    "title": "[SCM] 마스터 데이터 관리 담당자",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
    }
   },
   "apr": {
    "1J3Mdp7x": {
     "title": "[마케팅] 동남아 틱톡샵 어필리에이트 마케팅 채용연계형 인턴사원 모집",
     "closed": false,
-    "at": "2026-12-09T20:09:57+09:00"
+    "at": "2026-12-09T23:45:20+09:00"
    },
    "1UlHPHqI": {
     "title": "[R&D] 뷰티 디바이스/의료기기 HW 설계 엔지니어 경력사원 모집",
@@ -1294,22 +1466,22 @@
    "2AFYC0eG": {
     "title": "[제조] PDRN/PN 이물검사 및 포장 담당 계약직 사원 모집",
     "closed": false,
-    "at": "2026-12-09T20:09:57+09:00"
+    "at": "2026-12-09T23:45:20+09:00"
    },
    "5EB5icpQ": {
     "title": "[품질] 제품품질 및 입고검사 계약직원 모집(안성 물류센터 근무)",
     "closed": false,
-    "at": "2026-12-09T20:09:57+09:00"
+    "at": "2026-12-09T23:45:20+09:00"
    },
    "5dxiaKyN": {
     "title": "[경영지원] 해외법인 관리/결산 경력사원 모집",
     "closed": false,
-    "at": "2026-12-09T20:09:57+09:00"
+    "at": "2026-12-09T23:45:20+09:00"
    },
    "6IGvWF7O": {
     "title": "[품질] 뷰티디바이스 수입검사 담당 채용연계형 인턴사원 모집",
     "closed": false,
-    "at": "2026-12-09T20:09:57+09:00"
+    "at": "2026-12-09T23:45:20+09:00"
    },
    "6bTkGGUN": {
     "title": "[R&D] RF Generator 설계 엔지니어 경력사원 모집",
@@ -1319,52 +1491,52 @@
    "BNYPZJZc": {
     "title": "[PR] 글로벌 PR 담당 경력사원 모집",
     "closed": false,
-    "at": "2026-12-09T20:09:57+09:00"
+    "at": "2026-12-09T23:45:20+09:00"
    },
    "BaIMrclj": {
     "title": "[제조] 의료기기 제조운영 경력사원 모집",
     "closed": false,
-    "at": "2026-12-09T20:09:57+09:00"
+    "at": "2026-12-09T23:45:20+09:00"
    },
    "BptgAoLi": {
     "title": "[PM] 글로벌 메디컬 사업 PM 경력사원 모집",
     "closed": false,
-    "at": "2026-12-09T20:09:57+09:00"
+    "at": "2026-12-09T23:45:20+09:00"
    },
    "EtBINsbK": {
     "title": "[R&D] 화장품/뷰티 디바이스 인체적용시험 연구 담당 채용연계형 인턴사원 모집",
     "closed": false,
-    "at": "2026-12-09T20:09:57+09:00"
+    "at": "2026-12-09T23:45:20+09:00"
    },
    "FRS242Lz": {
     "title": "[영업] 해외 B2B 영업 채용연계형 인턴사원 모집",
     "closed": false,
-    "at": "2026-12-09T20:09:57+09:00"
+    "at": "2026-12-09T23:45:20+09:00"
    },
    "IXB8dvgw": {
     "title": "[마케팅] 에이프릴스킨 온라인 마케팅 경력사원 모집",
     "closed": false,
-    "at": "2026-12-09T20:09:57+09:00"
+    "at": "2026-12-09T23:45:20+09:00"
    },
    "JHagEqYE": {
     "title": "[경영지원] 아마존/틱톡샵 채널 운영 경력사원 모집",
     "closed": false,
-    "at": "2026-12-09T20:09:57+09:00"
+    "at": "2026-12-09T23:45:20+09:00"
    },
    "JwTI9uZ8": {
     "title": "[재무] 국내법인 ERP(SAP) 운영 및 구축 경력사원 모집",
     "closed": false,
-    "at": "2026-12-09T20:09:57+09:00"
+    "at": "2026-12-09T23:45:20+09:00"
    },
    "L8hu9l4t": {
     "title": "[마케팅] 중국 라이브커머스 운영 및 왕홍 마케팅 경력사원 모집",
     "closed": false,
-    "at": "2026-12-09T20:09:57+09:00"
+    "at": "2026-12-09T23:45:20+09:00"
    },
    "LPtPy6pJ": {
     "title": "[영업] 해외 메디컬 영업 경력사원 모집",
     "closed": false,
-    "at": "2026-12-09T20:09:57+09:00"
+    "at": "2026-12-09T23:45:20+09:00"
    },
    "MrQZyy6g": {
     "title": "[영업] 해외 B2B 영업 경력사원 모집(중남미/MENA/아시아 권역)",
@@ -1508,6 +1680,11 @@
     "title": "[경력] 일본 디자이너",
     "closed": false,
     "at": "2026-12-09T20:32:53+09:00"
+   },
+   "6SbfUEuq": {
+    "title": "✨[집중채용][경력] Knock, 글로벌 인플루언서 마케팅",
+    "closed": false,
+    "at": "2026-12-09T23:45:20+09:00"
    }
   },
   "tonymoly": {},
