@@ -510,6 +510,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-1baed11e1f",
+  "name": "디제이씨충주공장",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "j-d223fcd36c",
   "name": "디킨코스메틱",
   "group": "",
@@ -795,6 +810,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-c4894ff570",
+  "name": "미성",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=TGpJME1lcU5ya3cxRi9xTzQ5TlloUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-8cb3021300",
   "name": "미영",
   "group": "",
@@ -868,6 +898,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": true
+ },
+ {
+  "id": "s-416a500f46",
+  "name": "반석써치",
+  "group": "중소기업",
+  "type": "",
+  "business": "고용 알선업",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RFovUjJwNmRVMjNrUC83LzVRNkVmdz09",
+  "agency": true,
+  "auto": true,
+  "not_cosmetic": false
  },
  {
   "id": "s-6725568119",
@@ -1183,6 +1228,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": true
+ },
+ {
+  "id": "s-d4f26d74a8",
+  "name": "삼구아이앤씨",
+  "group": "중견기업",
+  "type": "",
+  "business": "상용 인력 공급 및 인사관리 서비스업",
+  "site": "서울 중구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=V2trMGFJajFsU0F6ZSszODhVRmVidz09",
+  "agency": true,
+  "auto": true,
+  "not_cosmetic": false
  },
  {
   "id": "s-03969c8436",
@@ -1695,6 +1755,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-152780e6ab",
+  "name": "에스에이코스메틱",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-428de2932a",
   "name": "에스엔제이",
   "group": "중소기업",
@@ -1731,6 +1806,21 @@
   "type": "",
   "business": "",
   "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-8f2c94ccd4",
+  "name": "에스엘피코스메틱",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
   "hiring": "",
   "process": "",
   "career_url": "",
@@ -1840,6 +1930,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-b01bfddf7e",
+  "name": "에이유솔루션",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품·뷰티",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MlV2NUE1eDd5RWVYWEs2NmducFJ2QT09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -3043,6 +3148,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": true
+ },
+ {
+  "id": "s-35b7442f2c",
+  "name": "큐티스랩",
+  "group": "기타",
+  "type": "",
+  "business": "화장품·뷰티",
+  "site": "경기 안산시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NFRIVk5QaVRac0JRdTg1RndwNFlxUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
  },
  {
   "id": "s-ff1f4bdca6",

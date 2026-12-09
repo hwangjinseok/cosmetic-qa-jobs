@@ -3808,6 +3808,25 @@
   "pay_checked": "2026-12-09",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NUhWRllKcjNHN1V2UzZ4dklNeW1XZz09"
  },
+ "j-29c5302b7d": {
+  "address": "인천 남동구 앵고개로 385, 남동공단",
+  "business": "화장품 제조업",
+  "ceo": "임재훈",
+  "checked": "2026-12-10",
+  "csn": "d0g2ajI3cDlNN1BLbldpMERNWjdJQT09",
+  "employees": "18명",
+  "founded": "2023년 8월 7일",
+  "industry": "화장품 제조업",
+  "revenue": "37억 4,030만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=d0g2ajI3cDlNN1BLbldpMERNWjdJQT09",
+  "pay": {
+   "year": 2025,
+   "avg": "3,712",
+   "min": "2,620",
+   "max": "5,560"
+  },
+  "pay_checked": "2026-12-09"
+ },
  "j-2cb57f3371": {
   "address": "경기 남양주시 화도읍 폭포로 207-15",
   "business": "화장품,세제,광택제 제조/무역,전자상거래/제품,포장 디자인개발",
@@ -4046,6 +4065,27 @@
   },
   "pay_checked": "2026-12-09",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SHY5MHhSWEU4L2NwZ2U2ck1CYmx0UT09"
+ },
+ "j-a4d633096e": {
+  "address": "인천 서해구 보도진로 12",
+  "business": "화장품 제조,도소매/화장용품 도소매,전자상거래",
+  "ceo": "오희라",
+  "checked": "2026-12-10",
+  "csn": "NWY0VXRwVGpaRXMwOERmakM5Zk01Zz09",
+  "employees": "6명",
+  "founded": "2019년 3월 7일",
+  "home_checked": "2026-12-10",
+  "homepage": "http://junohnb.com/",
+  "industry": "화장품 제조업",
+  "revenue": "44억 1,674만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NWY0VXRwVGpaRXMwOERmakM5Zk01Zz09",
+  "pay": {
+   "year": 2025,
+   "avg": "3,977",
+   "min": "2,824",
+   "max": "5,726"
+  },
+  "pay_checked": "2026-12-09"
  },
  "j-a84e1bf4bf": {
   "address": "서울 강남구 삼성로85길 32, 8층 (대치동,동보빌딩)",
@@ -8576,6 +8616,21 @@
   "industry": "완제 의약품 제조업",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RkQwZEpFT3JkSXZUM0VaL2IwbHQ2QT09"
  },
+ "s-4fd20da332": {
+  "address": "경기 평택시 청북읍 고렴산단로 133",
+  "business": "건강보조식품 제조,도소매,전자상거래",
+  "ceo": "손근영",
+  "checked": "2026-12-10",
+  "csn": "ZllWeWYzaHlOSU5YTy8zMERKV2FaZz09",
+  "form": "중소기업, 주식회사",
+  "founded": "2014년 12월 23일",
+  "group": "중소기업",
+  "home_checked": "2026-12-10",
+  "homepage": "http://www.minustory.com",
+  "industry": "건강기능식품 제조업",
+  "revenue": "305억 3,185만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ZllWeWYzaHlOSU5YTy8zMERKV2FaZz09"
+ },
  "s-524d4484e0": {
   "address": "경기 시흥시 군자천로 143",
   "business": "금속제병마개 ,도금업",
@@ -9677,6 +9732,18 @@
   "revenue": "356억 9,770만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=K2RQS3ZNaGkrRlV0K01xWGxvN2c2Zz09"
  },
+ "s-c4894ff570": {
+  "address": "인천 남동구 남동서로143번길 23",
+  "business": "화장품",
+  "ceo": "박주승",
+  "checked": "2026-12-10",
+  "csn": "TGpJME1lcU5ya3cxRi9xTzQ5TlloUT09",
+  "employees": "11명",
+  "founded": "2015년 3월 26일",
+  "industry": "화장품 제조업",
+  "revenue": "10억 8,943만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=TGpJME1lcU5ya3cxRi9xTzQ5TlloUT09"
+ },
  "s-c77295e831": {
   "address": "경기 성남시 수정구 복정로 17, 3층 (복정동,벽산빌딩)",
   "business": "화장품용기 제조,도소매/디자인",
@@ -10465,6 +10532,9 @@
   "csn": "S0JGS1FYeHdmUzBMNTNIbkdPaCszZz09",
   "industry": "화장품·뷰티",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=S0JGS1FYeHdmUzBMNTNIbkdPaCszZz09"
+ },
+ "w-499ef8c0cb": {
+  "checked": "2026-12-10"
  },
  "w-59e10e1424": {
   "address": "경기 연천군 연천읍 연군로 119",
