@@ -358,6 +358,12 @@ def same_job_key(rec):
     return norm(rec["company"]) + "|" + re.sub(r"[\W_]", "", rec["title"]).lower()
 
 
+def title_key(title):
+    """재공고를 가릴 때 쓰는 제목. 연도, 월, 차수와 기호를 뺀다."""
+    t = re.sub(r"\d+\s*(?:년|월|차|분기|기)|20\d\d", "", title)
+    return re.sub(r"[\W_]", "", t).lower()
+
+
 def search(page, keyword):
     url = SEARCH_URL.format(kw=urllib.parse.quote(keyword))
     resp = fetch(page, url)
@@ -473,6 +479,28 @@ def load(name, default):
 
 def save(name, obj):
     (DATA / name).write_text(json.dumps(obj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+SITE_URL = "https://hwangjinseok.github.io/cosmetic-qa-jobs/"
+
+
+def write_feed(postings):
+    """새 공고 RSS(docs/data/feed.xml). 접수 중인 공고를 새로 찾은 순서로 50건 싣는다."""
+    from email.utils import format_datetime
+    from xml.sax.saxutils import escape
+    rows = sorted((r for r in postings if r["status"] == "open"), key=lambda r: r["first_seen"], reverse=True)[:50]
+    items = []
+    for r in rows:
+        end = (r["deadline"][5:].replace("-", ".") + " 마감") if r.get("deadline") else (r.get("deadline_text") or "")
+        desc = " · ".join(x for x in [r.get("job"), r.get("career"), r.get("region"), r.get("employment"), end, r.get("source")] if x)
+        items.append("<item><title>%s</title><link>%s</link><guid isPermaLink=\"false\">%s</guid><pubDate>%s</pubDate><description>%s</description></item>" % (
+            escape(r["company"] + " | " + r["title"]), escape(r["url"]), escape(r["id"]),
+            format_datetime(datetime.fromisoformat(r["first_seen"])), escape(desc)))
+    built = format_datetime(datetime.now(KST))
+    head = ('<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0"><channel><title>화장품 품질 채용 새 공고</title>'
+            "<link>%s</link><description>화장품 QA, QC 공고</description><language>ko</language><lastBuildDate>%s</lastBuildDate>" % (SITE_URL, built))
+    lines = list(head) + items + ["</channel></rss>", ""]
+    (DATA / "feed.xml").write_text(chr(10).join(lines), encoding="utf-8")
 
 
 WATCHED = ["title", "deadline", "career", "education", "employment", "region"]
@@ -677,6 +705,17 @@ def main():
             print("새 회사", added, "/", len(pending))
         browser.close()
 
+    # 자사 채용 사이트 공고(careers.py 가 읽어 둔 것). 사람인에 같은 회사, 같은 제목으로 이미 있는 것은 넣지 않는다
+    careers = load("careers.json", {})
+    have = {same_job_key(r) for r in found.values()}
+    have |= {same_job_key(r) for r in old.values() if r.get("source") == "사람인" and r["status"] == "open"}
+    for rec in careers.get("postings", []):
+        if same_job_key(rec) not in have:
+            found[rec["id"]] = dict(rec)
+    for site in careers.get("sites", []):
+        sources.append({"company_id": None, "name": "자사 채용 사이트 · " + site["name"], "ok": site["ok"], "found": site["found"],
+                        "error": site["error"], "at": site["at"]})
+
     listed = {norm(c["name"]) for c in load("companies_kcia.json", []) + load("companies_gmp.json", [])} | set(by_alias)
     off_topic = mark_companies(auto, info, list(old.values()) + list(found.values()), listed)
     auto.sort(key=lambda c: c["name"])
@@ -723,7 +762,11 @@ def main():
             continue
         rec = dict(prev)
         if rec["status"] == "open":
-            if rec.get("source") == "잡코리아":
+            if pid.startswith("career-"):
+                # 채용 사이트의 접수 중 목록에서 빠진 공고는 마감. 못 읽은 사이트의 공고는 careers.py 가 목록에 남겨 둔다
+                if careers.get("at"):
+                    rec["status"], rec["closed_at"] = "closed", stamp
+            elif rec.get("source") == "잡코리아":
                 # 마감일이 없는 공고는 잡코리아 검색에 일주일 넘게 안 보이면 마감으로 본다
                 last = datetime.fromisoformat(rec["last_seen"])
                 if jk_ok and not rec.get("deadline") and now - last > timedelta(days=7):
@@ -753,7 +796,7 @@ def main():
 
     # 분류는 매번 제목으로 다시 매긴다
     for rec in result.values():
-        if rec.get("source") in ("사람인", "잡코리아"):
+        if rec.get("source") in ("사람인", "잡코리아", "자사 채용 사이트") and not rec["id"].startswith("manual-"):
             rec["job"] = classify(rec["title"])
 
     # 손으로 고친 값(overrides.json)을 덮어쓴다
@@ -795,9 +838,28 @@ def main():
             browser.close()
         print("마감 시간", got, "/", len(need), flush=True)
 
+    # 재공고: 같은 회사가 같은 곳에 같은 제목(연·월·차수는 빼고 본다)으로 전에도 올린 공고.
+    # 앞 공고보다 7일 넘게 뒤에 올라온 것만 센다. 같은 때 근무지별로 나눠 올린 공고는 재공고가 아니다
+    groups = {}
+    for rec in result.values():
+        if rec.get("company_id"):
+            groups.setdefault((rec["company_id"], rec.get("source"), title_key(rec["title"])), []).append(rec)
+    for recs in groups.values():
+        recs.sort(key=lambda r: r["first_seen"])
+        count, last = 0, None
+        for rec in recs:
+            seen = datetime.fromisoformat(rec["first_seen"])
+            if last and seen - last > timedelta(days=7):
+                count += 1
+            last = seen
+            rec.pop("repost", None)
+            if count:
+                rec["repost"] = count
+
     postings = sorted(result.values(), key=lambda r: r["id"])
     if any_ok or not old:
         save("postings.json", postings)
+        write_feed(postings)
 
     # 이번에 확인하지 않은 회사는 지난 결과를 그대로 둔다
     seen_now = {s["company_id"]: s for s in sources if s.get("company_id")}

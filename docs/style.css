@@ -231,6 +231,7 @@ select.chip.state { background-color: var(--g100); font-size: 14px; padding-top:
 select.chip.state.set { background-color: var(--blue-soft); color: var(--blue-text); }
 .post-meta .cond { padding: 2px 8px; border-radius: 6px; background: var(--g100); color: var(--g700); font-size: 13px; font-weight: 700; }
 .post-meta .cond.warn { background: var(--red-soft); color: var(--red); }
+.post-meta .cond.re { background: none; box-shadow: inset 0 0 0 1px var(--g300); color: var(--g700); }
 .post-meta .cond + .cond { margin-left: -6px; }
 .post-meta .pay { padding: 2px 8px; border-radius: 6px; background: var(--orange-soft); color: var(--orange); font-size: 13px; font-weight: 700; }
 .post.closed .pay { background: var(--g100); color: var(--g600); }
