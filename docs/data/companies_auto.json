@@ -210,6 +210,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-7077eca903",
+  "name": "뉴셀렉트",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NUhWRllKcjNHN1V2UzZ4dklNeW1XZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-617f94dd86",
   "name": "뉴앤뉴",
   "group": "중소기업",
@@ -282,7 +297,7 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VDUvTVd5OVNzdEszdFE1VGxQT0JoUT09",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "j-ddd36ded63",
@@ -1155,6 +1170,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-fddca86549",
+  "name": "빌리언에코산업",
+  "group": "중소기업",
+  "type": "",
+  "business": "그 외 기타 플라스틱 제품 제조업",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=R0ZiZkF0U2RNbUxpQ1NGU2xwd2pudz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-03969c8436",
   "name": "삼보첨단소재",
   "group": "기타",
@@ -1590,6 +1620,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-b28cf651b8",
+  "name": "어댑트온",
+  "group": "기타",
+  "type": "",
+  "business": "쇼핑몰·오픈마켓",
+  "site": "서울 금천구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=N2hhdkVWVVJsbnJ0TU1YWGpDanJ3Zz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-dd8c2ce159",
   "name": "에런케이",
   "group": "중소기업",
@@ -1811,6 +1856,21 @@
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=aEdSckdrZGd2U3pjZUdwZ1dPU05GUT09",
   "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-a88e0e0e2b",
+  "name": "에이치알코어스",
+  "group": "기타",
+  "type": "",
+  "business": "연구소·컨설팅·조사",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ei93dFpKa3FaUWlISThPNG8vR3lnZz09",
+  "agency": true,
   "auto": true,
   "not_cosmetic": false
  },
@@ -2038,6 +2098,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "s-524d4484e0",
+  "name": "영광산업",
+  "group": "중소기업",
+  "type": "",
+  "business": "금속선 가공제품 제조업",
+  "site": "경기 시흥시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cmtQR3lUNmY3ZVIxcW5JU3QvN0tIUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "w-c19298224d",
@@ -2322,7 +2397,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-7983d090d8",
@@ -2565,6 +2640,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-7364e3ae2b",
+  "name": "제이제이클럽",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=d0g2ajI3cDlNN1BLbldpMERNWjdJQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-3751db3450",
   "name": "제이케이서치",
   "group": "중소기업",
@@ -2605,6 +2695,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "s-4edeeca572",
+  "name": "제이티코스",
+  "group": "중소기업",
+  "type": "",
+  "business": "포장 및 충전업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=THU5cWZueW55UzkvNkdzajJIVTk5Zz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": true
@@ -2695,6 +2800,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=N0tEV2laUndFVlZOMmJOdGlrZE9Bdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-3a8911aed4",
+  "name": "창희인터내셔널",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품·뷰티",
+  "site": "서울 중구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=d3ZHNUVaOW0yT3JKekY4TEdHNHd6Zz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
