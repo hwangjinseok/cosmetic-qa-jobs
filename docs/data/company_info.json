@@ -3752,14 +3752,14 @@
   "home_checked": "2026-12-09",
   "homepage": "https://newselect.co.kr",
   "industry": "화장품 제조업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NUhWRllKcjNHN1V2UzZ4dklNeW1XZz09",
   "pay": {
-   "year": 2025,
    "avg": "6,182",
+   "max": "7,323",
    "min": "3,564",
-   "max": "7,323"
+   "year": 2025
   },
-  "pay_checked": "2026-12-09"
+  "pay_checked": "2026-12-09",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NUhWRllKcjNHN1V2UzZ4dklNeW1XZz09"
  },
  "j-2cb57f3371": {
   "address": "경기 남양주시 화도읍 폭포로 207-15",
@@ -3942,14 +3942,14 @@
   "home_checked": "2026-12-09",
   "homepage": "http://www.miyoung.co.kr",
   "industry": "포장용 플라스틱 성형용기 제조업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NFpwZ2ttVnNiQTFJQ3dJd09EQ3pDZz09",
   "pay": {
-   "year": 2025,
    "avg": "4,531",
+   "max": "5,763",
    "min": "3,047",
-   "max": "5,763"
+   "year": 2025
   },
-  "pay_checked": "2026-12-09"
+  "pay_checked": "2026-12-09",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NFpwZ2ttVnNiQTFJQ3dJd09EQ3pDZz09"
  },
  "j-8ee1352193": {
   "address": "경기 동두천시 갈마지길 173",
@@ -4016,6 +4016,29 @@
   "pay_checked": "2026-12-09",
   "revenue": "215억 4,315만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=YnliVVFpUkMyWEpyelFoaDRtRmdUZz09"
+ },
+ "j-b080910b06": {
+  "address": "경기 화성시 동탄구 동탄대로23길 121, 508,509,510,511,512,513,514,515,516,517호, 1401,1402,1403,140",
+  "business": "화장품원료,화장품,미용기구,무역,의학 및 약학 연구개발업",
+  "ceo": "김범준",
+  "checked": "2026-12-09",
+  "csn": "OUFIYkxBMDNteTRneVVTdnBFMHRsUT09",
+  "employees": "34명",
+  "form": "스타트업, 중소기업, 주식회사, 수출입 기업",
+  "founded": "2007년 11월 13일",
+  "group": "중소기업",
+  "home_checked": "2026-12-09",
+  "homepage": "http://www.eyesel.co.kr",
+  "industry": "화장품 제조업",
+  "revenue": "104억 6,021만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=OUFIYkxBMDNteTRneVVTdnBFMHRsUT09",
+  "pay": {
+   "year": 2025,
+   "avg": "6,308",
+   "min": "3,667",
+   "max": "7,427"
+  },
+  "pay_checked": "2026-12-09"
  },
  "j-b1bcafc19f": {
   "address": "서울 강남구 논현로132길 13",
@@ -7937,6 +7960,18 @@
   "pay_checked": "2026-12-07",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MUNnL2d6SkpiTnhkVmU0VDI1SkkwQT09"
  },
+ "s-02a21dedff": {
+  "address": "경기 화성시 효행구 비봉면 현대기아로 851",
+  "business": "화장품용기(합성수지), 금형",
+  "ceo": "임광순",
+  "checked": "2026-12-09",
+  "csn": "SW1kU0JxRkdmdys1cWZnVVUrTWM5QT09",
+  "form": "스타트업, 중소기업",
+  "group": "중소기업",
+  "industry": "그 외 기타 플라스틱 제품 제조업",
+  "revenue": "12억 906만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SW1kU0JxRkdmdys1cWZnVVUrTWM5QT09"
+ },
  "s-03969c8436": {
   "address": "서울 강서구 마곡중앙8로5길 19, 3층 301호",
   "business": "의료용종이,섬유제품,부직포,위생용종이 제조/부동산 임대",
@@ -9462,6 +9497,16 @@
   "pay_checked": "2026-12-07",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dmQ3RVplYUlycmswMEF0dVlIcGtvUT09"
  },
+ "s-d96d5912a1": {
+  "address": "인천 남동구 비류대로 622, 1107호,1108호 (남촌동,남동산단케이원)",
+  "ceo": "조성현",
+  "checked": "2026-12-09",
+  "csn": "NTkwMXlTYnRMVWdqZUpCc3RtRXZUZz09",
+  "employees": "11명",
+  "founded": "2018년 9월 13일",
+  "industry": "화장품 및 화장용품 도매업",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NTkwMXlTYnRMVWdqZUpCc3RtRXZUZz09"
+ },
  "s-dd8c2ce159": {
   "address": "서울 강남구 봉은사로4길 21",
   "business": "화장품 도소매",
@@ -9479,6 +9524,18 @@
   "pay": null,
   "pay_checked": "2026-12-07",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eUZKYjZnZ200YzRwYXlPSXhnR1pydz09"
+ },
+ "s-ddf6789599": {
+  "address": "경기 화성시 만세구 팔탄면 푸른들판로567번길 17-14, 17-15",
+  "business": "플라스틱용기 제조",
+  "ceo": "김중식",
+  "checked": "2026-12-09",
+  "csn": "M0lvbXdMMXU1MFlYNjRkUnowdVVrUT09",
+  "employees": "57명",
+  "founded": "2018년 11월 12일",
+  "industry": "포장용 플라스틱 성형용기 제조업",
+  "revenue": "181억 6,301만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=M0lvbXdMMXU1MFlYNjRkUnowdVVrUT09"
  },
  "s-de62c58074": {
   "address": "서울 광진구 능동로 241, 3층,4층",
@@ -9505,6 +9562,23 @@
   "pay_checked": "2026-12-07",
   "revenue": "258억 3,408만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=aEdSckdrZGd2U3pjZUdwZ1dPU05GUT09"
+ },
+ "s-e1735ea191": {
+  "address": "서울 금천구 가산디지털1로 5, 제16층 제1601호,제1602호,제1603호,제1604호,제1605호,제1606호,제16",
+  "business": "화장품,미용기기,건강보조식품 제조,도소매",
+  "ceo": "이성",
+  "checked": "2026-12-09",
+  "csn": "elNFdjYzV2Mva3l1ZmhVMno4SHczQT09",
+  "desc": "GIK(지아이케이)는 일본원재료+한국기술력이 협력하여 제품을 연구개발하여 만들어진 글로벌 화장품 브랜드입니다.",
+  "employees": "27명",
+  "form": "중소기업, 주식회사, 수출입 기업",
+  "founded": "2018년 12월 4일",
+  "group": "중소기업",
+  "home_checked": "2026-12-09",
+  "homepage": "http://www.gikcos.co.kr/",
+  "industry": "화장품 제조업",
+  "revenue": "539억 8,641만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=elNFdjYzV2Mva3l1ZmhVMno4SHczQT09"
  },
  "s-e6a2065d43": {
   "address": "경기 안산시 단원구 별망로 569-9",
@@ -9636,6 +9710,22 @@
  },
  "s-f8779634a5": {
   "checked": "2026-12-06"
+ },
+ "s-f944a35afd": {
+  "address": "인천 부평구 가좌로96번길 67, 1층,2층,3층",
+  "business": "화장품 제조,도소매/상품중개",
+  "ceo": "조재훈",
+  "checked": "2026-12-09",
+  "csn": "ejNIRXJOVDJ1MVIwWUt4cXlnM1RMUT09",
+  "employees": "60명",
+  "form": "중소기업, 주식회사",
+  "founded": "2019년 11월 20일",
+  "group": "중소기업",
+  "home_checked": "2026-12-09",
+  "homepage": "http://www.skinstar.co.kr",
+  "industry": "화장품 제조업",
+  "revenue": "103억 3,703만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ejNIRXJOVDJ1MVIwWUt4cXlnM1RMUT09"
  },
  "s-fbd0cb9409": {
   "address": "경기 광주시 오포로 240-4",
@@ -9956,6 +10046,13 @@
  "vtcosmetics": {
   "checked": "2026-12-06"
  },
+ "w-668a45f7d5": {
+  "address": "경기 수원시 권선구 입북로 35-6",
+  "checked": "2026-12-09",
+  "csn": "RUt4NlRaZWZqVC9UWE4weGxmNm9Ydz09",
+  "employees": "17명",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RUt4NlRaZWZqVC9UWE4weGxmNm9Ydz09"
+ },
  "w-7876eb39e4": {
   "address": "인천 남동구 남동대로 383, 2층",
   "business": "화장품 제조업,그 외 기타 분류 안된 화학제품 제조업,화장품 유통,주거용 건물 임대업",
@@ -10024,6 +10121,26 @@
   "industry": "기타 물품 취급장비 제조업",
   "revenue": "14억 4,146만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=R0FZR3dub0dIRGRrbXpSV1ZCYVVQUT09"
+ },
+ "w-c2d2c74d8d": {
+  "checked": "2026-12-09"
+ },
+ "w-cf2a0cfdb6": {
+  "address": "인천 미추홀구 염전로 290, 3층",
+  "business": "도장 및 기타 피막 처리업",
+  "ceo": "황창희",
+  "checked": "2026-12-09",
+  "csn": "QStRRnAvT08wK291d2ZUU0xuRVNFdz09",
+  "desc": "크리에이터링크에서는 HTML을 몰라도 누구나 직접 반응형 홈페이지를 무료로 제작 할 수 있습니다. 홈페이지 제작, 홈페이지 만들기",
+  "employees": "22명",
+  "form": "중소기업, 주식회사, 병역특례 인증업체, 수출입 기업",
+  "founded": "2018년 4월 26일",
+  "group": "중소기업",
+  "home_checked": "2026-12-09",
+  "homepage": "http://www.myungkwang.com",
+  "industry": "도장 및 기타 피막처리업",
+  "revenue": "63억 4,184만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=QStRRnAvT08wK291d2ZUU0xuRVNFdz09"
  },
  "w-d0ba5cbd53": {
   "address": "인천 남동구 남동서로53번길 38, 비동 3층 305호,306호",

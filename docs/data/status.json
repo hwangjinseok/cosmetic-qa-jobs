@@ -1,24 +1,25 @@
 {
- "last_run": "2026-12-09T21:43:27+09:00",
- "ci_run": "2026-12-09T21:43:27+09:00",
- "cursor": 83,
+ "last_run": "2026-12-09T22:13:46+09:00",
+ "ci_run": "2026-12-09T22:13:46+09:00",
+ "cursor": 8,
  "checked_now": [
-  "본느",
-  "파미셀",
-  "선진뷰티사이언스",
-  "삼양케이씨아이",
-  "케어젠",
   "에이에스텍",
-  "씨큐브",
-  "피앤씨랩스",
-  "씨티케이",
   "탭코리아",
-  "창신"
+  "신안피앤씨",
+  "실리콘투",
+  "아모레퍼시픽",
+  "LG생활건강",
+  "한국콜마",
+  "연우",
+  "코스모코스",
+  "코스비전",
+  "애경산업",
+  "CJ올리브영"
  ],
  "ok": true,
  "open": 323,
  "closed": 15,
- "new": 3,
+ "new": 0,
  "sources": [
   {
    "company_id": "amorepacific",
@@ -26,7 +27,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-09T17:41:39+09:00",
+   "at": "2026-12-09T22:13:46+09:00",
    "fails": 0
   },
   {
@@ -35,7 +36,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-09T17:41:39+09:00",
+   "at": "2026-12-09T22:13:46+09:00",
    "fails": 0
   },
   {
@@ -44,17 +45,17 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-09T17:41:39+09:00",
+   "at": "2026-12-09T22:13:46+09:00",
    "fails": 0
   },
   {
    "company_id": "yonwoo",
    "name": "연우",
-   "ok": true,
+   "ok": false,
    "found": 0,
-   "error": "",
-   "at": "2026-12-09T18:14:31+09:00",
-   "fails": 0
+   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%97%B0%EC%9A%B0%2",
+   "at": "2026-12-09T22:13:46+09:00",
+   "fails": 1
   },
   {
    "company_id": "cosmocos",
@@ -62,7 +63,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-09T18:14:31+09:00",
+   "at": "2026-12-09T22:13:46+09:00",
    "fails": 0
   },
   {
@@ -71,7 +72,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-09T18:14:31+09:00",
+   "at": "2026-12-09T22:13:46+09:00",
    "fails": 0
   },
   {
@@ -80,7 +81,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-09T18:14:31+09:00",
+   "at": "2026-12-09T22:13:46+09:00",
    "fails": 0
   },
   {
@@ -89,7 +90,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-09T18:14:31+09:00",
+   "at": "2026-12-09T22:13:46+09:00",
    "fails": 0
   },
   {
@@ -716,11 +717,11 @@
   {
    "company_id": "astech",
    "name": "에이에스텍",
-   "ok": false,
+   "ok": true,
    "found": 1,
-   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%97%90%EC%9D%B4%E",
-   "at": "2026-12-09T21:43:27+09:00",
-   "fails": 1
+   "error": "",
+   "at": "2026-12-09T22:13:46+09:00",
+   "fails": 0
   },
   {
    "company_id": "cqv",
@@ -752,11 +753,11 @@
   {
    "company_id": "tapkorea",
    "name": "탭코리아",
-   "ok": false,
+   "ok": true,
    "found": 1,
-   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%ED%83%AD%EC%BD%94%E",
-   "at": "2026-12-09T21:43:27+09:00",
-   "fails": 1
+   "error": "",
+   "at": "2026-12-09T22:13:46+09:00",
+   "fails": 0
   },
   {
    "company_id": "changshin",
@@ -773,7 +774,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-09T17:41:39+09:00",
+   "at": "2026-12-09T22:13:46+09:00",
    "fails": 0
   },
   {
@@ -782,24 +783,24 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-09T17:41:39+09:00",
+   "at": "2026-12-09T22:13:46+09:00",
    "fails": 0
   },
   {
    "company_id": null,
    "name": "사람인 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
    "ok": true,
-   "found": 156,
+   "found": 155,
    "error": "",
-   "at": "2026-12-09T21:43:27+09:00"
+   "at": "2026-12-09T22:13:46+09:00"
   },
   {
    "company_id": null,
    "name": "잡코리아 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
    "ok": true,
-   "found": 55,
+   "found": 54,
    "error": "",
-   "at": "2026-12-09T21:43:27+09:00"
+   "at": "2026-12-09T22:13:46+09:00"
   },
   {
    "company_id": null,
@@ -807,13 +808,13 @@
    "ok": true,
    "found": 40,
    "error": "",
-   "at": "2026-12-09T21:43:27+09:00"
+   "at": "2026-12-09T22:13:46+09:00"
   },
   {
    "company_id": null,
    "name": "새 회사 정보 확인",
    "ok": false,
-   "found": 5,
+   "found": 9,
    "error": ""
   },
   {
@@ -1065,5 +1066,5 @@
    "at": "2026-12-09T20:09:57+09:00"
   }
  ],
- "failures": 3
+ "failures": 2
 }
