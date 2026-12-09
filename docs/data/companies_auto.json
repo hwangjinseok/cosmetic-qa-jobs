@@ -315,6 +315,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-dadc304a75",
+  "name": "대림코스메틱",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 시흥시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MzkyNWxMd256ZC9DbXFpUStRR1NQQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-76007fbd6e",
   "name": "더마라인",
   "group": "중소기업",
@@ -510,6 +525,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-7e85deb5bd",
+  "name": "두성기업",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-1baed11e1f",
   "name": "디제이씨충주공장",
   "group": "기타",
@@ -550,6 +580,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-6bd837c3e8",
+  "name": "라온커머스",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 및 화장용품 도매업",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=YnliVVFpUkMyWEpyelFoaDRtRmdUZz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -1725,6 +1770,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-1ae1a1afbf",
+  "name": "어브코스뷰티",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 평택시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SDV4eGhPZEhYL21ZRmZrN0hJUURWUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-dd8c2ce159",
   "name": "에런케이",
   "group": "중소기업",
@@ -2590,6 +2650,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=d3RNR3h3MmlobDkvM1VMVlBJdTBpQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-ea5ad6a09f",
+  "name": "이안코스랩IANCOSLAB",
+  "group": "기타",
+  "type": "",
+  "business": "화장품·뷰티",
+  "site": "경기 부천시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bEJoRUJvZlVPL2t4TjNGcHlIUWgyZz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -3643,6 +3718,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": true
+ },
+ {
+  "id": "s-ff3e031b83",
+  "name": "한스코스",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NkhNTVVSNG4yeHlaRlRxQlZiSXRhQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
  },
  {
   "id": "s-f7043554f1",
