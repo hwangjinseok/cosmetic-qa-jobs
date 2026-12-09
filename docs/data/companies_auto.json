@@ -510,6 +510,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-87b6540c74",
+  "name": "두래",
+  "group": "중소기업",
+  "type": "",
+  "business": "기타 화학물질 및 화학제품 도매업",
+  "site": "경기 안양시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Rzc0eVpOeGM0aFZXYTdTREJXVTZJUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "w-b910df6aa6",
   "name": "두성기업",
   "group": "",
