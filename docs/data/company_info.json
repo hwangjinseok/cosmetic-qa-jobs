@@ -8109,6 +8109,22 @@
   "homepage": "http://www.galleoncg.com",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=czIxN084NXZ2SndMSE5jSm1BTFNpZz09"
  },
+ "s-1e30ca5657": {
+  "address": "경기 군포시 당정로60번길 5",
+  "business": "화장품 제조업,치약, 비누 및 기타 세제 제조업,표면광택제 및 실내가향제 제조업,화장품 원료,화장품 도매업,화장품 소매업",
+  "ceo": "김홍섭",
+  "checked": "2026-12-09",
+  "csn": "ckJXVFVtMHk0dHJMQjRZd0NTREViUT09",
+  "employees": "47명",
+  "form": "중소기업, 주식회사",
+  "founded": "2015년 2월 5일",
+  "group": "중소기업",
+  "home_checked": "2026-12-09",
+  "homepage": "http://www.dermameal.com",
+  "industry": "화장품 제조업",
+  "revenue": "118억 2,308만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ckJXVFVtMHk0dHJMQjRZd0NTREViUT09"
+ },
  "s-23cdb5c505": {
   "address": "서울 마포구 만리재로 15, 905호",
   "business": "경영컨설팅",
@@ -8297,6 +8313,38 @@
   },
   "pay_checked": "2026-12-07",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=a1owZ1N6R3dMS081ZFRvWms1dnZRUT09"
+ },
+ "s-3d6bba8a6d": {
+  "address": "경기 용인시 기흥구 동백중앙로16번길 16-25, 719호 (중동,대우프론티어밸리1)",
+  "business": "화장품,의료기기 제조/의학,약학 연구개발",
+  "ceo": "박시준",
+  "checked": "2026-12-09",
+  "csn": "SmQ1WlJuQitPNlhtTk9MRkRDcHJ3QT09",
+  "desc": "엑소좀 전문 기업 에이바이오머티리얼즈(ABio materials)는 엑소좀(Exosome), 식물 PDRN 등 첨단 바이오 소재의 연구개발 선도 기업입니다.",
+  "employees": "73명",
+  "founded": "2020년 7월 6일",
+  "home_checked": "2026-12-09",
+  "homepage": "http://www.a-bio.co.kr",
+  "industry": "화장품 제조업",
+  "revenue": "127억 2,142만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SmQ1WlJuQitPNlhtTk9MRkRDcHJ3QT09"
+ },
+ "s-428de2932a": {
+  "address": "인천 미추홀구 염전로 161, 1층, 3층",
+  "business": "그 외 기타 플라스틱 제품 제조업,그 외 기타 금속 가공업,섬유, 의복, 신발 및 가죽제품 중개업, 목재 및 건축자재 중개업, 연료, 광물, 1차 금,상품 종합 도매",
+  "ceo": "권승원",
+  "checked": "2026-12-09",
+  "csn": "dDQzd1lXNkh6VkVaMm0xQ2gxN1NLZz09",
+  "desc": "(주)에스엔제이는 화장품 용기 및 플라스틱 사출 전문 기업으로 인젝션 블로우, 화장품 OEM·ODM 생산을 제공합니다.",
+  "employees": "6명",
+  "form": "중소기업, 주식회사, 수출입 기업",
+  "founded": "2023년 3월 14일",
+  "group": "중소기업",
+  "home_checked": "2026-12-09",
+  "homepage": "http://www.snj-company.com",
+  "industry": "그 외 기타 플라스틱 제품 제조업",
+  "revenue": "44억 1,424만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dDQzd1lXNkh6VkVaMm0xQ2gxN1NLZz09"
  },
  "s-43e992aa40": {
   "address": "인천 남동구 앵고개로449번길 80",
@@ -8523,6 +8571,22 @@
   "pay_checked": "2026-12-07",
   "revenue": "68억 8,166만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=a1ZpMEZyZkZGNDRBck1xeFZ4U1U5dz09"
+ },
+ "s-5e000c8e5b": {
+  "address": "인천 남동구 남동서로270번길 54",
+  "business": "화장품,소독제,보건용마스크 제조",
+  "ceo": "박광재",
+  "checked": "2026-12-09",
+  "csn": "SmhqNHRTK2hIdjViSSt3bTI2V0loUT09",
+  "employees": "155명",
+  "form": "스타트업, 중소기업, 주식회사, 외부감사법인, 병역특례 인증업체, 수출입 기업",
+  "founded": "2010년 11월 10일",
+  "group": "중소기업",
+  "home_checked": "2026-12-09",
+  "homepage": "http://estercos.com",
+  "industry": "화장품 제조업",
+  "revenue": "499억 4,463만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SmhqNHRTK2hIdjViSSt3bTI2V0loUT09"
  },
  "s-5e6585ad96": {
   "address": "인천 남동구 남동서로114번길 65",
@@ -9598,6 +9662,20 @@
   "revenue": "258억 3,408만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=aEdSckdrZGd2U3pjZUdwZ1dPU05GUT09"
  },
+ "s-e057a4fa0a": {
+  "address": "강원 원주시 지정면 기업도시로 38",
+  "business": "의료기기.화장품 제조/경영컨설팅",
+  "ceo": "조재규",
+  "checked": "2026-12-09",
+  "csn": "VldlY2ZSMzhYZEVtdE9YVDBCTkQrUT09",
+  "employees": "87명",
+  "founded": "2020년 4월 7일",
+  "home_checked": "2026-12-09",
+  "homepage": "http://www.rfbio.co.kr/",
+  "industry": "그 외 기타 의료용 기기 제조업",
+  "revenue": "180억 8,096만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VldlY2ZSMzhYZEVtdE9YVDBCTkQrUT09"
+ },
  "s-e1735ea191": {
   "address": "서울 금천구 가산디지털1로 5, 제16층 제1601호,제1602호,제1603호,제1604호,제1605호,제1606호,제16",
   "business": "화장품,미용기기,건강보조식품 제조,도소매",
@@ -9673,6 +9751,23 @@
   "pay_checked": "2026-12-07",
   "revenue": "21억 9,911만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=YnZ3RTRlTjF0alJUcDYrSUhlUUxNUT09"
+ },
+ "s-ed61e12cd5": {
+  "address": "경기 부천시 오정구 산업로8번길 42-8",
+  "business": "화장품용기 제조",
+  "ceo": "홍사우/홍정민",
+  "checked": "2026-12-09",
+  "csn": "c1ZNMG9SM0JvMDhmZ1l4QTFPUkNhUT09",
+  "employees": "56명",
+  "form": "스타트업, 중소기업, 주식회사, 외부감사법인, 연구소, 병역특례 인증업체, 수출입 기업",
+  "founded": "2000년 3월 28일",
+  "group": "중소기업",
+  "home_checked": "2026-12-09",
+  "home_error": "HTTPError",
+  "homepage": "http://www.acospack.com",
+  "industry": "포장용 플라스틱 성형용기 제조업",
+  "revenue": "240억 1,289만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=c1ZNMG9SM0JvMDhmZ1l4QTFPUkNhUT09"
  },
  "s-efc920827e": {
   "address": "경북 경산시 코스메틱2로 7",
@@ -10179,6 +10274,17 @@
   "revenue": "14억 4,146만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=R0FZR3dub0dIRGRrbXpSV1ZCYVVQUT09"
  },
+ "w-c19298224d": {
+  "address": "경북 칠곡군 북삼읍 내율1길 68-5",
+  "business": "화장품 제조업",
+  "ceo": "김대영",
+  "checked": "2026-12-09",
+  "csn": "bi9TOTlKNEtyTVliSXFMN0hBMGptZz09",
+  "employees": "41명",
+  "founded": "2020년 6월 9일",
+  "industry": "화장품 제조업",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bi9TOTlKNEtyTVliSXFMN0hBMGptZz09"
+ },
  "w-c2d2c74d8d": {
   "checked": "2026-12-09"
  },
@@ -10213,6 +10319,19 @@
  },
  "w-de7780a380": {
   "checked": "2026-12-09"
+ },
+ "w-fc2bc71da8": {
+  "address": "인천 남동구 남동서로236번길 13",
+  "business": "(주)에이유솔루션은 2015년 설립된 회사로 정규직 사원수 16명 비정규직 80명 규모의 화장품 제조업체 입니다. 인천 남동구에 위치하고 있으며 마스크팩, 기초제품 등 화장품 OEM, ODM 전문 업체입니다.",
+  "ceo": "김원석",
+  "checked": "2026-12-09",
+  "csn": "MlV2NUE1eDd5RWVYWEs2NmducFJ2QT09",
+  "employees": "23명",
+  "form": "중소기업, 주식회사, 수출입 기업",
+  "founded": "2015년 11월 24일",
+  "group": "중소기업",
+  "industry": "화장품·뷰티",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MlV2NUE1eDd5RWVYWEs2NmducFJ2QT09"
  },
  "yonwoo": {
   "address": "인천 서해구 가좌로84번길 13",

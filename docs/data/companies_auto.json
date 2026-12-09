@@ -315,6 +315,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-1e30ca5657",
+  "name": "더마밀",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 군포시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ckJXVFVtMHk0dHJMQjRZd0NTREViUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "w-d0ba5cbd53",
   "name": "더부움",
   "group": "",
@@ -540,6 +555,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-b6a1ae9068",
+  "name": "리니어코스메틱",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=b2REb0M3MnFJRElSNEJaaGlCUjk2Zz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-4932af4964",
   "name": "리베코스",
   "group": "기타",
@@ -655,6 +685,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-21d8375585",
+  "name": "명인화장품",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 김포시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WHhwV3RsYzlVS0ZxRmZnTmNBQjZPUT09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -1515,6 +1560,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-428de2932a",
+  "name": "에스엔제이",
+  "group": "중소기업",
+  "type": "",
+  "business": "그 외 기타 플라스틱 제품 제조업",
+  "site": "인천 미추홀구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dDQzd1lXNkh6VkVaMm0xQ2gxN1NLZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-a21b8f0e3e",
   "name": "에스엘코스메틱",
   "group": "중소기업",
@@ -1555,6 +1615,36 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dmppSjhPRXVtSzI5QnRQRXpoWDhPdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-5e000c8e5b",
+  "name": "에스테르",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SmhqNHRTK2hIdjViSSt3bTI2V0loUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-3d6bba8a6d",
+  "name": "에이바이오머티리얼즈",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 용인시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SmQ1WlJuQitPNlhtTk9MRkRDcHJ3QT09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -2340,6 +2430,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-fbeb393e22",
+  "name": "즐거운회사",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-c0b4f2dae6",
   "name": "지디케이화장품",
   "group": "중소기업",
@@ -2610,6 +2715,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-43e380ea3f",
+  "name": "트리샤",
+  "group": "중소기업",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=YmFJK3dwNHBrRUZHaFhOd044SEhSQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-94a1cfa5c5",
   "name": "티핏클래스",
   "group": "중소기업",
@@ -2745,6 +2865,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-0bdf93dc0d",
+  "name": "하미글로벌",
+  "group": "중소기업",
+  "type": "",
+  "business": "가방 및 기타 보호용 케이스 제조업",
+  "site": "서울 금천구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=R29FbWtQWHQ2L1BlRGJIZG43MW5EZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "j-b929a5b7b9",
   "name": "하이뷰티",
   "group": "",
@@ -2785,6 +2920,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=THZnR3huTlhnQXFBVHN6eHhRVDAzQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-12569a15ff",
+  "name": "한국미라클피플사",
+  "group": "중소기업",
+  "type": "",
+  "business": "치약, 비누 및 기타 세제 제조업",
+  "site": "경기 포천시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=K1FQWTc1U0hobjRLeENtRTh1NGlYUT09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
