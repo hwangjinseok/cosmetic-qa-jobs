@@ -255,6 +255,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-4f2e717245",
+  "name": "동방코스메틱",
+  "group": "중소기업",
+  "type": "",
+  "business": "완제 의약품 제조업",
+  "site": "인천 서구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RkQwZEpFT3JkSXZUM0VaL2IwbHQ2QT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-d223fcd36c",
   "name": "디킨코스메틱",
   "group": "",
