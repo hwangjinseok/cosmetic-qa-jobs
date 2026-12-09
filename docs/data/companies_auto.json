@@ -1995,6 +1995,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-36a9c7edb9",
+  "name": "에스크후",
+  "group": "기타",
+  "type": "",
+  "business": "시설관리·경비·용역",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dkFjTU91WEV1NWFvSDdqOVJoVkVVZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-5e000c8e5b",
   "name": "에스테르",
   "group": "중소기업",
