@@ -8639,6 +8639,16 @@
   "revenue": "44억 1,424만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dDQzd1lXNkh6VkVaMm0xQ2gxN1NLZz09"
  },
+ "s-43e380ea3f": {
+  "checked": "2026-12-10",
+  "csn": "YmFJK3dwNHBrRUZHaFhOd044SEhSQT09",
+  "employees": "27명",
+  "form": "중소기업, 주식회사, 외부감사법인, 수출입 기업",
+  "group": "중소기업",
+  "home_checked": "2026-12-10",
+  "homepage": "http://www.trisha.co.kr",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=YmFJK3dwNHBrRUZHaFhOd044SEhSQT09"
+ },
  "s-43e992aa40": {
   "address": "인천 남동구 앵고개로449번길 80",
   "business": "화장품 제조/무역,전자상거래",
@@ -9406,6 +9416,23 @@
   "revenue": "20억 6,431만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=THo2d0RUaC9waGlDK3RpY1pSZXY4dz09"
  },
+ "s-8794270177": {
+  "address": "인천 남동구 남동서로113번길 22, 남동공단",
+  "business": "화장품 제조,도소매/화장품원료 제조/무역/전자상거래",
+  "ceo": "황인석",
+  "checked": "2026-12-10",
+  "csn": "TGdaT3RFa0M0SkJScjBBd1I2cFBNdz09",
+  "desc": "ODM, OEM, 코스메틱, 화장품개발, 화장품제조, 제조사",
+  "employees": "41명",
+  "form": "중소기업, 주식회사, 연구소, 수출입 기업",
+  "founded": "2012년 12월 6일",
+  "group": "중소기업",
+  "home_checked": "2026-12-10",
+  "homepage": "http://www.ajucos.com",
+  "industry": "화장품 제조업",
+  "revenue": "63억 2,725만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=TGdaT3RFa0M0SkJScjBBd1I2cFBNdz09"
+ },
  "s-87b6540c74": {
   "address": "경기 안양시 동안구 시민대로 161, 14층 1401호 (비산동,안양무역센터)",
   "business": "화장품,생활용품 원료 도소매,제조/부동산 임대",
@@ -9472,6 +9499,20 @@
   "pay_checked": "2026-12-07",
   "revenue": "354억 6,779만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MDk1ekU2RlA0YkZJOVlVdHlFMUhkdz09"
+ },
+ "s-9867afea7a": {
+  "address": "인천 서해구 중봉대로198번길 25",
+  "business": "화장품 제조업,수출업,비주거용 건물 임대업(점포, 자기땅)",
+  "ceo": "단윤우",
+  "checked": "2026-12-10",
+  "csn": "MGZSYlMzNnNJcnk4SmlNNzd0WlY5UT09",
+  "employees": "12명",
+  "founded": "2019년 5월 21일",
+  "home_checked": "2026-12-10",
+  "homepage": "http://jeong-in.com/",
+  "industry": "화장품 제조업",
+  "revenue": "46억 6,631만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MGZSYlMzNnNJcnk4SmlNNzd0WlY5UT09"
  },
  "s-99f2ba755b": {
   "address": "경기 시흥시 공단1대로 86",

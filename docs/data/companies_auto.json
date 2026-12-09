@@ -522,7 +522,7 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Rzc0eVpOeGM0aFZXYTdTREJXVTZJUT09",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "w-b910df6aa6",
@@ -1750,6 +1750,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=N0dOL2RLYnAzLzBPblV4RXN6YzJqUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-8794270177",
+  "name": "아주화장품",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=TGdaT3RFa0M0SkJScjBBd1I2cFBNdz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -3640,9 +3655,9 @@
   "process": "",
   "career_url": "",
   "saramin_url": "",
-  "agency": false,
+  "agency": true,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "j-c549eef66b",
@@ -3687,7 +3702,7 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bC90ZDBrQ1JycHcvczhabDRkd0Fhdz09",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "j-2234daf6f4",
@@ -3822,7 +3837,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-ff3e031b83",
