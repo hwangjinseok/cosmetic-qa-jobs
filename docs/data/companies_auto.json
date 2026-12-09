@@ -270,6 +270,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-b79f7d49df",
+  "name": "더마랩",
+  "group": "중소기업",
+  "type": "",
+  "business": "그 외 기타 분류 안된 화학제품 제조업",
+  "site": "강원 원주시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bHVyZzk1b2tUamlabTU1dWJaRXZvUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "w-d0ba5cbd53",
   "name": "더부움",
   "group": "",
@@ -282,7 +297,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "j-986bc090fd",
@@ -402,7 +417,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-a16148f572",
@@ -462,7 +477,7 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cEVGc011WDAvVk5OdDVlMFlUUlQ3dz09",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-4932af4964",
@@ -700,6 +715,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "s-f47ffac875",
+  "name": "베름",
+  "group": "중소기업",
+  "type": "",
+  "business": "건강기능식품 제조업",
+  "site": "강원 원주시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=YUpHcnh1VVhQRDk2a1IzOTY1bmNWQT09",
   "agency": false,
   "auto": true,
   "not_cosmetic": true
@@ -1485,6 +1515,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-bdb5bd11a8",
+  "name": "엘에스화장품",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=QjJydDhGMmZBcFBIRVVaRUFTNVI3QT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-e95ffe8fc8",
   "name": "엠에스뷰티팜",
   "group": "중소기업",
@@ -1740,6 +1785,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-7983d090d8",
+  "name": "이루팩",
+  "group": "중소기업",
+  "type": "",
+  "business": "포장용 플라스틱 성형용기 제조업",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RmhPK044Y0ZZMVl5RVk2UStiOEpjdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-7a5b1c671c",
   "name": "이스터너생명과학",
   "group": "중소기업",
@@ -1950,6 +2010,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-4c2e424318",
+  "name": "제이티",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 안산시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SnZySEgxa29FRHYrMit0bVd1N2hXdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-6e2714c4c5",
   "name": "제이티코스",
   "group": "",
@@ -2008,6 +2083,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "j-a4d633096e",
+  "name": "주노생활건강",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 서해구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-c0b4f2dae6",

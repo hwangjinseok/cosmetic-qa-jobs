@@ -3741,6 +3741,26 @@
   "revenue": "173억 9,572만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RlYvVzgxUVM1M3haL05adzdYa3ZaUT09"
  },
+ "j-28f5ab97b7": {
+  "address": "서울 강남구 강남대로92길 31, 6층 6376호 (역삼동,민석빌딩)",
+  "business": "화장품 제조/전자상거래/경영 컨설팅,광고 대행",
+  "ceo": "육동민",
+  "checked": "2026-12-09",
+  "csn": "NUhWRllKcjNHN1V2UzZ4dklNeW1XZz09",
+  "desc": "성수에서 태어나 세계가 쓰는 K뷰티 브랜드를 만듭니다 / Beauty made in Seongsu, loved worldwide",
+  "founded": "2023년 5월 24일",
+  "home_checked": "2026-12-09",
+  "homepage": "https://newselect.co.kr",
+  "industry": "화장품 제조업",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NUhWRllKcjNHN1V2UzZ4dklNeW1XZz09",
+  "pay": {
+   "year": 2025,
+   "avg": "6,182",
+   "min": "3,564",
+   "max": "7,323"
+  },
+  "pay_checked": "2026-12-09"
+ },
  "j-2cb57f3371": {
   "address": "경기 남양주시 화도읍 폭포로 207-15",
   "business": "화장품,세제,광택제 제조/무역,전자상거래/제품,포장 디자인개발",
@@ -3909,6 +3929,28 @@
   "revenue": "733억 1,962만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dWVxUEhBSWtrNTJmL25Vc3Y5MWNOQT09"
  },
+ "j-8cb3021300": {
+  "address": "인천 남동구 남동동로198번길 53",
+  "business": "화장품,전자부품케이스(플라스틱) 제조",
+  "ceo": "전경국",
+  "checked": "2026-12-09",
+  "csn": "NFpwZ2ttVnNiQTFJQ3dJd09EQ3pDZz09",
+  "employees": "72명",
+  "form": "중소기업, 주식회사",
+  "founded": "2011년 6월 14일",
+  "group": "중소기업",
+  "home_checked": "2026-12-09",
+  "homepage": "http://www.miyoung.co.kr",
+  "industry": "포장용 플라스틱 성형용기 제조업",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NFpwZ2ttVnNiQTFJQ3dJd09EQ3pDZz09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,531",
+   "min": "3,047",
+   "max": "5,763"
+  },
+  "pay_checked": "2026-12-09"
+ },
  "j-8ee1352193": {
   "address": "경기 동두천시 갈마지길 173",
   "business": "고형세탁비누,연성세제,합성세제,유지제품 도소매,제조",
@@ -3943,14 +3985,14 @@
   "csn": "SHY5MHhSWEU4L2NwZ2U2ck1CYmx0UT09",
   "founded": "2023년 6월 1일",
   "industry": "그 외 기타 의료용 기기 제조업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SHY5MHhSWEU4L2NwZ2U2ck1CYmx0UT09",
   "pay": {
-   "year": 2025,
    "avg": "5,361",
+   "max": "6,607",
    "min": "3,171",
-   "max": "6,607"
+   "year": 2025
   },
-  "pay_checked": "2026-12-09"
+  "pay_checked": "2026-12-09",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SHY5MHhSWEU4L2NwZ2U2ck1CYmx0UT09"
  },
  "j-a84e1bf4bf": {
   "address": "서울 강남구 삼성로85길 32, 8층 (대치동,동보빌딩)",
@@ -3965,15 +4007,15 @@
   "home_checked": "2026-12-09",
   "homepage": "http://www.laoncomm.com",
   "industry": "화장품 및 화장용품 도매업",
-  "revenue": "215억 4,315만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=YnliVVFpUkMyWEpyelFoaDRtRmdUZz09",
   "pay": {
-   "year": 2025,
    "avg": "4,348",
+   "max": "5,782",
    "min": "2,798",
-   "max": "5,782"
+   "year": 2025
   },
-  "pay_checked": "2026-12-09"
+  "pay_checked": "2026-12-09",
+  "revenue": "215억 4,315만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=YnliVVFpUkMyWEpyelFoaDRtRmdUZz09"
  },
  "j-b1bcafc19f": {
   "address": "서울 강남구 논현로132길 13",
@@ -4005,6 +4047,16 @@
   "revenue": "13억 5,498만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dTcxaUxKdU0zY0d2MUQycVFiWktRdz09"
  },
+ "j-c8f4aa54c3": {
+  "address": "경기 부천시 원미구 옥산로184번길 47, 3층,4층,5층",
+  "business": "화장품",
+  "ceo": "한영균",
+  "checked": "2026-12-09",
+  "csn": "dEFKWTNGUHpvNGZReGdNeGJWRDBiZz09",
+  "employees": "22명",
+  "industry": "화장품 제조업",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dEFKWTNGUHpvNGZReGdNeGJWRDBiZz09"
+ },
  "j-d223fcd36c": {
   "address": "인천 남동구 능허대로625번길 152",
   "business": "화장품 제조",
@@ -4034,6 +4086,9 @@
   "founded": "2026년 4월 9일",
   "industry": "화장품 제조업",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MzkyNWxMd256ZC9DbXFpUStRR1NQQT09"
+ },
+ "j-e8b3fd4581": {
+  "checked": "2026-12-09"
  },
  "j-ee806c7038": {
   "address": "인천 남동구 청능대로 309",
@@ -9178,6 +9233,22 @@
   "pay_checked": "2026-12-07",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NWtqL1crZTg0emVVVHVVRWVmd3FlUT09"
  },
+ "s-b79f7d49df": {
+  "address": "강원 원주시 문막읍 반산2로 77",
+  "business": "화장품원료,무역,임대",
+  "ceo": "이동표/이충일",
+  "checked": "2026-12-09",
+  "csn": "bHVyZzk1b2tUamlabTU1dWJaRXZvUT09",
+  "desc": "Dermalab,회사소개,제품소개,R&D,고객지원",
+  "employees": "46명",
+  "form": "중소기업, 주식회사, 외부감사법인, 연구소, 수출입 기업",
+  "founded": "2003년 1월 23일",
+  "group": "중소기업",
+  "home_checked": "2026-12-09",
+  "homepage": "http://www.dermalab.co.kr",
+  "industry": "그 외 기타 분류 안된 화학제품 제조업",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bHVyZzk1b2tUamlabTU1dWJaRXZvUT09"
+ },
  "s-b9a8b0182e": {
   "checked": "2026-12-09"
  },
@@ -9336,6 +9407,9 @@
   "pay_checked": "2026-12-07",
   "revenue": "385억 2,527만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cFdHMFFEK0cxVmVUSHJRTjdmZkVOZz09"
+ },
+ "s-ce77b58a75": {
+  "checked": "2026-12-09"
  },
  "s-d12bd6eb94": {
   "address": "서울 금천구 벚꽃로 232",
@@ -9882,6 +9956,20 @@
  "vtcosmetics": {
   "checked": "2026-12-06"
  },
+ "w-7876eb39e4": {
+  "address": "인천 남동구 남동대로 383, 2층",
+  "business": "화장품 제조업,그 외 기타 분류 안된 화학제품 제조업,화장품 유통,주거용 건물 임대업",
+  "ceo": "오윤식",
+  "checked": "2026-12-09",
+  "csn": "eC9mZ3BLcmVEcjlLZ1M3RlJyOHd2UT09",
+  "employees": "23명",
+  "form": "중소기업, 주식회사, 수출입 기업",
+  "founded": "2020년 5월 14일",
+  "group": "중소기업",
+  "industry": "화장품 제조업",
+  "revenue": "28억 9,341만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eC9mZ3BLcmVEcjlLZ1M3RlJyOHd2UT09"
+ },
  "w-857fe0dfc9": {
   "address": "경기 화성시 만세구 마도면 마도공단로2길 19",
   "business": "금형,플라스틱사출 제조",
@@ -9910,6 +9998,21 @@
   "revenue": "194억 6,781만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dEFvZlQ2b1VNVjVFZ3p6bG93SnF2Zz09"
  },
+ "w-949c8559d8": {
+  "address": "경기 김포시 양촌읍 황금로323번길 3",
+  "business": "화장품 제조",
+  "ceo": "김명현",
+  "checked": "2026-12-09",
+  "csn": "WHhwV3RsYzlVS0ZxRmZnTmNBQjZPUT09",
+  "desc": "자연주의 화장품 브랜드 팜스테이 입니다.",
+  "employees": "92명",
+  "founded": "2008년 2월 12일",
+  "home_checked": "2026-12-09",
+  "homepage": "http://www.fscos.com/",
+  "industry": "화장품 제조업",
+  "revenue": "314억 3,133만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WHhwV3RsYzlVS0ZxRmZnTmNBQjZPUT09"
+ },
  "w-b910df6aa6": {
   "address": "경기 김포시 월곶면 비석동로 18-9",
   "business": "크레인,하역,산업기계,철구조물 제조/기계설비공사,전기공사/산업자재 도소매/부동산 임대/설계 용역",
@@ -9933,6 +10036,9 @@
   "industry": "화장품 제조업",
   "revenue": "5억 5,086만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WklMWE96MGVSNUYxa2g3Z0JlS01EZz09"
+ },
+ "w-de7780a380": {
+  "checked": "2026-12-09"
  },
  "yonwoo": {
   "address": "인천 서해구 가좌로84번길 13",
