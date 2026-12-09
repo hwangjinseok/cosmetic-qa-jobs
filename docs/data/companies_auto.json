@@ -1710,6 +1710,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-ceb6a43a90",
+  "name": "에스제이코스윈",
+  "group": "기타",
+  "type": "",
+  "business": "화장품·뷰티",
+  "site": "경기 안산시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eEwzMk5xUEV0SWM4aHgzNXQxQzViZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-5e000c8e5b",
   "name": "에스테르",
   "group": "중소기업",
@@ -1950,6 +1965,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-cd67e41887",
+  "name": "엠앤코스",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-e95ffe8fc8",
   "name": "엠에스뷰티팜",
   "group": "중소기업",
@@ -2097,7 +2127,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-4698053ae9",
@@ -2217,7 +2247,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-7798f9d804",
@@ -2245,6 +2275,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SUtmZDNCNjBLZHFMS1o4S3hmeEprdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-5edae02351",
+  "name": "이노보떼",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UVhNVmczT1cvRFNWSzZxbUlpT1EyZz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -2443,6 +2488,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": true
+ },
+ {
+  "id": "s-5ccd4cac91",
+  "name": "제이나 (JAINA Co.,Ltd.)",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 및 화장용품 도매업",
+  "site": "경기 수원시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=YXVnUGVCUlFWUTQyMyt0Q09HWE5VQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
  },
  {
   "id": "w-499ef8c0cb",
@@ -2775,6 +2835,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-4bb170c9e5",
+  "name": "코스크리에타",
+  "group": "기타",
+  "type": "",
+  "business": "기타제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=YWd5MS9jNS9qTENNQ3BWbE1JUmJodz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "j-485e4672f6",
   "name": "코스페이스인코퍼레이티드",
   "group": "",
@@ -2908,6 +2983,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "s-1cd9c0dc97",
+  "name": "태익",
+  "group": "중소기업",
+  "type": "",
+  "business": "포장용 플라스틱 성형용기 제조업",
+  "site": "경기 부천시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=aUljWGNXZkZ6VE9HVW1Eci92RCsydz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-292e7db7d9",
@@ -3070,6 +3160,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "s-60ae662540",
+  "name": "피피와이씨바이오",
+  "group": "중소기업",
+  "type": "",
+  "business": "전자상거래 소매업",
+  "site": "서울 광진구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bC90ZDBrQ1JycHcvczhabDRkd0Fhdz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": true

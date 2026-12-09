@@ -3711,7 +3711,37 @@
   "homepage": "http://www.ulikebeauty.co.kr",
   "industry": "화장품 및 화장용품 도매업",
   "revenue": "92억 7,946만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UkRJNUU2K0ZDNU9IM2RtZ0VYKzZQZz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UkRJNUU2K0ZDNU9IM2RtZ0VYKzZQZz09",
+  "pay": {
+   "year": 2025,
+   "avg": "6,657",
+   "min": "3,791",
+   "max": "7,286"
+  },
+  "pay_checked": "2026-12-09"
+ },
+ "j-1da9c06f88": {
+  "address": "경기 화성시 만세구 향남읍 발안로 331-8, 331-14",
+  "business": "플라스틱성형물,바이오부품,금형제작 제조/화장품,합성수지 도소매,전자상거래/산업디자인",
+  "ceo": "이중배/박경우",
+  "checked": "2026-12-10",
+  "csn": "RmhPK044Y0ZZMVl5RVk2UStiOEpjdz09",
+  "employees": "38명",
+  "form": "중소기업, 주식회사, 수출입 기업",
+  "founded": "2009년 12월 24일",
+  "group": "중소기업",
+  "home_checked": "2026-12-10",
+  "homepage": "http://www.illupack.com",
+  "industry": "포장용 플라스틱 성형용기 제조업",
+  "revenue": "169억 2,014만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RmhPK044Y0ZZMVl5RVk2UStiOEpjdz09",
+  "pay": {
+   "year": 2025,
+   "avg": "5,654",
+   "min": "3,309",
+   "max": "6,218"
+  },
+  "pay_checked": "2026-12-09"
  },
  "j-2234daf6f4": {
   "address": "서울 금천구 가산디지털1로 205-27, 3층 (가산동,가산에이1타워)",
@@ -8550,6 +8580,22 @@
   "revenue": "52억 5,293만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RFVKamFyTFBrMVRqSXArc1hVVnIrQT09"
  },
+ "s-54c645094c": {
+  "address": "경기 오산시 가장산업서북로 23",
+  "business": "화장품,인쇄,용기세척,포장,충전기,특수목적용기계 제조/화장품 소매/부동산 임대",
+  "ceo": "윤용만",
+  "checked": "2026-12-10",
+  "csn": "SUtmZDNCNjBLZHFMS1o4S3hmeEprdz09",
+  "employees": "31명",
+  "form": "중소기업, 주식회사",
+  "founded": "1993년 12월 24일",
+  "group": "중소기업",
+  "home_checked": "2026-12-10",
+  "homepage": "http://www.yoonji.co.kr",
+  "industry": "화장품 제조업",
+  "revenue": "107억 4,966만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SUtmZDNCNjBLZHFMS1o4S3hmeEprdz09"
+ },
  "s-57053bb6c9": {
   "address": "경기 포천시 군내면 용정경제로1길 28",
   "business": "화장품용기(플라스틱),식품,의약품용기,금형,기계 제조/무역",
@@ -8671,6 +8717,18 @@
   "pay_checked": "2026-12-07",
   "revenue": "137억 3,720만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NC92ZXR3aEppNWd0b3hpN3JrTHJrUT09"
+ },
+ "s-5edae02351": {
+  "address": "인천 남동구 남동서로144번길 42",
+  "business": "화장품,의약외품,비주거용 건물 임대업(점포, 자기땅)",
+  "ceo": "하창규",
+  "checked": "2026-12-10",
+  "csn": "UVhNVmczT1cvRFNWSzZxbUlpT1EyZz09",
+  "employees": "34명",
+  "founded": "2013년 8월 13일",
+  "industry": "화장품 제조업",
+  "revenue": "58억 8,178만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UVhNVmczT1cvRFNWSzZxbUlpT1EyZz09"
  },
  "s-603d1f3c7c": {
   "address": "경기 안양시 동안구 시민대로 401, 제2001호, 제2101호 (관양동,대륭테크노타운15차)",
@@ -9566,6 +9624,22 @@
   "revenue": "65억 6,169만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cEVGc011WDAvVk5OdDVlMFlUUlQ3dz09"
  },
+ "s-c82300733b": {
+  "address": "대전 유성구 테크노8로 49, 2층 (용산동,공장동)",
+  "business": "화장품, 화장품원료, 화장품 연구개발 외",
+  "ceo": "전현표",
+  "checked": "2026-12-10",
+  "csn": "VDUvTVd5OVNzdEszdFE1VGxQT0JoUT09",
+  "employees": "12명",
+  "form": "중소기업, 주식회사, 연구소, 수출입 기업",
+  "founded": "2010년 4월 7일",
+  "group": "중소기업",
+  "home_checked": "2026-12-10",
+  "homepage": "http://www.daeducklab.com",
+  "industry": "계면활성제 제조업",
+  "revenue": "14억 9,220만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VDUvTVd5OVNzdEszdFE1VGxQT0JoUT09"
+ },
  "s-cbe30a3c7e": {
   "address": "인천 남동구 청능대로 359",
   "business": "화장품,비누,세정제 제조/부동산임대",
@@ -9617,6 +9691,9 @@
   "revenue": "385억 2,527만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cFdHMFFEK0cxVmVUSHJRTjdmZkVOZz09"
  },
+ "s-cd67e41887": {
+  "checked": "2026-12-10"
+ },
  "s-cd99cc4d4d": {
   "address": "경기 평택시 산단로52번길 62",
   "business": "화장품,계면활성제,세제원료,세라믹원료,비누,화장품",
@@ -9636,6 +9713,16 @@
  },
  "s-ce77b58a75": {
   "checked": "2026-12-09"
+ },
+ "s-ceb6a43a90": {
+  "address": "경기 안산시 단원구 별망로399번길 6 에스제이코스윈",
+  "ceo": "송종원",
+  "checked": "2026-12-10",
+  "csn": "eEwzMk5xUEV0SWM4aHgzNXQxQzViZz09",
+  "employees": "19명",
+  "founded": "2020년 12월 24일",
+  "industry": "화장품·뷰티",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eEwzMk5xUEV0SWM4aHgzNXQxQzViZz09"
  },
  "s-d12bd6eb94": {
   "address": "서울 금천구 벚꽃로 232",
