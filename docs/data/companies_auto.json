@@ -1575,6 +1575,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-f59b04b57c",
+  "name": "시넥사",
+  "group": "기타",
+  "type": "",
+  "business": "석유·화학·에너지",
+  "site": "충북 음성군",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VDlYSGNJUWVkT01zUkNsUnZJQTNOUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-bea1f72fda",
   "name": "신도피앤지",
   "group": "중소기업",
@@ -2785,6 +2800,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MThWSFc3bit4eWNuUGVaYTZLVm5wdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-9867afea7a",
+  "name": "정인",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 서해구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MGZSYlMzNnNJcnk4SmlNNzd0WlY5UT09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
