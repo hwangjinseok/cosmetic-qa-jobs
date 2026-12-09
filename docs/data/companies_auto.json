@@ -15,6 +15,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-1d8e722ef4",
+  "name": "갤리언컨설팅그룹",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=czIxN084NXZ2SndMSE5jSm1BTFNpZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "w-92bf821da4",
   "name": "국일",
   "group": "",
@@ -325,6 +340,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-bd9cfdd3a1",
+  "name": "더뷰티팩토리",
+  "group": "중소기업",
+  "type": "",
+  "business": "그 외 기타 의료용 기기 제조업",
+  "site": "경기 안양시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SHY5MHhSWEU4L2NwZ2U2ck1CYmx0UT09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -945,6 +975,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-892569503e",
+  "name": "비비파트너스",
+  "group": "중소기업",
+  "type": "",
+  "business": "경영 컨설팅업",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MXVieWN6VWZqMzF4RHE1Sk5pQVFPdz09",
+  "agency": true,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "w-de7780a380",
   "name": "비씨팩",
   "group": "",
@@ -1032,7 +1077,7 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SW1kU0JxRkdmdys1cWZnVVUrTWM5QT09",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-d421f2f427",
@@ -1078,6 +1123,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": true
+ },
+ {
+  "id": "s-fc38feb6ad",
+  "name": "세레코",
+  "group": "중소기업",
+  "type": "",
+  "business": "",
+  "site": "대전 대덕구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bmN6cVdYZHZLSklHYldVRHpSNVRGdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
  },
  {
   "id": "s-603d1f3c7c",
@@ -1347,7 +1407,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-57053bb6c9",
@@ -1360,6 +1420,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=N0dOL2RLYnAzLzBPblV4RXN6YzJqUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-e057a4fa0a",
+  "name": "알에프바이오",
+  "group": "중견기업",
+  "type": "",
+  "business": "그 외 기타 의료용 기기 제조업",
+  "site": "강원 원주시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VldlY2ZSMzhYZEVtdE9YVDBCTkQrUT09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -1558,6 +1633,21 @@
   "agency": true,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "s-ed61e12cd5",
+  "name": "에이코스팩",
+  "group": "중소기업",
+  "type": "",
+  "business": "포장용 플라스틱 성형용기 제조업",
+  "site": "경기 부천시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=c1ZNMG9SM0JvMDhmZ1l4QTFPUkNhUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-c3f939df5e",
@@ -1830,6 +1920,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-62419fd1f9",
+  "name": "웨트러스트",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 성남시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WHhxSGlLd1BSK1g3S25BdDRqZUZaQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "w-6961e874d4",
   "name": "유니팩",
   "group": "",
@@ -1870,6 +1975,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UzVFWkIyR1NjUXhRMjdpZytORVZsZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-54c645094c",
+  "name": "윤지양행",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 오산시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SUtmZDNCNjBLZHFMS1o4S3hmeEprdz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -2250,6 +2370,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-ca9aefe9e2",
+  "name": "커리어앤스카우트",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": true,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-12e880e035",
   "name": "커리어플랜",
   "group": "중소기업",
@@ -2456,6 +2591,21 @@
   "career_url": "",
   "saramin_url": "",
   "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-292e7db7d9",
+  "name": "템프인",
+  "group": "중견기업",
+  "type": "",
+  "business": "상용 인력 공급 및 인사관리 서비스업",
+  "site": "서울 관악구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SEhKME5OVHRaRDN2N1d0QTB0eGMwZz09",
+  "agency": true,
   "auto": true,
   "not_cosmetic": false
  },
