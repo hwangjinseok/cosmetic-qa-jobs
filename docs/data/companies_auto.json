@@ -1275,6 +1275,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-63df26dc73",
+  "name": "샤인위드",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "대전 유성구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=U2lzaGlCaVlTbFZlOHRQZUtqK0piZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-02a21dedff",
   "name": "서진브로우텍",
   "group": "중소기업",
@@ -1393,6 +1408,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "s-6ce7ce503c",
+  "name": "스마일테크",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-293c56f56d",
@@ -2340,6 +2370,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-4ab5c87356",
+  "name": "올팩토리",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ZzQzNWlOZWRsN3NWbm9tdnhDUXVnQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-62525b9cf2",
   "name": "와이엔케이바이오코스",
   "group": "중소기업",
@@ -2410,6 +2455,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-eb313bd25f",
+  "name": "유니팩",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UVlGWUordjBnSVdoMUxXRk56VWZHQT09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
@@ -2700,6 +2760,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-441345b15b",
+  "name": "제이비코스",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=T21ZRjRwSUc0MWY5Qm9UblQwTFlNUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-17fc0a9636",
   "name": "제이오알알앤디",
   "group": "",
@@ -2742,7 +2817,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-7364e3ae2b",
@@ -2877,7 +2952,22 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-04a6ea2f91",
+  "name": "주노생활건강",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 서해구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NWY0VXRwVGpaRXMwOERmakM5Zk01Zz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
  },
  {
   "id": "s-fbeb393e22",
@@ -3345,6 +3435,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-311263cd68",
+  "name": "팜올로지글로벌",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 및 화장용품 도매업",
+  "site": "경기 수원시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=K3BWbWQ2QUV0OWxkZmtPcm52WXdrUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-b021d5afbc",
   "name": "프로페셔날핸즈인핸즈코리아",
   "group": "중소기업",
@@ -3508,6 +3613,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "s-1071a49e9c",
+  "name": "한성RnD",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "j-8c52e0bc04",

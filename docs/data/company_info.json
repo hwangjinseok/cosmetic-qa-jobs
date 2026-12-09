@@ -3817,15 +3817,15 @@
   "employees": "18명",
   "founded": "2023년 8월 7일",
   "industry": "화장품 제조업",
-  "revenue": "37억 4,030만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=d0g2ajI3cDlNN1BLbldpMERNWjdJQT09",
   "pay": {
-   "year": 2025,
    "avg": "3,712",
+   "max": "5,560",
    "min": "2,620",
-   "max": "5,560"
+   "year": 2025
   },
-  "pay_checked": "2026-12-09"
+  "pay_checked": "2026-12-09",
+  "revenue": "37억 4,030만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=d0g2ajI3cDlNN1BLbldpMERNWjdJQT09"
  },
  "j-2cb57f3371": {
   "address": "경기 남양주시 화도읍 폭포로 207-15",
@@ -4077,15 +4077,15 @@
   "home_checked": "2026-12-10",
   "homepage": "http://junohnb.com/",
   "industry": "화장품 제조업",
-  "revenue": "44억 1,674만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NWY0VXRwVGpaRXMwOERmakM5Zk01Zz09",
   "pay": {
-   "year": 2025,
    "avg": "3,977",
+   "max": "5,726",
    "min": "2,824",
-   "max": "5,726"
+   "year": 2025
   },
-  "pay_checked": "2026-12-09"
+  "pay_checked": "2026-12-09",
+  "revenue": "44억 1,674만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NWY0VXRwVGpaRXMwOERmakM5Zk01Zz09"
  },
  "j-a84e1bf4bf": {
   "address": "서울 강남구 삼성로85길 32, 8층 (대치동,동보빌딩)",
@@ -8153,6 +8153,9 @@
   "pay_checked": "2026-12-07",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=QUtpajBrSVBqUlo2OWlxMEFFZGdhUT09"
  },
+ "s-152780e6ab": {
+  "checked": "2026-12-10"
+ },
  "s-1916e6f390": {
   "address": "경기 용인시 기흥구 흥덕2로87번길 18 이씨티",
   "ceo": "이혜진",
@@ -8198,6 +8201,9 @@
   "pay_checked": "2026-12-07",
   "revenue": "128억 4,733만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=aUMrMzdTS0FlUkJRelU0NzdFNTRiUT09"
+ },
+ "s-1baed11e1f": {
+  "checked": "2026-12-10"
  },
  "s-1d8e722ef4": {
   "address": "서울 강남구 테헤란로70길 13, 8층",
@@ -8603,6 +8609,18 @@
   "pay_checked": "2026-12-07",
   "revenue": "317억 7,269만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NnpraGZtcWE3clhSZkxGTVF3NXVoUT09"
+ },
+ "s-4ab5c87356": {
+  "address": "인천 남동구 청능대로448번길 149-45, 102호, 301호, 302호",
+  "business": "화장품 제조업,상품 종합 도매업",
+  "ceo": "장준호",
+  "checked": "2026-12-10",
+  "csn": "ZzQzNWlOZWRsN3NWbm9tdnhDUXVnQT09",
+  "employees": "14명",
+  "founded": "2025년 9월 12일",
+  "industry": "화장품 제조업",
+  "revenue": "1억 8,370만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ZzQzNWlOZWRsN3NWbm9tdnhDUXVnQT09"
  },
  "s-4f2e717245": {
   "address": "인천 서구 가재울로32번길 39",
@@ -10003,6 +10021,16 @@
   "industry": "화장품 제조업",
   "revenue": "539억 8,641만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=elNFdjYzV2Mva3l1ZmhVMno4SHczQT09"
+ },
+ "s-e5d8e508eb": {
+  "address": "인천 남동구 남동서로 107",
+  "business": "화장품 제조업",
+  "ceo": "김도환",
+  "checked": "2026-12-10",
+  "csn": "emtaTloyWW1LeHpPdW1aMDA3eis4dz09",
+  "founded": "2026년 7월 22일",
+  "industry": "화장품 제조업",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=emtaTloyWW1LeHpPdW1aMDA3eis4dz09"
  },
  "s-e6a2065d43": {
   "address": "경기 안산시 단원구 별망로 569-9",
