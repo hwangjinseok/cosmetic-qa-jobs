@@ -208,6 +208,7 @@
       : '<span class="tag">' + esc(p.job) + "</span>"];
     [p.career, p.region, p.employment, p.education].forEach(function (v) { if (v) meta.push("<span>" + esc(v) + "</span>"); });
     if (payOf(p)) meta.push('<span class="pay">' + esc(payOf(p)) + "</span>");
+    if (p.bundle) meta.push('<span class="cond re" title="여러 직무를 함께 뽑는 공고. 모집 직무에 품질이 있음">묶음 공고</span>');
     if (p.repost) meta.push('<span class="cond re" title="같은 제목으로 전에도 올라온 공고">재공고' + (p.repost > 1 ? " " + (p.repost + 1) + "번째" : "") + "</span>");
     // 카드에는 공고를 가르는 조건만 싣는다. 수습은 3개월이 아닐 때만
     (p.cond || []).forEach(function (v) {

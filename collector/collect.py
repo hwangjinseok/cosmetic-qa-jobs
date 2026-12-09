@@ -22,6 +22,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+import work24
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
 KST = timezone(timedelta(hours=9))
@@ -119,9 +121,16 @@ SR_BENEFIT = re.compile(r'<div class="jv_cont jv_benefit.*?(?=근무지위치|<d
 JK_GUIDE = re.compile(r"모집요강.*?(?=접수기간|기업\s*정보|$)", re.S)
 
 COMPANY_KEYWORDS = ["{name} 품질", "{name} QA"]
-DISCOVERY_KEYWORDS = ["화장품 품질보증", "화장품 QA"]
+DISCOVERY_KEYWORDS = ["화장품 품질보증", "화장품 QA", "화장품 품질관리", "화장품 QC"]
+DISCOVERY_PAGES = 3   # 사람인 검색어마다 읽는 쪽수(한 쪽에 40건)
+W24_KEYWORDS = ["화장품 품질", "화장품 QC", "화장품 QA"]   # 고용24 검색어
+W24_BY_NAME = True   # 제목에 업종이 없어도 회사 이름이 회사 목록에 있으면 받는지
 
-QUALITY_TITLE = re.compile(r"품질|QA|QC|Q\.A|Q\.C|검사원|완제품검사|GMP", re.I)
+QUALITY_TITLE = re.compile(r"품질|QA|QC|Q\.A|Q\.C|검사원|완제품검사|GMP|이화학|미생물\s*(?:시험|검사|분석)|시험검사|밸리데이션", re.I)
+# 여러 직무를 한 공고로 묶어 올린 제목. 제목에 품질이 없어도 본문의 모집 직무에 품질이 있으면 받는다
+UMBRELLA = re.compile(r"수시|공개\s*채용|공채|신입\s*사원|경력\s*사원|신입.{0,8}경력|각\s*부문|전\s*부문|부문별|직무별|인재\s*(?:모집|채용)|사원\s*(?:모집|채용)")
+ROLE = re.compile(r"품질\s*(?:보증|관리|경영|검사|팀|본부|부문|파트|담당)|(?<![A-Za-z])Q[AC](?![A-Za-z])")
+UMBRELLA_MAX = 4   # 한 번에 본문을 열어 보는 묶음 공고 수 상한
 COSMETIC = re.compile(r"화장품|코스메틱|뷰티|cosmetic", re.I)
 
 EXTRACT_JS = """els => els.map(e => ({
@@ -232,8 +241,8 @@ def classify(title):
     """제목에 적힌 말 그대로 나눈다. 품질보증, QA 는 QA. 품질관리, QC, 검사는 QC. 둘 다 적혀 있으면 QA/QC."""
     t = re.sub(r"\s", "", title).upper()
     both = bool(re.search(r"QAC|QA/C", t))
-    qa = both or bool(re.search(r"품질보증|QA|Q\.A", t))
-    qc = both or bool(re.search(r"품질관리|QC|Q\.C|품질검사|검사원|입고검사|완제품검사|미생물", t))
+    qa = both or bool(re.search(r"품질보증|QA|Q\.A|밸리데이션", t))
+    qc = both or bool(re.search(r"품질관리|QC|Q\.C|품질검사|검사원|입고검사|완제품검사|미생물|이화학|시험검사", t))
     if qa and qc:
         return "QA/QC"
     if qa:
@@ -364,8 +373,8 @@ def title_key(title):
     return re.sub(r"[\W_]", "", t).lower()
 
 
-def search(page, keyword):
-    url = SEARCH_URL.format(kw=urllib.parse.quote(keyword))
+def search(page, keyword, pageno=1):
+    url = SEARCH_URL.format(kw=urllib.parse.quote(keyword)) + (f"&recruitPage={pageno}" if pageno > 1 else "")
     resp = fetch(page, url)
     if resp.status != 200:
         raise RuntimeError(f"HTTP {resp.status}")
@@ -548,6 +557,8 @@ def main():
     auto = load("companies_auto.json", [])
     auto_ids = {c["id"] for c in auto}
     pending = {}          # 새로 본 회사: id -> (csn, 이름)
+    bundles = {}          # 묶음 공고 후보: 공고 id -> (검색 결과, 회사)
+    bundle_seen = load("bundles.json", {})   # 본문을 열어 본 묶음 공고: 공고 id -> 품질 직무가 있는지
     by_alias = {}
     for c in load("companies.json", []):
         for a in c["aliases"]:
@@ -564,6 +575,7 @@ def main():
     info = load("company_info.json", {})   # enrich.py 가 채운 회사별 기업정보(사람인 회사 번호 포함)
     old = {p["id"]: p for p in load("postings.json", [])}
     jk_ok = False
+    w_ok = False
     found = {}            # id -> record
     checked_ok = set()    # 이번에 확인에 성공한 company_id
     discovery_ok = False
@@ -590,6 +602,8 @@ def main():
                         if want and csn_of(item) and csn_of(item) != want:
                             continue
                         if not QUALITY_TITLE.search(item["title"]):
+                            if UMBRELLA.search(item["title"]):
+                                bundles["saramin-" + item["idx"]] = (item, c)
                             continue
                         rec = to_record(item, c, today)
                         if rec["id"] not in found:
@@ -612,9 +626,16 @@ def main():
         if not args.no_discovery and not blocked:
             discovery_ok = True
             dcount = 0
-            for kw in DISCOVERY_KEYWORDS:
+            short = set()
+            for kw, pageno in [(k, n) for k in DISCOVERY_KEYWORDS for n in range(1, DISCOVERY_PAGES + 1)]:
+                if (kw, pageno - 1) in short:
+                    continue   # 앞 쪽이 다 차지 않았으면 다음 쪽은 없다
                 try:
-                    for item in search(page, kw):
+                    items = search(page, kw, pageno)
+                    if len(items) < 40:
+                        short.add((kw, pageno))
+                        short.update((kw, n) for n in range(pageno, DISCOVERY_PAGES + 1))
+                    for item in items:
                         if not QUALITY_TITLE.search(item["title"]):
                             continue
                         if not COSMETIC.search(item["title"] + " " + item["sector"] + " " + item["corp"]):
@@ -633,7 +654,30 @@ def main():
                     discovery_ok = False
                     print("FAIL 새 회사 찾기", kw, str(e).splitlines()[0][:120])
                 time.sleep(DELAY_SEC)
-            sources.append({"company_id": None, "name": "사람인 검색(화장품 품질보증, 화장품 QA)", "ok": discovery_ok, "found": dcount, "error": "", "at": stamp})
+
+            # 묶음 공고: 본문을 한 번만 열어 모집 직무에 품질이 있는지 본다
+            opened = 0
+            for pid, (item, c) in bundles.items():
+                if pid in found:
+                    continue
+                if pid not in bundle_seen and opened < UMBRELLA_MAX:
+                    opened += 1
+                    try:
+                        resp = fetch(page, DETAIL_URL.format(idx=item["idx"]))
+                        if resp.status == 200:
+                            html = page.content()
+                            body = SR_BODY.search(html)
+                            text = plain(body.group(0)) if body else ""
+                            # 본문이 그림뿐이면 알 수 없으므로 받지 않는다
+                            bundle_seen[pid] = bool(ROLE.search(text))
+                    except Exception as e:
+                        print("FAIL 묶음 공고", pid, str(e).splitlines()[0][:100], flush=True)
+                    time.sleep(DELAY_SEC)
+                if bundle_seen.get(pid):
+                    rec = to_record(item, c, today)
+                    rec["bundle"] = True
+                    found[pid] = rec
+            sources.append({"company_id": None, "name": "사람인 검색(" + ", ".join(DISCOVERY_KEYWORDS) + ")", "ok": discovery_ok, "found": dcount, "error": "", "at": stamp})
             print(("OK  " if discovery_ok else "FAIL"), "새 회사 찾기", dcount, flush=True)
 
         # 잡코리아: 같은 검색어로 찾는다. 사람인에 이미 있는 같은 회사, 같은 제목의 공고는 넣지 않는다
@@ -679,8 +723,52 @@ def main():
                         jcount += 1
                 if not jk_ok:
                     break
-            sources.append({"company_id": None, "name": "잡코리아 검색(화장품 품질보증, 화장품 QA)", "ok": jk_ok, "found": jcount, "error": jerr, "at": stamp})
+            sources.append({"company_id": None, "name": "잡코리아 검색(" + ", ".join(DISCOVERY_KEYWORDS) + ")", "ok": jk_ok, "found": jcount, "error": jerr, "at": stamp})
             print(("OK  " if jk_ok else "FAIL"), "잡코리아", jcount, flush=True)
+
+        # 고용24: 같은 검색어로 찾는다. 사람인·잡코리아에 이미 있는 같은 회사, 같은 제목의 공고는 넣지 않는다
+        if not args.no_discovery and not args.retry_only:
+            w_ok, wcount, werr = True, 0, ""
+            have = {same_job_key(r) for r in found.values()}
+            have |= {same_job_key(r) for r in old.values() if r.get("source") in ("사람인", "잡코리아") and r["status"] == "open"}
+            for kw in W24_KEYWORDS:
+                for pageno in range(1, work24.PAGES + 1):
+                    try:
+                        items = work24.search(page, fetch, kw, pageno)
+                    except Exception as e:
+                        w_ok, werr = False, str(e).splitlines()[0][:120]
+                        print("FAIL 고용24", kw, werr, flush=True)
+                        break
+                    finally:
+                        time.sleep(DELAY_SEC)
+                    for item in items:
+                        if not QUALITY_TITLE.search(item["title"]):
+                            continue
+                        # 이 검색은 본문까지 넓게 걸리므로 제목이나 회사 이름으로 한 번 더 거른다
+                        if not (COSMETIC.search(item["title"] + " " + item["corp"]) or (W24_BY_NAME and norm(item["corp"]) in owners)):
+                            continue
+                        if AGENCY.search(item["corp"]) or AGENCY_NAME.search(item["corp"]):
+                            continue
+                        if norm(item["corp"]) not in owners:
+                            name = re.sub(r"\(주\)|㈜|주식회사|\(유\)", "", item["corp"]).strip()
+                            cid = "w-" + hashlib.md5(norm(item["corp"]).encode("utf-8")).hexdigest()[:10]
+                            if cid not in auto_ids:
+                                auto.append({"id": cid, "name": name, "group": "", "type": "", "business": "", "site": item["region"],
+                                             "hiring": "", "process": "", "career_url": "", "saramin_url": "", "agency": False, "auto": True})
+                                auto_ids.add(cid)
+                            owners[norm(item["corp"])] = (cid, name, False)
+                        rec = work24.record(item, owners.get(norm(item["corp"])), classify)
+                        if same_job_key(rec) in have or rec["id"] in found:
+                            continue
+                        have.add(same_job_key(rec))
+                        found[rec["id"]] = rec
+                        wcount += 1
+                    if len(items) < 40:
+                        break
+                if not w_ok:
+                    break
+            sources.append({"company_id": None, "name": "고용24 검색(" + ", ".join(W24_KEYWORDS) + ")", "ok": w_ok, "found": wcount, "error": werr, "at": stamp})
+            print(("OK  " if w_ok else "FAIL"), "고용24", wcount, flush=True)
 
         # 새로 본 회사의 기업 규모와 업종을 한 번만 확인해 둔다
         added = 0
@@ -720,8 +808,10 @@ def main():
     off_topic = mark_companies(auto, info, list(old.values()) + list(found.values()), listed)
     auto.sort(key=lambda c: c["name"])
     save("companies_auto.json", auto)
+    if bundle_seen:
+        save("bundles.json", bundle_seen)
 
-    any_ok = bool(checked_ok) or discovery_ok or jk_ok
+    any_ok = bool(checked_ok) or discovery_ok or jk_ok or w_ok
     result = {}
 
     # 1. 이번에 보인 공고: 새로 넣거나 고친다
@@ -749,7 +839,7 @@ def main():
                 rec["company_id"], rec["company"], rec["registered"] = prev["company_id"], prev["company"], True
             if rec["deadline"] and prev.get("deadline_time_for") == rec["deadline"]:
                 rec["deadline_time"], rec["deadline_time_for"] = prev.get("deadline_time"), prev["deadline_time_for"]
-            for f in ("salary", "tags", "tags_work", "tags_must", "tags_plus", "cond", "detail_v"):   # 상세에서 읽어 둔 값
+            for f in ("salary", "tags", "tags_work", "tags_must", "tags_plus", "cond", "detail_v", "bundle"):   # 상세에서 읽어 둔 값
                 if f in prev:
                     rec[f] = prev[f]
             rec.update({"status": "open", "first_seen": prev["first_seen"], "last_seen": stamp, "closed_at": None,
@@ -766,10 +856,10 @@ def main():
                 # 채용 사이트의 접수 중 목록에서 빠진 공고는 마감. 못 읽은 사이트의 공고는 careers.py 가 목록에 남겨 둔다
                 if careers.get("at"):
                     rec["status"], rec["closed_at"] = "closed", stamp
-            elif rec.get("source") == "잡코리아":
-                # 마감일이 없는 공고는 잡코리아 검색에 일주일 넘게 안 보이면 마감으로 본다
+            elif rec.get("source") in ("잡코리아", "고용24"):
+                # 마감일이 없는 공고는 그 검색에 일주일 넘게 안 보이면 마감으로 본다
                 last = datetime.fromisoformat(rec["last_seen"])
-                if jk_ok and not rec.get("deadline") and now - last > timedelta(days=7):
+                if (jk_ok if rec["source"] == "잡코리아" else w_ok) and not rec.get("deadline") and now - last > timedelta(days=7):
                     rec["status"], rec["closed_at"] = "closed", stamp
             elif rec["registered"]:
                 verified = rec["company_id"] in checked_ok
@@ -796,7 +886,7 @@ def main():
 
     # 분류는 매번 제목으로 다시 매긴다
     for rec in result.values():
-        if rec.get("source") in ("사람인", "잡코리아", "자사 채용 사이트") and not rec["id"].startswith("manual-"):
+        if rec.get("source") in ("사람인", "잡코리아", "고용24", "자사 채용 사이트") and not rec["id"].startswith("manual-"):
             rec["job"] = classify(rec["title"])
 
     # 손으로 고친 값(overrides.json)을 덮어쓴다
