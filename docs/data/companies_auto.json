@@ -1620,6 +1620,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-b67a154616",
+  "name": "시스킨코리아",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 부천시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UWZMRGxHYUJTcEQxRTJmakgvRStZZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-bea1f72fda",
   "name": "신도피앤지",
   "group": "중소기업",
