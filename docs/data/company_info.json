@@ -9435,6 +9435,18 @@
   "pay_checked": "2026-12-07",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=d3RNR3h3MmlobDkvM1VMVlBJdTBpQT09"
  },
+ "s-7c39259f8f": {
+  "address": "경기 화성시 만세구 양감면 제약단지로 176-14",
+  "business": "마스크팩,부직포 및 펠트 제조업,기타기계 및 장비,마스크팩,부직포,펠트",
+  "ceo": "이준희",
+  "checked": "2026-12-11",
+  "csn": "RW51OFpVSU1KRk13U0tUdkNGQmtkdz09",
+  "employees": "8명",
+  "founded": "2025년 1월 13일",
+  "industry": "화장품 제조업",
+  "revenue": "33억 6,456만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RW51OFpVSU1KRk13U0tUdkNGQmtkdz09"
+ },
  "s-802d1b202e": {
   "address": "인천 남동구 남동서로113번길 12",
   "business": "화장품,이미용재료 제조,도소매",
@@ -9534,6 +9546,23 @@
   "pay_checked": "2026-12-07",
   "revenue": "86억 4,073만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=M1JQdHFQZXB4amh5TlpvZEJxMktKQT09"
+ },
+ "s-939f0c7606": {
+  "address": "충북 청주시 흥덕구 오송읍 상정1길 3",
+  "business": "화장품원료,정밀화학제품 제조,무역/연구용역",
+  "ceo": "송재용",
+  "checked": "2026-12-11",
+  "csn": "MjhMQWFMalJxM0dpaVMvWWVtcnBhdz09",
+  "employees": "25명",
+  "form": "중소기업, 주식회사, 외부감사법인",
+  "founded": "2005년 12월 19일",
+  "group": "중소기업",
+  "home_checked": "2026-12-11",
+  "home_error": "URLError",
+  "homepage": "http://www.sunfg.co.kr",
+  "industry": "화장품 제조업",
+  "revenue": "257억 9,325만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MjhMQWFMalJxM0dpaVMvWWVtcnBhdz09"
  },
  "s-942104694f": {
   "checked": "2026-12-06"

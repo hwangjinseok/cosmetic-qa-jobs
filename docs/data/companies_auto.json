@@ -1665,6 +1665,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-939f0c7606",
+  "name": "썬화인글로벌",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "충북 청주시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MjhMQWFMalJxM0dpaVMvWWVtcnBhdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-9146addf31",
   "name": "씨디알아이",
   "group": "중소기업",
@@ -3417,7 +3432,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-a40ebcf619",
