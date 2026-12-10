@@ -2670,6 +2670,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-2413352bb7",
+  "name": "유엔케이코리아",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "강원 원주시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=a0NoSjNVYXZXaG8wb1hxMHI5bnAwZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-7798f9d804",
   "name": "유한코스메틱",
   "group": "중소기업",
