@@ -2505,6 +2505,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-71c827a8a3",
+  "name": "오에이티씨",
+  "group": "중소기업",
+  "type": "",
+  "business": "물질성분 검사 및 분석업",
+  "site": "서울 금천구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Z055N2tDbjI1Yy9GTGZsZXJ0cGNCQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-4698053ae9",
   "name": "오엔뷰",
   "group": "중소기업",
