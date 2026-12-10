@@ -945,6 +945,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-79b6124c1f",
+  "name": "바이오네이처",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eC9mZ3BLcmVEcjlLZ1M3RlJyOHd2UT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-f7be9c7ade",
   "name": "바이오닉랩",
   "group": "중소기업",
