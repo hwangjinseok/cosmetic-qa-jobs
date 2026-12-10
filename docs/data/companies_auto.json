@@ -3960,6 +3960,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-fcf1057ae0",
+  "name": "한방미인화장품",
+  "group": "중소기업",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UzhaRGxob0l5UFhLTzlUZCtPYzFYdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-1071a49e9c",
   "name": "한성RnD",
   "group": "기타",
