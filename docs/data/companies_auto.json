@@ -1650,6 +1650,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-7c39259f8f",
+  "name": "실크코스메틱",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RW51OFpVSU1KRk13U0tUdkNGQmtkdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-9146addf31",
   "name": "씨디알아이",
   "group": "중소기업",
@@ -1858,6 +1873,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "s-539460db92",
+  "name": "언커먼홈",
+  "group": "중소기업",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Q3hPYVBDVEVNNndEemN3aGc1b1ZsUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-dd8c2ce159",
@@ -3285,6 +3315,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-b8ecb5e9ac",
+  "name": "커리어코드",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "세종",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": true,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-12e880e035",
   "name": "커리어플랜",
   "group": "중소기업",
@@ -3358,6 +3403,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "j-b28a337429",
+  "name": "코스메디슨",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경남 김해시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-a40ebcf619",
