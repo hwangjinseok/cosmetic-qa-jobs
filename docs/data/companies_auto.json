@@ -990,6 +990,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-5d53efadb8",
+  "name": "백그라운드",
+  "group": "중소기업",
+  "type": "",
+  "business": "경영 컨설팅업",
+  "site": "경기 안양시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VjFQNTZTNVY0bndJc1E5TmVvcTcyQT09",
+  "agency": true,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-6725568119",
   "name": "베로베코스메틱",
   "group": "중소기업",
