@@ -3555,6 +3555,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-73db274478",
+  "name": "코어피플",
+  "group": "중소기업",
+  "type": "",
+  "business": "고용 알선업",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=M3pndVYrSk9RajdWV2NhYVNnbHdUZz09",
+  "agency": true,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-57be2f9e95",
   "name": "코테온",
   "group": "중소기업",
