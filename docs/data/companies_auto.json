@@ -2475,6 +2475,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-4d5b7ebd82",
+  "name": "오브코스",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "w-0b68cb6299",
   "name": "오브코스(AUBECOS)",
   "group": "",
