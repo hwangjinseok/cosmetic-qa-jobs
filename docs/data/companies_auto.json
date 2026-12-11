@@ -75,6 +75,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-babbffcad4",
+  "name": "글로펙스",
+  "group": "중소기업",
+  "type": "",
+  "business": "상품 종합 중개업",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VDZ6Z3VWSGY5N05Mdk1CYUtESTYvZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-e1735ea191",
   "name": "긱",
   "group": "중소기업",
