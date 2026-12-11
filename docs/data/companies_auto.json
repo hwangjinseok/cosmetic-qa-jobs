@@ -1455,6 +1455,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-c8b40377ea",
+  "name": "세리화장품",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 부천시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RDdZdHlXRTdCR21LcXozVkt6UTcydz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-603d1f3c7c",
   "name": "셀바이오휴먼텍",
   "group": "중소기업",
