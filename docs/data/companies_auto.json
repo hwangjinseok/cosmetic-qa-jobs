@@ -1605,6 +1605,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-92b81522ea",
+  "name": "스킨팜",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 김포시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-65185469d9",
   "name": "스킨푸드",
   "group": "중견기업",
