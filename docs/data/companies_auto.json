@@ -2325,6 +2325,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-436f829173",
+  "name": "에이텍",
+  "group": "기타",
+  "type": "",
+  "business": "포장용 플라스틱 성형용기 제조업",
+  "site": "대전 대덕구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RVo1QXJLUWMzMmJMRlhhTlpKQ09Cdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-c3f939df5e",
   "name": "에프아이씨씨",
   "group": "중소기업",
@@ -3388,6 +3403,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "s-f2745c5681",
+  "name": "차경",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-3a8911aed4",
