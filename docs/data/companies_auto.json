@@ -3510,6 +3510,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-8e7e775e3b",
+  "name": "코스리바",
+  "group": "기타",
+  "type": "",
+  "business": "화장품·뷰티",
+  "site": "경기 안산시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ZENaZHJ4WlpZL2ZFVFBYT3JDWTRGdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-b28a337429",
   "name": "코스메디슨",
   "group": "",
