@@ -375,6 +375,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "w-4aa2a366bb",
+  "name": "대신플라택",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 군포시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-76007fbd6e",
   "name": "더마라인",
   "group": "중소기업",
