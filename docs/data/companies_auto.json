@@ -105,6 +105,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-3ccf36adf4",
+  "name": "나노팜",
+  "group": "기타",
+  "type": "",
+  "business": "제약·보건·바이오",
+  "site": "충북 진천군",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=N0ZRaEowSmQ0dXg0dmR4dHhFTjRwQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-27fea637d6",
   "name": "나인원코스메디",
   "group": "중소기업",
