@@ -3885,6 +3885,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "j-0c051fc863",
+  "name": "킴스코리아",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 시흥시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-adf1c71b16",
   "name": "태남메디코스",
   "group": "중소기업",
