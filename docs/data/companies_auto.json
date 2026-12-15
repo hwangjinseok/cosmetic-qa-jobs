@@ -2412,7 +2412,7 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=b0YwZFUwZ1VJRVA3TEQ3a1N3T3dtUT09",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-c3f939df5e",
@@ -4213,6 +4213,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "s-74015b032d",
+  "name": "한국파메드",
+  "group": "중소기업",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UnVBRHV1UldTQWg2bzU4V1NTTGpjdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-15c463bee4",
