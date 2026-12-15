@@ -2400,6 +2400,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-436f88c96e",
+  "name": "에이티바이오제약",
+  "group": "중소기업",
+  "type": "",
+  "business": "의료용품 및 기타 의약 관련제품 제조업",
+  "site": "경기 평택시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=b0YwZFUwZ1VJRVA3TEQ3a1N3T3dtUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-c3f939df5e",
   "name": "에프아이씨씨",
   "group": "중소기업",
