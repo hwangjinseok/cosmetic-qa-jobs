@@ -11,6 +11,7 @@ import json
 import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 import urllib.robotparser
 from datetime import datetime, timedelta, timezone
@@ -27,7 +28,18 @@ DETAIL_URL = BASE + "selectRecallInfoInternalDetail.do?recallSn={sn}&searchCondi
 DELAY_SEC = 2.5
 MAX_PAGES = 5
 CISS = "https://www.ciss.go.kr"
-CISS_LIST = CISS + "/www/selectBbsNttPrductList.do?key=738&pKnd=&bKnd=brknews&searchCnd=SJ&searchKrwd=%ED%99%94%EC%9E%A5%ED%92%88&pageUnit=50&pageIndex=1"
+CISS_LIST = CISS + "/www/selectBbsNttPrductList.do?key=738&pKnd=&bKnd=brknews&searchCnd=SJ&searchKrwd={word}&pageUnit=50&pageIndex={page}"
+CISS_RECENT = 2   # 검색어 없이 읽는 최근 목록 쪽수(한 쪽 50건, 3주쯤)
+# 제목에 '화장품'이 없이 품목 이름만 적힌 글도 화장품이면 받는다
+CISS_TITLE = re.compile(r"화장품|향수|퍼퓸|립\s*(?:밤|스틱|글로스|틴트|오일)|틴트|(?<!아이스)크림(?!빵|치즈)|로션|세럼|에센스|샴푸|린스|컨디셔너|바디\s*워시|클렌[징저]"
+                        r"|비누(?!\s*방울)|선크림|선스크린|자외선\s*차단|마스카라|아이라이너|아이\s*섀도|파운데이션|매니큐어|네일\s*(?:폴리시|젤|리무버)|젤\s*네일"
+                        r"|염모|염색약|헤어\s*(?:오일|에센스|스프레이|왁스|젤|토닉|컬러)|데오도란트|물티슈|(?:바디|마사지|베이비)\s*오일")
+CISS_NOT = re.compile(r"식품|과자|음료|완구|장난감|의약품|치아|치약|디스펜서|반려동물|커스터드|램프|키트|마취|의료용|초음파|점\s*제거")
+
+
+def ciss_wanted(title):
+    return "화장품" in title or bool(CISS_TITLE.search(title) and not CISS_NOT.search(title))
+CISS_WORDS = ["향수", "립", "비누", "크림", "샴푸", "로션", "세럼", "염모", "마스카라", "네일", "클렌", "선크림", "물티슈", "틴트"]   # --backfill 때 지난 글을 찾는 검색어
 CISS_VIEW = CISS + "/www/selectBbsNttPrductView.do?key=738&bKnd=brknews&nttNo={no}"
 
 ITEM = re.compile(r'<li class="structured-item">(.*?)(?=<li class="structured-item">|</ul>\s*</div>\s*<div class="pag|\Z)', re.S)
@@ -49,31 +61,35 @@ def field(html, key):
     return unescape(m.group(1)).strip() if m else ""
 
 
-def overseas(old):
+def overseas(old, backfill=False):
     """해외 리콜 화장품 판매차단 안내. 제목, 날짜, 글 번호만."""
+    known = {x["no"]: x for x in old if ciss_wanted(x["title"])}
+    urls = [CISS_LIST.format(word=urllib.parse.quote("화장품"), page=1)] + [CISS_LIST.format(word="", page=n) for n in range(1, CISS_RECENT + 1)]
+    if backfill:
+        urls += [CISS_LIST.format(word=urllib.parse.quote(w), page=1) for w in CISS_WORDS]
     try:
         rp = urllib.robotparser.RobotFileParser()
         rp.parse(get(CISS + "/robots.txt").splitlines())
-        if not rp.can_fetch(USER_AGENT, CISS_LIST):
-            return old
-        time.sleep(DELAY_SEC)
-        html = get(CISS_LIST)
+        for url in urls:
+            if not rp.can_fetch(USER_AGENT, url):
+                continue
+            time.sleep(DELAY_SEC)
+            for tr in re.findall(r"<tr.*?</tr>", get(url), re.S):
+                no = re.search(r"nttNo=(\d+)", tr)
+                day = re.search(r"(\d{4})\.(\d{2})\.(\d{2})", tr)
+                a = re.search(r"<a[^>]*nttNo=[^>]*>(.*?)</a>", tr, re.S)
+                title = text(a.group(1)) if a else ""
+                if no and day and ciss_wanted(title):
+                    known[no.group(1)] = {"no": no.group(1), "title": title, "date": "-".join(day.groups())}
     except Exception as e:
         print("FAIL 해외", str(e)[:80])
-        return old
-    known = {x["no"]: x for x in old}
-    for tr in re.findall(r"<tr.*?</tr>", html, re.S):
-        no = re.search(r"nttNo=(\d+)", tr)
-        day = re.search(r"(\d{4})\.(\d{2})\.(\d{2})", tr)
-        a = re.search(r"<a[^>]*nttNo=[^>]*>(.*?)</a>", tr, re.S)
-        if no and day and a and "화장품" in text(a.group(1)):
-            known[no.group(1)] = {"no": no.group(1), "title": text(a.group(1)), "date": "-".join(day.groups())}
     return sorted(known.values(), key=lambda x: (x["date"], x["no"]), reverse=True)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--backfill", action="store_true", help="해외 판매차단의 지난 글을 품목 이름으로 찾아 채운다")
     args = ap.parse_args()
     path = DATA / "recalls.json"
     old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"items": []}
@@ -131,7 +147,7 @@ def main():
         if sn not in seen:
             rows.append(prev)
     rows.sort(key=lambda r: (r["start"], r["sn"]), reverse=True)
-    abroad = overseas(old.get("overseas") or [])
+    abroad = overseas(old.get("overseas") or [], args.backfill)
     path.write_text(json.dumps({"checked": today, "source": "소비자24 리콜-화장품(식품의약품안전처 공표)", "items": rows, "overseas": abroad}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"회수 공표 {len(rows)}건, 새로 읽은 상세 {new}건, 해외 판매차단 {len(abroad)}건")
 

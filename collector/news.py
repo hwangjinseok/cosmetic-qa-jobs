@@ -19,7 +19,9 @@ KST = timezone(timedelta(hours=9))
 USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmetic-qa-jobs)"
 HOST = "https://www.mfds.go.kr"
 BOARDS = [("m_99", "보도자료"), ("m_207", "고시 제·개정"), ("m_209", "입법·행정예고"), ("m_74", "공지")]
-LIST_URL = HOST + "/brd/{board}/list.do?srchWord=" + urllib.parse.quote("화장품") + "&srchTp=0&page={page}"
+LIST_URL = HOST + "/brd/{board}/list.do?srchWord={word}&srchTp=0&page={page}"
+WORDS = [("화장품", ("m_99", "m_207", "m_209", "m_74")), ("뷰티", ("m_99",))]   # 제목 검색어와 그 말로 찾을 게시판
+TITLE = re.compile(r"화장품|화장 |뷰티")
 VIEW_URL = HOST + "/brd/{board}/view.do?seq={seq}"
 PAGES = 2
 DELAY_SEC = 2.5
@@ -55,9 +57,9 @@ def main():
     rp.parse(get(HOST + "/robots.txt").splitlines())
     items = {(x["board"], x["seq"]): x for x in old["items"]}
     new = 0
-    for board, kind in BOARDS:
+    for word, board, kind in [(w, b, k) for w, boards in WORDS for b, k in BOARDS if b in boards]:
         for page in range(1, PAGES + 1):
-            url = LIST_URL.format(board=board, page=page)
+            url = LIST_URL.format(board=board, word=urllib.parse.quote(word), page=page)
             if not rp.can_fetch(USER_AGENT, url):
                 print("robots.txt 가 허용하지 않아 건너뜀", board)
                 break
@@ -74,7 +76,7 @@ def main():
                     continue
                 title = text(link.group(2))
                 got += 1
-                if "화장품" not in title and "화장 " not in title:   # 본문에만 화장품이 나오는 글은 뺀다
+                if not TITLE.search(title):   # 본문에만 화장품이 나오는 글은 뺀다
                     continue
                 key = (board, link.group(1))
                 new += key not in items
