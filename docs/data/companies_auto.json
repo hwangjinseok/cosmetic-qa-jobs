@@ -1545,6 +1545,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-6ff4b94e0b",
+  "name": "셀랩",
+  "group": "기타",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "충남 아산시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=TEVNSlp4WVNSMUNlbk8reFQ5UURXQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-603d1f3c7c",
   "name": "셀바이오휴먼텍",
   "group": "중소기업",
