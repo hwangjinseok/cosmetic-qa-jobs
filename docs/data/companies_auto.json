@@ -795,6 +795,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-88937de2d0",
+  "name": "마르시끄",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RG5uSVNpVlBJdHRWbng4UW1HeWN4Zz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-2d9b0d7bc6",
   "name": "맨파워그룹코리아",
   "group": "중견기업",
