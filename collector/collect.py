@@ -134,7 +134,10 @@ W24_BY_NAME = True   # 제목에 업종이 없어도 회사 이름이 회사 목
 QUALITY_TITLE = re.compile(r"품질|QA|QC|Q\.A|Q\.C|검사원|완제품검사|GMP|이화학|미생물\s*(?:시험|검사|분석)|시험검사|밸리데이션", re.I)
 # 여러 직무를 한 공고로 묶어 올린 제목. 제목에 품질이 없어도 본문의 모집 직무에 품질이 있으면 받는다
 UMBRELLA = re.compile(r"수시|공개\s*채용|공채|신입\s*사원|경력\s*사원|신입.{0,8}경력|각\s*부문|전\s*부문|부문별|직무별|인재\s*(?:모집|채용)|사원\s*(?:모집|채용)")
-ROLE = re.compile(r"품질\s*(?:보증|관리|경영|검사|팀|본부|부문|파트|담당)|(?<![A-Za-z])Q[AC](?![A-Za-z])")
+# 모집 직무로 적힌 품질만 본다. "서비스 품질 관리", "일정·원가·품질 관리"처럼 다른 직무의 업무로 적힌 것은 뺀다
+ROLE = re.compile(r"(?<!서비스\s)품질\s*(?:보증|경영|검사|팀|본부|부문|파트|담당)"
+                  r"|(?<!서비스\s)품질\s*관리\s*(?:팀|부(?!서)|파트|담당|직|사원|원(?!가)|자(?!료)|책임|\(|Q[AC]|[:：]|신입|경력|모집|채용|[0-9○Oo]\s*명)"
+                  r"|(?<![A-Za-z])Q[AC](?![A-Za-z])")
 UMBRELLA_MAX = 4   # 한 번에 본문을 열어 보는 묶음 공고 수 상한
 COSMETIC = re.compile(r"화장품|코스메틱|뷰티|cosmetic", re.I)
 
@@ -580,6 +583,9 @@ def main():
     pending = {}          # 새로 본 회사: id -> (csn, 이름)
     bundles = {}          # 묶음 공고 후보: 공고 id -> (검색 결과, 회사)
     bundle_seen = load("bundles.json", {})   # 본문을 열어 본 묶음 공고: 공고 id -> 품질 직무가 있는지
+    if bundle_seen.get("_v") != 2:   # 판정 기준을 고쳤으므로 있다고 본 것은 다시 확인한다
+        bundle_seen = {k: v for k, v in bundle_seen.items() if v is False}
+        bundle_seen["_v"] = 2
     by_alias = {}
     for c in load("companies.json", []):
         for a in c["aliases"]:
@@ -930,6 +936,10 @@ def main():
         if rec["status"] != "open" or rec["id"].startswith("manual-"):
             continue
         if rec.get("source") == "고용24" and W24_AGENCY.search(rec["company"]):
+            rec["status"], rec["closed_at"] = "closed", stamp
+            continue
+        # 묶음 공고로 받았지만 품질 직무가 없는 것으로 확인된 공고
+        if rec.get("bundle") and (NAMED.search(rec["title"]) or bundle_seen.get(rec["id"]) is False):
             rec["status"], rec["closed_at"] = "closed", stamp
             continue
         rec.pop("dup", None)
