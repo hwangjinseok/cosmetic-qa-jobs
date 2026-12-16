@@ -43,11 +43,12 @@ DROP = {
     "s-9146addf31", "s-76007fbd6e",
     "s-2e32a43198",
     "g-2f7a668ec8",
+    "s-fbd0cb9409",
 }
 
 # 업종은 걸리지만 화장품을 만들거나 화장품 품질 인력을 뽑는 것을 직접 확인한 회사
 KEEP = {
-    "daebongls", "hyundaibioland", "s-4f2e717245", "s-fbd0cb9409", "s-62525b9cf2",
+    "daebongls", "hyundaibioland", "s-4f2e717245", "s-62525b9cf2",
     "s-a1b5296600", "j-cde3fad4e3", "s-2e2fbdae04", "s-b24cd3dd27", "s-4fd20da332", "s-60ae662540", "s-1aba09b4c0",
     "s-a9b736df90", "g-291f4ffe9a", "s-603d1f3c7c",
 }
