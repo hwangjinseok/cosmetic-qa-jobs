@@ -2895,6 +2895,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-97f8f4d299",
+  "name": "우진정밀",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "j-5313e1b27a",
   "name": "웨트러스트",
   "group": "",
