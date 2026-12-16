@@ -113,6 +113,8 @@ def targets():
 
 
 def group_of(form):
+    # 사람인의 "1000대기업"은 매출 순위 표시라 기업 규모가 아니다. "1000대기업, 중소기업"은 중소기업
+    form = form.replace("1000대기업", "")
     if "대기업" in form:
         return "대기업"
     if "중견기업" in form:
