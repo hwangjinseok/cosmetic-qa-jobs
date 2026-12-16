@@ -1,18 +1,19 @@
 {
- "last_run": "2026-12-16T22:26:49+09:00",
- "ci_run": "2026-12-16T22:26:49+09:00",
- "cursor": 83,
+ "last_run": "2026-12-16T22:56:59+09:00",
+ "ci_run": "2026-12-16T22:56:59+09:00",
+ "cursor": 8,
  "checked_now": [
-  "파미셀",
-  "선진뷰티사이언스",
-  "삼양케이씨아이",
-  "케어젠",
-  "에이에스텍",
-  "씨큐브",
-  "피앤씨랩스",
-  "씨티케이",
   "탭코리아",
-  "창신"
+  "신안피앤씨",
+  "실리콘투",
+  "아모레퍼시픽",
+  "LG생활건강",
+  "한국콜마",
+  "연우",
+  "코스모코스",
+  "코스비전",
+  "애경산업",
+  "CJ올리브영"
  ],
  "ok": true,
  "open": 347,
@@ -25,17 +26,17 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T18:25:07+09:00",
+   "at": "2026-12-16T22:56:59+09:00",
    "fails": 0
   },
   {
    "company_id": "lghnh",
    "name": "LG생활건강",
-   "ok": true,
+   "ok": false,
    "found": 0,
-   "error": "",
-   "at": "2026-12-16T18:25:07+09:00",
-   "fails": 0
+   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=LG%EC%83%9D%ED%99%9C",
+   "at": "2026-12-16T22:56:59+09:00",
+   "fails": 1
   },
   {
    "company_id": "kolmar",
@@ -43,7 +44,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T18:25:07+09:00",
+   "at": "2026-12-16T22:56:59+09:00",
    "fails": 0
   },
   {
@@ -52,17 +53,17 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T18:55:22+09:00",
+   "at": "2026-12-16T22:56:59+09:00",
    "fails": 0
   },
   {
    "company_id": "cosmocos",
    "name": "코스모코스",
-   "ok": true,
+   "ok": false,
    "found": 1,
-   "error": "",
-   "at": "2026-12-16T18:55:22+09:00",
-   "fails": 0
+   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%BD%94%EC%8A%A4%E",
+   "at": "2026-12-16T22:56:59+09:00",
+   "fails": 1
   },
   {
    "company_id": "cosvision",
@@ -70,7 +71,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T18:55:22+09:00",
+   "at": "2026-12-16T22:56:59+09:00",
    "fails": 0
   },
   {
@@ -79,7 +80,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T18:55:22+09:00",
+   "at": "2026-12-16T22:56:59+09:00",
    "fails": 0
   },
   {
@@ -88,7 +89,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T18:55:22+09:00",
+   "at": "2026-12-16T22:56:59+09:00",
    "fails": 0
   },
   {
@@ -751,11 +752,11 @@
   {
    "company_id": "tapkorea",
    "name": "탭코리아",
-   "ok": false,
-   "found": 0,
-   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%ED%83%AD%EC%BD%94%E",
-   "at": "2026-12-16T22:26:49+09:00",
-   "fails": 1
+   "ok": true,
+   "found": 1,
+   "error": "",
+   "at": "2026-12-16T22:56:59+09:00",
+   "fails": 0
   },
   {
    "company_id": "changshin",
@@ -772,7 +773,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T18:25:07+09:00",
+   "at": "2026-12-16T22:56:59+09:00",
    "fails": 0
   },
   {
@@ -781,16 +782,16 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T18:25:07+09:00",
+   "at": "2026-12-16T22:56:59+09:00",
    "fails": 0
   },
   {
    "company_id": null,
    "name": "사람인 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
    "ok": true,
-   "found": 161,
+   "found": 173,
    "error": "",
-   "at": "2026-12-16T22:26:49+09:00"
+   "at": "2026-12-16T22:56:59+09:00"
   },
   {
    "company_id": null,
@@ -798,7 +799,7 @@
    "ok": true,
    "found": 56,
    "error": "",
-   "at": "2026-12-16T22:26:49+09:00"
+   "at": "2026-12-16T22:56:59+09:00"
   },
   {
    "company_id": null,
@@ -806,7 +807,7 @@
    "ok": true,
    "found": 37,
    "error": "",
-   "at": "2026-12-16T22:26:49+09:00"
+   "at": "2026-12-16T22:56:59+09:00"
   },
   {
    "company_id": null,
@@ -1062,8 +1063,8 @@
    "ok": true,
    "found": 6,
    "error": "",
-   "at": "2026-12-16T22:26:49+09:00"
+   "at": "2026-12-16T22:56:59+09:00"
   }
  ],
- "failures": 1
+ "failures": 2
 }
