@@ -84,6 +84,11 @@ jobs:
         run: python -u collector/pay.py --limit 10
         continue-on-error: true
         timeout-minutes: 5
+      - name: 화장품 회사가 아닌 곳 빼기
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/scope.py
+        continue-on-error: true
+        timeout-minutes: 2
       - name: 회사별 자기소개서 문항 받기
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/essays.py --limit 3

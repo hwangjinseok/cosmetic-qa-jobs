@@ -32,16 +32,26 @@
   }
   // 직접 넣은 회사, 공고에서 찾은 회사, GMP 적합업소를 합친다. 같은 이름은 앞의 것 하나로 모으고 회사 정보를 붙인다
   var idmap = {};
+  // 화장품이 주업이 아닌 회사(scope.json)는 회사 목록, 공고, 자기소개서에서 뺀다
+  var scopeP = null;
+  function getScope() {
+    return scopeP || (scopeP = opt("scope.json", { drop: {} }).then(function (s) {
+      var ids = {}, names = {};
+      Object.keys(s.drop || {}).forEach(function (k) { ids[k] = 1; names[normName(s.drop[k])] = 1; });
+      return function (id, name) { return !!(ids[id] || (name && names[normName(name)])); };
+    }));
+  }
   // 다른 곳에도 같이 올라와 한 건으로 합친 공고는 뺀다. 같은 곳에 다시 올린 앞 공고는 지난 공고로 남긴다
   function getPostings() {
-    return getJSON("postings.json").then(function (all) {
-      return all.filter(function (p) { return !p.dup || p.dup.split("-")[0] === p.id.split("-")[0]; });
+    return Promise.all([getJSON("postings.json"), getScope()]).then(function (r) {
+      return r[0].filter(function (p) { return (!p.dup || p.dup.split("-")[0] === p.id.split("-")[0]) && !r[1](p.company_id, p.company); });
     });
   }
 
   function getCompanies() {
-    return Promise.all([getJSON("companies.json"), opt("companies_auto.json", []), opt("companies_gmp.json", []), opt("company_info.json", {}), opt("companies_kcia.json", []), opt("homepages.json", {})]).then(function (r) {
-      var seen = {}, out = [];
+    return Promise.all([getJSON("companies.json"), opt("companies_auto.json", []), opt("companies_gmp.json", []), opt("company_info.json", {}), opt("companies_kcia.json", []), opt("homepages.json", {}), getScope(), opt("research.json", {})]).then(function (r) {
+      var seen = {}, out = [], dropped = r[6];
+      [0, 1, 2, 4].forEach(function (k) { r[k] = r[k].filter(function (c) { return !dropped(c.id, c.name); }); });
       r[0].forEach(function (c) {
         c.hand = true;
         [c.name].concat(c.aliases || []).forEach(function (n) { seen[normName(n)] = c; });
@@ -73,6 +83,9 @@
         c.saramin_url = i.saramin_url || c.saramin_url || "";
         c.homepage = c.homepage || i.homepage || r[5][c.id] || "";
         c.sido = sidoOf(i.address) || sidoOf(c.site) || sidoOf(c.cgmp && c.cgmp[0] && c.cgmp[0].address);
+        // research.json: 기업조사를 한 회사와 조사한 날
+        if (r[7][c.id]) c.research = r[7][c.id];
+        else if (c.research === true) c.research = "2026-12-05";
       });
       return out;
     });
@@ -480,11 +493,12 @@
   // 회사 상세
   function initCompany() {
     var id = new URLSearchParams(location.search).get("id");
-    Promise.all([getCompanies(), getPostings(), opt("recalls.json", null), opt("essays.json", null)]).then(function (res) {
+    Promise.all([getCompanies(), getPostings(), opt("recalls.json", null), opt("essays.json", null), opt("essay_tips.json", null), getScope()]).then(function (res) {
       id = idmap[id] || id;
       var c = res[0].filter(function (x) { return x.id === id; })[0];
       var box = document.getElementById("company");
       if (!c) { box.innerHTML = '<section class="section"><div class="wrap"><p class="empty">회사를 찾지 못했습니다.</p></div></section>'; return; }
+      var eg = res[3] ? essayGroups(res[3], res[4], res[5])[c.id] : null;
       document.title = c.name + " | 화장품 품질 채용";
       var mine = res[1].map(expire).map(ownerOf).filter(function (p) { return p.company_id === id; });
       var i = c.info;
@@ -497,7 +511,7 @@
       var cta = (c.career_url ? '<a class="btn" href="' + esc(c.career_url) + '" target="_blank" rel="noopener">채용 사이트</a>' : "") +
         (c.homepage ? '<a class="btn' + (c.career_url ? " ghost" : "") + '" href="' + esc(c.homepage) + '" target="_blank" rel="noopener">홈페이지</a>' : "") +
         (c.saramin_url ? '<a class="btn ghost" href="' + esc(c.saramin_url) + '" target="_blank" rel="noopener">사람인 기업정보</a>' : "") +
-        (c.research ? '<a class="btn ghost" href="#research">기업조사 보기</a>' : "") + favBtn("co", c.id, "즐겨찾기");
+        (c.research ? '<a class="btn ghost" href="#research">기업조사 보기</a>' : "") + (eg ? '<a class="btn ghost" href="#essays">자소서 문항</a>' : "") + favBtn("co", c.id, "즐겨찾기");
 
       // 채용 시기: 수집한 품질 공고가 올라온 달과 접수 기간, 합격 자기소개서에 남은 신입·인턴 채용 연도와 반기
       var months = [], since = "9999", spans = [], last = "", untilHired = 0;
@@ -560,16 +574,6 @@
           c.cgmp.map(function (g) { return "<tr><td>" + esc(g.address) + "</td><td>" + esc(g.date.replace(/-/g, ".")) + "</td><td>" + esc(g.scope) + "</td></tr>"; }).join("") + "</tbody></table></div>";
       }
 
-      if (res[3]) {
-        var en = 0, ek = "";
-        Object.keys(res[3].companies).forEach(function (k) {
-          if ((idmap[k] || k) !== c.id) return;
-          var m = res[3].companies[k].items.filter(function (x) { return x.qs && x.qs.length; }).length;
-          if (m > en) { en = m; ek = k; }
-        });
-        if (en) infoHtml += '<p class="more"><a href="essay.html?c=' + encodeURIComponent(ek) + '">자기소개서 문항 ' + en + "건</a></p>";
-      }
-
       var recallHtml = "";
       if (res[2]) {
         var names = {};
@@ -590,14 +594,17 @@
         seasonHtml +
         "</div></section>" +
         (infoHtml ? '<section class="section info"><div class="wrap">' + infoHtml + "</div></section>" : "") + recallHtml +
-        (c.research ? '<section class="section parchment" id="research"><div class="wrap"><h2>기업조사</h2><p class="caption" id="research-note"></p><div class="research" id="research-body"></div></div></section>' : "");
+        (c.research ? '<section class="section parchment" id="research"><div class="wrap"><h2>기업조사</h2><p class="caption" id="research-note"></p><div class="research" id="research-body"></div></div></section>' : "") +
+        (eg ? '<section class="section" id="essays"><div class="wrap"><h2>자소서 문항</h2><p class="caption">2020년 이후 잡코리아, 링커리어 합격 자기소개서, 최근 순</p>' +
+          '<div class="es-co">' + essayCompany(eg.order, true) + "</div></div></section>" : "");
 
       if (!c.research) return;
       fetch("data/company/" + encodeURIComponent(id) + ".html?t=" + Date.now()).then(function (r) {
         if (!r.ok) throw new Error("none");
         return r.text();
       }).then(function (html) {
-        document.getElementById("research-note").textContent = "2026년 12월 5일 조사";
+        var rd = String(c.research).split("-");
+        document.getElementById("research-note").textContent = rd.length === 3 ? rd[0] + "년 " + +rd[1] + "월 " + +rd[2] + "일 조사" : "";
         document.getElementById("research-body").innerHTML = researchCards(html);
       }).catch(function () {
         document.getElementById("research").remove();
@@ -1077,71 +1084,218 @@
   }
 
   // 자기소개서: 문항 유형과 유형별 작성 팁
+  // ask: 이 유형에서 면접관이 보는 것. write: 작성 포인트. find: 소재 찾기. bad: 감점 포인트. follow: 면접 꼬리 질문
   var ESSAY_TYPES = [
     { key: "motive", label: "지원 동기", re: /지원\s*(동기|이유|계기)|지원한\s*(동기|이유)|지원하게 된|왜\s.*(지원|선택)|선택하는 기준|입사.{0,6}(동기|이유)/,
-      tips: ["첫 문장에 회사를 고른 이유와 QA를 고른 이유를 함께", "회사 근거는 채용 공고, 사업보고서, CGMP·ISO 22716 인증, 수출 국가, 최근 식약처 소식에서", "브랜드사는 책임판매업자의 품질 책임, ODM은 고객사 실사와 다품종 생산을 근거로", "제품을 좋아한다는 말보다 그 회사 품질 업무에서 맡고 싶은 일"] },
+      ask: "왜 품질 직무인지, 왜 이 회사 품질인지 두 가지. 이 회사 공장과 제품을 알고 지원했는지",
+      write: ["첫 문단에 직무 이유와 회사 이유를 함께. 품질을 검사가 아니라 기준을 정하고 지키게 하는 일로 이해했다는 것이 드러나게",
+        "회사 이유는 그 회사에만 있는 사실 하나에서: 공장과 품목, 해외 인증(FDA OTC, 할랄), 수출국, 공고의 담당업무 문구, 최근 증설",
+        "ODM이면 고객사 Spec과 고객사 Audit, 다품종 출하를 근거로",
+        "브랜드사면 책임판매업자의 품질 책임과 제조소 관리, 출시 전 품질 검토를 근거로",
+        "원료사는 COA와 시험 성적, 용기사는 수입검사와 외관 불량을 근거로. 마지막 문장은 입사 후 처음 맡을 업무 이름으로"],
+      find: ["실험에서 기준값과 다른 결과를 받고 다시 확인한 과정", "제품의 전성분, 표시사항, 사용기한을 직접 비교해 본 경험",
+        "공장 견학, 현장실습, 박람회에서 본 충전, 포장 공정", "용기 불량이나 변질을 소비자로 겪고 원인을 찾아본 일"],
+      bad: ["화장품을 좋아해서, 오래 써 와서 같은 애용 경험뿐인 동기", "글로벌 1위, K-뷰티 선도처럼 홈페이지 문구를 옮긴 이유",
+        "직무 이유 없이 회사 칭찬만, 또는 회사 이유 없이 직무 설명만", "연구원이나 마케터 지원서에 그대로 써도 되는 동기"],
+      follow: ["우리 공장 품목 중 품질 관리가 가장 까다로운 것은 무엇이라고 보나요?", "QC와 QA의 차이를 우리 회사 업무로 설명해 보세요", "다른 회사도 지원했나요? 우리가 1순위인 이유는?"] },
     { key: "job", label: "직무 역량", re: /직무|역량|전문성|강점|경쟁력|준비|차별/,
-      tips: ["공고의 담당업무, 자격요건에 나온 단어를 그대로 가져와 경험과 짝짓기", "실험 수업, 졸업 연구, 인턴에서 기록·검증·기준 준수가 드러난 장면 하나를 깊게", "자격증과 교육은 나열보다 배운 내용 한 가지를 업무와 연결", "숫자로: 시료 수, 반복 횟수, 오차, 기간"] },
+      ask: "공고의 담당업무를 해낼 준비가 됐는지. 지식보다 기준을 지키고 기록하는 습관을 장면으로",
+      write: ["공고의 담당업무, 자격요건 단어(입고검사, 공정검사, 시험성적서, SOP, 기준일탈)를 그대로 가져와 경험과 하나씩 짝짓기",
+        "역량 하나에 장면 하나. 시료 수, 반복 횟수, 허용 오차, 기간 같은 숫자로",
+        "지식은 설명 대신 써 본 경험으로: 미생물 한도시험, pH, 점도, 비중 측정, HPLC 함량 분석, 기준서 읽기",
+        "QC 지원이면 시험 정확도와 재현성, QA 지원이면 문서, 일탈 처리, 협력사 관리로 강조점을 나눔"],
+      find: ["분석화학, 기기분석 실험의 검량선 작성과 반복 측정", "미생물 실험의 배지 조제, 무균 조작, 집락 계수",
+        "실험노트, 시약 관리대장, 장비 사용일지처럼 남긴 기록", "맞춤형화장품조제관리사, 화학분석기사, 품질경영기사 공부에서 실제로 써 본 내용"],
+      bad: ["꼼꼼함, 책임감 같은 성격 단어만 있고 장면이 없는 답", "수강 과목과 자격증 나열", "공고에 없는 역량(트렌드 감각, 마케팅)을 앞세운 답"],
+      follow: ["pH 미터 교정은 어떻게 하나요? 교정이 안 맞으면?", "실험 결과가 이론값과 다를 때 무엇부터 확인했나요?", "기록을 잘못 적으면 어떻게 고치나요?"] },
     { key: "vision", label: "입사 후 포부", re: /포부|입사\s*후|비전|커리어|\d+\s*년\s*(후|뒤)|이루고\s*싶|목표.{0,12}(직무|회사|입사)|계획/,
-      tips: ["1 ~ 2년, 3 ~ 5년으로 나눠 맡을 업무 이름으로", "회사가 실제로 하는 일(신공장, 해외 인증, 수출국 확대)과 연결", "전문가가 되겠다는 말 대신 문서, 일탈, 실사 대응처럼 구체적인 업무"] },
-    { key: "team", label: "협업·갈등", re: /갈등|협업|협력|팀|공동|소통|설득|의견|조직|구성원|타인|함께/,
-      tips: ["상황, 내 역할, 행동, 결과 순서", "일정과 기준이 부딪힌 장면이면 QA 업무와 바로 이어짐", "상대를 탓하지 않고 데이터와 규정으로 합의한 과정", "결과는 숫자 또는 이후 달라진 방식"] },
-    { key: "goal", label: "도전·목표 달성", re: /도전|목표|성취|끝까지|완수|열정|몰입|최선|주도/,
-      tips: ["목표가 어려웠던 이유 한 줄, 행동을 가장 길게", "계획을 세우고 점검한 방법(체크리스트, 기록)", "결과와 배운 점을 직무와 연결"] },
-    { key: "solve", label: "문제 해결·실패", re: /문제|실패|어려움|위기|극복|역경|실수|한계|좌절/,
-      tips: ["원인 분석, 조치, 재발 방지 순서. CAPA 흐름과 같음", "실패는 내 판단에서 나온 것, 업무에 치명적이지 않은 것", "같은 실수를 막으려고 만든 장치(기록 양식, 이중 확인)"] },
-    { key: "growth", label: "성장 과정·가치관", re: /성장\s*과정|가치관|인생|영향|신념|좌우명|살아오|중요하게\s*생각/,
-      tips: ["연대기 대신 지금의 일하는 방식이 만들어진 사건 하나", "원칙 준수, 기록 습관, 책임감처럼 품질 직무와 닿는 가치"] },
+      ask: "회사 품질 업무의 구조를 알고 단계마다 무엇을 맡을지 그릴 수 있는지",
+      write: ["1~2년 차, 3~5년 차로 나눠 업무 이름으로: 입고검사와 시험법 숙달, 다음에 기준서 개정, 일탈 조사, 협력사 Audit",
+        "회사의 실제 계획에 맞춤: 신공장 가동, 해외 인증 추가, 수출국 확대, 새 품목",
+        "익히는 방법을 구체적으로: 사내 교육, 맞춤형화장품조제관리사, 품질경영기사, ISO 22716 내부심사원 교육",
+        "끝은 회사 품질 지표와 연결: 클레임 감소, 부적합률, Audit 지적 건수"],
+      find: ["한 가지를 오래 익혀 남을 가르칠 수준이 된 경험", "배운 것을 매뉴얼, 정리 노트로 만들어 나눈 경험", "목표를 기간별로 나눠 지킨 경험"],
+      bad: ["최고의 품질 전문가가 되겠다처럼 업무 이름이 없는 포부", "몇 년 뒤 연구, 마케팅으로 옮기고 싶다는 뜻이 읽히는 포부", "회사 상황과 상관없는 개인 계획(유학, MBA)"],
+      follow: ["입사 첫 달에 무엇부터 익히겠습니까?", "QA와 QC 중 원하지 않는 쪽으로 배치되면?"] },
+    { key: "team", label: "협업, 갈등", re: /갈등|협업|협력|팀워크|팀\s*(프로젝트|활동|과제|단위|원)|공동|소통|설득|의견\s*(차이|충돌|대립|조율)|조직\s*(생활|내|에서)|구성원|타인과|함께\s*(일|한|했|하여|해서)/,
+      ask: "기준을 지키면서 다른 부서와 일을 풀어 가는지. 품질은 생산, 연구, 영업과 매일 부딪치는 자리",
+      write: ["상황, 내 역할, 행동, 결과 순서. 행동을 가장 길게", "일정과 기준이 부딪힌 장면이면 출하 일정과 부적합 판정의 갈등과 같은 구조",
+        "상대를 탓하지 않고 데이터, 규정, 기록으로 합의한 과정", "결과는 숫자나 그 뒤 달라진 방식(공용 양식, 점검표)으로"],
+      find: ["팀 실험에서 측정 방법을 통일하자고 제안한 경험", "조별 과제에서 마감과 완성도가 부딪힌 경험", "아르바이트에서 매뉴얼과 손님 요구가 부딪힌 경험"],
+      bad: ["갈등이 없었다, 내가 양보했다로 끝나는 답", "상대가 틀렸다는 이야기", "기준을 낮춰 해결한 이야기"],
+      follow: ["생산팀장이 판정을 바꿔 달라고 하면?", "선배와 시험 방법이 다르면 어떻게 하나요?"] },
+    { key: "goal", label: "도전, 목표 달성", re: /도전|목표|성취|끝까지|완수|열정|몰입|최선|주도/,
+      ask: "목표를 계획하고 중간에 점검하며 끝까지 가는 방식. 품질 개선 과제와 같은 구조",
+      write: ["목표가 어려웠던 이유 한 줄, 계획과 점검 방법(체크리스트, 주간 기록)을 길게", "중간에 계획을 고친 지점과 그 근거", "결과는 숫자로, 배운 점은 품질 업무 방식과 연결"],
+      find: ["졸업 연구에서 재현성을 얻으려고 조건을 바꿔 반복한 경험", "기간을 정해 자격증을 준비한 경험", "처음 해 보는 일을 매뉴얼부터 익혀 끝낸 경험"],
+      bad: ["열정, 끈기 같은 태도만 있고 방법이 없는 답", "결과 없이 노력만 있는 이야기"],
+      follow: ["목표를 못 이뤘다면 무엇을 바꾸겠나요?"] },
+    { key: "solve", label: "문제 해결, 실패", re: /문제|실패|어려움|위기|극복|역경|실수|한계|좌절/,
+      ask: "원인을 증거로 좁히고 다시 생기지 않게 막는지. 품질의 일탈 조사, CAPA와 같은 흐름",
+      write: ["현상, 원인 조사, 조치, 재발 방지 순서", "원인을 하나씩 지운 근거(기록 확인, 조건 비교, 재현 실험)",
+        "실패는 내 판단에서 나온 것, 업무에 치명적이지 않은 것", "재발 방지는 장치로: 기록 양식, 이중 확인, 점검표"],
+      find: ["실험 실패의 원인을 기록으로 찾은 경험", "시약, 장비 문제로 결과가 흔들린 경험", "아르바이트에서 재고, 유통기한 실수를 막는 방법을 만든 경험"],
+      bad: ["운이 나빴다, 남 탓으로 끝나는 실패", "원인을 모른 채 다시 해서 성공한 이야기", "재발 방지 없이 반성으로 끝나는 답"],
+      follow: ["근본 원인이라고 어떻게 확신했나요?", "같은 일이 생산 현장에서 일어나면 첫 조치는?"] },
+    { key: "growth", label: "성장 과정, 가치관", re: /성장\s*과정|가치관|인생|영향|신념|좌우명|살아오|중요하게\s*생각/,
+      ask: "지금의 일하는 방식이 어디서 왔는지. 원칙, 기록, 책임처럼 품질 직무와 닿는 가치",
+      write: ["연대기 대신 사건 하나", "가치가 행동으로 드러난 장면과 그 가치를 지금도 지키는 습관", "품질 직무와 잇는 한 문장으로 마무리"],
+      find: ["기준을 지키느라 손해를 본 경험", "기록하는 습관이 생긴 계기", "어른에게 배운 원칙을 지킨 일"],
+      bad: ["가족 소개로 분량을 채운 답", "품질 직무와 연결이 없는 가치"],
+      follow: ["그 원칙이 흔들린 적은 없나요?"] },
     { key: "self", label: "성격 장단점", re: /장점|단점|장단점|성격|보완|약점/,
-      tips: ["장점은 사례와 함께, 단점은 고치는 방법과 지금의 상태", "꼼꼼함이 속도 문제로 이어질 때 우선순위를 정하는 방법"] },
-    { key: "idea", label: "창의·개선", re: /창의|새로운|혁신|개선|변화|아이디어|차별화|효율/,
-      tips: ["기존 방식의 불편, 바꾼 방법, 효과 순서", "작은 개선도 소재: 양식 정리, 실험 순서 변경, 엑셀 자동화"] },
-    { key: "industry", label: "회사·산업 이해", re: /당사|브랜드|제품|산업|트렌드|시장|화장품|뷰티|소명|인재상|핵심\s*가치|이슈|고객/,
-      tips: ["품질 관점의 이슈: 수출국 규제(MoCRA, CPNP, NMPA), 회수 사례, 기능성·자외선 차단 규정", "소식 탭의 최근 고시, 보도자료를 근거로", "제품 분석은 전성분, 표시사항, 사용기한 표기처럼 품질의 눈으로"] },
-    { key: "rule", label: "원칙·윤리", re: /원칙|윤리|정직|규정|규칙|양심|신뢰|책임감/,
-      tips: ["손해를 보더라도 기준을 지킨 사례", "출하 일정 압박 속 부적합 판정과 같은 구조로"] },
-    { key: "free", label: "자기소개·자유", re: /자기\s*소개|자유|본인을.{0,12}(소개|표현)|키워드|한\s*문장/,
-      tips: ["키워드 하나, 근거 경험 둘", "다른 문항과 겹치지 않는 소재"] }
+      ask: "장점이 업무에 쓰이는지, 단점을 알고 관리하는지",
+      write: ["장점은 사례와 함께, 품질 업무 장면으로 연결", "단점은 업무에 치명적이지 않은 것과 고치는 방법, 지금의 상태", "꼼꼼함이 속도 문제로 이어질 때 우선순위를 정하는 방법"],
+      find: ["실수 없이 끝내려고 만든 확인 절차", "속도가 느리다는 지적을 받고 고친 경험"],
+      bad: ["완벽주의처럼 장점으로 들리게 포장한 단점", "기준을 대충 넘기는 성격을 단점으로 쓴 답"],
+      follow: ["단점 때문에 실제로 문제가 생긴 적은?"] },
+    { key: "idea", label: "창의, 개선", re: /창의|새로운|혁신|개선|변화|아이디어|차별화|효율/,
+      ask: "불편을 찾아 바꾸고 효과를 확인하는지. 기준서 개정, 개선 활동과 같은 구조",
+      write: ["기존 방식의 불편, 바꾼 방법, 효과 순서. 효과는 시간, 오류 수 같은 숫자로", "작은 개선도 소재: 양식 정리, 실험 순서 변경, 엑셀 자동화", "바꾼 방식을 다른 사람도 쓰게 만든 과정(공유, 문서화)"],
+      find: ["실험 준비 시간을 줄인 방법", "엑셀 함수나 매크로로 데이터 정리를 바꾼 경험", "점검표를 만들어 빠뜨림을 줄인 경험"],
+      bad: ["실행과 효과 없이 아이디어만 있는 답", "절차를 임의로 줄인 것을 개선이라고 쓴 답"],
+      follow: ["바꾼 방식이 다른 문제를 만들지는 않았나요?"] },
+    { key: "industry", label: "회사, 산업 이해", re: /당사|브랜드|제품|산업|트렌드|시장|화장품|뷰티|소명|인재상|핵심\s*가치|이슈|고객/,
+      ask: "화장품 품질을 둘러싼 규제와 이슈를 알고 회사에 대입할 수 있는지",
+      write: ["품질 쪽 이슈를 고름: 수출국 규제(미국 MoCRA, EU CPNP, 중국 NMPA), 회수 사례, 기능성, 자외선 차단 표시", "근거는 소식 탭의 최근 고시와 회수 공표",
+        "회사 제품은 전성분, 표시사항, 사용기한, 용기 재질처럼 품질의 눈으로", "이슈 설명에서 끝내지 않고 회사 QA가 할 일로 연결"],
+      find: ["최근 회수, 판매중지 공표를 찾아 원인을 본 것", "같은 회사 제품 둘의 라벨과 전성분을 비교해 본 것", "해외 수출 제품의 표시사항 차이를 찾아본 것"],
+      bad: ["시장 규모, 성장률 같은 마케팅 숫자뿐인 답", "회사와 연결 없이 이슈만 설명한 답"],
+      follow: ["MoCRA 이후 미국 수출 제품 QA가 할 일은 무엇이 늘었나요?", "최근 화장품 회수 사례 하나를 말해 보세요"] },
+    { key: "rule", label: "원칙, 윤리", re: /원칙|윤리|정직|규정|규칙|양심|신뢰|책임감/,
+      ask: "손해를 보더라도 기준을 지키는지. 품질 직무의 핵심",
+      write: ["손해를 감수하고 기준을 지킨 사례 하나", "출하 일정 압박 속 부적합 판정과 같은 구조로", "그때 근거로 삼은 규정과 남긴 기록"],
+      find: ["시험 시간을 줄이자는 제안을 거절한 경험", "데이터를 손보자는 말을 거절한 경험", "아르바이트에서 유통기한, 위생 규정을 지킨 경험"],
+      bad: ["상황에 따라 유연하게 했다는 답", "원칙을 지켰다는 말만 있고 근거가 없는 답"],
+      follow: ["상사가 기록은 나중에 쓰라고 하면?", "시험 결과를 하루 늦게 적어도 될까요?"] },
+    { key: "free", label: "자기소개, 자유", re: /자기\s*소개|자유|본인을.{0,12}(소개|표현)|키워드|한\s*문장/,
+      ask: "다른 문항에서 다루지 않은 나를 한 장면으로",
+      write: ["키워드 하나, 근거 경험 둘", "다른 문항과 겹치지 않는 소재", "품질 직무와 이어지는 마무리"],
+      find: ["다른 문항에 못 쓴 실험, 현장 경험", "꾸준히 이어 온 기록 습관"],
+      bad: ["성장 과정 연대기", "다른 문항 내용 반복"],
+      follow: ["자신을 한 단어로 표현하면?"] }
   ];
   function essayTypes(q) {
     var out = ESSAY_TYPES.filter(function (t) { return t.re.test(q); });
     return out.length > 3 ? out.slice(0, 3) : out;
   }
-
-  // 자기소개서: 회사를 골라 연도별 문항을 본다
-  function initEssay() {
-    Promise.all([opt("essays.json", null), getCompanies()]).then(function (res) {
-      var d = res[0], list = [], state = { co: "", qa: false, type: "", q: "", more: 30 };
-      var box = document.getElementById("essays"), count = document.getElementById("count"), sel = document.getElementById("f-co");
-      document.getElementById("tips").innerHTML = '<div class="asks cv">' + ESSAY_TYPES.map(function (t) {
-        return "<details><summary>" + esc(t.label) + "</summary><ul>" + t.tips.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details>";
-      }).join("") + "</div>";
-      if (!d) { box.innerHTML = '<p class="empty">아직 받은 문항이 없습니다.</p>'; return; }
-      document.getElementById("checked-on").textContent = (d.checked || "").replace(/-/g, ".") + " 확인";
-      Object.keys(d.companies).forEach(function (cid) {
-        var c = d.companies[cid];
-        c.items.forEach(function (x) {
-          if (!x.qs || !x.qs.length) return;
-          list.push({ cid: cid, home: idmap[cid] || cid, name: c.name, x: x, qa: /품질|QA|QC|Quality/i.test(x.job),
-            types: x.qs.map(function (q) { return essayTypes(q[0]); }), text: (c.name + " " + x.job + " " + x.qs.map(function (q) { return q[0]; }).join(" ")).toLowerCase() });
+  // 같은 문항을 하나로 본다. 앞 번호, [신입 1] 같은 머리, 글자 수 표기, 띄어쓰기와 문장부호를 뺀다(수집기 qkey 와 같다)
+  function qKey(q) {
+    return q.replace(/\[[^\]]*\]/g, "").replace(/[(\[]\s*(최대|최소|공백|한글)[^)\]]*[)\]]?/g, "").replace(/[^가-힣A-Za-z0-9]/g, "").replace(/^\d+/, "");
+  }
+  var ESSAY_SINCE = 2020;
+  // 회사별로 2020년 이후 문항을 모은다. 같은 문항은 하나로 합치고 나온 시기, 직무, 글자 수, 원문을 모은다
+  function essayGroups(d, tips, dropped) {
+    var groups = {}, tipBy = (tips && tips.companies) || {};
+    Object.keys((d && d.companies) || {}).forEach(function (k) {
+      var c = d.companies[k], cid = idmap[k] || k;
+      if (dropped(k, c.name) || dropped(cid, c.name)) return;
+      var g = groups[cid] = groups[cid] || { cid: cid, name: c.name, qs: {}, order: [], items: 0, last: 0 };
+      c.items.forEach(function (x) {
+        if (!x.qs || !x.qs.length || (x.year || 0) < ESSAY_SINCE) return;
+        g.items++;
+        var at = x.year * 10 + (x.half === "하반기" ? 2 : 1), w = (x.year + " " + (x.half || "")).trim();
+        if (at > g.last) g.last = at;
+        x.qs.forEach(function (qq) {
+          var key = qKey(qq[0]);
+          if (key.length < 6) return;
+          var e = g.qs[key];
+          if (!e) { e = g.qs[key] = { key: key, text: qq[0], when: [], last: 0, limits: [], jobs: [], qa: false, srcs: [] }; g.order.push(e); }
+          if (e.when.indexOf(w) < 0) e.when.push(w);
+          if (at > e.last) { e.last = at; e.text = qq[0]; }
+          if (qq[1] && e.limits.indexOf(qq[1]) < 0) e.limits.push(qq[1]);
+          if (x.job && e.jobs.indexOf(x.job) < 0) e.jobs.push(x.job);
+          if (/품질|QA|QC|Quality/i.test(x.job || "")) e.qa = true;
+          if (e.srcs.length < 2 && !e.srcs.some(function (s) { return s.src === x.src; })) e.srcs.push({ src: x.src, url: x.url });
         });
       });
-      list.sort(function (a, b) { return b.x.year - a.x.year || (b.x.half > a.x.half ? 1 : b.x.half < a.x.half ? -1 : 0) || a.name.localeCompare(b.name, "ko"); });
-      var per = {};
-      list.forEach(function (e) { per[e.cid] = (per[e.cid] || 0) + 1; });
-      sel.innerHTML = '<option value="">회사 전체</option>' + Object.keys(per).sort(function (a, b) { return d.companies[a].name.localeCompare(d.companies[b].name, "ko"); })
-        .map(function (cid) { return '<option value="' + esc(cid) + '">' + esc(d.companies[cid].name) + " " + per[cid] + "</option>"; }).join("");
+    });
+    Object.keys(groups).forEach(function (cid) {
+      var g = groups[cid], t = {};
+      if (!g.items) { delete groups[cid]; return; }
+      (tipBy[cid] || []).forEach(function (tp) { tp.qs.forEach(function (q) { t[qKey(q)] = tp; }); });
+      g.order.forEach(function (e) {
+        e.tip = t[e.key] || null;
+        e.types = essayTypes(e.text);
+        e.when.sort().reverse();
+      });
+      g.order.sort(function (a, b) { return b.last - a.last; });
+    });
+    return groups;
+  }
+  function tipBox(h, list, cls) {
+    return list && list.length ? "<div><h4" + (cls ? ' class="' + cls + '"' : "") + ">" + h + "</h4><ul>" + list.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "";
+  }
+  function tipCols(t, open, label) {
+    var html = '<div class="es-cols">' + tipBox("작성 포인트", t.write) + tipBox("소재 찾기", t.find) + tipBox("감점 포인트", t.bad, "bad") + "</div>";
+    return open ? html : '<details class="es-more"><summary>' + label + "</summary>" + html + "</details>";
+  }
+  // 문항 하나: 나온 시기, 글자 수, 유형, 직무, 원문 링크, 문항, 회사에 맞춘 팁(없으면 유형별 팁)
+  function esBlock(e, open) {
+    var when = e.when.slice(0, 3).join(", ") + (e.when.length > 3 ? " 외 " + (e.when.length - 3) + "번" : "");
+    var head = '<p class="es-head"><b>' + esc(when) + "</b>" +
+      e.limits.map(function (n) { return "<span>" + n.toLocaleString() + "자</span>"; }).join("") +
+      e.types.map(function (t) { return '<span class="t">' + esc(t.label) + "</span>"; }).join("") +
+      (e.jobs.length ? "<span>" + esc(e.jobs.slice(0, 2).join(", ") + (e.jobs.length > 2 ? " 외 " + (e.jobs.length - 2) : "")) + "</span>" : "") +
+      '<span class="src">' + e.srcs.map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.src) + "</a>"; }).join("") + "</span></p>";
+    var body = "";
+    if (e.tip && !e.tip.skip) body = '<p class="es-key">' + esc(e.tip.key) + "</p>" + tipCols(e.tip, open, "작성 포인트, 소재 찾기, 감점 포인트");
+    else if (!e.tip && e.types.length) {
+      var t = e.types[0];
+      body = tipCols(t, false, esc(t.label) + " 유형 작성 팁");
+    }
+    return '<div class="es">' + head + '<p class="es-q">' + esc(e.text) + "</p>" + body + "</div>";
+  }
+  // 회사 하나의 문항들. 최근 2년 문항을 먼저 펼치고 그 전 문항은 접는다
+  function essayCompany(qs, open) {
+    var cut = (new Date().getFullYear() - 1) * 10;
+    var recent = qs.filter(function (e) { return e.last > cut; }), old = qs.filter(function (e) { return e.last <= cut; });
+    if (!recent.length) { recent = old; old = []; }
+    var years = old.map(function (e) { return Math.floor(e.last / 10); });
+    return recent.map(function (e) { return esBlock(e, open); }).join("") +
+      (old.length ? '<details class="es-old"><summary>' + Math.min.apply(null, years) + "~" + Math.max.apply(null, years) + "년 문항 " + old.length + "개</summary>" +
+        old.map(function (e) { return esBlock(e, open); }).join("") + "</details>" : "");
+  }
+  function typeTipsHtml() {
+    return '<div class="asks cv">' + ESSAY_TYPES.map(function (t) {
+      return "<details><summary>" + esc(t.label) + '</summary><div class="ty"><p class="es-ask">' + esc(t.ask) + "</p>" +
+        '<div class="es-cols two">' + tipBox("작성 포인트", t.write) + tipBox("소재 찾기", t.find) + tipBox("감점 포인트", t.bad, "bad") + tipBox("면접 꼬리 질문", t.follow) + "</div></div></details>";
+    }).join("") + "</div>";
+  }
+
+  // 자기소개서: 회사별로 2020년 이후 문항과 회사에 맞춘 작성 팁을 본다
+  function initEssay() {
+    Promise.all([opt("essays.json", null), getCompanies(), opt("essay_tips.json", null), getScope()]).then(function (res) {
+      var d = res[0], state = { co: "", qa: false, type: "", q: "", more: 12 };
+      var box = document.getElementById("essays"), count = document.getElementById("count"), sel = document.getElementById("f-co");
+      document.getElementById("tips").innerHTML = typeTipsHtml();
+      if (!d) { box.innerHTML = '<p class="empty">아직 받은 문항이 없습니다.</p>'; return; }
+      document.getElementById("checked-on").textContent = (d.checked || "").replace(/-/g, ".") + " 확인";
+      var groups = essayGroups(d, res[2], res[3]);
+      var list = Object.keys(groups).map(function (k) { return groups[k]; })
+        .sort(function (a, b) { return b.last - a.last || a.name.localeCompare(b.name, "ko"); });
+      sel.innerHTML = '<option value="">회사 전체</option>' + list.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); })
+        .map(function (g) { return '<option value="' + esc(g.cid) + '">' + esc(g.name) + " " + g.order.length + "</option>"; }).join("");
       var want = new URLSearchParams(location.search).get("c");
-      if (want) Object.keys(per).forEach(function (cid) { if (cid === want || idmap[cid] === want) state.co = cid; });
+      if (want) list.forEach(function (g) { if (g.cid === want || g.cid === idmap[want]) state.co = g.cid; });
       sel.value = state.co;
 
       function render() {
-        var q = state.q.trim().toLowerCase();
-        var base = list.filter(function (e) { return (!state.co || e.cid === state.co) && (!state.qa || e.qa) && (!q || e.text.indexOf(q) >= 0); });
-        var n = {}, total = 0;
-        base.forEach(function (e) { e.types.forEach(function (ts) { total++; ts.forEach(function (t) { n[t.key] = (n[t.key] || 0) + 1; }); }); });
-        var items = base.filter(function (e) { return !state.type || e.types.some(function (ts) { return ts.some(function (t) { return t.key === state.type; }); }); });
-        count.textContent = base.length + "건 · 문항 " + total + "개";
+        var q = state.q.trim().toLowerCase(), n = {}, total = 0, shown = [];
+        list.forEach(function (g) {
+          if (state.co && g.cid !== state.co) return;
+          var hitName = q && g.name.toLowerCase().indexOf(q) >= 0;
+          var qs = g.order.filter(function (e) {
+            if (state.qa && !e.qa) return false;
+            return !q || hitName || (e.text + " " + e.jobs.join(" ")).toLowerCase().indexOf(q) >= 0;
+          });
+          if (!qs.length) return;
+          total += qs.length;
+          qs.forEach(function (e) { e.types.forEach(function (t) { n[t.key] = (n[t.key] || 0) + 1; }); });
+          var typed = state.type ? qs.filter(function (e) { return e.types.some(function (t) { return t.key === state.type; }); }) : qs;
+          if (typed.length) shown.push({ g: g, qs: typed });
+        });
+        count.textContent = shown.length + "곳, 문항 " + total + "개";
         sel.classList.toggle("set", !!state.co);
         var bars = ESSAY_TYPES.filter(function (t) { return n[t.key]; }).sort(function (a, b) { return n[b.key] - n[a.key]; });
         document.getElementById("types").innerHTML = bars.length ? '<ul class="bars">' + bars.map(function (t) {
@@ -1149,28 +1303,20 @@
           return '<li><button type="button" class="bar' + (t.key === state.type ? " on" : "") + '" data-type="' + t.key + '" aria-pressed="' + (t.key === state.type) + '"><span class="bar-name">' + esc(t.label) +
             '</span><span class="bar-track"><span class="bar-fill" style="width:' + Math.max(pct, 1) + '%"></span></span><span class="bar-n"><b>' + pct + "%</b>" + n[t.key] + "개</span></button></li>";
         }).join("") + "</ul>" : "";
-        box.innerHTML = items.length ? items.slice(0, state.more).map(function (e) {
-          var x = e.x;
-          return '<section class="essay" data-find><div class="essay-head"><h3><a href="company.html?id=' + encodeURIComponent(e.home) + '">' + esc(e.name) + "</a></h3>" +
-            '<p class="post-meta">' + (x.year ? "<span>" + x.year + "년 " + esc(x.half) + "</span>" : "") + (x.kind ? "<span>" + esc(x.kind) + "</span>" : "") +
-            (x.job ? '<span class="tag' + (e.qa ? " qa" : "") + '">' + esc(x.job) + "</span>" : "") + '<a class="src" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.src) + "</a></p></div>" +
-            '<ol class="qs">' + x.qs.map(function (qq, i) {
-              var ts = e.types[i];
-              return "<li" + (state.type && !ts.some(function (t) { return t.key === state.type; }) ? ' class="dim"' : "") + "><p>" + esc(qq[0]) + "</p>" +
-                '<p class="post-meta">' + (qq[1] ? '<span class="tag">' + qq[1].toLocaleString() + "자</span>" : "") + ts.map(function (t) { return '<span class="tag qc">' + esc(t.label) + "</span>"; }).join("") + "</p>" +
-                (ts.length ? '<details class="tip"><summary>작성 팁</summary><ul>' + ts.map(function (t) { return t.tips.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join(""); }).join("") + "</ul></details>" : "") + "</li>";
-            }).join("") + "</ol></section>";
-          }).join("") + (items.length > state.more ? '<button type="button" class="chip more-btn" id="more">더 보기 ' + (items.length - state.more) + "건</button>" : "")
+        box.innerHTML = shown.length ? shown.slice(0, state.more).map(function (s) {
+          return '<section class="es-co" data-find><div class="es-co-head"><h3><a href="company.html?id=' + encodeURIComponent(s.g.cid) + '">' + esc(s.g.name) + "</a></h3>" +
+            '<p class="post-meta"><span>자소서 ' + s.g.items + "건</span><span>문항 " + s.g.order.length + "개</span></p></div>" + essayCompany(s.qs, !!state.co) + "</section>";
+        }).join("") + (shown.length > state.more ? '<button type="button" class="chip more-btn" id="more">더 보기 ' + (shown.length - state.more) + "곳</button>" : "")
           : '<p class="empty">해당하는 문항이 없습니다.</p>';
       }
-      sel.addEventListener("change", function () { state.co = sel.value; state.more = 30; state.type = ""; render(); });
-      document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; state.more = 30; render(); });
+      sel.addEventListener("change", function () { state.co = sel.value; state.more = 12; state.type = ""; render(); });
+      document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; state.more = 12; render(); });
       var qa = document.querySelector("[data-qa]");
-      qa.addEventListener("click", function () { state.qa = !state.qa; qa.classList.toggle("on", state.qa); qa.setAttribute("aria-pressed", state.qa); state.more = 30; render(); });
+      qa.addEventListener("click", function () { state.qa = !state.qa; qa.classList.toggle("on", state.qa); qa.setAttribute("aria-pressed", state.qa); state.more = 12; render(); });
       document.addEventListener("click", function (ev) {
         var b = ev.target.closest("[data-type]");
         if (b) { state.type = state.type === b.dataset.type ? "" : b.dataset.type; render(); return; }
-        if (ev.target.id === "more") { state.more += 30; render(); }
+        if (ev.target.id === "more") { state.more += 12; render(); }
       });
       render();
     });

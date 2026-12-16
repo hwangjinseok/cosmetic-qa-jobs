@@ -2,7 +2,8 @@
 
 - 받는 것은 회사, 연도·반기, 채용 구분, 직무, 문항과 글자 수 제한뿐이다. 답변과 합격자 정보는 저장하지 않는다.
 - robots.txt 가 허용하는 주소만, 로그인 없이 받는다. 허용되지 않으면 아무것도 받지 않고 끝낸다.
-- 대상은 대기업·중견기업과 직접 정리한 회사. 회사마다 30일에 한 번 다시 확인한다.
+- 대상은 회사 목록의 모든 화장품 회사(scope.json 에 적힌, 화장품이 주업이 아닌 회사는 뺀다). 회사마다 30일에 한 번 다시 확인한다.
+- 2020년 이후 자기소개서만 받는다(--since).
 - 요청이 한 번이라도 막히면(403, 429 등) 다시 시도하지 않고 그 자리에서 멈춘다.
 """
 import argparse
@@ -57,23 +58,36 @@ def load(name, default):
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else default
 
 
-def targets():
-    """(id, 이름, 다른 이름들) 목록. 직접 정리한 회사 전부와 대기업·중견기업."""
+def dropped():
+    """scope.json 의 화장품이 주업이 아닌 회사. (id 집합, 이름 집합)"""
+    d = load("scope.json", {}).get("drop", {})
+    return set(d), {norm(n) for n in d.values()}
+
+
+def targets(essays=None):
+    """(id, 이름, 다른 이름들) 목록. 이미 문항이 있는 회사, 직접 정리한 회사, 대기업·중견기업, 나머지 화장품 회사 순서."""
     info = load("company_info.json", {})
+    drop_ids, drop_names = dropped()
     out, seen = [], set()
     for c in load("companies.json", []):
+        if c["id"] in drop_ids or norm(c["name"]) in drop_names:
+            continue
         out.append((c["id"], c["name"], c.get("aliases") or []))
         seen.add(norm(c["name"]))
+    rest = []
     for fname in ("companies_auto.json", "companies_gmp.json", "companies_kcia.json"):
         for c in load(fname, []):
-            if c.get("agency") or c.get("not_cosmetic"):
+            if c.get("agency") or c.get("not_cosmetic") or c["id"] in drop_ids:
                 continue
             group = c.get("group") or (info.get(c["id"]) or {}).get("group")
             name = re.sub(r"\(주\)|㈜|주식회사", "", c["name"]).strip()
-            if group in BIG and norm(name) not in seen:
-                seen.add(norm(name))
-                out.append((c["id"], name, []))
-    return out
+            if norm(name) in seen or norm(name) in drop_names:
+                continue
+            seen.add(norm(name))
+            (out if group in BIG else rest).append((c["id"], name, []))
+    out += rest
+    has = {k for k, v in ((essays or {}).get("companies") or {}).items() if any(x.get("qs") for x in v.get("items", []))}
+    return sorted(out, key=lambda t: t[0] not in has)
 
 
 def parse_list(html):
@@ -184,13 +198,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=4, help="한 번에 확인할 회사 수")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--since", type=int, default=2020, help="이 해 이후 자기소개서만 받는다")
+    ap.add_argument("--pages", type=int, default=MAX_PAGES, help="사이트마다 넘겨 볼 목록 쪽수")
+    ap.add_argument("--max-new", type=int, default=MAX_NEW, help="회사마다, 사이트마다 새로 받을 자기소개서 수")
     args = ap.parse_args()
     path = DATA / "essays.json"
     data = load("essays.json", {"companies": {}})
     today = datetime.now(KST).date()
+    drop_ids, drop_names = dropped()
+    for cid in [k for k, v in data["companies"].items() if k in drop_ids or norm(v.get("name")) in drop_names]:
+        del data["companies"][cid]
 
     todo = []
-    for cid, name, aliases in targets():
+    for cid, name, aliases in targets(data):
         prev = data["companies"].get(cid)
         if prev and not args.force and (today - date.fromisoformat(prev["checked"])).days < RECHECK_DAYS:
             continue
@@ -228,12 +248,16 @@ def main():
         try:
             for src in sources:
                 rows = []
-                for page in range(1, MAX_PAGES + 1):
+                for page in range(1, args.pages + 1):
                     time.sleep(DELAY_SEC)
                     got = src["rows"](get(src["list"].format(q=urllib.parse.quote(name), page=page)))
                     rows += [r for r in got if norm(r["company"]) in names]
                     if len(got) < src["full"]:
                         break
+                    # 링커리어 목록은 합격 시기 최근 순이라, 쪽 전체가 기준 해보다 앞서면 더 넘기지 않는다
+                    if src["key"] == "lk" and got and all(0 < r["year"] < args.since for r in got):
+                        break
+                rows = [r for r in rows if not r["year"] or r["year"] >= args.since]
                 rows.sort(key=lambda r: (r["year"], r["half"] == "하반기"), reverse=True)
                 found += len(rows)
                 new = 0
@@ -241,7 +265,7 @@ def main():
                     key = src["key"] + "-" + r["id"]
                     if key in known:
                         continue
-                    if new >= MAX_NEW:
+                    if new >= args.max_new:
                         break
                     time.sleep(DELAY_SEC)
                     qs = src["qs"](get(src["view"].format(id=r["id"])))
