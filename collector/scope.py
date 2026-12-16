@@ -39,13 +39,15 @@ DROP = {
     "g-455ed925b8", "k-6f57aaf491", "k-1a50f96f80", "k-1d2cf44351", "k-165f24bec8", "g-75b2bdacfc", "k-030ece2ca9",
     "k-7872508579", "k-0bd174d492", "k-f2893133a3", "k-6c9e7a2bea", "w-dbeca8e3e0", "k-de449e67b6", "k-f8a1c27494",
     "k-aadf946ddc", "k-3d62e671be", "k-bf8b8c2838", "k-129ace295f", "k-9ac006aaab", "k-ecea55c49d",
+    # 기업조사에서 주업이 화장품이 아닌 것으로 확인(2026-12-17): 씨디알아이(뷰티 IT, 인허가 SaaS), 더마라인(의료기기, 리프팅실과 필러)
+    "s-9146addf31", "s-76007fbd6e",
 }
 
 # 업종은 걸리지만 화장품을 만들거나 화장품 품질 인력을 뽑는 것을 직접 확인한 회사
 KEEP = {
-    "daebongls", "hyundaibioland", "s-4f2e717245", "s-76007fbd6e", "s-fbd0cb9409", "s-2e32a43198", "s-62525b9cf2",
+    "daebongls", "hyundaibioland", "s-4f2e717245", "s-fbd0cb9409", "s-2e32a43198", "s-62525b9cf2",
     "s-a1b5296600", "j-cde3fad4e3", "s-2e2fbdae04", "s-b24cd3dd27", "s-4fd20da332", "s-60ae662540", "s-1aba09b4c0",
-    "s-a9b736df90", "s-9146addf31", "g-291f4ffe9a", "s-603d1f3c7c",
+    "s-a9b736df90", "g-291f4ffe9a", "s-603d1f3c7c",
 }
 
 COSMETIC_INDUSTRY = re.compile(r"화장품|화장용품")
