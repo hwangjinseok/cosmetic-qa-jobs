@@ -2205,6 +2205,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "w-620a27c88c",
+  "name": "에스제이바이오(SJ BIO)",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "세종 전의면",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-ceb6a43a90",
   "name": "에스제이코스윈",
   "group": "기타",
