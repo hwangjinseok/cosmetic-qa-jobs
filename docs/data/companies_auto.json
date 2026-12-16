@@ -3120,6 +3120,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-1b150df9ef",
+  "name": "이미인",
+  "group": "기타",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 오산시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=M2ZPTGpwVzhQMklsOFc1YmxjQ29pZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-7a5b1c671c",
   "name": "이스터너생명과학",
   "group": "중소기업",
@@ -4483,6 +4498,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": true
+ },
+ {
+  "id": "s-07fe68b1d3",
+  "name": "화성코스메틱",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=YUx1bXA1d2pzRDNVNUJzaEtWMjJIZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
  },
  {
   "id": "s-cbe30a3c7e",
