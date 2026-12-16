@@ -1,18 +1,19 @@
 {
- "last_run": "2026-12-17T00:28:27+09:00",
- "ci_run": "2026-12-17T00:28:27+09:00",
- "cursor": 38,
+ "last_run": "2026-12-17T00:57:55+09:00",
+ "ci_run": "2026-12-17T00:57:55+09:00",
+ "cursor": 48,
  "checked_now": [
-  "한솔생명과학",
-  "대봉엘에스",
-  "에이피알",
-  "토리든",
-  "크레이버코퍼레이션",
-  "비나우",
   "아이패밀리에스씨",
-  "클리오",
-  "잇츠한불",
-  "마녀공장"
+  "HK이노엔",
+  "현대바이오랜드",
+  "앱솔브랩",
+  "아이아이컴바인드",
+  "아이리스브라이트",
+  "포컴퍼니",
+  "코스알엑스",
+  "인터코스코리아",
+  "고운세상코스메틱",
+  "신세계인터내셔날"
  ],
  "ok": true,
  "open": 343,
@@ -328,11 +329,11 @@
   {
    "company_id": "ifamilysc",
    "name": "아이패밀리에스씨",
-   "ok": false,
+   "ok": true,
    "found": 1,
-   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%95%84%EC%9D%B4%E",
-   "at": "2026-12-17T00:28:27+09:00",
-   "fails": 1
+   "error": "",
+   "at": "2026-12-17T00:57:55+09:00",
+   "fails": 0
   },
   {
    "company_id": "clio",
@@ -367,7 +368,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T20:31:15+09:00",
+   "at": "2026-12-17T00:57:55+09:00",
    "fails": 0
   },
   {
@@ -376,7 +377,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T20:31:15+09:00",
+   "at": "2026-12-17T00:57:55+09:00",
    "fails": 0
   },
   {
@@ -385,7 +386,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T20:31:15+09:00",
+   "at": "2026-12-17T00:57:55+09:00",
    "fails": 0
   },
   {
@@ -394,7 +395,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T20:31:15+09:00",
+   "at": "2026-12-17T00:57:55+09:00",
    "fails": 0
   },
   {
@@ -403,7 +404,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T20:31:15+09:00",
+   "at": "2026-12-17T00:57:55+09:00",
    "fails": 0
   },
   {
@@ -412,17 +413,17 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T20:56:13+09:00",
+   "at": "2026-12-17T00:57:55+09:00",
    "fails": 0
   },
   {
    "company_id": "cosrx",
    "name": "코스알엑스",
-   "ok": true,
+   "ok": false,
    "found": 0,
-   "error": "",
-   "at": "2026-12-16T20:56:13+09:00",
-   "fails": 0
+   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%BD%94%EC%8A%A4%E",
+   "at": "2026-12-17T00:57:55+09:00",
+   "fails": 1
   },
   {
    "company_id": "intercos",
@@ -430,17 +431,17 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T20:56:13+09:00",
+   "at": "2026-12-17T00:57:55+09:00",
    "fails": 0
   },
   {
    "company_id": "gowoonsesang",
    "name": "고운세상코스메틱",
-   "ok": true,
+   "ok": false,
    "found": 0,
-   "error": "",
-   "at": "2026-12-16T20:56:13+09:00",
-   "fails": 0
+   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EA%B3%A0%EC%9A%B4%E",
+   "at": "2026-12-17T00:57:55+09:00",
+   "fails": 1
   },
   {
    "company_id": "shinsegaeintl",
@@ -448,7 +449,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-16T20:56:13+09:00",
+   "at": "2026-12-17T00:57:55+09:00",
    "fails": 0
   },
   {
@@ -788,9 +789,9 @@
    "company_id": null,
    "name": "사람인 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
    "ok": true,
-   "found": 158,
+   "found": 159,
    "error": "",
-   "at": "2026-12-17T00:28:27+09:00"
+   "at": "2026-12-17T00:57:55+09:00"
   },
   {
    "company_id": null,
@@ -798,7 +799,7 @@
    "ok": true,
    "found": 56,
    "error": "",
-   "at": "2026-12-17T00:28:27+09:00"
+   "at": "2026-12-17T00:57:55+09:00"
   },
   {
    "company_id": null,
@@ -806,7 +807,7 @@
    "ok": true,
    "found": 37,
    "error": "",
-   "at": "2026-12-17T00:28:27+09:00"
+   "at": "2026-12-17T00:57:55+09:00"
   },
   {
    "company_id": null,
@@ -1060,10 +1061,10 @@
    "company_id": null,
    "name": "검색에서 사라진 공고 확인",
    "ok": true,
-   "found": 4,
-   "error": "saramin-55784422 Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-17T00:28:27+09:00"
+   "found": 6,
+   "error": "",
+   "at": "2026-12-17T00:57:55+09:00"
   }
  ],
- "failures": 1
+ "failures": 2
 }
