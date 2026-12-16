@@ -1065,6 +1065,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "w-37913853b0",
+  "name": "바이오솔루션",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "서울 강서구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-416a500f46",
   "name": "반석써치",
   "group": "중소기업",
