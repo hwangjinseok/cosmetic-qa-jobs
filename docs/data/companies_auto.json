@@ -2505,6 +2505,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-43857407ad",
+  "name": "에코먼트",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 평택시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=U1FnN2pFUmVtMGpZZ2MwcHl5RmtxUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-c3f939df5e",
   "name": "에프아이씨씨",
   "group": "중소기업",
