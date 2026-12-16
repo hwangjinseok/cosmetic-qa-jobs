@@ -2,7 +2,7 @@
  "companies": {
   "amorepacific": {
    "name": "아모레퍼시픽",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-36084",
@@ -717,7 +717,7 @@
   },
   "lghnh": {
    "name": "LG생활건강",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-36158",
@@ -1314,7 +1314,7 @@
   },
   "kolmar": {
    "name": "한국콜마",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-35758",
@@ -1601,22 +1601,22 @@
   },
   "yonwoo": {
    "name": "연우",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "cosmocos": {
    "name": "코스모코스",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "cosvision": {
    "name": "코스비전",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "aekyung": {
    "name": "애경산업",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-33301",
@@ -1938,7 +1938,7 @@
   },
   "oliveyoung": {
    "name": "CJ올리브영",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-37076",
@@ -2287,12 +2287,22 @@
        0
       ]
      ]
+    },
+    {
+     "id": "lk-26497",
+     "src": "링커리어",
+     "url": "https://linkareer.com/cover-letter/26497",
+     "year": 2020,
+     "half": "하반기",
+     "kind": "신입",
+     "job": "MD",
+     "qs": []
     }
    ]
   },
   "cosmax": {
    "name": "코스맥스",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-36670",
@@ -2589,47 +2599,47 @@
   },
   "cosmecca": {
    "name": "코스메카코리아",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "cnc": {
    "name": "씨앤씨인터내셔널",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "megacos": {
    "name": "메가코스",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "encos": {
    "name": "엔코스",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "greencos": {
    "name": "그린코스",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "cocospack": {
    "name": "코코스팩",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "cosmaxneo": {
    "name": "코스맥스네오",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "samhwa": {
    "name": "삼화",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "miwon": {
    "name": "미원상사",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-33859",
@@ -2720,7 +2730,7 @@
   },
   "goodai": {
    "name": "구다이글로벌",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-33572",
@@ -2741,7 +2751,7 @@
   },
   "founders": {
    "name": "더파운더즈",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-33617",
@@ -2782,47 +2792,47 @@
   },
   "lnp": {
    "name": "엘앤피코스메틱",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "pumtech": {
    "name": "펌텍코리아",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "cnf": {
    "name": "씨엔에프",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "neopharm": {
    "name": "네오팜",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "hankookcm": {
    "name": "한국화장품제조",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "bnbkorea": {
    "name": "비앤비코리아",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "hansolls": {
    "name": "한솔생명과학",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "daebongls": {
    "name": "대봉엘에스",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "apr": {
    "name": "에이피알",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-33136",
@@ -2961,12 +2971,12 @@
   },
   "torriden": {
    "name": "토리든",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "craver": {
    "name": "크레이버코퍼레이션",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-36717",
@@ -2991,7 +3001,7 @@
   },
   "benow": {
    "name": "비나우",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-34582",
@@ -3042,12 +3052,12 @@
   },
   "ifamilysc": {
    "name": "아이패밀리에스씨",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "clio": {
    "name": "클리오",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "jk-234944",
@@ -3076,17 +3086,17 @@
   },
   "itshanbul": {
    "name": "잇츠한불",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "manyo": {
    "name": "마녀공장",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "hyundaibioland": {
    "name": "현대바이오랜드",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-33181",
@@ -3202,12 +3212,12 @@
   },
   "absolvelab": {
    "name": "앱솔브랩",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "forcompany": {
    "name": "포컴퍼니",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-37319",
@@ -3255,7 +3265,7 @@
   },
   "cosrx": {
    "name": "코스알엑스",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-36665",
@@ -3281,12 +3291,12 @@
   },
   "intercos": {
    "name": "인터코스코리아",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "gowoonsesang": {
    "name": "고운세상코스메틱",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-32946",
@@ -3319,7 +3329,7 @@
   },
   "shinsegaeintl": {
    "name": "신세계인터내셔날",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-31409",
@@ -3573,7 +3583,7 @@
   },
   "innisfree": {
    "name": "이니스프리",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-21797",
@@ -3713,7 +3723,7 @@
   },
   "etude": {
    "name": "에뛰드",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-13220",
@@ -3922,7 +3932,7 @@
   },
   "espoir": {
    "name": "에스쁘아",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "jk-198057",
@@ -3959,7 +3969,7 @@
   },
   "dalba": {
    "name": "달바글로벌",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-36694",
@@ -3975,17 +3985,17 @@
   },
   "vtcosmetics": {
    "name": "브이티",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "brand501": {
    "name": "브랜드501",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "oliveintl": {
    "name": "올리브인터내셔널",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-33134",
@@ -4001,17 +4011,17 @@
   },
   "dncosmetics": {
    "name": "디엔코스메틱스",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "boosters": {
    "name": "부스터스",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "ablecnc": {
    "name": "에이블씨엔씨",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "jk-191376",
@@ -4129,22 +4139,22 @@
   },
   "seorin": {
    "name": "서린컴퍼니",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "tirtir": {
    "name": "티르티르",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "atomy": {
    "name": "애터미",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "tonymoly": {
    "name": "토니모리",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-35188",
@@ -4188,7 +4198,7 @@
   },
   "carverkorea": {
    "name": "카버코리아",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-26336",
@@ -4204,7 +4214,7 @@
   },
   "havenbe": {
    "name": "해브앤비",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "jk-199682",
@@ -4256,7 +4266,7 @@
   },
   "lok": {
    "name": "엘오케이",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "jk-144390",
@@ -4285,12 +4295,12 @@
   },
   "englewoodlab": {
    "name": "잉글우드랩코리아",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "genic": {
    "name": "제닉",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "jk-192917",
@@ -4319,52 +4329,52 @@
   },
   "nfc": {
    "name": "엔에프씨",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "seoulcosmetics": {
    "name": "서울화장품",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "bonne": {
    "name": "본느",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "ucl": {
    "name": "유씨엘",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "sunjinbs": {
    "name": "선진뷰티사이언스",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "samyangkci": {
    "name": "삼양케이씨아이",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "astech": {
    "name": "에이에스텍",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "cqv": {
    "name": "씨큐브",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "pnclabs": {
    "name": "피앤씨랩스",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "ctk": {
    "name": "씨티케이",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "jk-198636",
@@ -4393,32 +4403,32 @@
   },
   "tapkorea": {
    "name": "탭코리아",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "changshin": {
    "name": "창신",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "shinanpnc": {
    "name": "신안피앤씨",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "siliconii": {
    "name": "실리콘투",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "s-802d1b202e": {
    "name": "뉴겐코스메틱",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "s-65185469d9": {
    "name": "스킨푸드",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "jk-146569",
@@ -4434,17 +4444,17 @@
   },
   "s-6c06ac9e43": {
    "name": "씨앤텍",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "s-57053bb6c9": {
    "name": "아이팩",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "s-a9b736df90": {
    "name": "제로투세븐",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "jk-145939",
@@ -4473,17 +4483,17 @@
   },
   "s-385db7326a": {
    "name": "코디",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "g-cedecc055f": {
    "name": "노디너리",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "g-d5454dc98e": {
    "name": "메디앙스",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "jk-145583",
@@ -4543,17 +4553,17 @@
   },
   "g-934e05ad54": {
    "name": "모나미코스메틱",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "g-90f8ef4658": {
    "name": "보노아",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "g-032b4990a3": {
    "name": "사임당화장품",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-28236",
@@ -4569,42 +4579,42 @@
   },
   "g-80fcda7bc0": {
    "name": "제이에셀",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "g-2f7a668ec8": {
    "name": "켄뷰코리아",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "g-c6426ef6ca": {
    "name": "콜마스크",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "k-b8071497ae": {
    "name": "네이처리퍼블릭",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "k-b82be942a7": {
    "name": "뉴스킨 코리아",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "k-0d4ffaee21": {
    "name": "셀트리온스킨큐어",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "k-e30a314dc1": {
    "name": "씨엠에스랩",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "k-dc4e05bb40": {
    "name": "아모스프로페셔널",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": [
     {
      "id": "lk-12814",
@@ -4676,12 +4686,12 @@
   },
   "k-224e605a95": {
    "name": "엘브이엠에치코스메틱스",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "k-60db4da4e6": {
    "name": "제네셀",
-   "checked": "2026-12-07",
+   "checked": "2026-12-16",
    "items": []
   },
   "s-b24cd3dd27": {
@@ -5027,6 +5037,116 @@
   "s-939f0c7606": {
    "name": "썬화인글로벌",
    "checked": "2026-12-17",
+   "items": []
+  },
+  "s-9146addf31": {
+   "name": "씨디알아이",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-e6a2065d43": {
+   "name": "씨엔케어",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-a02405f9b7": {
+   "name": "아름다운화장품",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-53f97970ea": {
+   "name": "아리아코스메틱",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-fd230e9bf8": {
+   "name": "아이랩스코리아",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "j-b080910b06": {
+   "name": "아이젤",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-8794270177": {
+   "name": "아주화장품",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "j-05a459bf46": {
+   "name": "아카데미코스메틱",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-1ae1a1afbf": {
+   "name": "어브코스뷰티",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-dd8c2ce159": {
+   "name": "에런케이",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-f629ce0bf4": {
+   "name": "에스겔코스메틱",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-d96d5912a1": {
+   "name": "에스앤씨코스앤드트레이딩",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-152780e6ab": {
+   "name": "에스에이코스메틱",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-a21b8f0e3e": {
+   "name": "에스엘코스메틱",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "j-96b26b33b1": {
+   "name": "에스엘피코스메틱",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-a4bc136c80": {
+   "name": "에스엠코스",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-ceb6a43a90": {
+   "name": "에스제이코스윈",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-5e000c8e5b": {
+   "name": "에스테르",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-3d6bba8a6d": {
+   "name": "에이바이오머티리얼즈",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "w-fc2bc71da8": {
+   "name": "에이유솔루션",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-22d98c5275": {
+   "name": "에이제이룩",
+   "checked": "2026-12-16",
+   "items": []
+  },
+  "s-de62c58074": {
+   "name": "에이치라인컴퍼니",
+   "checked": "2026-12-16",
    "items": []
   }
  },
