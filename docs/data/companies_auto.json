@@ -1410,6 +1410,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "w-46828a0b5c",
+  "name": "비피에스",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "충북 음성군",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-fddca86549",
   "name": "빌리언에코산업",
   "group": "중소기업",
