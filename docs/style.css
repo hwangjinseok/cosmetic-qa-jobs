@@ -714,3 +714,5 @@ a.chip { text-decoration: none; }
   .why dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .why dd { margin-bottom: 10px; }
 }
+
+.tag.warn { background: var(--orange-soft); color: var(--orange); }

@@ -104,6 +104,11 @@ jobs:
         run: python -u collector/recalls.py
         continue-on-error: true
         timeout-minutes: 5
+      - name: 회사별 소식 받기(업계지 RSS, DART 공시)
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/company_news.py
+        continue-on-error: true
+        timeout-minutes: 5
       - name: 수집 결과 저장
         if: steps.gate.outputs.go == 'true'
         run: |

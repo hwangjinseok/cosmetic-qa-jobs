@@ -493,7 +493,7 @@
   // 회사 상세
   function initCompany() {
     var id = new URLSearchParams(location.search).get("id");
-    Promise.all([getCompanies(), getPostings(), opt("recalls.json", null), opt("essays.json", null), opt("essay_tips.json", null), getScope()]).then(function (res) {
+    Promise.all([getCompanies(), getPostings(), opt("recalls.json", null), opt("essays.json", null), opt("essay_tips.json", null), getScope(), opt("company_news.json", null)]).then(function (res) {
       id = idmap[id] || id;
       var c = res[0].filter(function (x) { return x.id === id; })[0];
       var box = document.getElementById("company");
@@ -584,6 +584,14 @@
           '<p class="more"><a href="https://nedrug.mfds.go.kr/pbp/CCBAO01/getList?searchTypeCode=C" target="_blank" rel="noopener">식약처 화장품 행정처분 조회</a></p></div></section>';
       }
 
+      var coNewsHtml = "";
+      if (res[6]) {
+        var cn = res[6].items.filter(function (x) { return x.id === c.id; });
+        cn.forEach(function (x) { x.co = c.name; });
+        coNewsHtml = '<section class="section"><div class="wrap"><h2>최근 소식</h2><p class="caption">업계지와 DART 공시, 최근 6개월</p>' +
+          (cn.length ? coNewsRows(cn.slice(0, 10), false) + (cn.length > 10 ? '<p class="more"><a href="conews.html?co=' + encodeURIComponent(c.id) + '">소식 ' + cn.length + "건 모두 보기</a></p>" : "")
+            : '<p class="empty">최근 6개월 소식이 없습니다.</p>') + "</div></section>";
+      }
       box.innerHTML =
         '<header class="tile parchment"><div class="wrap"><p class="eyebrow">' + esc(c.group) + (c.type ? ", " + esc(c.type) : "") + "</p><h1>" + esc(c.name) + "</h1>" +
         '<p class="lead">' + esc(c.business) + "</p>" + (i.desc ? '<p class="desc">' + esc(i.desc) + "</p>" : "") + '<div class="cta">' + cta + "</div></div>" +
@@ -593,7 +601,7 @@
         (closed.length ? '<h2 class="next">지난 공고</h2>' + postList(closed, false) : "") +
         seasonHtml +
         "</div></section>" +
-        (infoHtml ? '<section class="section info"><div class="wrap">' + infoHtml + "</div></section>" : "") + recallHtml +
+        (infoHtml ? '<section class="section info"><div class="wrap">' + infoHtml + "</div></section>" : "") + coNewsHtml + recallHtml +
         (c.research ? '<section class="section parchment" id="research"><div class="wrap"><h2>기업조사</h2><p class="caption" id="research-note"></p><div class="research" id="research-body"></div></div></section>' : "") +
         (eg ? '<section class="section" id="essays"><div class="wrap"><h2>자소서 문항</h2><p class="caption">2020년 이후 잡코리아, 링커리어 합격 자기소개서, 최근 순</p>' +
           '<div class="es-co">' + essayCompany(eg.order, true) + "</div></div></section>" : "");
@@ -1114,7 +1122,7 @@
         count.textContent = items.length + "건";
         box.innerHTML = items.length ? '<ul class="posts">' + items.map(function (x) {
           return '<li class="post"><div class="post-main"><a class="post-title" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + "</a>" +
-            '<p class="post-meta"><span class="tag' + (x.kind === "고시 제·개정" ? " qa" : x.kind === "입법·행정예고" ? " qc" : "") + '">' + esc(x.kind) + "</span>" + (x.dept ? "<span>" + esc(x.dept) + "</span>" : "") + "</p></div>" +
+            '<p class="post-meta"><span class="tag' + (x.kind === "고시 제·개정" ? " qa" : x.kind === "입법·행정예고" ? " qc" : "") + '">' + esc(x.kind.replace("고시 제·개정", "고시 제정과 개정").replace("입법·행정예고", "입법예고와 행정예고")) + "</span>" + (x.dept ? "<span>" + esc(x.dept) + "</span>" : "") + "</p></div>" +
             '<div class="post-side">' + (t0 - dayOf(x.date) <= 7 * DAY ? '<span class="post-dd soon">새 글</span>' : "") + '<span class="post-dl">' + esc(x.date.replace(/-/g, ".")) + "</span></div></li>";
         }).join("") + "</ul>" : '<p class="empty">해당하는 글이 없습니다.</p>';
       }
@@ -1127,6 +1135,53 @@
         });
       });
       document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
+      render();
+    });
+  }
+
+  // 회사 소식: 업계지와 DART 공시에서 실적, 공장과 투자, CGMP와 인증, 회수와 처분, 대표와 임원 인사, 채용만 모은 것
+  var CO_CAT = { "실적": "qa", "공장과 투자": "qc", "회수와 처분": "warn" };
+  function coNewsRows(items, withCompany) {
+    var t0 = todayKST();
+    return '<ul class="posts">' + items.map(function (x) {
+      return '<li class="post"><div class="post-main">' + (withCompany ? '<p class="post-co"><a href="company.html?id=' + encodeURIComponent(x.id) + '">' + esc(x.co) + "</a></p>" : "") +
+        '<a class="post-title" href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + "</a>" +
+        '<p class="post-meta"><span class="tag' + (CO_CAT[x.c] ? " " + CO_CAT[x.c] : "") + '">' + esc(x.c) + '</span><span class="src">' + esc(x.s) + "</span></p></div>" +
+        '<div class="post-side">' + (t0 - dayOf(x.d) <= 3 * DAY ? '<span class="post-dd soon">새 글</span>' : "") + '<span class="post-dl">' + esc(x.d.replace(/-/g, ".")) + "</span></div></li>";
+    }).join("") + "</ul>";
+  }
+  function initCoNews() {
+    Promise.all([getJSON("company_news.json"), getCompanies()]).then(function (r) {
+      var names = {}, n = {}, box = document.getElementById("news"), count = document.getElementById("count"), more = document.getElementById("more");
+      r[1].forEach(function (c) { names[c.id] = c.name; });
+      var all = r[0].items.filter(function (x) { return names[x.id]; });
+      all.forEach(function (x) { x.co = names[x.id]; n[x.id] = (n[x.id] || 0) + 1; });
+      document.getElementById("checked-on").textContent = r[0].checked.slice(0, 10).replace(/-/g, ".") + " 확인";
+      var sel = document.getElementById("f-co"), state = { cat: "", co: new URLSearchParams(location.search).get("co") || "", q: "" }, limit = 60;
+      sel.innerHTML = '<option value="">전체 회사</option>' + Object.keys(n).sort(function (a, b) { return names[a].localeCompare(names[b], "ko"); }).map(function (id) {
+        return '<option value="' + esc(id) + '">' + esc(names[id]) + " " + n[id] + "건</option>";
+      }).join("");
+      if (!n[state.co]) state.co = "";
+      sel.value = state.co;
+      function render() {
+        var q = state.q.trim().toLowerCase();
+        var items = all.filter(function (x) { return (!state.cat || x.c === state.cat) && (!state.co || x.id === state.co) && (!q || (x.co + " " + x.t).toLowerCase().indexOf(q) >= 0); });
+        count.textContent = items.length + "건";
+        sel.classList.toggle("set", !!state.co);
+        box.innerHTML = items.length ? coNewsRows(items.slice(0, limit), true) : '<p class="empty">해당하는 소식이 없습니다.</p>';
+        more.hidden = items.length <= limit;
+      }
+      var cats = document.querySelectorAll("[data-cat]");
+      cats.forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.cat = b.dataset.cat; limit = 60;
+          cats.forEach(function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+          render();
+        });
+      });
+      sel.addEventListener("change", function () { state.co = sel.value; limit = 60; history.replaceState(null, "", state.co ? "?co=" + encodeURIComponent(state.co) : location.pathname); render(); });
+      document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; limit = 60; render(); });
+      more.addEventListener("click", function () { limit += 60; render(); });
       render();
     });
   }
@@ -1382,5 +1437,6 @@
   if (page === "exams") initExams();
   if (page === "guide") initGuide();
   if (page === "news") initNews();
+  if (page === "conews") initCoNews();
   if (page === "essay") initEssay();
 })();

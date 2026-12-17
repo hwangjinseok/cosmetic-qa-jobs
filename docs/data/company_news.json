@@ -1,0 +1,717 @@
+{
+"checked": "2026-12-17T12:15+09:00",
+"fail": [],
+"items": [
+{
+"t": "코스맥스그룹, 2027년 임원인사…RD·해외사업 전문가 전진 배치",
+"u": "https://www.cosmorning.com/news/article.html?no=54200",
+"d": "2026-12-17",
+"s": "코스모닝",
+"id": "cosmax",
+"co": "코스맥스",
+"c": "대표와 임원 인사"
+},
+{
+"t": "네오팜, 아토팜 ‘판테놀’ 라인 매출 151% 증가",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100839",
+"d": "2026-12-17",
+"s": "장업신문",
+"id": "neopharm",
+"co": "네오팜",
+"c": "실적"
+},
+{
+"t": "뷰티화장품, 제63회 무역의 날 ‘천만불 수출의 탑’ 수상",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100807",
+"d": "2026-12-16",
+"s": "장업신문",
+"id": "g-ff96b3d772",
+"co": "뷰티화장품",
+"c": "CGMP와 인증"
+},
+{
+"t": "피에프네이처, ‘천만불 수출의 탑’ 수상",
+"u": "https://www.cosmorning.com/news/article.html?no=54184",
+"d": "2026-12-15",
+"s": "코스모닝",
+"id": "s-776a52569c",
+"co": "피에프네이처",
+"c": "CGMP와 인증"
+},
+{
+"t": "코스모닝-(주)이젬코 공동 기획 시즌4 스마트팩토리 성공 구축사례⑨ 뉴앤뉴",
+"u": "https://www.cosmorning.com/news/article.html?no=54025",
+"d": "2026-12-14",
+"s": "코스모닝",
+"id": "s-617f94dd86",
+"co": "뉴앤뉴",
+"c": "공장과 투자"
+},
+{
+"t": "더파운더즈, ‘3억불 수출의 탑’·‘브랜드 탑’ 동시 수상",
+"u": "https://www.cmn.co.kr/sub/news/news_view.asp?news_idx=51857",
+"d": "2026-12-12",
+"s": "CMN",
+"id": "founders",
+"co": "더파운더즈",
+"c": "CGMP와 인증"
+},
+{
+"t": "엔코스, ‘3천만불 수출의 탑’ 수상…글로벌 K뷰티 제조 경쟁력 입증",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100775",
+"d": "2026-12-10",
+"s": "장업신문",
+"id": "encos",
+"co": "엔코스",
+"c": "CGMP와 인증"
+},
+{
+"t": "해피엘앤비, 제63회 무역의 날 ‘천만불 수출의 탑’",
+"u": "https://www.cmn.co.kr/sub/news/news_view.asp?news_idx=51819",
+"d": "2026-12-09",
+"s": "CMN",
+"id": "k-08e6d72b78",
+"co": "해피엘앤비",
+"c": "CGMP와 인증"
+},
+{
+"t": "해피엘앤비, 700만불 넘어 ‘천만불 수출의 탑’",
+"u": "https://www.cosmorning.com/news/article.html?no=54151",
+"d": "2026-12-09",
+"s": "코스모닝",
+"id": "k-08e6d72b78",
+"co": "해피엘앤비",
+"c": "CGMP와 인증"
+},
+{
+"t": "콜마그룹, 박상용·송근석 사장 승진...최현규 한국콜마 대표 유임",
+"u": "https://www.cosmorning.com/news/article.html?no=54135",
+"d": "2026-12-08",
+"s": "코스모닝",
+"id": "kolmar",
+"co": "한국콜마",
+"c": "대표와 임원 인사"
+},
+{
+"t": "이경수 코스맥스 회장, 창업 34년 만 금탑산업훈장 수훈",
+"u": "https://www.cmn.co.kr/sub/news/news_view.asp?news_idx=51814",
+"d": "2026-12-08",
+"s": "CMN",
+"id": "cosmax",
+"co": "코스맥스",
+"c": "CGMP와 인증"
+},
+{
+"t": "코스모닝-(주)이젬코 공동 기획 시즌4 스마트팩토리 성공 구축사례⑧ 삼성메디코스",
+"u": "https://www.cosmorning.com/news/article.html?no=54024",
+"d": "2026-12-07",
+"s": "코스모닝",
+"id": "g-cc8278bd17",
+"co": "삼성메디코스",
+"c": "공장과 투자"
+},
+{
+"t": "이경수 코스맥스 회장, 금탑산업훈장·3억불 수출의 탑 동시 석권",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100713",
+"d": "2026-12-07",
+"s": "장업신문",
+"id": "cosmax",
+"co": "코스맥스",
+"c": "CGMP와 인증"
+},
+{
+"t": "에이피알, 7억불 수출의 탑 수상…3년 새 수출 7.3배 성장",
+"u": "https://www.cosmorning.com/news/article.html?no=54124",
+"d": "2026-12-04",
+"s": "코스모닝",
+"id": "apr",
+"co": "에이피알",
+"c": "CGMP와 인증"
+},
+{
+"t": "더파운더즈, ‘3억불 수출의 탑’ 및 ‘브랜드 탑’ 동시 수상",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100710",
+"d": "2026-12-04",
+"s": "장업신문",
+"id": "founders",
+"co": "더파운더즈",
+"c": "CGMP와 인증"
+},
+{
+"t": "이미인, ‘푸디피케이션’ 콘셉트 제품 매출액 1분기 대비 50%↑",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100703",
+"d": "2026-12-04",
+"s": "장업신문",
+"id": "s-1b150df9ef",
+"co": "이미인",
+"c": "실적"
+},
+{
+"t": "지에프씨생명과학, 필러 제조소 준공…연 100만 개 규모",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100691",
+"d": "2026-12-03",
+"s": "장업신문",
+"id": "k-350ec6da59",
+"co": "지에프씨생명과학",
+"c": "공장과 투자"
+},
+{
+"t": "씨앤텍, 화성공장 리뉴얼 통해 글로벌 시장 정조준",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100665",
+"d": "2026-12-02",
+"s": "장업신문",
+"id": "s-6c06ac9e43",
+"co": "씨앤텍",
+"c": "공장과 투자"
+},
+{
+"t": "코스모닝-(주)이젬코 공동 기획 시즌4 스마트팩토리 성공 구축사례⑦ 비앤비코리아",
+"u": "https://www.cosmorning.com/news/article.html?no=54023",
+"d": "2026-11-30",
+"s": "코스모닝",
+"id": "bnbkorea",
+"co": "비앤비코리아",
+"c": "공장과 투자"
+},
+{
+"t": "LG생활건강, 올해의 상생기업 ‘국무총리 표창’ 수상",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100632",
+"d": "2026-11-30",
+"s": "장업신문",
+"id": "lghnh",
+"co": "LG생활건강",
+"c": "CGMP와 인증"
+},
+{
+"t": "아부다비 PE 액사이트, 맥쿼리PE와 화성코스메틱·나우코스 인수 참여키로",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100628",
+"d": "2026-11-30",
+"s": "장업신문",
+"id": "s-07fe68b1d3",
+"co": "화성코스메틱",
+"c": "공장과 투자"
+},
+{
+"t": "아부다비 PE 액사이트, 맥쿼리PE와 화성코스메틱·나우코스 인수 참여키로",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100628",
+"d": "2026-11-30",
+"s": "장업신문",
+"id": "g-a6108910b4",
+"co": "나우코스",
+"c": "공장과 투자"
+},
+{
+"t": "에이피알, 닥터멜락신 3,900억 원에 인수",
+"u": "https://www.cosmorning.com/news/article.html?no=54060",
+"d": "2026-11-27",
+"s": "코스모닝",
+"id": "apr",
+"co": "에이피알",
+"c": "공장과 투자"
+},
+{
+"t": "LG생활건강, 2027년 정기 임원인사",
+"u": "https://www.cosmorning.com/news/article.html?no=53999",
+"d": "2026-11-20",
+"s": "코스모닝",
+"id": "lghnh",
+"co": "LG생활건강",
+"c": "대표와 임원 인사"
+},
+{
+"t": "대봉엘에스·피엔케이, 나란히 최대 실적 시현",
+"u": "https://www.cosmorning.com/news/article.html?no=53980",
+"d": "2026-11-18",
+"s": "코스모닝",
+"id": "daebongls",
+"co": "대봉엘에스",
+"c": "실적"
+},
+{
+"t": "대봉엘에스, 3분기 누적 매출 938억 원 ‘창사 최대’",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100500",
+"d": "2026-11-17",
+"s": "장업신문",
+"id": "daebongls",
+"co": "대봉엘에스",
+"c": "실적"
+},
+{
+"t": "지에프씨생명과학, 3분기 매출 52억 6천만 원 기록",
+"u": "https://www.cosmorning.com/news/article.html?no=53958",
+"d": "2026-11-16",
+"s": "코스모닝",
+"id": "k-350ec6da59",
+"co": "지에프씨생명과학",
+"c": "실적"
+},
+{
+"t": "브이티, 3분기 연결 매출 1,378억 원…글로벌 신규 시장 확장 지속",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100489",
+"d": "2026-11-16",
+"s": "장업신문",
+"id": "vtcosmetics",
+"co": "브이티",
+"c": "실적"
+},
+{
+"t": "지에프씨생명과학, 3분기 누적 영업이익 16.7억원…전년比 445%↑",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100488",
+"d": "2026-11-16",
+"s": "장업신문",
+"id": "k-350ec6da59",
+"co": "지에프씨생명과학",
+"c": "실적"
+},
+{
+"t": "코스모닝-(주)이젬코 공동 기획 시즌4 스마트팩토리 성공 구축사례⑤ 태남메디코스",
+"u": "https://www.cosmorning.com/news/article.html?no=53947",
+"d": "2026-11-13",
+"s": "코스모닝",
+"id": "s-adf1c71b16",
+"co": "태남메디코스",
+"c": "공장과 투자"
+},
+{
+"t": "선진뷰티사이언스 OTCM, 하이드로겔 마스크·패치 전용 생산시설 구축",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100468",
+"d": "2026-11-13",
+"s": "장업신문",
+"id": "sunjinbs",
+"co": "선진뷰티사이언스",
+"c": "공장과 투자"
+},
+{
+"t": "에이블씨엔씨, 3분기 누적 영업이익 263억원… 지난해 연간 실적 1.5배",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100465",
+"d": "2026-11-13",
+"s": "장업신문",
+"id": "ablecnc",
+"co": "에이블씨엔씨",
+"c": "실적"
+},
+{
+"t": "K-뷰티 날개 달았다…코스맥스, 3Q 매출 8,758억 ‘역대 최대’",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100451",
+"d": "2026-11-12",
+"s": "장업신문",
+"id": "cosmax",
+"co": "코스맥스",
+"c": "실적"
+},
+{
+"t": "코스맥스, 3분기 매출 8758억 원 ‘역대 최대’…영업이익 95% 폭증",
+"u": "https://www.cosmorning.com/news/article.html?no=53927",
+"d": "2026-11-11",
+"s": "코스모닝",
+"id": "cosmax",
+"co": "코스맥스",
+"c": "실적"
+},
+{
+"t": "코스메카코리아, 3분기 연결 매출 2,475억원 달성",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100397",
+"d": "2026-11-09",
+"s": "장업신문",
+"id": "cosmecca",
+"co": "코스메카코리아",
+"c": "실적"
+},
+{
+"t": "코스메카코리아, 3분기 누적 매출 6588억 원",
+"u": "https://www.cosmorning.com/news/article.html?no=53893",
+"d": "2026-11-07",
+"s": "코스모닝",
+"id": "cosmecca",
+"co": "코스메카코리아",
+"c": "실적"
+},
+{
+"t": "바이오스펙트럼, RSPO 인증 원료 92종 확보",
+"u": "https://www.cosmorning.com/news/article.html?no=53882",
+"d": "2026-11-06",
+"s": "코스모닝",
+"id": "k-b59bbc7f8f",
+"co": "바이오스펙트럼",
+"c": "CGMP와 인증"
+},
+{
+"t": "코스모닝-(주)이젬코 공동 기획 시즌4 스마트팩토리 성공 구축사례④ 피씨엠",
+"u": "https://www.cosmorning.com/news/article.html?no=53870",
+"d": "2026-11-05",
+"s": "코스모닝",
+"id": "g-317edfc642",
+"co": "피씨엠",
+"c": "공장과 투자"
+},
+{
+"t": "LG생활건강, 3분기 매출 1조 5,774억·영업익 704억",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100377",
+"d": "2026-11-04",
+"s": "장업신문",
+"id": "lghnh",
+"co": "LG생활건강",
+"c": "실적"
+},
+{
+"t": "LG생활건강, 3분기 뷰티 적자 축소…수익성 개선",
+"u": "https://www.cosmorning.com/news/article.html?no=53857",
+"d": "2026-11-03",
+"s": "코스모닝",
+"id": "lghnh",
+"co": "LG생활건강",
+"c": "실적"
+},
+{
+"t": "애경산업, 3분기 매출 1,904억 ‘역대 최대’",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100359",
+"d": "2026-11-03",
+"s": "장업신문",
+"id": "aekyung",
+"co": "애경산업",
+"c": "실적"
+},
+{
+"t": "한국콜마, 지속가능경영·생산혁신 대통령표창 ‘2관왕’",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100349",
+"d": "2026-11-02",
+"s": "장업신문",
+"id": "kolmar",
+"co": "한국콜마",
+"c": "CGMP와 인증"
+},
+{
+"t": "에이피알, 2026년 3분기 누적 매출 2조 원 돌파",
+"u": "https://www.cosmorning.com/news/article.html?no=53830",
+"d": "2026-10-30",
+"s": "코스모닝",
+"id": "apr",
+"co": "에이피알",
+"c": "실적"
+},
+{
+"t": "올리브인터내셔널, 밀크터치 인재 채용",
+"u": "https://www.cosmorning.com/news/article.html?no=53827",
+"d": "2026-10-30",
+"s": "코스모닝",
+"id": "oliveintl",
+"co": "올리브인터내셔널",
+"c": "채용"
+},
+{
+"t": "이미인, 3분기 만에 작년 연매출 돌파 ‘거침없는 실적 신기록 행진’",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100321",
+"d": "2026-10-30",
+"s": "장업신문",
+"id": "s-1b150df9ef",
+"co": "이미인",
+"c": "실적"
+},
+{
+"t": "아모레퍼시픽그룹, 3분기 영업이익 24.7% 증가",
+"u": "https://www.cosmorning.com/news/article.html?no=53819",
+"d": "2026-10-29",
+"s": "코스모닝",
+"id": "amorepacific",
+"co": "아모레퍼시픽",
+"c": "실적"
+},
+{
+"t": "아모레퍼시픽, 재생에너지 산업발전 유공 대통령표창",
+"u": "https://www.cosmorning.com/news/article.html?no=53785",
+"d": "2026-10-26",
+"s": "코스모닝",
+"id": "amorepacific",
+"co": "아모레퍼시픽",
+"c": "CGMP와 인증"
+},
+{
+"t": "코스모닝-(주)이젬코 공동 기획 시즌4 스마트팩토리 성공 구축사례② 엔프라니(주)",
+"u": "https://www.cosmorning.com/news/article.html?no=53764",
+"d": "2026-10-23",
+"s": "코스모닝",
+"id": "g-dea5b7eeb0",
+"co": "엔프라니",
+"c": "공장과 투자"
+},
+{
+"t": "애경산업, 규범준수경영시스템 국제표준 ‘ISO 37301’ 인증 획득",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100189",
+"d": "2026-10-20",
+"s": "장업신문",
+"id": "aekyung",
+"co": "애경산업",
+"c": "CGMP와 인증"
+},
+{
+"t": "바이오스펙트럼, 화장품 원료 249종 비건 인증",
+"u": "https://www.cosmorning.com/news/article.html?no=53732",
+"d": "2026-10-19",
+"s": "코스모닝",
+"id": "k-b59bbc7f8f",
+"co": "바이오스펙트럼",
+"c": "CGMP와 인증"
+},
+{
+"t": "더파운더즈, ‘프롬랩스’ 채용전환형 인턴 모집",
+"u": "https://www.cosmorning.com/news/article.html?no=53726",
+"d": "2026-10-19",
+"s": "코스모닝",
+"id": "founders",
+"co": "더파운더즈",
+"c": "채용"
+},
+{
+"t": "코스모닝-(주)이젬코 공동 기획 시즌4 스마트팩토리 성공 구축사례① 코스리거",
+"u": "https://www.cosmorning.com/news/article.html?no=53684",
+"d": "2026-10-13",
+"s": "코스모닝",
+"id": "k-d7611b484d",
+"co": "코스리거",
+"c": "공장과 투자"
+},
+{
+"t": "바이오스펙트럼, COSMOS 승인·인증 원료 456종 확보",
+"u": "https://www.cosmorning.com/news/article.html?no=53674",
+"d": "2026-10-12",
+"s": "코스모닝",
+"id": "k-b59bbc7f8f",
+"co": "바이오스펙트럼",
+"c": "CGMP와 인증"
+},
+{
+"t": "코스메카코리아, 국내 최초 ISO 37002 도입",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100103",
+"d": "2026-10-12",
+"s": "장업신문",
+"id": "cosmecca",
+"co": "코스메카코리아",
+"c": "CGMP와 인증"
+},
+{
+"t": "대봉엘에스, 인천대와 ‘적채 엑소좀’ 산학협력 성과로 교육부장관상 수상",
+"u": "https://www.jangup.com/news/articleView.html?idxno=100055",
+"d": "2026-10-02",
+"s": "장업신문",
+"id": "daebongls",
+"co": "대봉엘에스",
+"c": "CGMP와 인증"
+},
+{
+"t": "바이오스펙트럼, 원료 75종 印泥 할랄 인증 획득",
+"u": "https://www.cosmorning.com/news/article.html?no=53613",
+"d": "2026-09-30",
+"s": "코스모닝",
+"id": "k-b59bbc7f8f",
+"co": "바이오스펙트럼",
+"c": "CGMP와 인증"
+},
+{
+"t": "올리브인터내셔널, 올 3분기 누적 매출 2400억",
+"u": "https://www.cosmorning.com/news/article.html?no=53612",
+"d": "2026-09-30",
+"s": "코스모닝",
+"id": "oliveintl",
+"co": "올리브인터내셔널",
+"c": "실적"
+},
+{
+"t": "더파운더즈, ‘글로벌 콘텐츠 마케터’ 단일 직군 50명 채용",
+"u": "https://www.jangup.com/news/articleView.html?idxno=99947",
+"d": "2026-09-23",
+"s": "장업신문",
+"id": "founders",
+"co": "더파운더즈",
+"c": "채용"
+},
+{
+"t": "코스맥스그룹, 2026 하반기 신입사원 공채",
+"u": "https://www.cosmorning.com/news/article.html?no=53578",
+"d": "2026-09-22",
+"s": "코스모닝",
+"id": "cosmax",
+"co": "코스맥스",
+"c": "채용"
+},
+{
+"t": "CJ올리브영, ’26 하반기 신입사원 채용",
+"u": "https://www.jangup.com/news/articleView.html?idxno=99856",
+"d": "2026-09-17",
+"s": "장업신문",
+"id": "oliveyoung",
+"co": "CJ올리브영",
+"c": "채용"
+},
+{
+"t": "아모레퍼시픽, ‘2035 매출15조’ 목표 달성 가속화",
+"u": "https://www.jangup.com/news/articleView.html?idxno=99820",
+"d": "2026-09-15",
+"s": "장업신문",
+"id": "amorepacific",
+"co": "아모레퍼시픽",
+"c": "실적"
+},
+{
+"t": "아모레퍼시픽, 2035년 매출 15조 원을 향해!",
+"u": "https://www.cosmorning.com/news/article.html?no=53493",
+"d": "2026-09-09",
+"s": "코스모닝",
+"id": "amorepacific",
+"co": "아모레퍼시픽",
+"c": "실적"
+},
+{
+"t": "에이피알, 자회사 ‘에이피알팩토리’ 흡수 합병 결정",
+"u": "https://www.cosmorning.com/news/article.html?no=53494",
+"d": "2026-09-09",
+"s": "코스모닝",
+"id": "apr",
+"co": "에이피알",
+"c": "공장과 투자"
+},
+{
+"t": "에이피알, 2026년 하반기 신입사원 채용",
+"u": "https://www.cosmorning.com/news/article.html?no=53420",
+"d": "2026-08-31",
+"s": "코스모닝",
+"id": "apr",
+"co": "에이피알",
+"c": "채용"
+},
+{
+"t": "CJ올리브영, 외국인 매출 1조원 ‘K관광 인프라’로 자리매김",
+"u": "https://www.jangup.com/news/articleView.html?idxno=99657",
+"d": "2026-08-31",
+"s": "장업신문",
+"id": "oliveyoung",
+"co": "CJ올리브영",
+"c": "실적"
+},
+{
+"t": "대봉엘에스, 상반기 연결 매출 627억 ‘역대 최대’ 기록",
+"u": "https://www.jangup.com/news/articleView.html?idxno=99505",
+"d": "2026-08-18",
+"s": "장업신문",
+"id": "daebongls",
+"co": "대봉엘에스",
+"c": "실적"
+},
+{
+"t": "셀바이오휴먼텍, 식약처 CGMP 인증 획득",
+"u": "https://www.cosmorning.com/news/article.html?no=53331",
+"d": "2026-08-14",
+"s": "코스모닝",
+"id": "s-603d1f3c7c",
+"co": "셀바이오휴먼텍",
+"c": "CGMP와 인증"
+},
+{
+"t": "클리오, 2분기 매출 868억, 영업이익 116억 기록",
+"u": "https://www.cosmorning.com/news/article.html?no=53325",
+"d": "2026-08-13",
+"s": "코스모닝",
+"id": "clio",
+"co": "클리오",
+"c": "실적"
+},
+{
+"t": "씨티케이, 2분기 잠정 영업이익 흑자전환",
+"u": "https://www.jangup.com/news/articleView.html?idxno=99483",
+"d": "2026-08-13",
+"s": "장업신문",
+"id": "ctk",
+"co": "씨티케이",
+"c": "실적"
+},
+{
+"t": "애경산업, 2분기 매출 1,942억…화장품 매출 753억",
+"u": "https://www.cosmorning.com/news/article.html?no=53313",
+"d": "2026-08-12",
+"s": "코스모닝",
+"id": "aekyung",
+"co": "애경산업",
+"c": "실적"
+},
+{
+"t": "코스맥스, 2분기 매출·영업이익 신기록…美 법인 창사 첫 흑자",
+"u": "https://www.cosmorning.com/news/article.html?no=53305",
+"d": "2026-08-11",
+"s": "코스모닝",
+"id": "cosmax",
+"co": "코스맥스",
+"c": "실적"
+},
+{
+"t": "코스메카코리아, 2분기 매출 2,261억원… 전년比39.8↑",
+"u": "https://www.jangup.com/news/articleView.html?idxno=99442",
+"d": "2026-08-11",
+"s": "장업신문",
+"id": "cosmecca",
+"co": "코스메카코리아",
+"c": "실적"
+},
+{
+"t": "아모레퍼시픽 그룹, 2026년 2분기 경영실적 발표",
+"u": "https://www.jangup.com/news/articleView.html?idxno=99426",
+"d": "2026-08-10",
+"s": "장업신문",
+"id": "amorepacific",
+"co": "아모레퍼시픽",
+"c": "실적"
+},
+{
+"t": "LG생활건강, 글로벌 성장 축 다변화…북미 매출 사상 첫 중국 ‘추월’",
+"u": "https://www.jangup.com/news/articleView.html?idxno=99422",
+"d": "2026-08-10",
+"s": "장업신문",
+"id": "lghnh",
+"co": "LG생활건강",
+"c": "실적"
+},
+{
+"t": "토리든, 2026년 상반기 매출 1,811억 원 기록",
+"u": "https://www.cosmorning.com/news/article.html?no=53271",
+"d": "2026-08-06",
+"s": "코스모닝",
+"id": "torriden",
+"co": "토리든",
+"c": "실적"
+},
+{
+"t": "에이피알, 2026년 상반기 매출 1조3609억 원 시현",
+"u": "https://www.cosmorning.com/news/article.html?no=53266",
+"d": "2026-08-05",
+"s": "코스모닝",
+"id": "apr",
+"co": "에이피알",
+"c": "실적"
+},
+{
+"t": "애경산업 청양공장, 노사 함께하는 ‘Safety Together’ 개최",
+"u": "https://www.jangup.com/news/articleView.html?idxno=99375",
+"d": "2026-07-30",
+"s": "장업신문",
+"id": "aekyung",
+"co": "애경산업",
+"c": "공장과 투자"
+},
+{
+"t": "LG생활건강, 2분기 매출 1조6574억(3.3%↑)·상반기 누적 3조2340억(2.1%↓)",
+"u": "https://www.cosmorning.com/news/article.html?no=53238",
+"d": "2026-07-29",
+"s": "코스모닝",
+"id": "lghnh",
+"co": "LG생활건강",
+"c": "실적"
+},
+{
+"t": "대봉엘에스, 글로벌 GMP 지원사업 선정",
+"u": "https://www.jangup.com/news/articleView.html?idxno=99198",
+"d": "2026-07-07",
+"s": "장업신문",
+"id": "daebongls",
+"co": "대봉엘에스",
+"c": "CGMP와 인증"
+}
+]
+}

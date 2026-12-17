@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회사 소식 | 화장품 품질 채용</title>
+<meta name="description" content="화장품 회사별 실적, 공장과 투자, CGMP와 인증, 회수와 처분, 대표와 임원 인사, 채용 소식">
+<link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="conews">
+<nav class="gnav"><div class="gnav-in">
+  <a class="brand" href="index.html" aria-label="화장품 품질 채용"><span>화장품 품질 채용</span></a>
+  <a href="index.html">공고</a>
+  <a href="companies.html">회사</a>
+  <a href="guide.html">준비</a>
+  <a href="conews.html" class="on">소식</a>
+  <a href="saved.html">즐겨찾기<b class="n" id="fav-n"></b></a>
+  <a href="chat.html">자기소개서 첨삭 및 면접 준비 (클로드)</a>
+  <a class="checked" href="status.html" id="checked"></a>
+</div></nav>
+<header class="tile parchment slim"><div class="wrap">
+  <nav class="ptabs" aria-label="소식"><h1>회사 소식</h1><a href="news.html">식약처 소식</a></nav>
+  <p class="count" id="count"></p>
+  <p class="count sub" id="checked-on"></p>
+  <input class="search" type="search" id="f-q" placeholder="회사, 제목 검색" aria-label="검색">
+</div></header>
+<div class="subnav"><div class="wrap">
+  <button type="button" class="chip on" data-cat="" aria-pressed="true">전체</button>
+  <button type="button" class="chip" data-cat="실적" aria-pressed="false">실적</button>
+  <button type="button" class="chip" data-cat="공장과 투자" aria-pressed="false">공장과 투자</button>
+  <button type="button" class="chip" data-cat="CGMP와 인증" aria-pressed="false">CGMP와 인증</button>
+  <button type="button" class="chip" data-cat="회수와 처분" aria-pressed="false">회수와 처분</button>
+  <button type="button" class="chip" data-cat="대표와 임원 인사" aria-pressed="false">대표와 임원 인사</button>
+  <button type="button" class="chip" data-cat="채용" aria-pressed="false">채용</button>
+  <select class="chip" id="f-co" aria-label="회사"></select>
+</div></div>
+<main class="section list"><div class="wrap">
+  <div id="news"></div>
+  <p class="more"><button type="button" class="btn ghost" id="more" hidden>더 보기</button></p>
+</div></main>
+<footer><div class="wrap">
+  <p>출처: 코스모닝, 장업신문, CMN, 코스인코리아 RSS, DART 오늘의 공시</p>
+  <p><a href="status.html">수집 현황</a>&nbsp;&nbsp;<a href="data/feed.xml">새 공고 RSS</a></p>
+</div></footer>
+<script src="app.js"></script>
+</body>
+</html>
