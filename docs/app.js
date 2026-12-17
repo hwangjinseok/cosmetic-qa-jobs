@@ -1474,7 +1474,8 @@
   }
 
   // 자기소개서: 문항 유형과 유형별 작성 팁
-  // ask: 이 유형에서 면접관이 보는 것. pairs: 작성 포인트([현업자 관점, 지원자 관점] 짝). find: 소재 찾기. bad: 감점 포인트. follow: 면접 꼬리 질문
+  // ask: 이 유형에서 면접관이 보는 것. pairs: 작성 포인트([현업자 관점, 지원자 관점] 짝, 공통). byKind: 회사 유형별 작성 포인트(회사마다 달라지는 문항만)
+  // find: 소재 찾기. bad: 감점 포인트. follow: 면접 꼬리 질문
   var ESSAY_TYPES = [
     { key: "motive", label: "지원 동기", re: /지원\s*(동기|이유|계기)|지원한\s*(동기|이유)|지원하게 된|왜\s.*(지원|선택)|선택하는 기준|입사.{0,6}(동기|이유)/,
       ask: "왜 품질 직무인지, 왜 이 회사 품질인지 두 가지. 이 회사 공장과 제품을 알고 지원했는지",
@@ -1482,6 +1483,7 @@
         ["우리 공장과 제품을 알고 왔는지, 어느 회사에 내도 되는 글인지 바로 보여요", "회사 이유는 그 회사에만 있는 사실 하나에서: 공장과 품목, 해외 인증(FDA OTC, 할랄), 수출국, 공고의 담당업무 문구, 최근 증설"],
         ["회사 형태마다 품질팀이 매일 하는 일이 달라요", "ODM이면 고객사 Spec과 고객사 Audit, 다품종 출하를 근거로. 브랜드사면 책임판매업자의 품질 책임과 제조소 관리, 출시 전 품질 검토를 근거로. 원료사는 COA와 시험 성적, 용기사는 수입검사와 외관 불량을 근거로"],
         ["입사하면 무엇부터 맡게 되는지 아는 사람이 빨리 적응해요", "마지막 문장은 입사 후 처음 맡을 업무 이름으로"]],
+      byKind: {"브랜드사": [["직접 만들지 않아도 시장에 나간 제품의 품질 책임은 브랜드사에 있어요", "책임판매업자의 품질 책임(제조업자 관리, 출하 판단, 회수)을 알고 지원했다는 문장 하나"], ["좋아하는 브랜드라는 말은 이 자리에서 힘이 약해요", "그 브랜드 제품의 전성분, 표시사항, 사용기한, 용기를 직접 살펴본 사실로"], ["위탁 제조가 많아 제조소와 기준을 맞추는 일이 커요", "외부와 기준을 맞춰 본 경험(공동 실험, 협력 과제)이 있으면 동기의 근거로"]], "ODM": [["고객사마다 다른 기준을 한 공장에서 동시에 맞추는 곳이에요", "다품종, 고객사 Spec, 고객사 Audit을 알고 지원했다는 근거 하나"], ["자기 브랜드가 없어서 제품을 좋아한다는 이유는 통하지 않아요", "회사 이름보다 공장, 생산 품목, CGMP 적합 여부, 주요 수출국 같은 사실로"], ["출하 일정이 빠듯해서 기준과 속도를 함께 지킬 사람을 찾아요", "정해진 기한 안에 기준을 지켜 끝낸 경험을 동기와 연결"]], "원료": [["완제품이 아니라 원료의 규격과 시험이 일의 중심이에요", "원료 규격, COA, 시험법에 관심이 생긴 계기로"], ["고객이 화장품 회사라 시험 성적서가 곧 신뢰예요", "성적서를 실제 값과 대조하거나 기록을 정리해 본 경험을 근거로"], ["화학, 분석 전공이 그대로 쓰이는 자리예요", "직접 해 본 분석 실험을 이 회사 원료 품목과 이어서"]], "용기": [["화장품보다 부자재 제조 품질에 가까운 일이에요", "외관, 치수, 기능 검사가 품질의 중심이라는 걸 알고 지원했다는 문장"], ["용기 불량 하나가 고객사 충전 라인을 멈출 수 있어요", "작은 불량을 끝까지 찾아본 경험이나 측정 경험을 근거로"], ["사출, 블로우, 인쇄 같은 공정을 아는 사람이 빨리 적응해요", "공장 견학, 실습, 공정 공부에서 본 것을 구체적으로"]]},
       find: ["실험에서 기준값과 다른 결과를 받고 다시 확인한 과정", "제품의 전성분, 표시사항, 사용기한을 직접 비교해 본 경험",
         "공장 견학, 현장실습, 박람회에서 본 충전, 포장 공정", "용기 불량이나 변질을 소비자로 겪고 원인을 찾아본 일"],
       bad: ["화장품을 좋아해서, 오래 써 와서 같은 애용 경험뿐인 동기", "글로벌 1위, K-뷰티 선도처럼 홈페이지 문구를 옮긴 이유",
@@ -1493,6 +1495,7 @@
         ["꼼꼼하다는 말보다 기준을 지키고 기록을 남긴 장면을 믿어요", "역량 하나에 장면 하나. 시료 수, 반복 횟수, 허용 오차, 기간 같은 숫자로"],
         ["신입에게 현업 경험은 기대하지 않아요. 손으로 해 본 시험이 있는지 봐요", "지식은 설명 대신 써 본 경험으로: 미생물 한도시험, pH, 점도, 비중 측정, HPLC 함량 분석, 기준서 읽기"],
         ["QC는 시험 결과의 정확도, QA는 문서와 판단을 맡아요", "QC 지원이면 시험 정확도와 재현성, QA 지원이면 문서, 일탈 처리, 협력사 관리로 강조점을 나눔"]],
+      byKind: {"브랜드사": [["실험보다 판단과 문서 검토가 많은 자리예요", "기준서, 시험 성적서를 읽고 판단해 본 경험을 앞에"], ["제조소에서 온 자료를 그대로 믿지 않는 습관이 중요해요", "남의 자료를 기준과 대조해 틀린 곳을 찾은 장면"], ["표시사항, 안전성 정보처럼 규정을 읽는 힘이 필요해요", "화장품법이나 표시 기준을 직접 찾아 확인해 본 경험이 있으면 구체적으로"]], "ODM": [["입고, 공정, 완제품 검사를 빠르고 정확하게 돌리는 게 기본이에요", "시료 수, 반복 측정, 허용 오차 같은 숫자로 시험 경험을"], ["고객사마다 기준이 달라 기준서를 꼼꼼히 읽는 사람이 필요해요", "여러 기준이나 매뉴얼을 비교해 맞춰 본 장면"], ["일탈이 나면 원인 조사와 기록이 바로 따라와요", "실험값이 기준을 벗어났을 때 다시 확인한 순서"]], "원료": [["기기분석 실력이 바로 쓰여요", "HPLC, GC, 적정처럼 직접 해 본 분석만 구체적으로"], ["로트마다 조금씩 달라지는 값을 관리하는 일이 많아요", "반복 측정에서 편차를 줄이거나 원인을 찾은 경험"], ["시험법 검증, 규격 설정이라는 말이 낯설지 않은 사람이 좋아요", "시험 조건을 바꿔 결과를 비교해 본 경험이 있으면 그 과정으로"]], "용기": [["눈으로 하는 외관 검사와 치수 측정이 많아요", "캘리퍼스, 현미경처럼 측정 도구를 써 본 경험과 정확도"], ["샘플링 기준(AQL)으로 합격과 불합격을 가려요", "통계나 샘플링을 공부하거나 써 본 경험이 있으면 짧게"], ["누액, 펌프 토출량 같은 기능 시험도 해요", "직접 해 본 기능 확인이나 반복 테스트를 장면으로"]]},
       find: ["분석화학, 기기분석 실험의 검량선 작성과 반복 측정", "미생물 실험의 배지 조제, 무균 조작, 집락 계수",
         "실험노트, 시약 관리대장, 장비 사용일지처럼 남긴 기록", "맞춤형화장품조제관리사, 화학분석기사, 품질경영기사 공부에서 실제로 써 본 내용"],
       bad: ["꼼꼼함, 책임감 같은 성격 단어만 있고 장면이 없는 답", "수강 과목과 자격증 나열", "공고에 없는 역량(트렌드 감각, 마케팅)을 앞세운 답"],
@@ -1503,6 +1506,7 @@
         ["회사가 앞으로 하려는 일을 알면 함께 일할 사람으로 보여요", "회사의 실제 계획에 맞춤: 신공장 가동, 해외 인증 추가, 수출국 확대, 새 품목"],
         ["전문가가 되겠다는 다짐은 흔해서 기억에 남지 않아요", "익히는 방법을 구체적으로: 사내 교육, 맞춤형화장품조제관리사, 품질경영기사, ISO 22716 내부심사원 교육"],
         ["품질팀은 결국 지표로 평가받아요", "끝은 회사 품질 지표와 연결: 클레임 감소, 부적합률, Audit 지적 건수"]],
+      byKind: {"브랜드사": [["처음엔 서류 검토와 시험, 그다음 제조소 관리와 출시 품질 검토로 넓어져요", "1~2년 차 기준과 서류 검토 익히기, 3~5년 차 제조소 Audit과 출시 전 품질 검토처럼 업무 이름으로"], ["결국 클레임과 회수를 줄이는 게 성과예요", "끝은 소비자 클레임, 회수 같은 지표와 연결"], ["수출 브랜드라면 해외 규제 대응이 점점 커져요", "회사 수출국이 있으면 그 나라 규제(MoCRA, CPNP 등) 공부 계획으로"]], "ODM": [["검사에서 시작해 일탈 조사, 고객사 Audit 대응으로 넓어져요", "1~2년 차 입고·공정 검사 숙달, 3~5년 차 일탈 조사와 고객사 Audit 대응처럼"], ["새 공장, 새 고객사, 새 품목이 계속 생기는 곳이에요", "회사의 증설, 수출 같은 실제 계획에 맞춰"], ["고객사 클레임과 Audit 지적 건수가 그대로 성적표예요", "끝은 고객사 클레임, Audit 지적 건수 같은 숫자와 연결"]], "원료": [["분석 숙달 다음은 시험법과 규격 관리예요", "1~2년 차 분석 숙달, 3~5년 차 시험법 검증과 규격 개정처럼"], ["해외 고객사의 서류 요청이 갈수록 늘어요", "수출 원료라면 규제 서류(성분 정보, 증명서) 대응 계획으로"], ["편차를 줄여 고객사 신뢰를 얻는 게 성과예요", "끝은 로트 편차, 고객 문의 감소 같은 지표와 연결"]], "용기": [["검사 다음은 불량 원인 분석과 협력사 관리예요", "1~2년 차 검사 기준 숙달, 3~5년 차 불량 분석과 협력사 관리처럼"], ["새 용기를 개발할 때 품질 기준을 같이 잡아요", "신제품 검토에 참여하는 단계까지 그려도 좋아요"], ["불량률과 고객사 클레임이 성과예요", "끝은 불량률, 클레임 건수 같은 숫자와 연결"]]},
       find: ["한 가지를 오래 익혀 남을 가르칠 수준이 된 경험", "배운 것을 매뉴얼, 정리 노트로 만들어 나눈 경험", "목표를 기간별로 나눠 지킨 경험"],
       bad: ["최고의 품질 전문가가 되겠다처럼 업무 이름이 없는 포부", "몇 년 뒤 연구, 마케팅으로 옮기고 싶다는 뜻이 읽히는 포부", "회사 상황과 상관없는 개인 계획(유학, MBA)"],
       follow: ["입사 첫 달에 무엇부터 익히겠습니까?", "QA와 QC 중 원하지 않는 쪽으로 배치되면?"] },
@@ -1512,6 +1516,7 @@
         ["현장에서 흔한 갈등은 출하 일정과 기준이 부딪칠 때예요", "일정과 기준이 부딪친 장면이면 출하 일정과 부적합 판정의 갈등과 같은 구조로"],
         ["목소리 큰 쪽이 아니라 근거로 설득하는 사람을 원해요", "상대를 탓하지 않고 데이터, 규정, 기록으로 합의한 과정"],
         ["같은 일이 다시 생기지 않게 했는지가 중요해요", "결과는 숫자나 그 뒤 달라진 방식(공용 양식, 점검표)으로"]],
+      byKind: {"브랜드사": [["마케팅, 연구, 제조소 사이에서 기준을 지키는 일이 잦아요", "출시 일정과 기준이 부딪친 것과 같은 구조의 장면"], ["외부 제조소와는 말보다 자료로 합의해요", "데이터와 기록으로 상대를 설득한 과정"], ["다른 부서 사정을 이해하는 사람이 오래 버텨요", "상대 입장을 듣고 기준 안에서 방법을 찾은 결과"]], "ODM": [["생산, 영업, 고객사 사이에서 출하를 판단해야 해요", "일정 압박 속에서 기준을 지킨 장면"], ["현장 인원, 교대 근무자와 손발을 맞추는 일이 많아요", "다양한 사람과 역할을 나눠 끝까지 해낸 경험"], ["같은 문제가 반복되지 않게 바꿨는지가 중요해요", "결과로 바뀐 양식이나 점검표"]], "원료": [["연구, 생산, 영업이 가져오는 고객 요청을 함께 맞춰요", "요청이 엇갈릴 때 기준과 자료로 정리한 장면"], ["분석 결과를 다른 부서가 알아듣게 설명해야 해요", "전문 내용을 쉽게 풀어 합의한 경험"], ["다음 사람이 쓸 수 있게 남겨 두는 습관이 쌓여요", "공유 양식이나 문서로 남긴 결과"]], "용기": [["생산 현장, 금형, 고객사와 불량을 두고 자주 마주해요", "불량 원인을 두고 의견이 갈린 장면과 근거로 푼 과정"], ["현장 작업자와 말이 통하는 게 큰 힘이에요", "현장에서 직접 확인하며 함께 해결한 경험"], ["같은 불량이 다시 안 나게 했는지가 결론이에요", "점검표, 기준 사진처럼 남긴 장치"]]},
       find: ["팀 실험에서 측정 방법을 통일하자고 제안한 경험", "조별 과제에서 마감과 완성도가 부딪힌 경험", "아르바이트에서 매뉴얼과 손님 요구가 부딪힌 경험"],
       bad: ["갈등이 없었다, 내가 양보했다로 끝나는 답", "상대가 틀렸다는 이야기", "기준을 낮춰 해결한 이야기"],
       follow: ["생산팀장이 판정을 바꿔 달라고 하면?", "선배와 시험 방법이 다르면 어떻게 하나요?"] },
@@ -1529,6 +1534,7 @@
         ["짐작이 아니라 증거로 원인을 좁혔는지가 핵심이에요", "원인을 하나씩 지운 근거(기록 확인, 조건 비교, 재현 실험)"],
         ["실수를 남 탓으로 돌리지 않는지 봐요", "실패는 내 판단에서 나온 것, 업무에 치명적이지 않은 것"],
         ["더 조심하겠다는 다짐은 재발 방지로 보지 않아요", "재발 방지는 장치로: 기록 양식, 이중 확인, 점검표"]],
+      byKind: {"브랜드사": [["직접 만들지 않은 제품의 문제도 원인을 끝까지 확인해야 해요", "직접 하지 않은 일의 원인을 자료로 좁혀 간 과정"], ["소비자 클레임은 원인과 재발 방지를 한 묶음으로 다뤄요", "현상, 원인, 조치, 재발 방지 순서"], ["더 조심하겠다는 다짐은 재발 방지로 치지 않아요", "재발 방지는 장치로: 기록 양식, 이중 확인, 점검표"]], "ODM": [["일탈 조사, CAPA 흐름이 매일 쓰는 사고방식이에요", "현상, 원인 조사, 조치, 재발 방지 순서"], ["여러 품목이 한 라인을 지나 원인이 복잡해요", "조건을 하나씩 비교해 원인을 좁힌 근거"], ["고객사에 보고할 수 있게 정리하는 힘이 필요해요", "결과를 남이 읽을 수 있게 정리한 기록"]], "원료": [["결과 편차의 원인을 시험 조건까지 거슬러 찾는 일이에요", "시약, 기기, 조건을 하나씩 확인한 과정"], ["다시 해 보고 확인하는 습관이 신뢰를 만들어요", "재현 실험으로 확인한 근거"], ["재발 방지를 시험 절차로 남겨야 끝나요", "바꾼 절차나 점검 항목"]], "용기": [["불량이 공정, 금형, 원재료 중 어디서 왔는지 좁히는 게 핵심이에요", "원인을 하나씩 지운 근거(조건 비교, 재현)"], ["불량은 사진과 수치로 말해야 통해요", "측정값, 사진처럼 남긴 증거"], ["검사 기준이 바뀌어야 같은 불량이 안 나요", "바꾼 검사 기준이나 점검표"]]},
       find: ["실험 실패의 원인을 기록으로 찾은 경험", "시약, 장비 문제로 결과가 흔들린 경험", "아르바이트에서 재고, 유통기한 실수를 막는 방법을 만든 경험"],
       bad: ["운이 나빴다, 남 탓으로 끝나는 실패", "원인을 모른 채 다시 해서 성공한 이야기", "재발 방지 없이 반성으로 끝나는 답"],
       follow: ["근본 원인이라고 어떻게 확신했나요?", "같은 일이 생산 현장에서 일어나면 첫 조치는?"] },
@@ -1562,6 +1568,7 @@
         ["최근 소식을 챙겨 보는 습관이 글에서 드러나요", "근거는 소식 탭의 최근 고시와 회수 공표"],
         ["제품을 소비자가 아니라 품질 담당의 눈으로 보는지 봐요", "회사 제품은 전성분, 표시사항, 사용기한, 용기 재질처럼 품질의 눈으로"],
         ["이슈를 아는 것보다 우리 회사에 무슨 일이 생기는지 아는 게 중요해요", "이슈 설명에서 끝내지 않고 회사 QA가 할 일로 연결"]],
+      byKind: {"브랜드사": [["표시광고, 안전성 정보, 회수 같은 책임판매업자 규정이 바로 일이에요", "식약처 회수 공표나 표시 기준 개정 중 하나를 골라 회사 제품에 대입"], ["수출 브랜드면 MoCRA, CPNP 같은 해외 규제가 실제 업무예요", "회사 수출국 규제 하나를 QA가 할 일로 연결"], ["제품을 품질 담당의 눈으로 봤는지가 글에서 드러나요", "회사 제품의 전성분, 사용기한, 용기 재질을 직접 본 사실"]], "ODM": [["고객사 다변화, 해외 고객사 Audit, 증설 같은 흐름이 매일 체감돼요", "공시나 기사에서 회사 증설, 수출 사실 하나를 골라"], ["CGMP와 고객사 기준이 함께 굴러가는 구조예요", "CGMP 적합업소 여부와 고객사 Spec 관리를 연결"], ["이슈 설명보다 우리 공장에 생길 일을 말해야 해요", "이슈를 공장 품질 업무 하나로 좁혀 마무리"]], "원료": [["사용 금지·제한 원료와 해외 성분 규제가 그대로 일이 돼요", "최근 원료 관련 고시나 해외 규제 하나를 회사 원료와 연결"], ["친환경, 지속 가능 원료 요구로 고객사 요청 서류가 늘었어요", "요청 서류가 늘어나는 흐름과 QA 일을 연결"], ["회사 주력 원료를 아는지가 첫 줄에서 갈려요", "회사 원료 품목 하나를 골라 품질 포인트로"]], "용기": [["친환경 소재, 재활용 표시 같은 포장 규제가 계속 바뀌어요", "포장재 재질, 재활용 관련 기준 하나를 회사 제품과 연결"], ["고객사의 요구가 곧 검사 기준이 돼요", "고객사 요구가 검사 기준으로 바뀌는 흐름을 이해한 문장"], ["회사 주력 용기를 아는지가 바로 드러나요", "회사 제품(펌프, 튜브, 콤팩트 등) 하나를 골라 품질 포인트로"]]},
       find: ["최근 회수, 판매중지 공표를 찾아 원인을 본 것", "같은 회사 제품 둘의 라벨과 전성분을 비교해 본 것", "해외 수출 제품의 표시사항 차이를 찾아본 것"],
       bad: ["시장 규모, 성장률 같은 마케팅 숫자뿐인 답", "회사와 연결 없이 이슈만 설명한 답"],
       follow: ["MoCRA 이후 미국 수출 제품 QA가 할 일은 무엇이 늘었나요?", "최근 화장품 회수 사례 하나를 말해 보세요"] },
@@ -1570,6 +1577,7 @@
       pairs: [["손해를 보더라도 기준을 지키는지가 품질 직무의 핵심이에요", "손해를 감수하고 기준을 지킨 사례 하나"],
         ["현장에서 원칙이 가장 흔들리는 순간은 출하 일정 압박이에요", "출하 일정 압박 속 부적합 판정과 같은 구조로"],
         ["옳았다는 말보다 근거와 기록을 남겼는지 봐요", "그때 근거로 삼은 규정과 남긴 기록"]],
+      byKind: {"브랜드사": [["출시 일정이 급해도 품질 판단을 지키는 게 이 자리의 무게예요", "일정이나 사람 압박 속에서 기준을 지킨 사례 하나"], ["표시, 광고 문구도 규정 안에 있어야 해요", "규정을 찾아보고 틀린 것을 바로잡은 경험이 있으면"], ["근거와 기록이 있어야 책임질 수 있어요", "그때 근거로 삼은 규정과 남긴 기록"]], "ODM": [["출하 일정 압박 속 부적합 판정이 가장 흔한 시험대예요", "출하 일정 압박 속 부적합 판정과 같은 구조로"], ["불리한 결과도 고객사에 사실대로 말해야 해요", "불리한 결과를 그대로 보고한 경험"], ["기록을 함부로 고치지 않는 게 기본이에요", "기록을 고칠 때 원칙을 지킨 장면"]], "원료": [["성적서는 고객사가 그대로 믿는 문서예요", "측정값을 있는 그대로 기록하고 보고한 경험"], ["원하는 값이 나올 때까지 재시험하지 않는 게 원칙이에요", "결과가 마음에 안 들어도 절차대로 처리한 장면"], ["근거가 남아야 고객 문의에 답할 수 있어요", "그때 남긴 기록과 근거"]], "용기": [["경계선에 걸린 불량을 그냥 넘기지 않는 게 핵심이에요", "애매한 판정에서 기준대로 판단한 사례"], ["납기 때문에 검사를 줄이자는 압박이 흔해요", "일정 압박 속에서도 절차를 지킨 장면"], ["판단 근거를 사진과 기록으로 남겨야 해요", "그때 남긴 기록과 근거"]]},
       find: ["시험 시간을 줄이자는 제안을 거절한 경험", "데이터를 손보자는 말을 거절한 경험", "아르바이트에서 유통기한, 위생 규정을 지킨 경험"],
       bad: ["상황에 따라 유연하게 했다는 답", "원칙을 지켰다는 말만 있고 근거가 없는 답"],
       follow: ["상사가 기록은 나중에 쓰라고 하면?", "시험 결과를 하루 늦게 적어도 될까요?"] },
@@ -1634,19 +1642,22 @@
     return list && list.length ? "<div><h4" + (cls ? ' class="' + cls + '"' : "") + ">" + h + "</h4><ul>" + list.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "";
   }
   // 작성 포인트를 현업자 관점과 지원자 관점으로 짝지어 보여 준다(유형별 팁). 회사별 팁은 목록 그대로.
-  function pairsBox(pairs) {
-    return '<div class="es-pairs"><h4>작성 포인트</h4><div class="es-pair hd" aria-hidden="true"><span>현업자 관점</span><span>지원자 관점</span></div>' +
+  var KINDS = ["브랜드사", "ODM", "원료", "용기"];
+  function kindPairs(t, kind) { return (kind && t.byKind && t.byKind[kind]) || t.pairs; }
+  function pairsBox(pairs, kind) {
+    return '<div class="es-pairs"><h4>작성 포인트' + (kind ? '<span class="es-kind">' + esc(kind) + "</span>" : "") + '</h4><div class="es-pair hd" aria-hidden="true"><span>현업자 관점</span><span>지원자 관점</span></div>' +
       pairs.map(function (x) {
         return '<div class="es-pair"><p class="pro"><i>현업자 관점</i>' + esc(x[0]) + '</p><p class="me"><i>지원자 관점</i>' + esc(x[1]) + "</p></div>";
       }).join("") + "</div>";
   }
-  function tipCols(t, open, label) {
-    var html = t.pairs ? pairsBox(t.pairs) + '<div class="es-cols two">' + tipBox("소재 찾기", t.find) + tipBox("감점 포인트", t.bad, "bad") + "</div>"
+  function tipCols(t, open, label, kind) {
+    var k = kind && t.byKind && t.byKind[kind] ? kind : "";
+    var html = t.pairs ? pairsBox(kindPairs(t, k), k) + '<div class="es-cols two">' + tipBox("소재 찾기", t.find) + tipBox("감점 포인트", t.bad, "bad") + "</div>"
       : '<div class="es-cols">' + tipBox("작성 포인트", t.write) + tipBox("소재 찾기", t.find) + tipBox("감점 포인트", t.bad, "bad") + "</div>";
     return open ? html : '<details class="es-more"><summary>' + label + "</summary>" + html + "</details>";
   }
   // 문항 하나: 나온 시기, 글자 수, 유형, 직무, 원문 링크, 문항, 회사에 맞춘 팁(없으면 유형별 팁)
-  function esBlock(e, open) {
+  function esBlock(e, open, kind) {
     var when = e.when.slice(0, 3).join(", ") + (e.when.length > 3 ? " 외 " + (e.when.length - 3) + "번" : "");
     var head = '<p class="es-head"><b>' + esc(when) + "</b>" +
       e.limits.map(function (n) { return "<span>" + n.toLocaleString() + "자</span>"; }).join("") +
@@ -1657,24 +1668,29 @@
     if (e.tip && !e.tip.skip) body = '<p class="es-key">' + esc(e.tip.key) + "</p>" + tipCols(e.tip, open, "작성 포인트, 소재 찾기, 감점 포인트");
     else if (!e.tip && e.types.length) {
       var t = e.types[0];
-      body = tipCols(t, false, esc(t.label) + " 유형 작성 팁");
+      body = tipCols(t, false, esc(t.label) + " 유형 작성 팁", kind);
     }
     return '<div class="es">' + head + '<p class="es-q">' + esc(e.text) + "</p>" + body + "</div>";
   }
   // 회사 하나의 문항들. 최근 2년 문항을 먼저 펼치고 그 전 문항은 접는다
-  function essayCompany(qs, open) {
+  function essayCompany(qs, open, kind) {
     var cut = (new Date().getFullYear() - 1) * 10;
     var recent = qs.filter(function (e) { return e.last > cut; }), old = qs.filter(function (e) { return e.last <= cut; });
     if (!recent.length) { recent = old; old = []; }
     var years = old.map(function (e) { return Math.floor(e.last / 10); });
-    return recent.map(function (e) { return esBlock(e, open); }).join("") +
+    return recent.map(function (e) { return esBlock(e, open, kind); }).join("") +
       (old.length ? '<details class="es-old"><summary>' + Math.min.apply(null, years) + "~" + Math.max.apply(null, years) + "년 문항 " + old.length + "개</summary>" +
-        old.map(function (e) { return esBlock(e, open); }).join("") + "</details>" : "");
+        old.map(function (e) { return esBlock(e, open, kind); }).join("") + "</details>" : "");
   }
-  function typeTipsHtml() {
-    return '<div class="asks cv">' + ESSAY_TYPES.map(function (t) {
-      return "<details><summary>" + esc(t.label) + '</summary><div class="ty"><p class="es-ask">' + esc(t.ask) + "</p>" +
-        pairsBox(t.pairs) + '<div class="es-cols">' + tipBox("소재 찾기", t.find) + tipBox("감점 포인트", t.bad, "bad") + tipBox("면접 꼬리 질문", t.follow) + "</div></div></details>";
+  // 유형별 팁. 회사 유형을 고르면 회사마다 달라지는 문항의 작성 포인트가 그 유형에 맞게 바뀐다
+  function typeTipsHtml(kind, coName, opened) {
+    return '<div class="es-kinds" role="group" aria-label="회사 유형">' + [""].concat(KINDS).map(function (k) {
+      return '<button type="button" class="chip' + (k === kind ? " on" : "") + '" data-kind="' + esc(k) + '" aria-pressed="' + (k === kind) + '">' + (k || "공통") + "</button>";
+    }).join("") + (coName && kind ? '<span class="es-kind-co">' + esc(coName) + "</span>" : "") + "</div>" +
+      '<div class="asks cv">' + ESSAY_TYPES.map(function (t) {
+      var k = kind && t.byKind && t.byKind[kind] ? kind : "";
+      return "<details" + (opened && opened[t.key] ? " open" : "") + ' data-tk="' + t.key + '"><summary>' + esc(t.label) + '</summary><div class="ty"><p class="es-ask">' + esc(t.ask) + "</p>" +
+        pairsBox(kindPairs(t, k), k) + '<div class="es-cols">' + tipBox("소재 찾기", t.find) + tipBox("감점 포인트", t.bad, "bad") + tipBox("면접 꼬리 질문", t.follow) + "</div></div></details>";
     }).join("") + "</div>";
   }
 
@@ -1683,7 +1699,20 @@
     Promise.all([opt("essays.json", null), getCompanies(), opt("essay_tips.json", null), getScope()]).then(function (res) {
       var d = res[0], state = { co: "", qa: false, type: "", q: "", more: 12 };
       var box = document.getElementById("essays"), count = document.getElementById("count"), sel = document.getElementById("f-co");
-      document.getElementById("tips").innerHTML = typeTipsHtml();
+      var kindOf = {}, nameOf = {}, tipsKind = "";
+      res[1].forEach(function (c) { if (KINDS.indexOf(c.type) >= 0) kindOf[c.id] = c.type; nameOf[c.id] = c.name; });
+      function drawTips(keepOpen) {
+        var tips = document.getElementById("tips"), opened = {};
+        if (keepOpen) tips.querySelectorAll("details[open]").forEach(function (x) { opened[x.dataset.tk] = 1; });
+        tips.innerHTML = typeTipsHtml(tipsKind, state && state.co && kindOf[state.co] === tipsKind ? nameOf[state.co] : "", opened);
+      }
+      drawTips();
+      document.getElementById("tips").addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-kind]");
+        if (!b) return;
+        tipsKind = b.dataset.kind;
+        drawTips(true);
+      });
       if (!d) { box.innerHTML = '<p class="empty">아직 받은 문항이 없습니다.</p>'; return; }
       document.getElementById("checked-on").textContent = (d.checked || "").replace(/-/g, ".") + " 확인";
       var groups = essayGroups(d, res[2], res[3]);
@@ -1694,6 +1723,7 @@
       var want = new URLSearchParams(location.search).get("c");
       if (want) list.forEach(function (g) { if (g.cid === want || g.cid === idmap[want]) state.co = g.cid; });
       sel.value = state.co;
+      if (kindOf[state.co]) { tipsKind = kindOf[state.co]; drawTips(); }
 
       function render() {
         var q = state.q.trim().toLowerCase(), n = {}, total = 0, shown = [];
@@ -1720,11 +1750,15 @@
         }).join("") + "</ul>" : "";
         box.innerHTML = shown.length ? shown.slice(0, state.more).map(function (s) {
           return '<section class="es-co" data-find><div class="es-co-head"><h3><a href="company.html?id=' + encodeURIComponent(s.g.cid) + '">' + esc(s.g.name) + "</a></h3>" +
-            '<p class="post-meta"><span>자소서 ' + s.g.items + "건</span><span>문항 " + s.g.order.length + "개</span></p></div>" + essayCompany(s.qs, !!state.co) + "</section>";
+            '<p class="post-meta">' + (kindOf[s.g.cid] ? "<span>" + esc(kindOf[s.g.cid]) + "</span>" : "") + "<span>자소서 " + s.g.items + "건</span><span>문항 " + s.g.order.length + "개</span></p></div>" + essayCompany(s.qs, !!state.co, kindOf[s.g.cid] || "") + "</section>";
         }).join("") + (shown.length > state.more ? '<button type="button" class="chip more-btn" id="more">더 보기 ' + (shown.length - state.more) + "곳</button>" : "")
           : '<p class="empty">해당하는 문항이 없습니다.</p>';
       }
-      sel.addEventListener("change", function () { state.co = sel.value; state.more = 12; state.type = ""; render(); });
+      sel.addEventListener("change", function () {
+        state.co = sel.value; state.more = 12; state.type = "";
+        if (kindOf[state.co]) { tipsKind = kindOf[state.co]; drawTips(true); } else if (!state.co) drawTips(true);
+        render();
+      });
       document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; state.more = 12; render(); });
       var qa = document.querySelector("[data-qa]");
       qa.addEventListener("click", function () { state.qa = !state.qa; qa.classList.toggle("on", state.qa); qa.setAttribute("aria-pressed", state.qa); state.more = 12; render(); });
