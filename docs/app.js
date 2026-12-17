@@ -310,46 +310,50 @@
   }
   var known = {};
 
-  // 즐겨찾기는 이 브라우저에만 저장한다
+  // 이 브라우저에만 두는 값(필터 기억, 지난 방문 등)
   function store(key) {
     try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; }
   }
   function keep(key, v) {
     try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {}
   }
-  var FAV = "cqj.fav", FAVCO = "cqj.favco";
-  var favs = store(FAV), favCos = store(FAVCO), shown = {};
+  // 즐겨찾기는 sync.js(window.CQ)의 fav(공고), favco(회사)에 둔다. 이 기기에 바로 저장하고, 비밀번호를 넣은 기기끼리는 서버로 맞춘다
+  var CQ = window.CQ;
+  function favs() { return CQ ? CQ.get("fav") : {}; }
+  function favCos() { return CQ ? CQ.get("favco") : {}; }
+  var shown = {};
   var STAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.4l2.7 5.4 6 .9-4.3 4.2 1 5.9-5.4-2.8-5.4 2.8 1-5.9-4.3-4.2 6-.9z"/></svg>';
   function favBtn(kind, id, label) {
-    var on = !!(kind === "post" ? favs : favCos)[id];
+    var on = !!(kind === "post" ? favs() : favCos())[id];
     return '<button type="button" class="fav' + (label ? " wide" : "") + (on ? " on" : "") + '" data-fav="' + kind + '" data-id="' + esc(id) + '" aria-pressed="' + on + '"' +
       (label ? "" : ' aria-label="즐겨찾기" title="즐겨찾기"') + ">" + STAR + (label ? "<span>" + label + "</span>" : "") + "</button>";
   }
   function favCount() {
-    var el = document.getElementById("fav-n"), n = Object.keys(favs).length + Object.keys(favCos).length;
+    var el = document.getElementById("fav-n"), n = Object.keys(favs()).length + Object.keys(favCos()).length;
     if (el) el.textContent = n || "";
+  }
+  // 별 단추를 지금 자료에 맞춘다(다른 창, 다른 기기에서 바꾼 것 포함)
+  function paintStars() {
+    var f = favs(), c = favCos();
+    document.querySelectorAll("[data-fav]").forEach(function (x) {
+      var on = !!(x.dataset.fav === "post" ? f : c)[x.dataset.id];
+      x.classList.toggle("on", on);
+      x.setAttribute("aria-pressed", on);
+    });
+    favCount();
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-fav]");
-    if (!b) return;
+    if (!b || !CQ) return;
     e.preventDefault();
-    var isPost = b.dataset.fav === "post", id = b.dataset.id, key = isPost ? FAV : FAVCO;
-    var bag = store(key);   // 다른 창에서 바꾼 것까지 받아 온다
-    if (bag[id]) delete bag[id];
-    else {
-      bag[id] = { at: new Date().toISOString() };
-      var p = isPost && shown[id];
-      if (p) bag[id].snap = { id: p.id, company: p.company, company_id: p.company_id, title: p.title, url: p.url, job: p.job, source: p.source, deadline: p.deadline || "", first_seen: p.first_seen, status: p.status };
-    }
-    keep(key, bag);
-    if (isPost) favs = bag; else favCos = bag;
-    document.querySelectorAll('[data-fav="' + b.dataset.fav + '"]').forEach(function (x) {
-      if (x.dataset.id !== id) return;
-      x.classList.toggle("on", !!bag[id]);
-      x.setAttribute("aria-pressed", !!bag[id]);
-    });
-    favCount();
-    document.dispatchEvent(new CustomEvent("favchange"));
+    var isPost = b.dataset.fav === "post", id = b.dataset.id, name = isPost ? "fav" : "favco";
+    if (CQ.get(name)[id]) { CQ.set(name, id, null); return; }
+    var now = new Date().toISOString(), it = { at: now, u: now }, p = isPost && shown[id];
+    if (p) it.snap = { id: p.id, company: p.company, company_id: p.company_id, title: p.title, url: p.url, job: p.job, source: p.source, deadline: p.deadline || "", first_seen: p.first_seen, status: p.status };
+    CQ.set(name, id, it);
+  });
+  if (CQ) CQ.on(function (type, name) {
+    if (type === "load" || (type === "change" && (name === "fav" || name === "favco"))) paintStars();
   });
   // 고른 필터를 이 브라우저에 기억해 두었다가 다음에 그대로 편다
   function memory(page, state, skip) {
@@ -919,68 +923,123 @@
     else { f.cv.remove(); FW = null; }
   }
 
-  // 즐겨찾기
+  // 즐겨찾기. '내 지원'(캘린더)은 calendar.js(window.CQCal)가 그린다
   var STATES = ["지원 전", "지원함", "서류 합격", "면접", "최종 합격", "불합격"];
+  var DKINDS = ["면접", "서류 발표", "필기", "기타"];
+  // 다시 그려도 쓰던 칸에 글쇠 자리가 그대로 남게 한다(data-* 로 같은 칸을 찾는다)
+  function keepFocus(root, fn) {
+    var a = document.activeElement, sel = "", s = null, e = null;
+    if (a && a !== document.body && root.contains(a) && window.CSS && CSS.escape) {
+      sel = Array.prototype.map.call(a.attributes, function (x) {
+        return /^data-/.test(x.name) ? "[" + x.name + '="' + CSS.escape(x.value) + '"]' : "";
+      }).join("");
+      try { s = a.selectionStart; e = a.selectionEnd; } catch (er) {}
+    }
+    fn();
+    if (!sel) return;
+    var n = root.querySelector(a.tagName.toLowerCase() + sel);
+    if (!n || n === document.activeElement) return;
+    try { n.focus({ preventScroll: true }); } catch (er) { n.focus(); }
+    try { if (s != null) n.setSelectionRange(s, e); } catch (er) {}
+  }
   function initSaved() {
-    Promise.all([getPostings(), getCompanies()]).then(function (res) {
-      var byId = {}, cos = {}, open = {};
-      res[1].forEach(function (c) { cos[c.id] = c; known[c.id] = 1; });
-      res[0].map(expire).map(ownerOf).forEach(function (p) {
-        byId[p.id] = p;
-        if (p.status === "open" && p.company_id) open[p.company_id] = (open[p.company_id] || 0) + 1;
-      });
-      var state = { view: "" }, box = document.getElementById("saved"), count = document.getElementById("count");
-      function st(p) { return (favs[p.id] || {}).state || STATES[0]; }
-      function note(p) {
-        var f = favs[p.id] || {}, cur = st(p);
-        return '<div class="post-note"><select class="chip state' + (cur !== STATES[0] ? " set" : "") + '" data-state="' + esc(p.id) + '" aria-label="지원 현황">' +
-          STATES.map(function (x) { return "<option" + (x === cur ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select>" +
-          '<label class="when' + (f.when ? " set" : "") + '"><span>일정</span><input type="date" data-when="' + esc(p.id) + '" value="' + esc(f.when || "") + '"></label>' +
-          '<input class="memo" type="text" data-memo="' + esc(p.id) + '" value="' + esc(f.memo || "") + '" placeholder="메모" aria-label="메모" maxlength="200"></div>';
-      }
-      function compare(list) {
-        function row(label, f) { return "<tr><th>" + label + "</th>" + list.map(function (c) { return "<td>" + (f(c) || "") + "</td>"; }).join("") + "</tr>"; }
-        return '<div class="tbl"><table class="plain cmp"><thead><tr><th></th>' + list.map(function (c) {
-          return '<th><a href="company.html?id=' + encodeURIComponent(c.id) + '">' + esc(c.name) + "</a></th>";
-        }).join("") + "</tr></thead><tbody>" +
-          row("규모", function (c) { return esc(c.group); }) +
-          row("유형", function (c) { return esc(c.kind || ""); }) +
-          row("사업", function (c) { return esc(c.business || ""); }) +
-          row("위치", function (c) { return esc(c.where || c.site || ""); }) +
-          row("설립", function (c) { return esc(c.info.founded || ""); }) +
-          row("사원수", function (c) { return esc(c.info.employees || ""); }) +
-          row("매출액", function (c) { return esc(c.info.revenue || ""); }) +
-          row("평균연봉(사람인 추정)", function (c) { return esc(payText(c.info)); }) +
-          row("CGMP 적합업소", function (c) { return c.cgmp ? esc(c.cgmp.map(function (g) { return g.date.replace(/-/g, "."); }).join(", ")) : ""; }) +
-          row("접수 중 공고", function (c) { return open[c.id] ? open[c.id] + "건" : ""; }) +
-          row("홈페이지", function (c) { return c.homepage ? '<a href="' + esc(c.homepage) + '" target="_blank" rel="noopener">' + esc(domainOf(c.homepage)) + "</a>" : ""; }) +
-          "</tbody></table></div>";
-      }
-      function stats(posts, companies) {
-        var t0 = todayKST(), live = posts.filter(function (p) { return p.status === "open"; });
-        var dates = posts.map(function (p) { return (favs[p.id] || {}).when; }).filter(function (d) { return d && dayOf(d) >= t0; }).sort();
-        var left = dates.length ? Math.round((dayOf(dates[0]) - t0) / DAY) : -1;
-        count.textContent = (posts.length + companies.length) + "개";
-        document.getElementById("stats").innerHTML = [
-          ["", "공고", posts.length, "건"],
-          ["hot", "3일 안 마감", live.filter(function (p) { return st(p) === STATES[0] && p.deadline && dayOf(p.deadline) - t0 <= 3 * DAY; }).length, "건"],
-          ["new", "지원한 공고", posts.filter(function (p) { return st(p) !== STATES[0]; }).length, "건"],
-          ["", "다음 일정", left < 0 ? "-" : left === 0 ? "오늘" : "D-" + left, left < 0 ? "" : fmtDay(dates[0])]
-        ].map(function (r) { return '<div class="' + r[0] + '"><dt>' + r[1] + "</dt><dd>" + r[2] + "<small>" + r[3] + "</small></dd></div>"; }).join("");
-      }
-      function gather() {
-        var posts = Object.keys(favs).map(function (id) {
-          var p = byId[id] || favs[id].snap;
-          if (p && !byId[id]) { p = expire(p); if (p.status === "open") p.status = "closed"; }   // 목록에서 사라진 공고는 마감으로 본다
-          return p;
-        }).filter(Boolean).sort(byDeadline);
-        var companies = Object.keys(favCos).map(function (id) { return cos[idmap[id] || id]; }).filter(Boolean)
-          .sort(function (a, b) { return (open[b.id] || 0) - (open[a.id] || 0) || a.name.localeCompare(b.name, "ko"); });
-        return [posts, companies];
-      }
-      function render() {
+    var box = document.getElementById("saved"), count = document.getElementById("count"), statsEl = document.getElementById("stats");
+    var state = { view: location.hash === "#my" ? "my" : "" }, byId = {}, cos = {}, open = {}, loaded = false;
+    var muted = 0, drafts = {}, redrawT = 0, waitIme = false;
+    var views = document.querySelectorAll("[data-view]"), unlock = document.getElementById("unlock");
+    function paintViews() {
+      views.forEach(function (x) { var on = x.dataset.view === state.view; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+      if (unlock) unlock.hidden = !CQ || CQ.signedIn();
+    }
+    paintViews();
+    // 글자를 치는 동안 저장할 때는 다시 그리지 않는다
+    function quietly(fn) { muted++; try { fn(); } finally { muted--; } }
+    function st(p) { return (favs()[p.id] || {}).state || STATES[0]; }
+    function byDate(a, b) { var x = (a.date || "9999") + (a.time || ""), y = (b.date || "9999") + (b.time || ""); return x < y ? -1 : x > y ? 1 : 0; }
+    function dateRow(pid, d) {
+      var a = ' data-pid="' + esc(pid) + '" data-did="' + esc(d.id) + '"';
+      var left = d.date ? Math.round((dayOf(d.date) - todayKST()) / DAY) : -1;
+      return '<div class="pd' + (d.date ? (left < 0 ? " past" : "") : " draft") + '">' +
+        '<select class="pd-kind" data-pd="kind"' + a + ' aria-label="종류">' + DKINDS.map(function (k) { return "<option" + (k === d.kind ? " selected" : "") + ">" + k + "</option>"; }).join("") + "</select>" +
+        '<input class="pd-date" type="date" data-pd="date"' + a + ' value="' + esc(d.date || "") + '" aria-label="날짜">' +
+        '<input class="pd-time" type="time" data-pd="time"' + a + ' value="' + esc(d.time || "") + '" aria-label="시간">' +
+        '<input class="pd-memo" type="text" data-pd="memo"' + a + ' value="' + esc(d.memo || "") + '" placeholder="메모" aria-label="일정 메모" maxlength="200">' +
+        (d.date && left >= 0 ? '<span class="pd-dd' + (left <= 3 ? " soon" : "") + '">' + (left ? "D-" + left : "오늘") + "</span>" : "") +
+        '<button type="button" class="pd-x" data-pd="del"' + a + ' aria-label="일정 지우기" title="지우기">×</button></div>';
+    }
+    function note(p) {
+      var f = favs()[p.id] || {}, cur = st(p), list = (f.dates || []).slice().sort(byDate).concat(drafts[p.id] || []);
+      return '<div class="post-note"><select class="chip state' + (cur !== STATES[0] ? " set" : "") + '" data-state="' + esc(p.id) + '" aria-label="지원 현황">' +
+        STATES.map(function (x) { return "<option" + (x === cur ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select>" +
+        '<button type="button" class="chip pd-add" data-pd-add="' + esc(p.id) + '" aria-label="일정 더하기">+ 일정</button>' +
+        '<input class="memo" type="text" data-memo="' + esc(p.id) + '" value="' + esc(f.memo || "") + '" placeholder="메모" aria-label="메모" maxlength="2000">' +
+        '<a class="pmatch" href="chat.html#match=' + encodeURIComponent(p.id) + '">내 서류와 맞춰 보기</a></div>' +
+        (list.length ? '<div class="pds">' + list.map(function (d) { return dateRow(p.id, d); }).join("") + "</div>" : "");
+    }
+    function compare(list) {
+      function row(label, f) { return "<tr><th>" + label + "</th>" + list.map(function (c) { return "<td>" + (f(c) || "") + "</td>"; }).join("") + "</tr>"; }
+      return '<div class="tbl"><table class="plain cmp"><thead><tr><th></th>' + list.map(function (c) {
+        return '<th><a href="company.html?id=' + encodeURIComponent(c.id) + '">' + esc(c.name) + "</a></th>";
+      }).join("") + "</tr></thead><tbody>" +
+        row("규모", function (c) { return esc(c.group); }) +
+        row("유형", function (c) { return esc(c.kind || ""); }) +
+        row("사업", function (c) { return esc(c.business || ""); }) +
+        row("위치", function (c) { return esc(c.where || c.site || ""); }) +
+        row("설립", function (c) { return esc(c.info.founded || ""); }) +
+        row("사원수", function (c) { return esc(c.info.employees || ""); }) +
+        row("매출액", function (c) { return esc(c.info.revenue || ""); }) +
+        row("평균연봉(사람인 추정)", function (c) { return esc(payText(c.info)); }) +
+        row("CGMP 적합업소", function (c) { return c.cgmp ? esc(c.cgmp.map(function (g) { return g.date.replace(/-/g, "."); }).join(", ")) : ""; }) +
+        row("접수 중 공고", function (c) { return open[c.id] ? open[c.id] + "건" : ""; }) +
+        row("홈페이지", function (c) { return c.homepage ? '<a href="' + esc(c.homepage) + '" target="_blank" rel="noopener">' + esc(domainOf(c.homepage)) + "</a>" : ""; }) +
+        "</tbody></table></div>";
+    }
+    function stats(posts, companies) {
+      var t0 = todayKST(), live = posts.filter(function (p) { return p.status === "open"; }), f = favs(), dates = [];
+      posts.forEach(function (p) { ((f[p.id] || {}).dates || []).forEach(function (d) { if (d.date && dayOf(d.date) >= t0) dates.push(d.date); }); });
+      dates.sort();
+      var left = dates.length ? Math.round((dayOf(dates[0]) - t0) / DAY) : -1;
+      count.textContent = (posts.length + companies.length) + "개";
+      statsEl.innerHTML = [
+        ["", "공고", posts.length, "건"],
+        ["hot", "3일 안 마감", live.filter(function (p) { return st(p) === STATES[0] && p.deadline && dayOf(p.deadline) - t0 <= 3 * DAY; }).length, "건"],
+        ["new", "지원한 공고", posts.filter(function (p) { return st(p) !== STATES[0]; }).length, "건"],
+        ["", "다음 일정", left < 0 ? "-" : left === 0 ? "오늘" : "D-" + left, left < 0 ? "" : fmtDay(dates[0])]
+      ].map(function (r) { return '<div class="' + r[0] + '"><dt>' + r[1] + "</dt><dd>" + r[2] + "<small>" + r[3] + "</small></dd></div>"; }).join("");
+    }
+    function gather() {
+      var f = favs(), c = favCos();
+      var posts = Object.keys(f).map(function (id) {
+        var p = byId[id] || (f[id].snap && Object.assign({}, f[id].snap));
+        if (p && !byId[id]) { p = expire(p); if (p.status === "open") p.status = "closed"; }   // 목록에서 사라진 공고는 마감으로 본다
+        return p;
+      }).filter(Boolean).sort(byDeadline);
+      var companies = Object.keys(c).map(function (id) { return cos[idmap[id] || id]; }).filter(Boolean)
+        .sort(function (a, b) { return (open[b.id] || 0) - (open[a.id] || 0) || a.name.localeCompare(b.name, "ko"); });
+      return [posts, companies];
+    }
+    // 캘린더(calendar.js)에 넘기는 것
+    var ctx = {
+      stats: statsEl,
+      posts: function () { return gather()[0]; },
+      region: function (p) {
+        var c = cos[idmap[p.company_id] || p.company_id];
+        return sidoOf(p.region || "") || sidoOf(p.sido || "") || (c && c.sido) || "";
+      },
+      quietly: quietly
+    };
+    function render() {
+      if (!loaded) return;
+      if (box.dataset.ime) { waitIme = true; return; }
+      keepFocus(box, function () {
         var g = gather(), posts = g[0], companies = g[1];
         stats(posts, companies);
+        paintViews();
+        if (state.view === "my") {
+          if (window.CQCal) window.CQCal.render(box, ctx);
+          else box.innerHTML = '<p class="empty">캘린더를 불러오지 못했어요.</p>';
+          return;
+        }
         var list = posts.filter(function (p) {
           if (state.view === "todo") return p.status === "open" && st(p) === STATES[0];
           if (state.view === "done") return st(p) !== STATES[0];
@@ -992,35 +1051,115 @@
         box.innerHTML = (state.view === "co" ? "" : "<h2>공고</h2>" + (list.length ? postList(list, true, note) : '<p class="empty">즐겨찾기한 공고가 없습니다.</p>')) +
           (state.view && state.view !== "co" ? "" : '<h2' + (state.view === "co" ? "" : ' class="next"') + ">회사</h2>" +
             (companies.length ? '<div class="cards">' + companies.map(function (c) { return companyCard(c, open); }).join("") + "</div>" : none));
-      }
-      var views = document.querySelectorAll("[data-view]");
-      views.forEach(function (b) {
-        b.addEventListener("click", function () {
-          state.view = b.dataset.view;
-          views.forEach(function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
-          render();
-        });
       });
-      function put(id, key, value) {
-        var bag = store(FAV);
-        if (!bag[id]) return;
-        bag[id][key] = value;
-        keep(FAV, bag); favs = bag;
-      }
-      box.addEventListener("change", function (e) {
-        var d = e.target.dataset;
-        if (d.state) {
-          put(d.state, "state", e.target.value === STATES[0] ? "" : e.target.value);
-          render();
-          if (e.target.value === "최종 합격") fireworks();
+    }
+    function later() { clearTimeout(redrawT); redrawT = setTimeout(render, 30); }
+    function setView(v) {
+      if (state.view === v) return;
+      state.view = v;
+      var h = v === "my" ? "#my" : "";
+      if (location.hash !== h && (h || location.hash === "#my")) history.replaceState(null, "", location.pathname + location.search + h);
+      render();
+    }
+    views.forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.view); }); });
+    window.addEventListener("hashchange", function () { if (location.hash === "#my") setView("my"); });
+    if (unlock) unlock.addEventListener("click", function () {
+      if (!window.CQCal) return;
+      if (state.view === "my") { var pw = box.querySelector("[data-lock] input[type=password]"); if (pw) { pw.focus(); return; } }
+      window.CQCal.unlock(unlock);
+    });
+    box.addEventListener("compositionstart", function () { box.dataset.ime = "1"; });
+    box.addEventListener("compositionend", function () {
+      delete box.dataset.ime;
+      if (waitIme) { waitIme = false; later(); }
+    });
+
+    // 공고 카드: 지원 현황, 일정(종류, 날짜, 시간, 메모), 메모
+    function favPut(id, fn) {
+      var cur = favs()[id];
+      if (!cur) return;
+      var v = JSON.parse(JSON.stringify(cur));
+      fn(v);
+      v.u = new Date().toISOString();
+      CQ.set("fav", id, v);
+    }
+    function cleanDate(d) {
+      var o = { id: d.id, kind: DKINDS.indexOf(d.kind) >= 0 ? d.kind : "기타", date: d.date };
+      if (d.time) o.time = d.time;
+      if (d.memo) o.memo = d.memo;
+      return o;
+    }
+    function dateEdit(pid, did, key, val) {
+      var dr = (drafts[pid] || []).filter(function (x) { return x.id === did; })[0];
+      if (dr) {
+        if (key === "del") { drafts[pid] = drafts[pid].filter(function (x) { return x !== dr; }); render(); return; }
+        dr[key] = val;
+        if (key === "date" && val) {
+          drafts[pid] = drafts[pid].filter(function (x) { return x !== dr; });
+          favPut(pid, function (v) { (v.dates = v.dates || []).push(cleanDate(dr)); });
         }
-        if (d.when) { put(d.when, "when", e.target.value); render(); }
+        return;
+      }
+      var write = function () {
+        favPut(pid, function (v) {
+          var out = [];
+          (v.dates || []).forEach(function (d) {
+            if (d.id !== did) { out.push(d); return; }
+            if (key === "del") return;
+            var n = Object.assign({}, d);
+            n[key] = val;
+            if (key === "date" && !val) { (drafts[pid] = drafts[pid] || []).push(n); return; }   // 날짜를 지우면 고치는 중인 줄로 돌린다
+            out.push(cleanDate(n));
+          });
+          if (out.length) v.dates = out; else delete v.dates;
+        });
+      };
+      if (key === "memo") quietly(write); else write();
+    }
+    box.addEventListener("change", function (e) {
+      var d = e.target.dataset;
+      if (d.state) {
+        var v = e.target.value;
+        favPut(d.state, function (x) { if (v === STATES[0]) delete x.state; else x.state = v; });
+        if (v === "최종 합격") fireworks();
+      }
+      if (d.pd && d.pd !== "memo" && d.pid) dateEdit(d.pid, d.did, d.pd, e.target.value);
+    });
+    box.addEventListener("input", function (e) {
+      var d = e.target.dataset;
+      if (d.memo) {
+        var v = e.target.value;
+        quietly(function () { favPut(d.memo, function (x) { if (v) x.memo = v; else delete x.memo; }); });
+      }
+      if (d.pd === "memo" && d.pid) dateEdit(d.pid, d.did, "memo", e.target.value);
+    });
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-pd-add], [data-pd=del]");
+      if (!b) return;
+      if (b.dataset.pdAdd) {
+        var pid = b.dataset.pdAdd, nid = "d" + (CQ ? CQ.id() : Date.now().toString(36));
+        (drafts[pid] = drafts[pid] || []).push({ id: nid, kind: DKINDS[0], date: "", time: "", memo: "" });
+        render();
+        var inp = box.querySelector('[data-pd="date"][data-did="' + nid + '"]');
+        if (inp) inp.focus();
+        return;
+      }
+      dateEdit(b.dataset.pid, b.dataset.did, "del");
+    });
+    if (CQ) CQ.on(function (type, name) {
+      if (type === "login" || type === "auth") { paintViews(); later(); return; }
+      if (type === "error") { if (window.CQCal) window.CQCal.toast(name); return; }
+      if (muted) return;
+      if (type === "load" || (type === "change" && /^(fav|favco|cal|sched)$/.test(name))) later();
+    });
+
+    Promise.all([getPostings(), getCompanies()]).then(function (res) {
+      res[1].forEach(function (c) { cos[c.id] = c; known[c.id] = 1; });
+      res[0].map(expire).map(ownerOf).forEach(function (p) {
+        byId[p.id] = p;
+        if (p.status === "open" && p.company_id) open[p.company_id] = (open[p.company_id] || 0) + 1;
       });
-      box.addEventListener("input", function (e) {
-        if (!e.target.dataset.memo) return;
-        put(e.target.dataset.memo, "memo", e.target.value);   // 글자를 치는 동안에는 다시 그리지 않는다
-      });
-      document.addEventListener("favchange", render);
+      loaded = true;
       render();
     });
   }
