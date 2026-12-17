@@ -56,6 +56,8 @@ jobs:
           sudo chown 2468:2468 /home/claudeuser
           sudo chmod 750 /home/claudeuser
           sudo chown "$(id -un)" /srv/chat
+          # Claude가 Bash로 돌리는 명령에는 Claude 로그인 토큰이 안 보이게 한다(bash가 시작할 때마다 읽는 파일)
+          printf '%s\n' 'unset CLAUDE_CODE_OAUTH_TOKEN' 'export CHAT_ENV_CLEAN=1' | sudo tee /etc/chat-bashenv > /dev/null
           echo "사용자 준비"
           # 그 사용자에게 허락하는 단 하나의 관리자 명령: LibreOffice와 한글 글꼴 설치
           printf '%s\n' '#!/bin/sh' 'export DEBIAN_FRONTEND=noninteractive' \
@@ -72,6 +74,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           LIVE_KEY: ${{ steps.prep.outputs.key }}
           CLAUDE_USER: claudeuser
+          CHAT_BASH_ENV: /etc/chat-bashenv
           WORK_DIR: /srv/chat/work
           DISABLE_AUTOUPDATER: "1"
         run: python3 chat/answer.py run
