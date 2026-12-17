@@ -179,7 +179,7 @@
     btn.addEventListener("click", function () { if (menu) closeMenu(); else openMenu(); });
     function play(i) {
       var v = VIDEOS[i];
-      ov.querySelector(".vid-frame").innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + v[0] + '?autoplay=1&rel=0&playsinline=1" title="' + esc2(v[1]) + ' 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+      ov.querySelector(".vid-frame").innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + v[0] + '?autoplay=1&rel=0&playsinline=1" title="' + esc2(v[1]) + ' 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe>';
       ov.querySelector(".vid-who").textContent = v[2];
       ov.querySelector(".vid-yt").href = "https://www.youtube.com/watch?v=" + v[0];
       ov.querySelectorAll("[data-vid]").forEach(function (x) { var on = +x.dataset.vid === i; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
@@ -276,6 +276,10 @@
       return r.json();
     });
   }
+  function failed(id, what) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = '<p class="empty">' + what + " 불러오지 못했어요</p>";
+  }
   function opt(name, empty) {
     return getJSON(name).catch(function () { return empty; });
   }
@@ -312,6 +316,11 @@
   function getCompanies() {
     return Promise.all([getJSON("companies.json"), opt("companies_auto.json", []), opt("companies_gmp.json", []), opt("company_info.json", {}), opt("companies_kcia.json", []), opt("homepages.json", {}), getScope(), opt("research.json", {})]).then(function (r) {
       var seen = {}, out = [], dropped = r[6];
+      // 같은 회사로 합칠 때 기업조사(research.json, data/company/<id>.html)가 합쳐진 쪽 번호에만 있으면 그 번호를 남긴다
+      function merge(e, c) {
+        idmap[c.id] = e.id;
+        if (!r[7][e.id] && e.research !== true && !e.researchId && r[7][c.id]) e.researchId = c.id;
+      }
       [0, 1, 2, 4].forEach(function (k) { r[k] = r[k].filter(function (c) { return !dropped(c.id, c.name); }); });
       r[0].forEach(function (c) {
         c.hand = true;
@@ -321,17 +330,17 @@
       r[1].forEach(function (c) {
         if (c.agency || c.not_cosmetic) return;
         var k = normName(c.name);
-        if (seen[k]) { idmap[c.id] = seen[k].id; if (!seen[k].saramin_url) seen[k].saramin_url = c.saramin_url; return; }
+        if (seen[k]) { merge(seen[k], c); if (!seen[k].saramin_url) seen[k].saramin_url = c.saramin_url; return; }
         c.name = cleanName(c.name); seen[k] = c; out.push(c);
       });
       r[2].forEach(function (c) {
         var k = normName(c.name), e = seen[k];
-        if (e) { idmap[c.id] = e.id; e.cgmp = c.cgmp; e.cgmp_base = c.cgmp_base; return; }
+        if (e) { merge(e, c); e.cgmp = c.cgmp; e.cgmp_base = c.cgmp_base; return; }
         seen[k] = c; out.push(c);
       });
       r[4].forEach(function (c) {
         var k = normName(c.name), e = seen[k];
-        if (e) { idmap[c.id] = e.id; e.kcia = c.kcia; if (!e.homepage) e.homepage = c.homepage; return; }
+        if (e) { merge(e, c); e.kcia = c.kcia; if (!e.homepage) e.homepage = c.homepage; return; }
         seen[k] = c; out.push(c);
       });
       out.forEach(function (c) {
@@ -346,6 +355,7 @@
         c.sido = sidoOf(i.address) || sidoOf(c.site) || sidoOf(c.cgmp && c.cgmp[0] && c.cgmp[0].address);
         // research.json: 기업조사를 한 회사와 조사한 날
         if (r[7][c.id]) c.research = r[7][c.id];
+        else if (c.researchId) c.research = r[7][c.researchId];
         else if (c.research === true) c.research = "2026-12-05";
       });
       return out;
@@ -370,8 +380,14 @@
   function favCos() { return CQ ? CQ.get("favco") : {}; }
   var shown = {};
   var STAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.4l2.7 5.4 6 .9-4.3 4.2 1 5.9-5.4-2.8-5.4 2.8 1-5.9-4.3-4.2 6-.9z"/></svg>';
+  // 회사 즐겨찾기는 예전 번호(나중에 다른 회사로 합쳐진 번호)로 저장돼 있을 수 있어 합친 번호로도 찾는다
+  function favCoKeys(id) {
+    var c = favCos();
+    return Object.keys(c).filter(function (k) { return k === id || idmap[k] === id; });
+  }
+  function favOn(kind, id) { return kind === "post" ? !!favs()[id] : favCoKeys(id).length > 0; }
   function favBtn(kind, id, label) {
-    var on = !!(kind === "post" ? favs() : favCos())[id];
+    var on = favOn(kind, id);
     return '<button type="button" class="fav' + (label ? " wide" : "") + (on ? " on" : "") + '" data-fav="' + kind + '" data-id="' + esc(id) + '" aria-pressed="' + on + '"' +
       (label ? "" : ' aria-label="즐겨찾기" title="즐겨찾기"') + ">" + STAR + (label ? "<span>" + label + "</span>" : "") + "</button>";
   }
@@ -381,9 +397,8 @@
   }
   // 별 단추를 지금 자료에 맞춘다(다른 창, 다른 기기에서 바꾼 것 포함)
   function paintStars() {
-    var f = favs(), c = favCos();
     document.querySelectorAll("[data-fav]").forEach(function (x) {
-      var on = !!(x.dataset.fav === "post" ? f : c)[x.dataset.id];
+      var on = favOn(x.dataset.fav, x.dataset.id);
       x.classList.toggle("on", on);
       x.setAttribute("aria-pressed", on);
     });
@@ -394,7 +409,9 @@
     if (!b || !CQ) return;
     e.preventDefault();
     var isPost = b.dataset.fav === "post", id = b.dataset.id, name = isPost ? "fav" : "favco";
-    if (CQ.get(name)[id]) { CQ.set(name, id, null); return; }
+    if (isPost && CQ.get(name)[id]) { CQ.set(name, id, null); return; }
+    var old = isPost ? [] : favCoKeys(id);
+    if (old.length) { old.forEach(function (k) { CQ.set(name, k, null); }); return; }
     var now = new Date().toISOString(), it = { at: now, u: now }, p = isPost && shown[id];
     if (p) it.snap = { id: p.id, company: p.company, company_id: p.company_id, title: p.title, url: p.url, job: p.job, source: p.source, deadline: p.deadline || "", first_seen: p.first_seen, status: p.status };
     CQ.set(name, id, it);
@@ -523,7 +540,7 @@
     var foot = (open[c.id] ? '<span class="open">접수 중 ' + open[c.id] + "건</span>" : "") +
       (c.homepage ? '<a class="home" href="' + esc(c.homepage) + '" target="_blank" rel="noopener" title="회사 홈페이지">' + esc(domainOf(c.homepage)) + "</a>" : "");
     return '<div class="card">' + favBtn("co", c.id) + '<p class="grp">' + esc(c.group) + (marks.length ? '<span class="marks">' + marks.join("") + "</span>" : "") + '</p><h3><a class="card-link" href="company.html?id=' + encodeURIComponent(c.id) + '">' + esc(c.name) + "</a></h3>" +
-      '<p class="biz">' + esc(c.business) + "</p>" + (meta.length ? '<p class="meta">' + esc(meta.join(" · ")) + "</p>" : "") + (rows ? "<dl>" + rows + "</dl>" : "") +
+      (c.business ? '<p class="biz">' + esc(c.business) + "</p>" : "") + (meta.length ? '<p class="meta">' + esc(meta.join(" · ")) + "</p>" : "") + (rows ? "<dl>" + rows + "</dl>" : "") +
       (foot ? '<p class="foot">' + foot + "</p>" : "") + "</div>";
   }
   function byDeadline(a, b) {
@@ -620,12 +637,13 @@
         });
         items.sort(state.sort === "deadline" ? byDeadline : byNewest);
         mem.save();
+        if (state.fresh) document.querySelector("[data-reset]").hidden = false;   // '지난 방문 뒤'만 고른 때도 초기화로 끈다
         var n = PANEL.filter(function (k) { return state[k]; }).length;
         document.getElementById("f-n").textContent = n || "";
         more.classList.toggle("set", n > 0);
         if (pick) { pick.classList.toggle("on", state.fresh); pick.setAttribute("aria-pressed", state.fresh); }
         count.textContent = items.length + "건";
-        box.innerHTML = items.length ? postList(items, true) : '<p class="empty">조건에 맞는 공고가 없습니다.</p>';
+        box.innerHTML = items.length ? postList(items, true) : '<p class="empty">조건에 맞는 공고가 없어요</p>';
       }
 
       function redraw() { paint(state, SELECTS); render(); }
@@ -659,7 +677,7 @@
       document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
       render();
     }).catch(function () {
-      document.getElementById("list").innerHTML = '<p class="empty">공고를 불러오지 못했습니다.</p>';
+      document.getElementById("list").innerHTML = '<p class="empty">공고를 불러오지 못했어요</p>';
     });
   }
 
@@ -705,7 +723,7 @@
         });
         mem.save();
         count.textContent = items.length + "곳";
-        box.innerHTML = items.length ? '<div class="cards">' + items.map(card).join("") + "</div>" : '<p class="empty">조건에 맞는 회사가 없습니다.</p>';
+        box.innerHTML = items.length ? '<div class="cards">' + items.map(card).join("") + "</div>" : '<p class="empty">조건에 맞는 회사가 없어요</p>';
       }
       function redraw() {
         paint(state, SELECTS);
@@ -729,7 +747,7 @@
       tabs.querySelectorAll("[data-group]").forEach(function (x) { var on = x.dataset.group === state.group; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
       document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
       render();
-    });
+    }).catch(function () { failed("companies", "회사를"); });
   }
 
   // 기업조사 본문을 절 단위 카드로 나눈다
@@ -763,7 +781,7 @@
       id = idmap[id] || id;
       var c = res[0].filter(function (x) { return x.id === id; })[0];
       var box = document.getElementById("company");
-      if (!c) { box.innerHTML = '<section class="section"><div class="wrap"><p class="empty">회사를 찾지 못했습니다.</p></div></section>'; return; }
+      if (!c) { box.innerHTML = '<section class="section"><div class="wrap"><p class="empty">회사를 찾지 못했어요</p></div></section>'; return; }
       var eg = res[3] ? essayGroups(res[3], res[4], res[5])[c.id] : null;
       document.title = c.name + " | 화장품 품질 채용";
       var mine = res[1].map(expire).map(ownerOf).filter(function (p) { return p.company_id === id; });
@@ -865,11 +883,11 @@
         cn.forEach(function (x) { x.co = c.name; });
         coNewsHtml = '<h2 class="next">최근 소식</h2><p class="caption">업계지와 DART 공시, 최근 6개월</p>' +
           (cn.length ? coNewsRows(cn.slice(0, 10), false) + (cn.length > 10 ? '<p class="more"><a href="conews.html?co=' + encodeURIComponent(c.id) + '">소식 ' + cn.length + "건 모두 보기</a></p>" : "")
-            : '<p class="empty">최근 6개월 소식이 없습니다.</p>');
+            : '<p class="empty">최근 6개월 소식이 없어요</p>');
       }
       // 페이지 안 목차: 공고 / 회사 정보 / 기업조사 / 자소서 문항. 한 번에 한 묶음만 보인다(PC는 왼쪽, 좁은 화면은 위쪽 칸)
       var groups = [["posts", "공고", open.length,
-        "<h2>접수 중인 품질 공고</h2>" + (open.length ? postList(open, false) : '<p class="empty">접수 중인 품질 공고가 없습니다.</p>') +
+        "<h2>접수 중인 품질 공고</h2>" + (open.length ? postList(open, false) : '<p class="empty">접수 중인 품질 공고가 없어요</p>') +
         (past.length ? '<details class="co-past"><summary><span>지난 공고</span><b class="n">' + past.length + "</b></summary>" + postList(past, false) + "</details>" : "") +
         seasonHtml]];
       var infoAll = (infoHtml || "") + coNewsHtml + recallHtml;
@@ -878,7 +896,7 @@
       if (eg) groups.push(["essays", "자소서 문항", "", '<h2>자소서 문항</h2><p class="caption">2020년 이후 잡코리아, 링커리어 합격 자기소개서, 최근 순</p><div class="es-co">' + essayCompany(eg.order, true) + "</div>"]);
       box.innerHTML =
         '<header class="tile parchment"><div class="wrap"><p class="eyebrow">' + esc(c.group) + (c.type ? ", " + esc(c.type) : "") + "</p><h1>" + esc(c.name) + "</h1>" +
-        '<p class="lead">' + esc(c.business) + "</p>" + (i.desc ? '<p class="desc">' + esc(i.desc) + "</p>" : "") + '<div class="cta">' + cta + "</div></div>" +
+        (c.business ? '<p class="lead">' + esc(c.business) + "</p>" : "") + (i.desc ? '<p class="desc">' + esc(i.desc) + "</p>" : "") + '<div class="cta">' + cta + "</div></div>" +
         (facts ? '<dl class="facts">' + facts + "</dl>" : "") + "</header>" +
         '<div class="wrap co-wrap"><div class="co-lay"><nav class="co-side" aria-label="이 회사 목차">' + groups.map(function (g) {
           return '<a href="#' + g[0] + '" data-g="' + g[0] + '">' + g[1] + (g[2] ? '<b class="n">' + g[2] + "</b>" : "") + "</a>";
@@ -904,7 +922,7 @@
       if (/^#(research|essays|info)$/.test(location.hash)) setTimeout(function () { showGroup(location.hash.slice(1), true); }, 0);
 
       if (!c.research) return;
-      fetch("data/company/" + encodeURIComponent(id) + ".html?t=" + Date.now()).then(function (r) {
+      fetch("data/company/" + encodeURIComponent(c.researchId || id) + ".html?t=" + Date.now()).then(function (r) {
         if (!r.ok) throw new Error("none");
         return r.text();
       }).then(function (html) {
@@ -915,12 +933,20 @@
         ["#g-research", '.co-side a[data-g="research"]', '.btn.ghost[href="#research"]'].forEach(function (q) { var n = box.querySelector(q); if (n) n.remove(); });
         if (location.hash === "#research") showGroup("posts", false);
       });
+    }).catch(function () {
+      document.getElementById("company").innerHTML = '<section class="section"><div class="wrap"><p class="empty">회사를 불러오지 못했어요</p></div></section>';
     });
   }
 
   // 수집 현황
   function initStatus() {
-    getJSON("status.json").then(function (s) {
+    // 접수 중, 마감 수는 공고 탭과 같은 기준(겹친 공고 빼기, 지난 마감일)으로 센다
+    Promise.all([getJSON("status.json"), getPostings().catch(function () { return null; })]).then(function (r) {
+      var s = r[0];
+      if (r[1]) {
+        s.open = 0; s.closed = 0;
+        r[1].map(expire).forEach(function (p) { if (p.status === "open") s.open++; else s.closed++; });
+      }
       var rows = s.sources.map(function (x) {
         return "<tr><td>" + esc(x.name) + "</td><td>" + (x.at ? fmtStamp(x.at) : "") + "</td><td>" + (x.ok ? '<span class="ok">정상</span>' : '<span class="bad">실패</span>') + "</td><td>" + x.found + "건</td><td>" + esc(x.error || "") + "</td></tr>";
       }).join("");
@@ -930,7 +956,7 @@
         tile("", "접수 중", s.open, "건") + tile("", "마감", s.closed, "건") + tile("new", "이번에 새로 찾은 공고", s.new, "건") +
         tile(s.failures ? "hot" : "", "수집 실패", s.failures, "곳") + "</dl>" +
         '<h2 class="next">출처별 결과</h2><div class="tbl"><table class="plain"><thead><tr><th>확인한 곳</th><th>확인 시각</th><th>결과</th><th>품질 공고</th><th>오류</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
-    });
+    }).catch(function () { failed("status", "수집 현황을"); });
   }
 
   // 불꽃: 아래에서 쏘아 올려 터뜨리고 3초쯤 뒤 사라진다. 터지는 중에 또 부르면 더 쏘아 올린다.
@@ -1126,7 +1152,9 @@
         if (p && !byId[id]) { p = expire(p); if (p.status === "open") p.status = "closed"; }   // 목록에서 사라진 공고는 마감으로 본다
         return p;
       }).filter(Boolean).sort(byDeadline);
-      var companies = Object.keys(c).map(function (id) { return cos[idmap[id] || id]; }).filter(Boolean)
+      var seenCo = {};
+      var companies = Object.keys(c).map(function (id) { return cos[idmap[id] || id]; })
+        .filter(function (x) { if (!x || seenCo[x.id]) return false; seenCo[x.id] = 1; return true; })
         .sort(function (a, b) { return (open[b.id] || 0) - (open[a.id] || 0) || a.name.localeCompare(b.name, "ko"); });
       return [posts, companies];
     }
@@ -1149,7 +1177,7 @@
         paintViews();
         if (state.view === "my") {
           if (window.CQCal) window.CQCal.render(box, ctx);
-          else box.innerHTML = '<p class="empty">캘린더를 불러오지 못했어요.</p>';
+          else box.innerHTML = '<p class="empty">캘린더를 불러오지 못했어요</p>';
           return;
         }
         var list = posts.filter(function (p) {
@@ -1158,9 +1186,9 @@
           if (state.view === "closed") return p.status !== "open";
           return true;
         });
-        var none = '<p class="empty">즐겨찾기한 회사가 없습니다.</p>';
+        var none = '<p class="empty">즐겨찾기한 회사가 없어요</p>';
         if (state.view === "cmp") { box.innerHTML = "<h2>회사 비교</h2>" + (companies.length ? compare(companies) : none); return; }
-        box.innerHTML = (state.view === "co" ? "" : "<h2>공고</h2>" + (list.length ? postList(list, true, note) : '<p class="empty">즐겨찾기한 공고가 없습니다.</p>')) +
+        box.innerHTML = (state.view === "co" ? "" : "<h2>공고</h2>" + (list.length ? postList(list, true, note) : '<p class="empty">즐겨찾기한 공고가 없어요</p>')) +
           (state.view && state.view !== "co" ? "" : '<h2' + (state.view === "co" ? "" : ' class="next"') + ">회사</h2>" +
             (companies.length ? '<div class="cards">' + companies.map(function (c) { return companyCard(c, open); }).join("") + "</div>" : none));
       });
@@ -1292,7 +1320,7 @@
       });
       loaded = true;
       render();
-    });
+    }).catch(function () { loaded = true; render(); });   // 목록을 못 받아도 저장해 둔 공고(snap)로 그린다
   }
 
   // 준비(용어와 면접, 자기소개서, 우대사항, 시험 일정) 공통 목차. 넓은 화면은 왼쪽 목차, 좁은 화면은 위 '목차' 단추로 여는 판.
@@ -1401,7 +1429,7 @@
     if (secs.length) {
       var start = fromHash(), last = store(KEY)[page];
       if (!start) start = byId[o.first] ? o.first : byId[last] ? last : secs[0].id;
-      if (!location.hash) history.replaceState(null, "", location.pathname + location.search + "#" + start);
+      if (fromHash() !== start) history.replaceState(null, "", location.pathname + location.search + "#" + start);   // 없는 절 주소는 지금 절로 바꾼다
       show(start);
       window.addEventListener("hashchange", function () { var id = fromHash(); if (id && id !== cur) show(id); });
       window.addEventListener("popstate", function () { var id = fromHash(); if (id && id !== cur) show(id); });
@@ -1455,7 +1483,7 @@
           var pct = Math.round(n[t] / items.length * 100);
           return '<li><button type="button" class="bar' + (t === state.tag ? " on" : "") + '" data-tag="' + esc(t) + '" aria-pressed="' + (t === state.tag) + '"><span class="bar-name">' + esc(t) +
             '</span><span class="bar-track"><span class="bar-fill" style="width:' + Math.max(pct, 1) + '%"></span></span><span class="bar-n"><b>' + pct + "%</b>" + n[t] + "건</span></button></li>";
-        }).join("") + "</ul>" : '<p class="empty">' + (items.length ? "해당하는 조건이 없습니다." : "조건에 맞는 공고가 없습니다.") + "</p>";
+        }).join("") + "</ul>" : '<p class="empty">' + (items.length ? "해당하는 조건이 없어요" : "조건에 맞는 공고가 없어요") + "</p>";
         var paid = items.filter(payOf).sort(byDeadline);
         var picked = state.tag ? items.filter(function (p) { return tagsOf(p).indexOf(state.tag) >= 0; }).sort(byDeadline) : [];
         listBox.innerHTML = (state.tag ? '<h2 class="next" id="picked">' + esc(state.tag) + " " + picked.length + "건</h2>" + postList(picked, true) : "") +
@@ -1482,7 +1510,7 @@
         if (h) h.scrollIntoView({ block: "start" });
       });
       render();
-    });
+    }).catch(function () { failed("keywords", "공고를"); });
   }
 
   // 시험 일정
@@ -1544,7 +1572,7 @@
             (x.note ? '<p class="caption">' + esc(x.note) + "</p>" : "") +
             (x.info ? '<dl class="xinfo">' + x.info.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl>" : "") +
             (rows ? '<div class="tbl"><table class="plain ex"><thead><tr><th>회차</th>' + x.columns.map(function (c) { return "<th>" + esc(c.label) + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div>"
-              : '<p class="empty">남은 일정이 없습니다.</p>') + "</section>";
+              : '<p class="empty">남은 일정이 없어요</p>') + "</section>";
         }).join("");
         var st = document.getElementById("stats");
         st.className = "stats n" + tiles.length;
@@ -1560,7 +1588,7 @@
         });
       });
       render();
-    });
+    }).catch(function () { failed("exams", "시험 일정을"); });
   }
 
   // 회수·판매중지 공표 한 건
@@ -1632,7 +1660,7 @@
       if (finding) {
         drill.show(false);
         boxes.forEach(function (el) { el.hidden = !el.querySelector("[data-find]:not([hidden])"); });
-        found.textContent = n ? "검색 결과 " + n + "개" : "찾는 항목이 없습니다.";
+        found.textContent = n ? "검색 결과 " + n + "개" : "찾는 항목이 없어요";
         found.classList.toggle("none", !n);
         pnext.hidden = true;
       } else if (toc) toc.refresh();
@@ -1809,7 +1837,7 @@
       quiet();
       clearInterval(timer);
       progress();
-      if (!queue.length) { card.innerHTML = '<p class="empty">' + (ds.weak ? "미흡으로 표시한 항목이 없습니다." : "항목이 없습니다.") + "</p>"; return; }
+      if (!queue.length) { card.innerHTML = '<p class="empty">' + (ds.weak ? "미흡으로 표시한 항목이 없어요" : "항목이 없어요") + "</p>"; return; }
       var it = queue[pos], m = marks[it.key] || {}, ask = ds.deck === "ask", flip = !ask && ds.flip, s = stateOf(it);
       card.innerHTML = '<p class="drill-meta"><span>' + esc(it.grp) + "</span>" + (s ? '<span class="d-mark ' + (s === 2 ? "ok" : "weak") + '">' + (s === 2 ? "준비됨" : "미흡") + "</span>" : "") +
         '<span class="d-pos">' + (pos + 1) + " / " + queue.length + "</span></p>" +
@@ -2094,11 +2122,20 @@
       }
       saveAns(e.target.value);
     });
+    // Tab 으로 단추에 옮겨 갔는지(그때 누르는 Space 는 그 단추를 누르는 것으로 둔다)
+    var tabbed = false;
+    document.addEventListener("pointerdown", function () { tabbed = false; }, true);
+    document.addEventListener("keydown", function (e) { if (e.key === "Tab") tabbed = true; }, true);
     document.addEventListener("keydown", function (e) {
       if (!open || view !== "card" || /^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || !queue.length) return;
+      // 사용법, 영상 창이나 목차 판이 떠 있을 때는 그대로 둔다
+      var root = document.documentElement, btn = /^(BUTTON|A|SUMMARY)$/.test(e.target.tagName);
+      if (root.classList.contains("help-open") || root.classList.contains("toc-open")) return;
+      if (e.key === " " && btn && tabbed) return;
       var act = { " ": "show", "1": "weak", "2": "ok", "ArrowRight": "skip" }[e.key];
       if (!act) return;
       e.preventDefault();
+      if (btn) e.target.blur();   // 마우스로 누른 단추에 남은 초점 때문에 Space 가 그 단추를 한 번 더 누르지 않게
       card.querySelector('[data-act="' + act + '"]').click();
     });
     decorate();
@@ -2127,7 +2164,7 @@
           return '<li class="post"><div class="post-main"><a class="post-title" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + "</a>" +
             '<p class="post-meta"><span class="tag' + (x.kind === "고시 제·개정" ? " qa" : x.kind === "입법·행정예고" ? " qc" : "") + '">' + esc(x.kind.replace("고시 제·개정", "고시 제정과 개정").replace("입법·행정예고", "입법예고와 행정예고")) + "</span>" + (x.dept ? "<span>" + esc(x.dept) + "</span>" : "") + "</p></div>" +
             '<div class="post-side">' + (t0 - dayOf(x.date) <= 7 * DAY ? '<span class="post-dd soon">새 글</span>' : "") + '<span class="post-dl">' + esc(x.date.replace(/-/g, ".")) + "</span></div></li>";
-        }).join("") + "</ul>" : '<p class="empty">해당하는 글이 없습니다.</p>';
+        }).join("") + "</ul>" : '<p class="empty">해당하는 글이 없어요</p>';
       }
       var kinds = document.querySelectorAll("[data-kind]");
       kinds.forEach(function (b) {
@@ -2139,7 +2176,7 @@
       });
       document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
       render();
-    });
+    }).catch(function () { failed("news", "소식을"); });
   }
 
   // 회사 소식: 업계지와 DART 공시에서 실적, 공장과 투자, CGMP와 인증, 회수와 처분, 대표와 임원 인사, 채용만 모은 것
@@ -2170,7 +2207,7 @@
         var items = all.filter(function (x) { return (!state.cat || x.c === state.cat) && (!state.co || x.id === state.co) && (!q || (x.co + " " + x.t).toLowerCase().indexOf(q) >= 0); });
         count.textContent = items.length + "건";
         sel.classList.toggle("set", !!state.co);
-        box.innerHTML = items.length ? coNewsRows(items.slice(0, limit), true) : '<p class="empty">해당하는 소식이 없습니다.</p>';
+        box.innerHTML = items.length ? coNewsRows(items.slice(0, limit), true) : '<p class="empty">해당하는 소식이 없어요</p>';
         more.hidden = items.length <= limit;
       }
       var cats = document.querySelectorAll("[data-cat]");
@@ -2185,7 +2222,7 @@
       document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; limit = 60; render(); });
       more.addEventListener("click", function () { limit += 60; render(); });
       render();
-    });
+    }).catch(function () { failed("news", "소식을"); });
   }
 
   // 자기소개서: 문항 유형과 유형별 작성 팁
@@ -2433,7 +2470,7 @@
         tipsKind = b.dataset.kind;
         drawTips(true);
       });
-      if (!d) { box.innerHTML = '<p class="empty">아직 받은 문항이 없습니다.</p>'; return; }
+      if (!d) { box.innerHTML = '<p class="empty">아직 받은 문항이 없어요</p>'; return; }
       var groups = essayGroups(d, res[2], res[3]);
       var list = Object.keys(groups).map(function (k) { return groups[k]; })
         .sort(function (a, b) { return b.last - a.last || a.name.localeCompare(b.name, "ko"); });
@@ -2444,7 +2481,7 @@
       if (kindOf[state.co]) { tipsKind = kindOf[state.co]; drawTips(); }
 
       function render() {
-        var q = state.q.trim().toLowerCase(), n = {}, total = 0, shown = [];
+        var q = state.q.trim().toLowerCase(), n = {}, total = 0, nq = 0, shown = [];
         list.forEach(function (g) {
           if (state.co && g.cid !== state.co) return;
           var hitName = q && g.name.toLowerCase().indexOf(q) >= 0;
@@ -2456,9 +2493,9 @@
           total += qs.length;
           qs.forEach(function (e) { e.types.forEach(function (t) { n[t.key] = (n[t.key] || 0) + 1; }); });
           var typed = state.type ? qs.filter(function (e) { return e.types.some(function (t) { return t.key === state.type; }); }) : qs;
-          if (typed.length) shown.push({ g: g, qs: typed });
+          if (typed.length) { shown.push({ g: g, qs: typed }); nq += typed.length; }
         });
-        count.textContent = shown.length + "곳, 문항 " + total + "개";
+        count.textContent = shown.length + "곳, 문항 " + nq + "개";
         sel.classList.toggle("set", !!state.co);
         var bars = ESSAY_TYPES.filter(function (t) { return n[t.key]; }).sort(function (a, b) { return n[b.key] - n[a.key]; });
         document.getElementById("types").innerHTML = bars.length ? '<ul class="bars">' + bars.map(function (t) {
@@ -2474,7 +2511,7 @@
           return '<section class="es-co" data-find><div class="es-co-head"><h3><a href="company.html?id=' + encodeURIComponent(s.g.cid) + '">' + esc(s.g.name) + "</a></h3>" +
             '<p class="post-meta">' + (kindOf[s.g.cid] ? "<span>" + esc(kindOf[s.g.cid]) + "</span>" : "") + "<span>자소서 " + s.g.items + "건</span><span>문항 " + s.g.order.length + "개</span></p></div>" + essayCompany(s.qs, !!state.co, kindOf[s.g.cid] || "") + "</section>";
         }).join("") + (shown.length > state.more ? '<button type="button" class="chip more-btn" id="more">더 보기 ' + (shown.length - state.more) + "곳</button>" : "")
-          : '<p class="empty">해당하는 문항이 없습니다.</p>';
+          : '<p class="empty">해당하는 문항이 없어요</p>';
       }
       sel.addEventListener("change", function () {
         state.co = sel.value; state.more = 12; state.type = "";
@@ -2500,7 +2537,7 @@
         if (ev.target.id === "more") { state.more += 12; render(); }
       });
       render();
-    });
+    }).catch(function () { failed("essays", "문항을"); });
   }
 
   var page = document.body.dataset.page;
