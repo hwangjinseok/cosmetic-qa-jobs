@@ -891,3 +891,6 @@ html.help-open, html.help-open body { overflow: hidden; }
   .help-body { padding: 16px 16px 28px; }
   .help-body h2 { font-size: 21px; }
 }
+
+/* 최종 합격 불꽃: 화면 위에 잠깐 겹쳐 그리고 사라진다. 누르는 것은 막지 않는다 */
+canvas.fw { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; }

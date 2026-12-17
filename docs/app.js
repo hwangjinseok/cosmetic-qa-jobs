@@ -757,6 +757,67 @@
     });
   }
 
+  // 최종 합격을 고르면 불꽃을 한 번(3초쯤) 터뜨린다. 기기에서 움직임 줄이기를 켰으면 터뜨리지 않는다
+  function fireworks() {
+    try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
+    var old = document.querySelector("canvas.fw");
+    if (old) old.remove();
+    var cv = document.createElement("canvas"), ctx = cv.getContext && cv.getContext("2d");
+    if (!ctx || !window.requestAnimationFrame) return;
+    var W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.className = "fw";
+    cv.setAttribute("aria-hidden", "true");
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    ctx.scale(dpr, dpr);
+    document.body.appendChild(cv);
+    var dark = document.documentElement.dataset.theme === "dark";
+    var COLORS = ["#ff5a36", dark ? "#ffc928" : "#f29d00", "#8aa236", "#3182f6", "#ff4f9a", "#19b394", "#9a5cff"], GLINT = dark ? "#fff6d5" : "#ffb400";
+    var rockets = [], sparks = [], start = 0, last = 0, G = Math.max(220, H * 0.35);
+    for (var i = 0; i < 6; i++) {
+      var ty = H * (0.14 + Math.random() * 0.3);
+      rockets.push({ at: i * 280 + Math.random() * 120, x: W * (0.15 + Math.random() * 0.7), y: H + 8, ty: ty, v: (H + 8 - ty) / 0.75, c: COLORS[(i + Math.floor(Math.random() * 7)) % COLORS.length], gone: false });
+    }
+    function burst(r) {
+      var n = 70 + Math.floor(Math.random() * 30), sp = Math.min(W, H) * (0.34 + Math.random() * 0.14);
+      for (var k = 0; k < n; k++) {
+        var a = Math.PI * 2 * k / n + Math.random() * 0.25, v = sp * (0.45 + Math.random() * 0.55);
+        sparks.push({ x: r.x, y: r.y, px: r.x, py: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, fade: 0.6 + Math.random() * 0.4, c: Math.random() < 0.18 ? GLINT : r.c });
+      }
+    }
+    function frame(now) {
+      if (!start) start = last = now;
+      var dt = Math.min(0.05, (now - last) / 1000), t = now - start, drag = Math.pow(0.35, dt);
+      last = now;
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineCap = "round";
+      rockets.forEach(function (r) {
+        if (r.gone || t < r.at) return;
+        r.y -= r.v * dt;
+        if (r.y <= r.ty) { r.gone = true; burst(r); return; }
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = r.c;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x, r.y + 18); ctx.stroke();
+      });
+      sparks = sparks.filter(function (p) { return p.life > 0; });
+      sparks.forEach(function (p) {
+        p.px = p.x; p.py = p.y;
+        p.vx *= drag; p.vy = p.vy * drag + G * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.life -= p.fade * dt;
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4));
+        ctx.strokeStyle = p.c;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+      if (sparks.length || rockets.some(function (r) { return !r.gone; })) window.requestAnimationFrame(frame);
+      else cv.remove();
+    }
+    window.requestAnimationFrame(frame);
+  }
+
   // 즐겨찾기
   var STATES = ["지원 전", "지원함", "서류 합격", "면접", "최종 합격", "불합격"];
   function initSaved() {
@@ -847,7 +908,11 @@
       }
       box.addEventListener("change", function (e) {
         var d = e.target.dataset;
-        if (d.state) { put(d.state, "state", e.target.value === STATES[0] ? "" : e.target.value); render(); }
+        if (d.state) {
+          put(d.state, "state", e.target.value === STATES[0] ? "" : e.target.value);
+          render();
+          if (e.target.value === "최종 합격") fireworks();
+        }
         if (d.when) { put(d.when, "when", e.target.value); render(); }
       });
       box.addEventListener("input", function (e) {

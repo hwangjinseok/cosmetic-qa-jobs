@@ -518,7 +518,7 @@ PAGES = [
              dict(img="saved-1.webp", prep=prep_saved, vh=860, caption="지원 관리", marks=[
                  M("#stats", "요약", "모은 공고 수, 아직 지원 안 한 공고 중 3일 안에 마감하는 공고, 지원한 공고 수, 가장 가까운 일정까지 남은 날이에요."),
                  M("[data-view]", "보기", "전체, 지원 전, 지원함, 마감, 회사, 회사 비교 중에 골라 봐요.", all=True),
-                 M("#saved .posts li:first-child select.state", "지원 현황", "지원 전, 지원함, 서류 합격, 면접, 최종 합격, 불합격 중에 골라요.", at="l"),
+                 M("#saved .posts li:first-child select.state", "지원 현황", "지원 전, 지원함, 서류 합격, 면접, 최종 합격, 불합격 중에 골라요. '최종 합격'을 고르면 축하 불꽃이 한 번 터져요.", at="l"),
                  M("#saved .posts li:first-child .when", "일정", "면접일 같은 날짜를 넣으면 위 요약의 '다음 일정'에 D-day로 떠요."),
                  M("#saved .posts li:first-child .memo", "메모", "짧은 메모를 남겨요. 치는 대로 저장돼요.", at="tr"),
                  M("#saved .posts li:first-child .fav", "별", "한 번 더 누르면 즐겨찾기에서 빠져요.", at="tr"),
