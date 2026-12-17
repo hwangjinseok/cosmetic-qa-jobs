@@ -1,35 +1,37 @@
 (function () {
   "use strict";
 
-  // 다크 모드 전환 버튼. 고른 값은 이 브라우저에만 저장하고, 고른 적이 없으면 기기 설정을 따른다
+  // 다크 모드 스위치. 고른 값은 이 브라우저에만 저장하고, 고른 적이 없으면 기기 설정을 따른다
   (function () {
     var nav = document.querySelector(".gnav-in");
-    if (!nav) return;
+    if (!nav || document.querySelector(".theme")) return;
     var root = document.documentElement, b = document.createElement("button");
-    var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
-    var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+    var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+    var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
     function dark(on) { if (on) root.dataset.theme = "dark"; else delete root.dataset.theme; }
-    function paintBtn() {
+    function paint() {
       var d = root.dataset.theme === "dark";
-      b.innerHTML = d ? SUN : MOON;
-      b.setAttribute("aria-label", d ? "밝은 화면으로" : "어두운 화면으로");
-      b.title = b.getAttribute("aria-label");
+      b.setAttribute("aria-checked", d ? "true" : "false");
+      b.querySelector(".theme-knob").innerHTML = d ? MOON : SUN;
     }
     b.type = "button";
     b.className = "theme";
+    b.setAttribute("role", "switch");
+    b.setAttribute("aria-label", "다크 모드");
+    b.innerHTML = '<span class="theme-label">다크 모드</span><span class="theme-track"><span class="theme-knob"></span></span>';
     b.addEventListener("click", function () {
       var d = root.dataset.theme !== "dark";
       dark(d);
       try { localStorage.setItem("theme", d ? "dark" : "light"); } catch (e) {}
-      paintBtn();
+      paint();
     });
     try {
       matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (e) {
-        if (!localStorage.getItem("theme")) { dark(e.matches); paintBtn(); }
+        if (!localStorage.getItem("theme")) { dark(e.matches); paint(); }
       });
     } catch (e) {}
     nav.parentNode.appendChild(b);
-    paintBtn();
+    paint();
   })();
 
   var DAY = 86400000;

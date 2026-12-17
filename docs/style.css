@@ -812,14 +812,24 @@ button.fchip:hover { background: var(--g200); }
 [data-theme="dark"] .toast { background: var(--g200); color: var(--g900); }
 [data-theme="dark"] .drill-btns .btn.weak:hover { background: var(--orange-soft); }
 [data-theme="dark"] img { opacity: .92; }
-.theme { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-left: 6px; border: 0; border-radius: var(--r-chip); background: none; color: var(--g600); cursor: pointer; transition: background .12s, color .12s; }
+/* 다크 모드 스위치: 켜면 올리브 바탕에 동그라미가 오른쪽으로 */
+.theme { position: absolute; top: 12px; right: max(16px, calc((100% - 1240px) / 2 + 16px)); display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 12px; border: 0; border-radius: var(--r-chip); background: none; color: var(--g600); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .12s, color .12s; }
 .theme:hover { background: var(--g100); color: var(--g900); }
-.theme svg { width: 20px; height: 20px; }
-.theme { position: absolute; top: 12px; right: max(16px, calc((100% - 1240px) / 2 + 16px)); margin: 0; }
-.gnav-in { padding-right: 72px; }
+.theme-track { position: relative; flex: none; width: 46px; height: 26px; border-radius: 13px; background: var(--g300); transition: background .18s; }
+.theme-knob { position: absolute; top: 3px; left: 3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #fff; color: #6b7684; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .18s; }
+.theme-knob svg { width: 12px; height: 12px; }
+.theme[aria-checked="true"] .theme-track { background: var(--olive); }
+.theme[aria-checked="true"] .theme-knob { transform: translateX(20px); color: #4f6315; }
+.theme:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
+.gnav-in { padding-right: 150px; }
 @media (max-width: 1068px) {
-  .gnav-in { margin-right: 60px; padding-right: 12px; }
-  .theme { right: 12px; }
+  .gnav-in { margin-right: 140px; padding-right: 12px; }
+  .theme { right: 10px; }
+}
+@media (max-width: 640px) {
+  .gnav-in { margin-right: 64px; }
+  .theme-label { display: none; }
+  .theme { padding: 0 6px; }
 }
 
 /* 올리브 포인트 색: 로고, 지금 있는 메뉴, 고른 칩, 건수. 칩 글자는 밝은 올리브 위에서 읽히게 짙은 색 */
