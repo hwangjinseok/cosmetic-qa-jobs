@@ -17,9 +17,9 @@ import time
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
-BASE = "http://localhost:8791/"
+BASE = os.environ.get("HELP_BASE", "http://localhost:8791/")   # 다른 포트로 시험할 때 HELP_BASE 로 바꾼다
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(REPO, "docs", "help")
+OUT = os.environ.get("HELP_OUT") or os.path.join(REPO, "docs", "help")   # 시험 삼아 찍을 때는 HELP_OUT 에 다른 폴더
 DSF = 1.5
 W = 1280
 PW = "test1234"   # 로컬 시험 서버(boot.js)의 시험용 비밀번호
