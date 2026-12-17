@@ -27,6 +27,21 @@ jobs:
           T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           if [ -z "$T" ]; then echo "Cloudflare 비밀값이 아직 없어 배포를 건너뜀"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - name: workers.dev 주소 준비
+        if: steps.chk.outputs.skip != '1'
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$A/workers/subdomain"
+          cur=$(curl -s -H "Authorization: Bearer $T" "$api")
+          if echo "$cur" | grep -q '"subdomain": *"[a-z0-9-]'; then echo "주소 있음"; exit 0; fi
+          for name in hwangjinseok cosmetic-qa-chat "cosmetic-qa-$(date +%s)"; do
+            r=$(curl -s -X PUT -H "Authorization: Bearer $T" -H "Content-Type: application/json" --data "{\"subdomain\":\"$name\"}" "$api")
+            if echo "$r" | grep -q '"success": *true'; then echo "주소 만듦: $name"; sleep 20; exit 0; fi
+            echo "$name 사용 불가: $(echo "$r" | grep -o '"message": *"[^"]*"' | head -1)"
+          done
+          exit 1
       - name: 배포
         id: deploy
         if: steps.chk.outputs.skip != '1'
