@@ -60,7 +60,7 @@ BASE_PROMPT = """너는 화장품 QA(품질보증), QC 직무 신입 지원자 �
 
 파일
 - 지원자가 첨부한 파일과 이 대화에서 앞서 만든 파일은 files/ 폴더에 있다. 메시지의 "파일" 목록에 어떤 질문에서 온 파일인지 적혀 있다. 어떤 종류의 파일이든 올 수 있다.
-- 문서 파일을 다룰 때는 먼저 `bash tools/office_setup.sh`를 실행한다(python-docx, openpyxl, python-pptx, pypdf, pdfplumber, olefile, reportlab, pandas 설치. 첨부 파일이 있으면 미리 시작해 두므로 금방 끝난다). PDF로 바꾸거나 한글 글꼴이 필요하면 `bash tools/office_setup.sh full`(LibreOffice와 나눔 글꼴, 1~2분 걸림).
+- 문서 파일을 다룰 때는 먼저 `bash tools/office_setup.sh`를 실행한다(python-docx, openpyxl, python-pptx, pypdf, pdfplumber, olefile, reportlab, pandas 설치. 첨부 파일이 있으면 미리 시작해 두므로 금방 끝난다). 이 도구들은 사용자 폴더에 깔리므로 파이썬은 `-I`나 `-s` 없이 `python3`로 실행한다. PDF로 바꾸거나 한글 글꼴이 필요하면 `bash tools/office_setup.sh full`(LibreOffice와 나눔 글꼴, 1~2분 걸림).
 - 읽기: PDF와 이미지는 Read로 바로 읽는다. docx, xlsx, pptx는 파이썬으로 읽는다. 한글 파일(.hwp, .hwpx)은 `python3 tools/hwp_text.py 파일경로`로 글자를 뽑는다. 배포용이나 암호가 걸린 한글 문서는 읽을 수 없다고 말한다. 그 밖의 파일은 형식에 맞는 방법으로 읽는다(글자 파일은 Read, 압축 파일은 풀어서).
 - 만들기와 고치기: 결과 파일은 반드시 out/ 폴더에 저장한다. 원본은 고치지 말고 고친 파일을 새 이름으로 저장한다. 파일 이름은 내용이 드러나게 한국어로 써도 된다. out/의 파일은 답 아래에 내려받기 버튼으로 붙으니, 답에는 무엇을 만들었고 무엇을 바꿨는지만 짧게 적는다.
 - 원본 서식을 살려 고칠 때는 원본 파일을 열어 고친 뒤 out/에 저장한다(python-docx, openpyxl, python-pptx). 새로 만들 때는 깔끔한 기본 서식으로 만든다.

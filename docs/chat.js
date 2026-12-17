@@ -239,7 +239,7 @@
   // 다른 대화에서 쓰고 있는 답이 끝났는지 본다(여러 대화를 동시에 물어볼 수 있다)
   async function refreshState() {
     if ($("cw").hidden || document.hidden) return;
-    if (!S.convs.some(function (c) { return c.status === "pending"; })) return;
+    if (!S.convs.some(function (c) { return c.status === "pending"; }) && Date.now() > (S.linger || 0)) return;
     var before = {}, old = {}, stamp = S.fstamp;
     S.convs.forEach(function (c) { before[c.id] = c.status; old[c.id] = c; });
     try {
@@ -249,6 +249,8 @@
       if (stamp === S.fstamp) S.folders = r.folders || [];
       else S.convs.forEach(function (c) { if (old[c.id]) c.folder = old[c.id].folder; });
       S.convs.forEach(function (c) {
+        // 답이 끝난 대화에 대기 질문이 있으면 곧 이어서 시작되므로 30초쯤 더 지켜본다
+        if (before[c.id] === "pending" && c.status !== "pending") S.linger = Date.now() + 30000;
         if (before[c.id] === "pending" && c.status !== "pending" && c.id !== S.cur) {
           S.unread[c.id] = 1;
           store("chat-unread", JSON.stringify(S.unread));
@@ -493,6 +495,13 @@
 
   // ---------- 대화 ----------
   function pending() { return !!S.meta && S.meta.status === "pending"; }
+  // 답은 끝났는데 기다리는 질문이 남아 있는 상태(서버가 곧 이어서 시작한다)
+  function queued() { return !!S.meta && S.meta.status !== "error" && !!S.conv && (S.conv.queue || []).length > 0; }
+  function watchQueue() {
+    clearTimeout(S.convT);
+    S.qTry = (S.qTry || 0) + 1;
+    S.convT = setTimeout(pollConv, Math.min(10000, 1500 + 500 * S.qTry));
+  }
 
   function viewConv(id) {
     S.cur = id;
@@ -639,7 +648,7 @@
       renderList();
       hint();
       if (S.hl) highlight();
-      if (pending()) startPoll();
+      if (pending()) startPoll(); else if (queued()) watchQueue();
     } catch (e) {
       if (S.cur === id && $("msgs")) $("msgs").innerHTML = '<p class="cv-wait">' + esc(e.message) + "</p>";
     }
@@ -826,12 +835,13 @@
     renderMsgs(fresh ? true : undefined);
     renderList();
     hint();
-    if (pending()) startPoll(); else stopPoll();
+    if (pending()) startPoll(); else { stopPoll(); if (queued()) watchQueue(); }
   }
 
   // ---------- 답 쓰는 중: 진행 상황과 글자 받기 ----------
   function startPoll() {
     stopPoll();
+    S.qTry = 0;
     if (!S.live || S.live.run !== S.meta.run) { S.live = { run: S.meta.run || "", m: 0, text: "", st: "start", detail: "", done: false, beat: 0 }; S.shown = 0; }
     S.liveT = setTimeout(pollLive, 700);
     S.convT = setTimeout(pollConv, 5000);
@@ -874,13 +884,16 @@
     try {
       var r = await api("GET", "/conv/" + id);
       if (S.cur !== id) return;
-      var changed = r.meta.status !== "pending" || r.meta.run !== (S.meta && S.meta.run);
+      var was = S.meta || {};
       var queueChanged = JSON.stringify(r.conv.queue || []) !== JSON.stringify((S.conv && S.conv.queue) || []);
+      var changed = pending() ? r.meta.status !== "pending" || r.meta.run !== was.run
+        : r.meta.status !== was.status || r.meta.run !== was.run || r.meta.updated !== was.updated || queueChanged;
       if (changed) { apply(r, true); return; }
       S.meta = r.meta;
       upsertMeta(r.meta);
       if (queueChanged) { S.conv = r.conv; renderMsgs(); }
-      S.convT = setTimeout(pollConv, S.live && S.live.done ? 1500 : 5000);
+      if (pending()) S.convT = setTimeout(pollConv, S.live && S.live.done ? 1500 : 5000);
+      else if (queued()) watchQueue();
     } catch (e) {
       if (e.code !== "auth") S.convT = setTimeout(pollConv, 8000);
     }
