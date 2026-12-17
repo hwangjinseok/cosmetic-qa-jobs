@@ -98,7 +98,8 @@
     };
     return mod.default;
   });
-  const API = /^\/(login|password|data|admin|state|settings|folders|ask|upload|file|dump|conv|live|docs)(\/|$)/;
+  // 사이트 자료(/data/*.json)는 그대로 두고, 서버의 /data 와 /data/<이름> 만 가짜 서버로 보낸다
+  const API = /^\/((login|password|admin|state|settings|folders|ask|upload|file|dump|conv|live|docs)(\/|$)|data(\/[a-z]+)?$)/;
   async function callWorker(url, init) {
     const worker = await workerP;
     init = init || {};
