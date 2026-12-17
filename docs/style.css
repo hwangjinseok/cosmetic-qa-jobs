@@ -1047,6 +1047,8 @@ html.cq-lock, html.cq-lock body { overflow: hidden; }
 .cq-x:hover { background: var(--g200); color: var(--g900); }
 .cq-mb { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; padding: 8px 22px 20px; }
 .cq-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cq-box .chip, .cq-menu.pop .chip, .cq-edit .chip:not(.on) { background: var(--g100); }
+.cq-box .chip:hover, .cq-edit .chip:not(.on):hover { background: var(--g200); }
 .cq-n { font-size: 13px; font-weight: 700; color: var(--g600); font-variant-numeric: tabular-nums; }
 .cq-form { display: flex; flex-direction: column; gap: 12px; }
 .cq-lab { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--g700); }
@@ -1102,7 +1104,7 @@ html.cq-lock, html.cq-lock body { overflow: hidden; }
 .cq-sw[aria-checked="true"] { background: var(--olive); }
 .cq-sw[aria-checked="true"] i { transform: translateX(20px); }
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
-.seg .chip { background: var(--g100); }
+.seg .chip:not(.on) { background: var(--g100); }
 .sc-when .de-in { width: auto; }
 .dows { display: flex; gap: 4px; }
 .dow { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--g100); color: var(--g700); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }

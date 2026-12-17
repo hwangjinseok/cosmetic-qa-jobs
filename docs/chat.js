@@ -420,6 +420,7 @@
     route();
     // 비교(원래 글 찾기)에 쓰려고 내 서류를 미리 받아 둔다
     getDocs().then(function () { if (S.view === "conv" && S.conv && (S.conv.messages || []).length) renderMsgs(); }).catch(function () {});
+    setTimeout(function () { companyNames(); }, 3000);  // 회사 이름 짐작(제출 전 점검, 답변 모음)에 쓸 목록을 미리 받아 둔다
     clearInterval(S.listT);
     S.listT = setInterval(refreshState, 8000);
   }
@@ -472,7 +473,7 @@
         if (before[c.id] === "pending" && c.status !== "pending" && c.id !== S.cur) {
           S.unread[c.id] = 1;
           store("chat-unread", JSON.stringify(S.unread));
-          toast((c.status === "error" ? "답을 쓰지 못했어요: " : "답이 왔어요: ") + (c.title || "새 질문"));
+          toast((c.status === "error" ? (c.limit ? "사용량 한도에 걸렸어요: " : "답을 쓰지 못했어요: ") : "답이 왔어요: ") + (c.title || "새 질문"));
         }
       });
       renderList();
@@ -839,7 +840,7 @@
       '<form class="cv-form" id="ask">' +
       '<div class="cv-in" id="drop"><div class="att" id="att"></div>' +
       '<textarea id="q" rows="3" placeholder="자기소개서나 질문을 입력하세요. 파일은 끌어다 놓아도 돼요" aria-label="질문"></textarea></div>' +
-      '<div class="cv-bar"><button type="button" class="cv-plus" data-act="plus" id="q-plus" aria-label="더 보기: 파일 첨부, 대화 불러오기, 자주 쓰는 부탁" aria-haspopup="menu" aria-expanded="false">+</button>' +
+      '<div class="cv-bar"><button type="button" class="cv-plus" data-act="plus" id="q-plus" aria-label="파일 첨부와 더 보기" aria-haspopup="menu" aria-expanded="false">+</button>' +
       '<input type="file" id="q-file" multiple hidden aria-label="파일 첨부">' +
       '<span class="cv-cnt" id="q-cnt"></span>' +
       '<select id="q-model" aria-label="모델">' + options(MODELS, model) + "</select>" +
@@ -980,6 +981,7 @@
       renderList();
       hint();
       if (S.hl) highlight();
+      freshIfNeeded();
       if (pending()) startPoll(); else if (queued()) watchQueue();
     } catch (e) {
       if (S.cur === id && $("msgs")) $("msgs").innerHTML = '<p class="cv-wait">' + esc(e.message) + "</p>";
@@ -1038,7 +1040,8 @@
     if (mem.length || sc.length) {
       var have = cqGet("mem");
       h += '<div class="mx">' + mem.map(function (x) {
-        var del = x.op === "del", gone = !del && (S.memGone && S.memGone[x.id] || (S.cqLoaded && x.id && !have[x.id]));
+        // 이 기기에서 지웠거나, 답이 저장되고 한참 뒤에 받아 온 자료에 없으면 지운 것으로 본다
+        var del = x.op === "del", gone = !del && !!x.id && (!!(S.memGone && S.memGone[x.id]) || (S.cqLoadedAt > Date.parse(m.at || 0) + 5000 && !have[x.id]));
         return '<div class="mx-l"><span>🧠 ' + (del ? "기억에서 뺌: " : "기억함: ") + esc(x.text || "") + "</span>" +
           (del ? "" : gone ? '<span class="tag">지움</span>' : '<button type="button" class="link" data-act="mem-forget" data-id="' + esc(x.id || "") + '">지우기</button>') + "</div>";
       }).join("") + sc.map(function (x) {
@@ -1248,6 +1251,11 @@
   }
 
   // 서버가 돌려준 대화 상태를 화면에 반영하고, 답을 쓰는 중이면 지켜보기 시작한다
+  // answer.py 가 기억, 예약, 면접 기록을 서버에 바로 쓰므로 그런 답이 오면 내 자료를 다시 받아 온다
+  function freshIfNeeded() {
+    var ms = (S.conv && S.conv.messages) || [], m = ms[ms.length - 1];
+    if (m && m.role !== "user" && (m.memory || m.schedule || m.eval) && !(S.cqLoadedAt > Date.parse(m.at || 0) + 5000)) cqFresh();
+  }
   function apply(r, fresh) {
     if (r.conv) S.conv = r.conv;
     if (r.meta) { S.meta = r.meta; upsertMeta(r.meta); }
@@ -1255,6 +1263,7 @@
     renderMsgs(fresh ? true : undefined);
     renderList();
     hint();
+    freshIfNeeded();
     if (pending()) startPoll(); else { stopPoll(); if (queued()) watchQueue(); }
   }
 
@@ -1417,6 +1426,8 @@
           out.push('<div class="blk"><div class="blk-h"><b>' + esc(info) + "</b><span>" + esc(counts(body)) + '</span></div><div class="blk-t">' + esc(body) + "</div>" + acts + "</div>");
         } else if (/^선택(\s|$)/.test(info)) {
           out.push(pickHtml(body, live || plain));
+        } else if (/^면접평가/.test(info)) {
+          // 모의 면접 평가 원본(JSON)은 저장할 때 평가 카드로 바뀐다. 쓰는 중에도 보이지 않게 한다.
         } else {
           out.push("<pre><code>" + esc(body) + "</code></pre>");
         }
@@ -1777,7 +1788,7 @@
   function cqId() { return window.CQ ? window.CQ.id() : newId(); }
   function cqFresh() { return window.CQ ? window.CQ.load(true).catch(function () {}) : Promise.resolve(); }
   if (window.CQ) window.CQ.on(function (type, name) {
-    if (type === "load") S.cqLoaded = true;
+    if (type === "load") { S.cqLoaded = true; S.cqLoadedAt = Date.now(); }
     if (type === "login") { token = store("chat-token") || token; return; }
     if (type === "auth") { if (!$("cw").hidden) authFail(); return; }
     if (type !== "change" && type !== "load") return;
@@ -1861,7 +1872,7 @@
       bs[i].focus();
     };
     m.shut = function () { closeMenu(); };
-    m.scroll = function (ev) { if (el.contains(ev.target)) return; if (!document.body.contains(anchor)) closeMenu(); else place(); };
+    m.scroll = function (ev) { if (!el.contains(ev.target) && document.body.contains(anchor)) place(); };
     document.addEventListener("pointerdown", m.out, true);
     document.addEventListener("keydown", m.key, true);
     window.addEventListener("resize", m.shut);
@@ -2159,12 +2170,8 @@
           rec.interim = String(interim || "");
           rec.put();
         },
-        onState: function (st, msg) {
-          var s = String(st || ""), m = String(msg || "");
-          if (/[가-힣]/.test(m) && /error|fail|denied|deny|network|unsupported|오류|없음|안 됨/i.test(s + m)) toast(m);
-          else if (/[가-힣]/.test(s) && !/듣는|녹음|시작/.test(s)) toast(s);
-          else if (/error|denied|fail/i.test(s)) toast("말로 입력하지 못했어요");
-        },
+        // listening | stopping | error(두 번째 값: 한국어 안내) | idle
+        onState: function (st, msg) { if (st === "error") toast(msg || "말로 입력하지 못했어요"); },
         onEnd: function (r) { endRec(rec, r || {}); }
       });
     } catch (e) { endRec(rec, {}); toast("말로 입력하지 못했어요"); }
@@ -2201,7 +2208,7 @@
       task.unit = o.unit;
       vis = o.unit === "바이트" ? num(o.limit) + "바이트로 맞춰 줘" : o.unit + " " + num(o.limit) + "자로 맞춰 줘";
     } else if (kind === "check") {
-      var cur = S.cur, g = await guessCtx();
+      var cur = S.cur, g = await Promise.race([guessCtx(), new Promise(function (ok) { setTimeout(function () { ok({}); }, 1500); })]);
       if (S.cur !== cur) return;
       if (g.company) task.company = g.company;
       if (g.question) task.question = g.question;
@@ -2356,9 +2363,9 @@
     S.cur = "";
     S.view = "bank";
     main.innerHTML = '<div class="cv">' + head("답변 모음", '<button type="button" class="btn sm" data-act="bk-add">+ 직접 추가</button>') +
-      '<div class="cv-scroll"><div class="cq-page"><input class="cw-find cq-find" type="search" id="bk-q" placeholder="회사, 문항, 내용 검색" aria-label="답변 검색" autocomplete="off"><div id="bk"></div></div></div></div>';
-    $("bk-q").value = S.bankQ || "";
-    $("bk-q").addEventListener("input", function () { S.bankQ = this.value; drawBank(); });
+      '<div class="cv-scroll"><div class="cq-page"><input class="cw-find cq-find" type="search" id="bk-find" placeholder="회사, 문항, 내용 검색" aria-label="답변 검색" autocomplete="off"><div id="bk"></div></div></div></div>';
+    $("bk-find").value = S.bankQ || "";
+    $("bk-find").addEventListener("input", function () { S.bankQ = this.value; drawBank(); });
     drawBank();
   }
   function drawBank() {
@@ -2911,6 +2918,7 @@
         i++;
         while (i < lines.length && !/^\s*```+\s*$/.test(lines[i])) buf.push(lines[i++]);
         i++;
+        if (/^면접평가/.test(info)) continue;
         if (info) out.push({ t: info, b: true });
         buf.forEach(function (x) { if (x.trim()) out.push({ t: x, s: "Box" }); });
         continue;
