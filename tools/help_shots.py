@@ -114,6 +114,12 @@ def prep_start(pg):
     go(pg, "index.html", ".posts li")
 
 
+def prep_fw_menu(pg):
+    go(pg, "index.html", ".posts li")
+    pg.click(".fw-btn")
+    wait(pg, ".fw-menu")
+
+
 def prep_postings(pg):
     go(pg, "index.html", ".posts li")
     pg.click('[data-job="QA"]')
@@ -367,9 +373,14 @@ PAGES = [
              M(NAV + '[href="saved.html"]', "즐겨찾기", "별을 눌러 둔 공고와 회사가 모여요. 옆 숫자는 모아 둔 개수예요.", at="b", pad=2),
              M(NAV + '[href="chat.html"]', "자기소개서 첨삭 및 면접 준비 (클로드)", "비밀번호를 아는 사람만 쓰는 Claude 첨삭과 면접 준비 공간이에요.", at="b", pad=2),
              M(".gnav .checked", "마지막 확인", "공고를 마지막으로 모은 시각이에요. 누르면 어디서 몇 건을 찾았는지 보여 줘요.", at="b", pad=3),
+             M(".fw-btn", "폭죽", "누르면 '폭죽 터트리기'와 '폭죽 영상 보기'를 골라요.", at="b", pad=3),
              M(".help-btn", "사용법", "지금 보고 있는 페이지의 사용법을 열어요. 창 위쪽에서 다른 페이지 사용법도 골라 볼 수 있어요.", at="b", pad=3),
              M(".theme", "다크 모드", "화면을 어둡게 바꿔요. 고른 값은 이 기기에 저장돼요.", at="b", pad=2),
-         ])],
+         ]),
+             dict(img="start-fw.webp", prep=prep_fw_menu, vh=330, clip=".fw-menu, .fw-btn", pad=40, caption="폭죽 단추를 누르면", marks=[
+                 M('[data-fw="pop"]', "폭죽 터트리기", "화면 위로 불꽃이 3초쯤 터지고 사라져요. 여러 번 누르면 더 많이 터져요.", at="l", pad=3),
+                 M('[data-fw="video"]', "폭죽 영상 보기", "불꽃놀이 영상 창이 열려요. 1시간 불꽃놀이와 서울세계불꽃축제 공식 영상(2026 한국팀, 영국팀, 미국팀, 2024 하이라이트) 중에 골라 보고, 닫으면 영상도 멈춰요.", at="l", pad=3),
+             ])],
          tips=["즐겨찾기, 고른 필터, 메모, 연습 기록은 **이 기기의 이 브라우저에만** 저장돼요. 다른 기기에서는 따로이고, 브라우저 기록을 지우면 사라져요.",
                "공고 제목을 누르면 원래 공고(사람인, 잡코리아, 회사 채용 사이트)가 새 창으로 열려요. 지원은 그쪽에서 해요.",
                "휴대폰에서는 메뉴를 옆으로 밀면 나머지 메뉴가 보여요. 마지막 확인 시각은 넓은 화면에서만 보여요."]),
@@ -404,10 +415,10 @@ PAGES = [
          lead="국내 화장품 회사를 규모, 업종, 지역으로 나눠 보여 줘요. 공고가 없는 회사도 들어 있어요.",
          shots=[dict(img="companies.webp", prep=prep_companies, vh=860, caption="회사 찾기", marks=[
              M("#f-q", "검색", "회사 이름, 하는 일, 업종, 주소로 찾아요."),
-             M("#f-group", "규모", "전체, 대기업, 중견기업, 중소기업으로 나눠요. 숫자는 회사 수예요."),
+             M("#f-group .chip", "규모", "전체, 대기업, 중견기업, 중소기업으로 나눠요. 숫자는 회사 수예요.", all=True),
              M(["#f-kind", "#f-sido"], "업종, 지역", "브랜드사, 제조·ODM, 용기, 원료, 유통과 시도로 걸러요.", at="t"),
              M('[data-toggle="cgmp"]', "CGMP 적합업소", "식약처 화장품 GMP 적합 판정을 받은 제조소가 있는 회사만 봐요.", at="t"),
-             M(['[data-toggle="research"]', '[data-toggle="open"]'], "기업조사 있음, 접수 중 공고 있음", "기업조사를 해 둔 회사나 지금 품질 공고가 열려 있는 회사만 봐요.", at="t"),
+             M(['[data-toggle="research"]', '[data-toggle="open"]'], "기업조사 있음, 접수 중 공고 있음", "기업조사를 해 둔 회사나 지금 품질 공고가 열려 있는 회사만 봐요.", at="b"),
              M(".cards .card:first-child", "회사 카드", "규모와 표시(CGMP, 기업조사), 회사 이름, 하는 일, 위치와 설립 연도, 품질 근무지와 품질 채용 방식, 접수 중 공고 수, 홈페이지가 있어요. 이름을 누르면 상세 페이지로 가요."),
              M(".cards .card:first-child .fav", "별(즐겨찾기)", "회사를 즐겨찾기에 넣어요. 즐겨찾기 페이지에서 회사끼리 표로 비교할 수 있어요.", at="tr"),
          ])],
@@ -611,7 +622,7 @@ def main():
                 print(P["key"], s["img"])
                 pg.set_viewport_size({"width": W, "height": s.get("vh", 860)})
                 s["prep"](pg)
-                w, h = shoot(pg, s["img"], s["marks"], clip=s.get("clip"))
+                w, h = shoot(pg, s["img"], s["marks"], clip=s.get("clip"), pad=s.get("pad", 14))
                 shots.append({"img": s["img"], "w": w, "h": h, "caption": s.get("caption", ""), "steps": [m["step"] for m in s["marks"]]})
             pages[P["key"]] = {"tab": P["tab"], "title": P["title"], "lead": P.get("lead", ""), "shots": shots, "tips": P.get("tips", [])}
         b.close()

@@ -894,3 +894,39 @@ html.help-open, html.help-open body { overflow: hidden; }
 
 /* 최종 합격 불꽃: 화면 위에 잠깐 겹쳐 그리고 사라진다. 누르는 것은 막지 않는다 */
 canvas.fw { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; }
+
+/* 폭죽 단추(사용법 단추 왼쪽)와 고르는 메뉴, 불꽃놀이 영상 창 */
+.fw-btn { position: absolute; top: 14px; right: calc(max(16px, calc((100% - 1240px) / 2 + 16px)) + 178px); display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--orange-soft); color: #e8590c; cursor: pointer; transition: background .12s, color .12s, transform .12s; }
+.fw-btn svg { width: 20px; height: 20px; }
+.fw-btn:hover { background: #ffe0b8; transform: rotate(18deg); }
+.fw-btn[aria-expanded="true"] { background: #ffd39b; }
+.fw-btn:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
+[data-theme="dark"] .fw-btn { color: #ffb35c; }
+[data-theme="dark"] .fw-btn:hover, [data-theme="dark"] .fw-btn[aria-expanded="true"] { background: #4a3417; }
+.gnav-in { padding-right: 244px; }
+@media (min-width: 1069px) { .gnav-in > a:not(.brand):not(.checked) { padding-left: 12px; padding-right: 12px; } }
+@media (max-width: 1279px) { .gnav .checked { display: none; } }
+@media (max-width: 1068px) {
+  .gnav-in { margin-right: 236px; padding-right: 12px; }
+  .fw-btn { right: 188px; }
+}
+@media (max-width: 640px) {
+  .gnav-in { margin-right: 158px; }
+  .fw-btn { top: 10px; right: 116px; }
+}
+.fw-menu { position: fixed; z-index: 95; min-width: 190px; padding: 6px; border-radius: 16px; background: var(--white); box-shadow: var(--lift), 0 0 0 1px var(--g200); }
+.fw-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 14px 11px 10px; border: 0; border-radius: 11px; background: none; color: var(--g900); font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; }
+.fw-menu button:hover, .fw-menu button:focus-visible { background: var(--g100); outline: none; }
+.fw-i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--orange-soft); color: #e8590c; }
+.fw-i svg { width: 17px; height: 17px; }
+[data-theme="dark"] .fw-i { color: #ffb35c; }
+.vid-box { width: min(1000px, 100%); }
+.vid-body { padding: 18px 24px 22px; overflow-y: auto; }
+.vid-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
+.vid-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vid-src { margin: 10px 0 0; color: var(--g600); font-size: 13px; }
+@media (max-width: 640px) {
+  .vid-box { height: auto; max-height: 100%; }
+  .vid-ov { align-items: flex-start; }
+  .vid-body { padding: 12px 12px 18px; }
+}

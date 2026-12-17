@@ -122,6 +122,99 @@
     if (location.hash === "#help") open(document.body.dataset.page || "");
   })();
 
+  // 폭죽 단추: 사용법 단추 왼쪽. 누르면 '폭죽 터트리기'와 '폭죽 영상 보기'를 고른다
+  (function () {
+    var nav = document.querySelector(".gnav-in");
+    if (!nav || document.querySelector(".fw-btn")) return;
+    // 유튜브 영상: [영상 번호, 칸 이름, 올린 곳]. 다른 사이트에 넣어 보기가 허용된 영상만
+    var VIDEOS = [["eZWv_Dvyz38", "1시간 불꽃놀이", "Relaxation Time"],
+      ["IPNxeKx_nso", "2026 서울 한국팀(한화)", "한화TV, 서울세계불꽃축제 공식"], ["nvom5CttbA0", "2026 서울 영국팀", "한화TV, 서울세계불꽃축제 공식"],
+      ["TD9nHm6Ctew", "2026 서울 미국팀", "한화TV, 서울세계불꽃축제 공식"], ["LO9u6dWCJ0c", "2024 서울 하이라이트", "한화TV, 서울세계불꽃축제 공식"]];
+    var BURST = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>';
+    var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+    var btn = document.createElement("button"), menu = null, ov = null;
+    btn.type = "button";
+    btn.className = "fw-btn";
+    btn.title = "폭죽";
+    btn.setAttribute("aria-label", "폭죽");
+    btn.setAttribute("aria-haspopup", "menu");
+    btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = BURST;
+    nav.parentNode.appendChild(btn);
+    function esc2(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    function closeMenu() {
+      if (!menu) return;
+      menu.remove();
+      menu = null;
+      btn.setAttribute("aria-expanded", "false");
+      document.removeEventListener("click", outside, true);
+      document.removeEventListener("keydown", menuKey);
+    }
+    function outside(e) { if (menu && !menu.contains(e.target) && !btn.contains(e.target)) closeMenu(); }
+    function menuKey(e) { if (e.key === "Escape") { closeMenu(); btn.focus(); } }
+    function openMenu() {
+      var r = btn.getBoundingClientRect();
+      menu = document.createElement("div");
+      menu.className = "fw-menu";
+      menu.setAttribute("role", "menu");
+      menu.style.top = Math.round(r.bottom + 8) + "px";
+      menu.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + "px";
+      menu.innerHTML = '<button type="button" role="menuitem" data-fw="pop"><span class="fw-i">' + BURST + "</span>폭죽 터트리기</button>" +
+        '<button type="button" role="menuitem" data-fw="video"><span class="fw-i">' + PLAY + "</span>폭죽 영상 보기</button>";
+      document.body.appendChild(menu);
+      btn.setAttribute("aria-expanded", "true");
+      menu.querySelector("button").focus();
+      document.addEventListener("click", outside, true);
+      document.addEventListener("keydown", menuKey);
+      menu.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-fw]");
+        if (!b) return;
+        var what = b.dataset.fw;
+        closeMenu();
+        if (what === "pop") fireworks(true);
+        else openVideo();
+      });
+    }
+    btn.addEventListener("click", function () { if (menu) closeMenu(); else openMenu(); });
+    function play(i) {
+      var v = VIDEOS[i];
+      ov.querySelector(".vid-frame").innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + v[0] + '?autoplay=1&rel=0&playsinline=1" title="' + esc2(v[1]) + ' 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+      ov.querySelector(".vid-who").textContent = v[2];
+      ov.querySelector(".vid-yt").href = "https://www.youtube.com/watch?v=" + v[0];
+      ov.querySelectorAll("[data-vid]").forEach(function (x) { var on = +x.dataset.vid === i; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+    }
+    function closeVideo() {
+      if (!ov) return;
+      ov.remove();   // 영상도 함께 멈춘다
+      ov = null;
+      document.documentElement.classList.remove("help-open");
+      document.removeEventListener("keydown", videoKey);
+      btn.focus();
+    }
+    function videoKey(e) { if (e.key === "Escape") { e.preventDefault(); closeVideo(); } }
+    function openVideo() {
+      if (ov) return;
+      ov = document.createElement("div");
+      ov.className = "help-ov vid-ov";
+      ov.innerHTML = '<div class="help-box vid-box" role="dialog" aria-modal="true" aria-labelledby="vid-title">' +
+        '<div class="help-head"><strong id="vid-title">불꽃놀이 영상</strong><button type="button" class="help-x" aria-label="닫기">×</button></div>' +
+        '<div class="help-tabs" role="group" aria-label="영상">' + VIDEOS.map(function (v, i) {
+          return '<button type="button" class="chip" data-vid="' + i + '" aria-pressed="false">' + esc2(v[1]) + "</button>";
+        }).join("") + "</div>" +
+        '<div class="vid-body"><div class="vid-frame"></div><p class="vid-src"><span class="vid-who"></span> · <a class="vid-yt" href="#" target="_blank" rel="noopener">유튜브에서 보기</a></p></div></div>';
+      document.body.appendChild(ov);
+      document.documentElement.classList.add("help-open");
+      document.addEventListener("keydown", videoKey);
+      ov.addEventListener("click", function (e) {
+        if (e.target === ov || e.target.closest(".help-x")) { closeVideo(); return; }
+        var t = e.target.closest("[data-vid]");
+        if (t) play(+t.dataset.vid);
+      });
+      play(0);
+      ov.querySelector(".help-x").focus();
+    }
+  })();
+
   var DAY = 86400000;
   var WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -757,65 +850,73 @@
     });
   }
 
-  // 최종 합격을 고르면 불꽃을 한 번(3초쯤) 터뜨린다. 기기에서 움직임 줄이기를 켰으면 터뜨리지 않는다
-  function fireworks() {
-    try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
-    var old = document.querySelector("canvas.fw");
-    if (old) old.remove();
-    var cv = document.createElement("canvas"), ctx = cv.getContext && cv.getContext("2d");
-    if (!ctx || !window.requestAnimationFrame) return;
-    var W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.className = "fw";
-    cv.setAttribute("aria-hidden", "true");
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
-    ctx.scale(dpr, dpr);
-    document.body.appendChild(cv);
+  // 불꽃: 아래에서 쏘아 올려 터뜨리고 3초쯤 뒤 사라진다. 터지는 중에 또 부르면 더 쏘아 올린다.
+  // 최종 합격처럼 저절로 터질 때는 기기의 움직임 줄이기 설정을 따르고, 폭죽 단추를 직접 누르면 터뜨린다
+  var FW = null;
+  function fireworks(force) {
+    if (!force) { try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {} }
+    if (!window.requestAnimationFrame) return;
+    if (!FW) {
+      var cv = document.createElement("canvas"), ctx = cv.getContext && cv.getContext("2d");
+      if (!ctx) return;
+      var W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.className = "fw";
+      cv.setAttribute("aria-hidden", "true");
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+      ctx.scale(dpr, dpr);
+      document.body.appendChild(cv);
+      FW = { cv: cv, ctx: ctx, W: W, H: H, rockets: [], sparks: [], t: 0, last: 0 };
+      window.requestAnimationFrame(fwFrame);
+    }
     var dark = document.documentElement.dataset.theme === "dark";
-    var COLORS = ["#ff5a36", dark ? "#ffc928" : "#f29d00", "#8aa236", "#3182f6", "#ff4f9a", "#19b394", "#9a5cff"], GLINT = dark ? "#fff6d5" : "#ffb400";
-    var rockets = [], sparks = [], start = 0, last = 0, G = Math.max(220, H * 0.35);
+    var colors = ["#ff5a36", dark ? "#ffc928" : "#f29d00", "#8aa236", "#3182f6", "#ff4f9a", "#19b394", "#9a5cff"];
     for (var i = 0; i < 6; i++) {
-      var ty = H * (0.14 + Math.random() * 0.3);
-      rockets.push({ at: i * 280 + Math.random() * 120, x: W * (0.15 + Math.random() * 0.7), y: H + 8, ty: ty, v: (H + 8 - ty) / 0.75, c: COLORS[(i + Math.floor(Math.random() * 7)) % COLORS.length], gone: false });
+      var ty = FW.H * (0.14 + Math.random() * 0.3);
+      FW.rockets.push({ at: FW.t + i * 280 + Math.random() * 120, x: FW.W * (0.15 + Math.random() * 0.7), y: FW.H + 8, ty: ty, v: (FW.H + 8 - ty) / 0.75,
+        c: colors[(i + Math.floor(Math.random() * 7)) % colors.length], glint: dark ? "#fff6d5" : "#ffb400", gone: false });
     }
-    function burst(r) {
-      var n = 70 + Math.floor(Math.random() * 30), sp = Math.min(W, H) * (0.34 + Math.random() * 0.14);
-      for (var k = 0; k < n; k++) {
-        var a = Math.PI * 2 * k / n + Math.random() * 0.25, v = sp * (0.45 + Math.random() * 0.55);
-        sparks.push({ x: r.x, y: r.y, px: r.x, py: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, fade: 0.6 + Math.random() * 0.4, c: Math.random() < 0.18 ? GLINT : r.c });
-      }
+  }
+  function fwBurst(r) {
+    var n = FW.sparks.length > 1500 ? 30 : 70 + Math.floor(Math.random() * 30), sp = Math.min(FW.W, FW.H) * (0.34 + Math.random() * 0.14);
+    for (var k = 0; k < n; k++) {
+      var a = Math.PI * 2 * k / n + Math.random() * 0.25, v = sp * (0.45 + Math.random() * 0.55);
+      FW.sparks.push({ x: r.x, y: r.y, px: r.x, py: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, fade: 0.6 + Math.random() * 0.4, c: Math.random() < 0.18 ? r.glint : r.c });
     }
-    function frame(now) {
-      if (!start) start = last = now;
-      var dt = Math.min(0.05, (now - last) / 1000), t = now - start, drag = Math.pow(0.35, dt);
-      last = now;
-      ctx.clearRect(0, 0, W, H);
-      ctx.lineCap = "round";
-      rockets.forEach(function (r) {
-        if (r.gone || t < r.at) return;
-        r.y -= r.v * dt;
-        if (r.y <= r.ty) { r.gone = true; burst(r); return; }
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = r.c;
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x, r.y + 18); ctx.stroke();
-      });
-      sparks = sparks.filter(function (p) { return p.life > 0; });
-      sparks.forEach(function (p) {
-        p.px = p.x; p.py = p.y;
-        p.vx *= drag; p.vy = p.vy * drag + G * dt;
-        p.x += p.vx * dt; p.y += p.vy * dt;
-        p.life -= p.fade * dt;
-        ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4));
-        ctx.strokeStyle = p.c;
-        ctx.lineWidth = 3.2;
-        ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
-      });
+  }
+  function fwFrame(now) {
+    var f = FW;
+    if (!f) return;
+    if (!f.last) f.last = now;
+    var dt = Math.min(0.05, (now - f.last) / 1000), drag = Math.pow(0.35, dt), G = Math.max(220, f.H * 0.35), ctx = f.ctx;
+    f.last = now;
+    f.t += dt * 1000;
+    ctx.clearRect(0, 0, f.W, f.H);
+    ctx.lineCap = "round";
+    f.rockets.forEach(function (r) {
+      if (r.gone || f.t < r.at) return;
+      r.y -= r.v * dt;
+      if (r.y <= r.ty) { r.gone = true; fwBurst(r); return; }
       ctx.globalAlpha = 1;
-      if (sparks.length || rockets.some(function (r) { return !r.gone; })) window.requestAnimationFrame(frame);
-      else cv.remove();
-    }
-    window.requestAnimationFrame(frame);
+      ctx.strokeStyle = r.c;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x, r.y + 18); ctx.stroke();
+    });
+    f.rockets = f.rockets.filter(function (r) { return !r.gone; });
+    f.sparks = f.sparks.filter(function (p) { return p.life > 0; });
+    f.sparks.forEach(function (p) {
+      p.px = p.x; p.py = p.y;
+      p.vx *= drag; p.vy = p.vy * drag + G * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.life -= p.fade * dt;
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4));
+      ctx.strokeStyle = p.c;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    if (f.sparks.length || f.rockets.length) window.requestAnimationFrame(fwFrame);
+    else { f.cv.remove(); FW = null; }
   }
 
   // 즐겨찾기
