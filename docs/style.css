@@ -1283,6 +1283,10 @@ textarea.ev-in { height: auto; padding: 10px 14px; line-height: 1.5; resize: ver
 @media (max-width: 860px) {
   .yg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+/* 월 칸이 좁으면 날씨는 최고 기온만(최저 기온이 칸 밖으로 잘리지 않게) */
+@media (max-width: 900px) {
+  .mc .wx-t i { display: none; }
+}
 @media (max-width: 640px) {
   .sn-lock-t { display: none; }
   .post-note .pmatch { order: 5; }
