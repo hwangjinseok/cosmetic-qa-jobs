@@ -19,9 +19,10 @@
 
 ## 자기소개서 첨삭 및 면접 준비 (클로드)
 
-- `docs/chat.html`, `docs/chat.js` 탭 화면. 들어갈 때 비밀번호를 한 번 묻고 그 기기에서 기억함
-- `chat-worker/` 중간 서버(Cloudflare Workers). 비밀번호 확인, 비공개 저장소 `cosmetic-qa-chat`(대화, 서류, 지침) 읽고 쓰기, 답변 실행 요청. `.github/workflows/chat-worker.yml`이 배포하고 주소를 `docs/data/chat_api.json`에 적음
-- `.github/workflows/answer.yml`, `chat/answer.py` 질문이 오면 Claude Code(구독 토큰)로 답을 써서 비공개 저장소에 저장. 공개 저장소라 대화 내용은 로그에 찍지 않음
+- `docs/chat.html`, `docs/chat.js` 탭 화면. 들어갈 때 비밀번호를 한 번 묻고 그 기기에서 기억함. Enter 보내기, 파일 첨부(종류 제한 없음, 20MB까지), 쓰는 중인 답이 바로 보이는 실시간 표시, 멈추기, 다시 받기, 보낸 질문 고치기, 답 쓰는 중에 보낸 질문은 대기열, 대화 검색, 폴더(끌어다 넣기, 폴더 안에서 새 질문). 대화가 다르면 동시에 답을 받음
+- `chat-worker/` 중간 서버(Cloudflare Workers 무료 플랜). 비밀번호 확인, 비공개 저장소 `cosmetic-qa-chat`(대화, 서류, 지침, 폴더 목록, 첨부와 결과 파일) 읽고 쓰기, 답변 실행 요청. 답을 쓰는 동안의 진행 상황은 Durable Object(`Live`)에 담아 두고 화면이 1초마다 읽어 감. `.github/workflows/chat-worker.yml`이 배포하고 주소를 `docs/data/chat_api.json`에 적음
+- `.github/workflows/answer.yml`, `chat/answer.py` 질문이 오면 Claude Code(구독 토큰)로 답을 써서 비공개 저장소에 저장. Claude는 권한 없는 사용자로 돌고, 쓰는 동안 상태와 글자를 중간 서버로 보냄. 공개 저장소라 대화 내용은 로그에 찍지 않음(횟수와 시간만)
+- `chat/office_setup.sh`, `chat/hwp_text.py` 문서 파일(Word, Excel, PowerPoint, PDF, 한글)을 읽고 만들 때 Claude가 쓰는 도구
 - `docs/data/chat_guidelines.md` 기본 지침. 탭의 "지침"에서 고친 내용은 비공개 저장소 `settings.json`에 저장
 - 저장소 비밀값: `CLAUDE_CODE_OAUTH_TOKEN`(claude setup-token), `CHAT_GH_TOKEN`(cosmetic-qa-chat 내용 읽기쓰기 + 이 저장소 Actions 쓰기), `CHAT_PASSWORD`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
 

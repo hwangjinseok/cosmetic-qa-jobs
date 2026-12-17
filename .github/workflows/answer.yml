@@ -1,8 +1,9 @@
 name: 첨삭 답변
 
-# "자기소개서 첨삭 및 면접 준비" 탭에서 질문을 보내면 중간 서버(chat-worker)가 이 실행을 부른다.
-# 비공개 저장소 cosmetic-qa-chat 의 대화를 읽어 Claude Code(구독 토큰)로 답을 쓰고 다시 저장한다.
-# 공개 저장소의 실행 기록은 누구나 볼 수 있으므로 대화와 서류 내용은 로그에 찍지 않는다.
+# 자기소개서 첨삭 및 면접 준비 탭에서 질문이 오면 중간 서버(chat-worker)가 이 작업을 실행한다.
+# Claude Code(구독 토큰)가 답을 쓰고, 쓰는 동안의 진행 상황은 중간 서버로 보내 화면에 바로 보인다.
+# 공개 저장소라서 대화, 서류, 답 내용은 로그에 찍지 않는다.
+# Claude는 권한 없는 사용자(claudeuser)로 돌고, GitHub 토큰을 쓰는 단계는 Claude가 끝난 뒤에만 있다.
 on:
   workflow_dispatch:
     inputs:
@@ -20,10 +21,11 @@ concurrency:
 jobs:
   answer:
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           sparse-checkout: |
             docs
             chat
@@ -32,11 +34,60 @@ jobs:
           repository: hwangjinseok/cosmetic-qa-chat
           token: ${{ secrets.CHAT_GH_TOKEN }}
           path: private
+          persist-credentials: false
       - name: Claude Code 설치
         run: npm install -g @anthropic-ai/claude-code --no-audit --no-fund --loglevel=error > /dev/null
+      - name: 실행 준비
+        id: prep
+        env:
+          T: ${{ secrets.CHAT_GH_TOKEN }}
+          CONV: ${{ inputs.conv }}
+        run: |
+          # 화면으로 진행 상황을 보낼 때 쓰는 열쇠(대화 번호와 토큰으로 만든 값, 토큰 자체는 아님)
+          k=$(printf 'live-v1:%s' "$CONV" | openssl dgst -sha256 -hmac "$T" -r | cut -d' ' -f1)
+          echo "::add-mask::$k"
+          echo "key=$k" >> "$GITHUB_OUTPUT"
+          # Claude를 돌릴 권한 없는 사용자와 작업 폴더
+          sudo useradd -m -s /bin/bash claudeuser
+          sudo mkdir -p /srv/chat
+          sudo chown "$(id -un)" /srv/chat
+          # 그 사용자에게 허락하는 단 하나의 관리자 명령: LibreOffice와 한글 글꼴 설치
+          printf '%s\n' '#!/bin/sh' 'export DEBIAN_FRONTEND=noninteractive' \
+            'apt-get update -qq > /dev/null 2>&1' \
+            'apt-get install -y -qq --no-install-recommends libreoffice-writer libreoffice-calc libreoffice-impress fonts-nanum > /dev/null 2>&1' \
+            'fc-cache -f > /dev/null 2>&1' 'exit 0' | sudo tee /usr/local/sbin/chat-office-full > /dev/null
+          sudo chmod 755 /usr/local/sbin/chat-office-full
+          echo 'claudeuser ALL=(root) NOPASSWD: /usr/local/sbin/chat-office-full' | sudo tee /etc/sudoers.d/chat-office > /dev/null
+          sudo chmod 440 /etc/sudoers.d/chat-office
       - name: 답변 쓰기
         env:
           CONV: ${{ inputs.conv }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          LIVE_KEY: ${{ steps.prep.outputs.key }}
+          CLAUDE_USER: claudeuser
+          WORK_DIR: /srv/chat/work
           DISABLE_AUTOUPDATER: "1"
-        run: python3 chat/answer.py
+        run: python3 chat/answer.py run
+      - name: 정리
+        if: always()
+        run: |
+          sudo pkill -KILL -u claudeuser || true
+          sudo rm -f /etc/sudoers.d/chat-office
+      - name: 저장
+        if: always()
+        env:
+          CONV: ${{ inputs.conv }}
+          LIVE_KEY: ${{ steps.prep.outputs.key }}
+          T: ${{ secrets.CHAT_GH_TOKEN }}
+          PATH: /usr/bin:/bin
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: "1"
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          # Claude가 돈 뒤라서 기본 경로의 프로그램만 쓰고, 토큰은 명령줄에 싣지 않는다
+          export GH_PUSH_AUTH="$(printf 'x-access-token:%s' "$T" | /usr/bin/base64 -w0)"
+          unset T
+          /bin/rm -rf private
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $GH_PUSH_AUTH" \
+            /usr/bin/git clone -q --depth 1 https://github.com/hwangjinseok/cosmetic-qa-chat.git private
+          /usr/bin/python3 -I chat/answer.py store
