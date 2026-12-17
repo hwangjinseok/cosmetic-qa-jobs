@@ -20,36 +20,43 @@
   <a href="saved.html">즐겨찾기<b class="n" id="fav-n"></b></a>
   <a href="chat.html">자기소개서 첨삭 및 면접 준비 (클로드)</a>
 </div></nav>
-<header class="tile parchment slim"><div class="wrap">
-  <nav class="ptabs" aria-label="준비"><a href="guide.html">용어와 면접</a><h1>자기소개서</h1><a href="keywords.html">우대사항</a><a href="exams.html">시험 일정</a></nav>
+<div class="ptoc"><button type="button" class="ptoc-btn" id="ptoc-btn" aria-expanded="false" aria-controls="pside"><span class="ptoc-lab">목차</span><span class="ptoc-cur" id="ptoc-cur">자기소개서</span></button></div>
+<div class="prep">
+<nav class="pside" id="pside" aria-label="준비 목차"><div class="pside-in">
+  <a class="pside-pg" href="guide.html">용어와 면접</a>
+  <a class="pside-pg" href="essay.html" aria-current="page">자기소개서</a>
+  <div class="pside-sub" id="pside-sub"></div>
+  <a class="pside-pg" href="keywords.html">우대사항</a>
+  <a class="pside-pg" href="exams.html">시험 일정</a>
+</div></nav>
+<main class="pmain section list">
+<header class="phead">
+  <h1>자기소개서</h1>
   <p class="count" id="count"></p>
-  <p class="count sub" id="checked-on"></p>
   <input class="search" type="search" id="f-q" placeholder="회사, 직무, 문항 검색" aria-label="검색">
-</div></header>
-<div class="subnav"><div class="wrap">
+</header>
+<div class="pbar fix" data-show="types questions tip">
   <select class="chip" id="f-co" aria-label="회사"></select>
-  <button type="button" class="chip" data-qa aria-pressed="false">품질 직무</button>
-  <a class="chip" href="#tip">작성 팁</a>
-  <a class="chip" href="#source">QA 소재</a>
-</div></div>
-<main class="section list"><div class="wrap">
+  <button type="button" class="chip" data-qa aria-pressed="false" data-show="types questions">품질 직무</button>
+  <select class="chip" id="f-type" aria-label="문항 유형" data-show="questions"></select>
+</div>
 
-<section class="guide">
+<section class="guide" data-toc="types">
   <h2>문항 유형</h2>
   <div id="types"></div>
 </section>
 
-<section class="guide">
+<section class="guide" data-toc="questions">
   <h2>회사별 문항</h2>
   <div id="essays"></div>
 </section>
 
-<section class="guide" id="tip">
+<section class="guide" data-toc="tip" data-label="유형별 작성 팁">
   <h2>문항 유형별 작성 팁</h2>
   <div id="tips"></div>
 </section>
 
-<section class="guide">
+<section class="guide" data-toc="length">
   <h2>글자 수별 구성</h2>
   <dl class="terms">
     <div><dt>300 ~ 500자</dt><dd>결론 한 문장, 사례 하나, 직무 연결 한 문장. 배경 설명은 한 줄로.</dd></div>
@@ -61,7 +68,7 @@
   </dl>
 </section>
 
-<section class="guide" id="source">
+<section class="guide" data-toc="source" data-label="QA 소재">
   <h2>화장품 QA 지원자가 쓸 소재</h2>
   <dl class="terms">
     <div><dt>전공 실험 수업</dt><dd>분석화학, 기기분석, 미생물 실험에서 실험노트 기록, 검량선 작성, 반복 측정과 오차 확인, 시약 라벨 관리.</dd></div>
@@ -77,7 +84,9 @@
   </dl>
 </section>
 
-</div></main>
+<nav class="pnext" id="pnext" aria-label="이전, 다음" hidden></nav>
+</main>
+</div>
 <footer><div class="wrap">
   <p>문항 출처: 잡코리아 합격자소서, 링커리어 합격 자소서. 문항과 글자 수만 싣고 원문은 각 사이트로 연결</p>
   <p><a href="status.html">수집 현황</a> · <a href="data/feed.xml">새 공고 RSS</a></p>

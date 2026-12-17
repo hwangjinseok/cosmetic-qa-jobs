@@ -20,11 +20,20 @@
   <a href="saved.html">즐겨찾기<b class="n" id="fav-n"></b></a>
   <a href="chat.html">자기소개서 첨삭 및 면접 준비 (클로드)</a>
 </div></nav>
-<header class="tile parchment slim"><div class="wrap">
-  <nav class="ptabs" aria-label="준비"><a href="guide.html">용어와 면접</a><a href="essay.html">자기소개서</a><h1>우대사항</h1><a href="exams.html">시험 일정</a></nav>
+<div class="ptoc"><button type="button" class="ptoc-btn" id="ptoc-btn" aria-expanded="false" aria-controls="pside"><span class="ptoc-lab">목차</span><span class="ptoc-cur" id="ptoc-cur">우대사항</span></button></div>
+<div class="prep">
+<nav class="pside" id="pside" aria-label="준비 목차"><div class="pside-in">
+  <a class="pside-pg" href="guide.html">용어와 면접</a>
+  <a class="pside-pg" href="essay.html">자기소개서</a>
+  <a class="pside-pg" href="keywords.html" aria-current="page">우대사항</a>
+  <a class="pside-pg" href="exams.html">시험 일정</a>
+</div></nav>
+<main class="pmain section list">
+<header class="phead">
+  <h1>우대사항</h1>
   <p class="count" id="count"></p>
-</div></header>
-<div class="subnav"><div class="wrap">
+</header>
+<div class="pbar fix">
   <button type="button" class="chip" data-job="all" aria-pressed="false">전체</button>
   <button type="button" class="chip on" data-job="QA" aria-pressed="true">QA</button>
   <button type="button" class="chip" data-job="QC" aria-pressed="false">QC</button>
@@ -37,12 +46,12 @@
   <button type="button" class="chip" data-toggle="entry" aria-pressed="false">신입 가능</button>
   <button type="button" class="chip" data-toggle="closed" aria-pressed="false">마감 포함</button>
   <button type="button" class="chip reset" data-reset hidden>초기화</button>
-</div></div>
-<main class="section list"><div class="wrap">
+</div>
   <h2>공고에 나온 비율</h2>
   <div id="keywords"></div>
   <div id="list"></div>
-</div></main>
+</main>
+</div>
 <footer><div class="wrap">
   <p>공고 출처: 사람인, 잡코리아</p>
   <p><a href="status.html">수집 현황</a> · <a href="data/feed.xml">새 공고 RSS</a></p>
