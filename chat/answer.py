@@ -99,9 +99,9 @@ BASE_PROMPT = """너는 화장품 QA(품질보증), QC 직무 신입 지원자 �
   2. 공고 찾기, 회사 비교, 준비 탭의 면접 질문과 용어처럼 사이트 내용이 있어야 답할 수 있을 때
   3. 지원자가 사이트에서 찾아보라고 했을 때
   붙어 있는 자료로 답할 수 있는 첨삭, 면접 답변 다듬기, 일반 질문에서는 열지 않는다. 확인 삼아, 혹시 몰라서, 습관처럼 여는 일은 하지 않는다. 열 때는 Grep으로 좁혀서 필요한 부분만 본다.
-  site/company/ 회사별 기업조사(파일 이름이 회사 이름)
+  site/company/ 회사별 기업조사(파일 이름과 첫 줄이 회사 이름)
   site/guide.txt 용어와 면접 질문, site/essay.txt 자기소개서 작성 팁, site/keywords.txt 우대사항
-  site/data/ 원본 데이터: essays.json 기출 문항, essay_tips.json 작성 팁, companies.json, company_info.json, postings.json 채용 공고
+  site/data/ 원본 데이터: essays.json 기출 문항, essay_tips.json 작성 팁, postings.json 채용 공고, company_info.json 회사 정보(name 칸이 회사 이름), 회사 목록 네 개(companies.json 직접 넣은 회사, companies_auto.json 공고에서 찾은 회사, companies_gmp.json GMP 적합업소, companies_kcia.json 협회 회원사)
 - docs/ 에는 지원자가 저장한 서류 전체가 있다. "그 밖의 서류"에 적힌 서류가 이번 질문에 필요할 때만 읽는다.
 - chats/ 에는 지원자의 다른 대화가 폴더별로 있다(chats/목록.md 에 폴더, 제목, 날짜, 번호). 지원자가 "전에", "지난번", "예전에 그랬던 적"처럼 지난 대화를 가리키거나 대화 이름을 댈 때만 Grep으로 찾아 필요한 부분을 읽는다. 그 밖에는 열지 않는다.
 - 메시지의 "참고 대화"는 지원자가 이번 질문에 직접 골라 붙인 대화다. 답에 필요한 만큼 쓴다.
@@ -252,22 +252,78 @@ def write_text(path, text):
 
 
 # ---------- 회사 찾기 ----------
+LISTS = ["companies.json", "companies_auto.json", "companies_gmp.json", "companies_kcia.json"]
+
+
+def clean_name(n):
+    """사이트(app.js cleanName)와 같게 (주), 주식회사, (구 ...) 를 뗀다."""
+    n = re.sub(r"\(구[ ,].*$", "", n or "")
+    return re.sub(r"\(주\)|㈜|주식회사|\(유\)|유한회사", "", n).strip()
+
+
+def norm_name(n):
+    return re.sub(r"[\s.·\-]", "", clean_name(n)).lower()
+
+
+def company_list():
+    """사이트 회사 탭(app.js getCompanies)과 같은 방식으로 네 목록을 합친다:
+    직접 넣은 회사, 공고에서 찾은 회사, GMP 적합업소, 협회 회원사. 같은 이름은 앞의 것 하나로 모은다.
+    돌려주는 값: ({회사 번호: 회사}, {뒤 목록 번호: 합쳐진 회사 번호})"""
+    drop = (load(DATA / "scope.json", {}) or {}).get("drop") or {}
+    drop_names = {norm_name(v) for v in drop.values() if v}
+    seen, out, alias = {}, {}, {}
+    for i, fname in enumerate(LISTS):
+        for c in load(DATA / fname, []) or []:
+            if not c.get("id") or not c.get("name"):
+                continue
+            if c["id"] in drop or norm_name(c["name"]) in drop_names:
+                continue
+            if fname == "companies_auto.json" and (c.get("agency") or c.get("not_cosmetic")):
+                continue
+            if i == 0:
+                for n in [c["name"]] + list(c.get("aliases") or []):
+                    if n:
+                        seen[norm_name(n)] = c["id"]
+                out[c["id"]] = c
+                continue
+            k = norm_name(c["name"])
+            if k in seen:
+                alias[c["id"]] = seen[k]
+                continue
+            c = dict(c, name=clean_name(c["name"]) or c["name"], raw_name=c["name"])
+            seen[k] = c["id"]
+            out[c["id"]] = c
+    return out, alias
+
+
+def company_names():
+    """회사 번호마다 보여 줄 이름. 합쳐진 번호는 합친 회사 이름, 목록에서 빠진 회사도 제 이름을 쓴다."""
+    out, alias = company_list()
+    names = {}
+    for fname in LISTS:
+        for c in load(DATA / fname, []) or []:
+            if c.get("id") and c.get("name"):
+                names.setdefault(c["id"], clean_name(c["name"]) or c["name"])
+    for cid, c in out.items():
+        names[cid] = c["name"]
+    for cid, main in alias.items():
+        names[cid] = out[main]["name"]
+    return names
+
+
 def company_index():
     names = {}  # 이름 -> id
-    curated = load(DATA / "companies.json", []) or []
-    for c in curated:
-        for n in [c.get("name")] + list(c.get("aliases") or []):
-            if n and len(n) >= 2:
-                names.setdefault(n, c["id"])
+    out, alias = company_list()
+    for cid, c in out.items():
+        hand = "raw_name" not in c
+        for n in [c.get("name"), c.get("raw_name")] + list(c.get("aliases") or []):
+            if n and len(n) >= (2 if hand else 3):
+                names.setdefault(n, cid)
     essays = (load(DATA / "essays.json", {}) or {}).get("companies", {})
     for cid, v in essays.items():
         n = v.get("name")
         if n and len(n) >= 3:
-            names.setdefault(n, cid)
-    for c in load(DATA / "companies_auto.json", []) or []:
-        n = c.get("name")
-        if n and len(n) >= 3 and not c.get("not_cosmetic"):
-            names.setdefault(n, c["id"])
+            names.setdefault(n, alias.get(cid, cid))
     return names
 
 
@@ -287,12 +343,12 @@ def find_companies(texts, limit=3):
 
 def company_basics(cid):
     """(이름, 회사 정보 줄들)"""
-    curated = {c["id"]: c for c in load(DATA / "companies.json", []) or []}
-    auto = {c["id"]: c for c in load(DATA / "companies_auto.json", []) or []}
+    out, alias = company_list()
+    cid = alias.get(cid, cid)
     info = (load(DATA / "company_info.json", {}) or {}).get(cid) or {}
     essays = (load(DATA / "essays.json", {}) or {}).get("companies", {}).get(cid) or {}
-    base = curated.get(cid) or auto.get(cid) or {}
-    name = base.get("name") or essays.get("name") or info.get("name") or cid
+    base = out.get(cid) or {}
+    name = base.get("name") or essays.get("name") or info.get("name") or company_names().get(cid) or cid
     rows = []
     for k, label in [("group", "규모"), ("type", "구분"), ("business", "사업"), ("site", "사업장"), ("hiring", "채용 시기"), ("process", "전형")]:
         if base.get(k):
@@ -306,15 +362,27 @@ def company_basics(cid):
     return name, rows
 
 
+def research_page(cid):
+    """기업조사 html. 그 번호에 없으면 같은 회사로 합쳐진 다른 번호의 것을 쓴다."""
+    out, alias = company_list()
+    cid = alias.get(cid, cid)
+    for c in [cid] + sorted(k for k, v in alias.items() if v == cid):
+        page = DATA / "company" / (c + ".html")
+        if page.exists():
+            return page
+    return None
+
+
 def company_context(cid):
+    cid = company_list()[1].get(cid, cid)
     essays = (load(DATA / "essays.json", {}) or {}).get("companies", {}).get(cid) or {}
     tips = (load(DATA / "essay_tips.json", {}) or {}).get("companies", {}).get(cid) or []
     name, rows = company_basics(cid)
     out = ["### " + name]
     if rows:
         out.append("회사 정보\n" + "\n".join(rows))
-    page = DATA / "company" / (cid + ".html")
-    if page.exists():
+    page = research_page(cid)
+    if page:
         out.append("기업조사\n" + html_text(page.read_text(encoding="utf-8"))[:12000])
     items = sorted(essays.get("items") or [], key=lambda x: (x.get("year") or 0, x.get("half") or ""), reverse=True)[:12]
     if items:
@@ -376,15 +444,27 @@ def build_work(docs):
         p = SITE / (name + ".html")
         if p.exists():
             (WORK / "site" / (name + ".txt")).write_text(html_text(p.read_text(encoding="utf-8")), encoding="utf-8")
-    names = {}
-    for c in (load(DATA / "companies.json", []) or []) + (load(DATA / "companies_auto.json", []) or []):
-        names.setdefault(c["id"], c.get("name"))
-    for p in (DATA / "company").glob("*.html"):
-        n = safe_name(names.get(p.stem) or p.stem)
-        (WORK / "site" / "company" / (n + ".txt")).write_text(html_text(p.read_text(encoding="utf-8")), encoding="utf-8")
-    for n in ["essays.json", "essay_tips.json", "companies.json", "company_info.json", "postings.json", "companies_auto.json"]:
+    # 기업조사: 파일 이름과 첫 줄을 회사 이름으로. 같은 회사로 합쳐진 번호의 파일은 뒤로 미뤄 이름이 겹치면 _ 를 붙인다
+    names = company_names()
+    alias = company_list()[1]
+    taken = set()
+    for p in sorted((DATA / "company").glob("*.html"), key=lambda p: (p.stem in alias, p.stem)):
+        name = names.get(p.stem)
+        n = safe_name(name or p.stem)
+        while n in taken:
+            n += "_"
+        taken.add(n)
+        head = ("회사: %s\n\n" % name) if name else ""
+        (WORK / "site" / "company" / (n + ".txt")).write_text(head + html_text(p.read_text(encoding="utf-8")), encoding="utf-8")
+    for n in ["essays.json", "essay_tips.json", "postings.json"] + LISTS:
         if (DATA / n).exists():
             shutil.copy(DATA / n, WORK / "site" / "data" / n)
+    # 회사 정보에는 이름 칸이 없어서(번호로만 묶임) 이름을 붙여 둔다
+    info = load(DATA / "company_info.json", {}) or {}
+    for cid, v in info.items():
+        if isinstance(v, dict) and names.get(cid):
+            info[cid] = dict({"name": names[cid]}, **v)
+    write_text(WORK / "site" / "data" / "company_info.json", json.dumps(info, ensure_ascii=False))
     used = set()
     paths = {}
     for d in docs:
