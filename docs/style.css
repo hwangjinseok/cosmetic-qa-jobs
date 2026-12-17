@@ -866,6 +866,17 @@ button.fchip:hover { background: var(--g200); }
 [data-theme="dark"] .tile.slim .count { color: var(--olive-text); }
 select.chip.set { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2324300a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 
+/* ===== 단추 색 (시작) ===== */
+/* 누르는 단추는 올리브 하나로: 주요 단추 --act(바탕) + --act-ink(글자), 옅은 단추 --act-soft + --act-soft-text.
+   파랑은 링크 글자와 정보 표시(QA 꼬리표, 막대, 넣은 글자)에만 쓴다 */
+:root { --act: var(--olive); --act-ink: var(--olive-ink); --act-hover: #7d9530; --act-soft: var(--olive-soft); --act-soft-text: var(--olive-text); --act-soft-hover: #e3eec4; }
+:root[data-theme="dark"] { --act-hover: #b9cf62; --act-soft-hover: #36401c; }
+.btn { background: var(--act); color: var(--act-ink); }
+.btn:hover { background: var(--act-hover); }
+.btn:focus-visible { outline-color: var(--act); }
+select.chip.state.set, .chip.fmore.set, .stats .pick.on { background-color: var(--act-soft); color: var(--act-soft-text); }
+/* ===== 단추 색 (끝) ===== */
+
 /* 사용법: 다크 모드 스위치 왼쪽의 동그란 ? 단추와 캡처 설명 창 */
 .help-btn { position: absolute; top: 14px; right: calc(max(16px, calc((100% - 1240px) / 2 + 16px)) + 134px); display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--olive-soft); color: var(--olive-text); font: inherit; font-size: 18px; font-weight: 800; line-height: 1; cursor: pointer; transition: background .12s, color .12s, box-shadow .12s; }
 .help-btn:hover { background: var(--olive); color: var(--olive-ink); }
