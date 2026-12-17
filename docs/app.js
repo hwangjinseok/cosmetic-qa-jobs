@@ -116,7 +116,7 @@
       });
       ov.querySelector(".help-x").focus();
       load().then(function () { if (ov) draw(key); }).catch(function () {
-        if (ov) ov.querySelector(".help-body").innerHTML = '<p class="empty">사용법을 불러오지 못했어요.</p>';
+        if (ov) ov.querySelector(".help-body").innerHTML = '<p class="empty">사용법을 불러오지 못했어.</p>';
       });
     }
     btn.addEventListener("click", function () { open(document.body.dataset.page || ""); });
