@@ -168,7 +168,7 @@
       var s = sched[id], r = s && s.rule;
       if (!r) return;
       if (r.type === "once") { if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(r.at || "")) out.push({ t: "sc", id: id, date: r.at.slice(0, 10), time: r.at.slice(11, 16), s: s }); }
-      else out.push({ t: "sr", id: id, time: r.time || "", s: s, from: s.created ? ymd(Date.parse(s.created) + KST) : "" });
+      else { var made = Date.parse(s.created || ""); out.push({ t: "sr", id: id, time: r.time || "", s: s, from: isFinite(made) ? ymd(made + KST) : "" }); }
     });
     return out;
   }
@@ -492,6 +492,13 @@
     S.pop = false;
     redraw();
   }
+  // 보기를 바꾼 뒤 달력 머리가 화면 위로 지나가 있으면(휴대폰에서 아래쪽 날짜를 누른 때) 머리가 보이게 올린다
+  function toCal() {
+    var c = S.box && S.box.querySelector(".cal");
+    if (!c) return;
+    var nav = document.querySelector(".gnav"), top = c.getBoundingClientRect().top - (nav ? nav.offsetHeight : 0) - 8;
+    if (top < 0) window.scrollTo(0, window.scrollY + top);
+  }
   function step(n) {
     var y = +S.cur.slice(0, 4), m = +S.cur.slice(5, 7), d = +S.cur.slice(8, 10);
     if (S.mode === "day") return go(addDays(S.cur, n));
@@ -575,11 +582,11 @@
         if (mi) mi.focus();
         return;
       }
-      if (d.cmode) return go("", d.cmode);
+      if (d.cmode) { go("", d.cmode); return toCal(); }
       if (d.cstep) return step(+d.cstep);
       if (d.ctoday != null) return go(today());
-      if (d.cday) return go(d.cday, "day");
-      if (d.cmonth) return go(d.cmonth, "month");
+      if (d.cday) { go(d.cday, "day"); return toCal(); }
+      if (d.cmonth) { go(d.cmonth, "month"); return toCal(); }
       if (d.cset != null) {
         S.pop = !S.pop;
         S.q = "";
