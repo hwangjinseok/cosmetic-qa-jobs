@@ -878,7 +878,7 @@
         [c.name].concat(c.aliases || []).forEach(function (n) { names[normName(n)] = 1; });
         var hit = res[2].items.filter(function (x) { return names[normName(x.company)] || (x.maker && names[normName(x.maker)]); });
         recallHtml = '<h2 class="next">회수와 판매중지 공표</h2><p class="caption">소비자24 리콜-화장품</p>' +
-          (hit.length ? recallRows(hit, false) : '<p class="empty">공표된 회수가 없습니다.</p>') +
+          (hit.length ? recallRows(hit, false) : '<p class="empty">공표된 회수가 없어요.</p>') +
           '<p class="more"><a href="https://nedrug.mfds.go.kr/pbp/CCBAO01/getList?searchTypeCode=C" target="_blank" rel="noopener">식약처 화장품 행정처분 조회</a></p>';
       }
 

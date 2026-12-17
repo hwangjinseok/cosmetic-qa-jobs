@@ -392,8 +392,8 @@ a.chip { text-decoration: none; }
 /* 준비 하위 탭, 필터 펼침, 지난 방문 뒤 표시 */
 .ptabs { flex: 1 0 100%; display: flex; align-items: baseline; gap: 6px 26px; }
 .ptabs h1, .ptabs a { font-size: 30px; font-weight: 800; line-height: 1.25; letter-spacing: -0.03em; white-space: nowrap; }
-.ptabs a { color: var(--g400); transition: color .12s; }
-.ptabs a:hover { color: var(--g700); text-decoration: none; }
+.ptabs a { color: var(--g600); transition: color .12s; }
+.ptabs a:hover { color: var(--g900); text-decoration: none; }
 .ptabs ~ .count { font-size: 20px; line-height: 48px; }
 .ptabs ~ .count.sub { line-height: 48px; padding-bottom: 0; align-self: center; }
 .wrap.act .search { margin-left: auto; }

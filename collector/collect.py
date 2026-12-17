@@ -378,6 +378,26 @@ def company_key(rec):
     return re.sub(r"[\W_]", "", norm(re.sub(r"\(.*?\)|（.*?）", "", rec["company"]))).lower()
 
 
+# 같은 공고를 [회사 이름], [브랜드], [팀] 머리말만 달리해 올린 것도 같은 공고로 본다.
+# 머리말에 직무가 적힌 경우([QA], [QC], [1공장])는 직무가 다르면 다른 공고다
+TAG = re.compile(r"\[[^\]]*\]")
+TAG_ROLE = re.compile(r"Q[AC]|RA|미생물|이화학|포장재|원료|완제품|반제품|연구|생산|제조|영업|마케팅|물류|구매|\d+\s*공장", re.I)
+
+
+def dup_key(title):
+    bare = re.sub(r"[\W_]", "", TAG.sub(" ", title)).lower()
+    return bare or re.sub(r"[\W_]", "", title).lower()
+
+
+def tag_roles(title):
+    return {m.upper().replace(" ", "") for tag in TAG.findall(title) for m in TAG_ROLE.findall(tag)}
+
+
+def same_tags(a, b):
+    x, y = tag_roles(a["title"]), tag_roles(b["title"])
+    return not x or not y or x == y
+
+
 def same_company(a, b):
     if a.get("company_id") and a.get("company_id") == b.get("company_id"):
         return True
@@ -959,7 +979,7 @@ def main():
             rec["status"], rec["closed_at"] = "closed", stamp
             continue
         rec.pop("dup", None)
-        titles.setdefault(re.sub(r"[\W_]", "", rec["title"]).lower(), []).append(rec)
+        titles.setdefault(dup_key(rec["title"]), []).append(rec)
     merged = 0
     for same in titles.values():
         if len(same) < 2:
@@ -968,7 +988,7 @@ def main():
         same.sort(key=lambda r: rank.get(r.get("source"), 3))
         kept = []
         for rec in same:
-            twin = next((k for k in kept if same_company(k, rec)), None)
+            twin = next((k for k in kept if same_company(k, rec) and same_tags(k, rec)), None)
             # 같은 곳에 근무지만 달리해 나눠 올린 공고는 따로 둔다
             if twin is None or (twin.get("source") == rec.get("source") and twin.get("region") != rec.get("region")):
                 kept.append(rec)

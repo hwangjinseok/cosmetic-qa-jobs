@@ -181,7 +181,7 @@ class Saramin:
         home = (raw.get("home") or dl.get("홈페이지", "")).strip()
         if home and not re.match(r"https?://", home):
             home = "http://" + home
-        out["homepage"] = home if re.match(r"https?://[^/\s]+\.[^/\s]+", home) else ""
+        out["homepage"] = clean_url(home) if re.match(r"https?://[^/\s]+\.[^/\s]+", home) else ""
         out["group"] = group_of(out.get("form", ""))
         return {k: v for k, v in out.items() if v}
 
@@ -237,6 +237,16 @@ def decode(body, header):
         except (LookupError, UnicodeDecodeError):
             continue
     return body.decode("utf-8", "ignore")
+
+
+TRACK = re.compile(r"^(?:utm_\w+|NaPm|fbclid|gclid|n_\w+)$", re.I)
+
+
+def clean_url(url):
+    """광고 추적 꼬리(?NaPm=, utm_ 등)를 뗀다."""
+    parts = urllib.parse.urlsplit(url)
+    q = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query, keep_blank_values=True) if not TRACK.match(k)]
+    return urllib.parse.urlunsplit(parts._replace(query=urllib.parse.urlencode(q)))
 
 
 def homepage(url):
