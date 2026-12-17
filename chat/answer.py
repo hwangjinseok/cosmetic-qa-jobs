@@ -431,16 +431,12 @@ def claude_cmd(model, effort, system):
     for k in ("LIVE_KEY", "LIVE_URL", "CONV", "GH_PUSH_AUTH"):
         env.pop(k, None)
     # CLAUDE_CODE_SUBPROCESS_ENV_SCRUB 는 쓰지 않는다. GitHub 서버에서는 Bash 도구가 아예 막힌다(샌드박스 도구가 없음).
-    # 대신 Claude 를 권한 없는 사용자로 돌려 GitHub 토큰과 저장소를 건드리지 못하게 하고,
-    # bash 가 시작할 때 읽는 파일(BASH_ENV)로 Bash 명령에서는 Claude 토큰을 지운다.
-    benv = os.environ.get("CHAT_BASH_ENV")
-    if benv and os.path.isfile(benv):
-        env["BASH_ENV"] = benv
+    # 대신 Claude 를 권한 없는 사용자로 돌려 GitHub 토큰과 저장소를 건드리지 못하게 한다.
     user = os.environ.get("CLAUDE_USER")
     if user:  # 권한 없는 사용자로 돌린다. 필요한 환경 변수만 넘긴다.
         keep = ["CLAUDE_CODE_OAUTH_TOKEN", "DISABLE_AUTOUPDATER"]
         path = os.pathsep.join(dict.fromkeys([os.path.dirname(exe), os.path.dirname(shutil.which("node") or "/usr/local/bin/node"), "/usr/local/bin", "/usr/bin", "/bin"]))
-        cmd = ["sudo", "-n", "-H", "-u", user, "--preserve-env=" + ",".join(keep), "/usr/bin/env", "PATH=" + path, "LANG=C.UTF-8"] + (["BASH_ENV=" + env["BASH_ENV"]] if env.get("BASH_ENV") else []) + cmd
+        cmd = ["sudo", "-n", "-H", "-u", user, "--preserve-env=" + ",".join(keep), "/usr/bin/env", "PATH=" + path, "LANG=C.UTF-8"] + cmd
     return cmd, env
 
 
