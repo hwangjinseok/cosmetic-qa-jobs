@@ -3825,6 +3825,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-6dbb5e1829",
+  "name": "케인앤클루컨설팅",
+  "group": "기타",
+  "type": "",
+  "business": "연구소·컨설팅·조사",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=K0VKOGZxZ0NQZ2JiTkZLMHBqUlB5UT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-385db7326a",
   "name": "코디",
   "group": "중소기업",
