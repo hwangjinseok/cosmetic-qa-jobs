@@ -2,15 +2,19 @@
 
 먼저 시험 서버를 켠다: python tools/chat_test/serve.py 8791 (사이트 전체와, 가짜 GitHub 로 도는 첨삭 탭)
 python tools/help_shots.py [키 ...]   키(start, postings, chat-1 등)를 주면 그것만 다시 찍는다(help.json 은 전체를 다시 쓴다)
-필요: pip install playwright pillow, 브라우저는 설치된 Edge 를 쓴다. 첨삭 탭은 가짜 서버에서 예시 대화를 만들어 찍는다(시험용 비밀번호 test1234).
+                                      키를 none 으로 주면 아무것도 찍지 않고 help.json 글만 다시 쓴다
+필요: pip install playwright pillow, 브라우저는 설치된 Edge 를 쓴다.
+첨삭 탭, 캘린더, 연습 기록은 가짜 서버(boot.js, 시험용 비밀번호 test1234)에서 예시 자료를 만들어 찍는다.
+진짜 서버(*.workers.dev)와 raw.githubusercontent.com 으로 가는 요청은 모두 막는다.
 """
 import io
 import json
 import os
 import sys
+import tempfile
 import time
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:8791/"
@@ -18,6 +22,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "docs", "help")
 DSF = 1.5
 W = 1280
+PW = "test1234"   # 로컬 시험 서버(boot.js)의 시험용 비밀번호
 
 MARK_JS = r"""(items) => {
   const old = document.getElementById('__marks'); if (old) old.remove();
@@ -40,6 +45,7 @@ MARK_JS = r"""(items) => {
     grp.forEach((e) => { const r = e.getBoundingClientRect(); x1 = Math.min(x1, r.left); y1 = Math.min(y1, r.top); x2 = Math.max(x2, r.right); y2 = Math.max(y2, r.bottom); });
     const p = m.pad == null ? 5 : m.pad;
     x1 = Math.max(3, x1 - p); y1 = Math.max(3, y1 - p); x2 = Math.min(vw - 3, x2 + p); y2 = Math.min(vh - 3, y2 + p);
+    if (m.within) { const w = document.querySelector(m.within).getBoundingClientRect(); x1 = Math.max(x1, w.left + 3); y1 = Math.max(y1, w.top + 3); x2 = Math.min(x2, w.right - 3); y2 = Math.min(y2, w.bottom - 3); }
     const b = document.createElement('div');
     b.style.cssText = `position:absolute;left:${x1}px;top:${y1}px;width:${x2 - x1}px;height:${y2 - y1}px;border:3px solid #ff5a36;border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.9)`;
     L.appendChild(b);
@@ -58,12 +64,36 @@ MARK_JS = r"""(items) => {
     n.textContent = i + 1;
     n.style.cssText = `position:absolute;left:${bx}px;top:${by}px;width:${S}px;height:${S}px;border-radius:50%;background:#ff5a36;color:#fff;font:800 17px/30px "Pretendard Variable",system-ui,sans-serif;text-align:center;letter-spacing:0;box-shadow:0 0 0 3px #fff,0 2px 8px rgba(0,0,0,.35)`;
     L.appendChild(n);
-    out.push({ n: i + 1, box: [Math.round(x1), Math.round(y1), Math.round(x2), Math.round(y2)] });
+    out.push({ n: i + 1, box: [Math.round(x1), Math.round(y1), Math.round(x2), Math.round(y2)], num: [Math.round(bx), Math.round(by), Math.round(bx + S), Math.round(by + S)] });
     });
   });
   document.body.appendChild(L);
   return out;
 }"""
+
+# 말로 입력(음성 인식)을 흉내 낸다. window.__say 의 글을 낱말 하나씩 받아 적는다.
+FAKE_SPEECH = r"""(() => {
+  class R {
+    constructor() { this.lang = 'ko-KR'; this.continuous = true; this.interimResults = true; }
+    start() {
+      const me = this, words = String(window.__say || '').split(/\s+/).filter(Boolean);
+      let i = 0;
+      setTimeout(() => { if (me.onstart) me.onstart(); }, 30);
+      me._t = setInterval(() => {
+        if (!words.length) { clearInterval(me._t); return; }
+        i++;
+        const r = [{ transcript: words.slice(0, i).join(' ') }];
+        r.isFinal = i >= words.length;
+        if (me.onresult) me.onresult({ results: [r] });
+        if (r.isFinal) clearInterval(me._t);
+      }, 60);
+    }
+    stop() { clearInterval(this._t); setTimeout(() => { if (this.onend) this.onend(); }, 30); }
+    abort() { clearInterval(this._t); }
+  }
+  window.SpeechRecognition = R;
+  window.webkitSpeechRecognition = R;
+})();"""
 
 
 def wait(pg, sel, ms=15000):
@@ -84,8 +114,9 @@ def shoot(pg, name, marks, clip=None, pad=14):
           return [x1, y1, x2, y2]; }""", clip)
         vw, vh = pg.viewport_size["width"], pg.viewport_size["height"]
         for r in res:
-            if "box" in r:
-                box = [min(box[0], r["box"][0] - 18), min(box[1], r["box"][1] - 18), max(box[2], r["box"][2] + 18), max(box[3], r["box"][3] + 18)]
+            if "box" in r:   # 표시 상자와 번호가 잘리지 않게 넓힌다
+                box = [min(box[0], r["box"][0] - 18, r["num"][0] - 6), min(box[1], r["box"][1] - 18, r["num"][1] - 6),
+                       max(box[2], r["box"][2] + 18, r["num"][2] + 6), max(box[3], r["box"][3] + 18, r["num"][3] + 6)]
         x1, y1 = max(0, box[0] - pad), max(0, box[1] - pad)
         x2, y2 = min(vw, box[2] + pad), min(vh, box[3] + pad)
         kw["clip"] = {"x": x1, "y": y1, "width": x2 - x1, "height": y2 - y1}
@@ -108,6 +139,20 @@ def M(sel, title, text="", **kw):
 def go(pg, url, sel):
     pg.goto(BASE + url, wait_until="networkidle")
     wait(pg, sel)
+
+
+def scroll_to(pg, sel, off=70):
+    pg.evaluate("([s, o]) => { const e = document.querySelector(s); if (e) { e.scrollIntoView({ block: 'start' }); scrollBy(0, -o); } }", [sel, off])
+    pg.wait_for_timeout(300)
+
+
+# 이 브라우저에 남은 내 자료(즐겨찾기, 열쇠, 받아 둔 자료, 첨삭 탭 기록)를 지운다
+def reset_local(pg):
+    pg.evaluate("""() => {
+      Object.keys(localStorage).forEach((k) => { if (/^(cq\\.|cqj\\.fav|cqj\\.cal|chat-)/.test(k)) localStorage.removeItem(k); });
+      localStorage.setItem('cq.migrated', '1');
+      sessionStorage.clear();
+    }""")
 
 
 def prep_start(pg):
@@ -184,19 +229,91 @@ def prep_guide(pg):
     go(pg, "guide.html", "[data-group]")
 
 
-def prep_drill(pg):
+# 연습 카드: 정해 둔 질문을 띄우고, 말하기로 받아 적은 뒤 멈춘 화면
+IV_Q = "완제품 시험에서 부적합(기준일탈)이 나오면 어떻게 하겠습니까?"
+SAY = ("먼저 해당 제조단위를 보류하고 품질책임자에게 보고하겠습니다. 다음으로 시험 과정에 실수가 없었는지 기기와 시약, 계산을 확인하겠습니다. "
+       "실수가 없다면 제조 기록과 원료까지 살펴 원인을 찾고, 다시 생기지 않도록 절차를 고치겠습니다.")
+
+
+def open_drill(pg):
     go(pg, "guide.html", "[data-group]")
+    pg.evaluate("() => { Math.random = () => 0.0001; }")   # 카드를 섞지 않고 늘 같은 순서로
     pg.click('[data-part="drill"]')
     wait(pg, "#d-card .drill-q")
-    pg.fill("#d-ans", "원료 입고부터 출하까지 기록이 남고, 기준을 벗어나면 원인을 찾아 다시 생기지 않게 하는 일이라고 생각합니다.")
+
+
+def prep_drill(pg):
+    open_drill(pg)
+    if not pg.is_visible('[data-drill="ask"].on'):
+        pg.click('[data-drill="ask"]')
+        wait(pg, "#d-card .drill-q")
+    pg.evaluate("""(q) => {
+      for (let i = 0; i < 300; i++) {
+        const c = document.querySelector('#d-card .drill-q');
+        if (!c || c.textContent.trim() === q) return;
+        document.querySelector('#d-card [data-act="skip"]').click();
+      }
+    }""", IV_Q)
+    # 말하기: 받아 적는 동안 시계를 앞으로 돌려 실제로 말한 것처럼 시간과 빠르기를 만든다
+    pg.evaluate("""(t) => { window.__say = t; const real = Date.now.bind(Date); window.__off = 0; Date.now = () => real() + window.__off; }""", SAY)
+    pg.click('#d-card [data-act="mic"]')
+    pg.wait_for_function("(n) => (document.getElementById('d-ans').value || '').length >= n", arg=len(SAY) - 2, timeout=15000)
+    pg.evaluate("() => { window.__off += 21000; }")
+    pg.click('#d-card [data-act="mic"]')
+    pg.wait_for_function("() => /자\\/분/.test((document.getElementById('d-time') || {}).textContent || '')", timeout=8000)
     pg.wait_for_timeout(300)
-    pg.evaluate("() => { document.getElementById('drill').scrollIntoView({ block: 'start' }); scrollBy(0, -86); }")
-    pg.wait_for_timeout(300)
+    scroll_to(pg, "#drill", 200)
+
+
+def unlock_drill_rec(pg):
+    pg.click('[data-dview="rec"]')
+    pg.wait_for_selector("#d-rec:not([hidden])")
+    pg.wait_for_timeout(400)
+    if pg.is_visible("#d-lock-pw"):
+        pg.fill("#d-lock-pw", PW)
+        pg.click("#d-lock button[type=submit]")
+    pg.wait_for_function("() => !document.getElementById('d-lock')", timeout=20000)
+
+
+def prep_drill_rec(pg):
+    go(pg, "index.html", ".posts li")
+    reset_local(pg)
+    open_drill(pg)
+    unlock_drill_rec(pg)
+    pg.evaluate("""([q, say]) => {
+      const now = Date.now(), at = (d) => new Date(now - d * 86400000).toISOString();
+      const recs = {
+        v1: { at: at(0.05), type: '실무 면접', question: q, answer: say, secs: 23, cpm: 287, score: 4, conv: 'demo1',
+              good: ['결론을 먼저 말했어요', '보류, 보고, 조사 순서가 분명해요'], fix: ['재시험을 언제 하는지 한 문장 더 넣어 보세요'] },
+        v2: { at: at(1), type: '인사 면접', question: '왜 QC가 아니라 QA인가요?', answer: '시험 결과를 내는 일보다 기준과 절차를 지키게 하는 일에 더 끌렸습니다.', secs: 41, cpm: 372, score: 3,
+              good: ['실험 경험을 예로 들었어요'], fix: ['조금 빨라요. 문장 사이에 쉬어 가세요', 'QA 업무 이름을 하나 넣어 보세요'] },
+        v3: { at: at(2), type: '실무 면접', question: '제조기록서를 검토할 때 무엇을 봅니까?', answer: '원료 칭량 값과 공정 조건, 서명 누락을 봅니다.', secs: 35, cpm: 228, score: 2,
+              good: ['확인 항목을 말했어요'], fix: ['느리게 들려요. 핵심부터 짧게 말해 보세요', '정정 방법도 덧붙여 보세요'] },
+        v4: { at: at(3), type: '인사 면접', question: '다른 부서와 의견이 부딪힌 적이 있나요?', answer: '조별 실험에서 일정과 반복 측정 횟수를 두고 의견이 갈렸습니다.', secs: 58, cpm: 301, score: 4,
+              good: ['상황과 행동이 구체적이에요'], fix: ['결과를 숫자로 말해 보세요'] },
+        v5: { at: at(4), type: '임원 면접', question: '입사 후 어떤 QA가 되고 싶습니까?', answer: '기록으로 신뢰를 주는 QA가 되고 싶습니다.', secs: 30, cpm: 310, score: 5,
+              good: ['짧고 분명해요'], fix: [] },
+      };
+      Object.keys(recs).forEach((id) => { const r = recs[id]; r.u = r.at; CQ.set('iv', id, r); });
+    }""", [IV_Q, SAY])
+    wait(pg, "#d-rec .iv-stats")
+    scroll_to(pg, "#drill", 200)
 
 
 def prep_essay(pg):
     go(pg, "essay.html", "#essays .es-co")
     pg.evaluate("() => document.querySelectorAll('#types .bars li:nth-child(n+5)').forEach((x) => { x.style.display = 'none'; })")
+
+
+def prep_essay_tips(pg):
+    go(pg, "essay.html?c=cosmax", "#essays .es-co")
+    wait(pg, "#tips .es-kinds")
+    if not pg.is_visible('#tips [data-kind="ODM"].on'):
+        pg.click('#tips [data-kind="ODM"]')
+        pg.wait_for_timeout(300)
+    pg.evaluate("() => { const d = document.querySelector('#tips details[data-tk=\"motive\"]'); if (d) d.open = true; }")
+    pg.wait_for_timeout(200)
+    scroll_to(pg, "#tip", 150)
 
 
 def prep_keywords(pg):
@@ -215,39 +332,93 @@ def prep_news(pg):
     go(pg, "news.html", "#news > *")
 
 
-def seed_saved(pg):
+# ---------------------------------------------------------------- 즐겨찾기(내 자료 CQ 에 예시를 넣는다)
+SEED_FAV = """async (cal) => {
+  const ps = await (await fetch('data/postings.json')).json();
+  const cs = await (await fetch('data/companies.json')).json();
+  const day = (n) => new Date(Date.now() + 9 * 3600000 + n * 86400000).toISOString().slice(0, 10);
+  const seen = {}, pick = [];
+  ps.filter((p) => p.status === 'open' && p.company_id && p.sido && p.deadline && p.deadline >= day(6))
+    .sort((a, b) => (a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0))
+    .forEach((p) => { if (pick.length < 4 && !seen[p.company_id]) { seen[p.company_id] = 1; pick.push(p); } });
+  const snap = (p) => ({ id: p.id, company: p.company, company_id: p.company_id, title: p.title, url: p.url, job: p.job, source: p.source, deadline: p.deadline || '', first_seen: p.first_seen, status: p.status });
+  const now = new Date().toISOString();
+  const [a, b, c, d] = pick;
+  CQ.set('fav', a.id, { at: now, state: '면접', snap: snap(a), memo: '인적성 결과 메일 확인',
+    dates: [{ id: 'd1', kind: '면접', date: day(4), time: '14:00', memo: '본사 2층, 신분증' }, { id: 'd2', kind: '필기', date: day(2), time: '10:00' }] });
+  CQ.set('fav', b.id, { at: now, state: '지원함', snap: snap(b), dates: [{ id: 'd3', kind: '서류 발표', date: day(7) }] });
+  CQ.set('fav', c.id, { at: now, snap: snap(c), memo: '자소서 2번 문항 다시 보기' });
+  if (d) CQ.set('fav', d.id, { at: now, state: '서류 합격', snap: snap(d) });
+  cs.slice(0, 3).forEach((x) => CQ.set('favco', x.id, { at: now }));
+  if (cal) {
+    CQ.set('cal', 'e1', { title: '포트폴리오 제출', date: day(6), time: '18:00', imp: 'high' });
+    CQ.set('cal', 'e2', { title: '토익 공부 주간', date: day(9), end: day(12), imp: 'mid' });
+    CQ.set('cal', 'e3', { title: '면접 스터디', date: day(4), time: '10:00', imp: 'mid', memo: '1분 자기소개 연습' });
+    CQ.set('cal', 'e4', { title: '도서관 책 반납', date: day(4), imp: 'low' });
+    CQ.set('sched', 's1', { title: '아침 공고 정리', prompt: '새 공고를 정리해 줘', rule: { type: 'daily', time: '08:00' }, enabled: true, created: now });
+  }
+  return day(4);
+}"""
+IV_DAY = {"d": ""}
+
+
+def open_saved(pg, page="saved.html"):
     go(pg, "index.html", ".posts li")
-    pg.evaluate("""async () => {
-      const ps = await (await fetch('data/postings.json')).json();
-      const open = ps.filter((p) => p.status === 'open' && p.company_id);
-      const pick = [open[2], open[8], open[15], open[30]].filter(Boolean);
-      const states = ['지원함', '', '면접', ''];
-      const day = (n) => { const d = new Date(Date.now() + 9 * 3600000 + n * 86400000); return d.toISOString().slice(0, 10); };
-      const fav = {};
-      pick.forEach((p, i) => {
-        fav[p.id] = { at: new Date().toISOString(), snap: { id: p.id, company: p.company, company_id: p.company_id, title: p.title, url: p.url, job: p.job, source: p.source, deadline: p.deadline || '', first_seen: p.first_seen, status: p.status } };
-        if (states[i]) fav[p.id].state = states[i];
-      });
-      const ids = Object.keys(fav);
-      fav[ids[0]].when = day(4); fav[ids[0]].memo = '자소서 제출, 인적성 준비';
-      if (ids[2]) { fav[ids[2]].when = day(9); fav[ids[2]].memo = '1차 면접 오전 10시'; }
-      localStorage.setItem('cqj.fav', JSON.stringify(fav));
-      const cs = await (await fetch('data/companies.json')).json();
-      const co = {}; cs.slice(0, 3).forEach((c) => { co[c.id] = { at: new Date().toISOString() }; });
-      localStorage.setItem('cqj.favco', JSON.stringify(co));
-    }""")
+    reset_local(pg)
+    pg.goto(BASE + page, wait_until="networkidle")
+    pg.wait_for_selector("#saved > *", state="attached", timeout=15000)
 
 
 def prep_saved(pg):
-    seed_saved(pg)
-    go(pg, "saved.html", "#saved .posts li")
+    open_saved(pg)
+    pg.evaluate(SEED_FAV, False)
+    wait(pg, "#saved .post-note")
+    pg.evaluate("() => scrollTo(0, 0)")
 
 
 def prep_saved_cmp(pg):
-    seed_saved(pg)
-    go(pg, "saved.html", "#saved .posts li")
+    open_saved(pg)
+    pg.evaluate(SEED_FAV, False)
     pg.click('[data-view="cmp"]')
     wait(pg, "table.cmp")
+
+
+def cal_login(pg):
+    open_saved(pg, "calendar.html")
+    wait(pg, ".my-lock input[type=password]")
+    pg.fill(".my-lock input[type=password]", PW)
+    pg.click(".my-lock button[type=submit]")
+    pg.wait_for_selector(".my .cal", timeout=20000)
+    IV_DAY["d"] = pg.evaluate(SEED_FAV, True)
+    if not pg.is_visible('[data-cmode="month"].on'):
+        pg.click('[data-cmode="month"]')
+    wait(pg, ".mg")
+    try:   # 날씨(open-meteo)
+        pg.wait_for_function("() => document.querySelectorAll('.mc .wx').length >= 5", timeout=15000)
+    except Exception:
+        print("  날씨를 받지 못함")
+    pg.wait_for_timeout(500)
+
+
+def prep_cal_month(pg):
+    cal_login(pg)
+    pg.evaluate("() => scrollTo(0, 0)")
+
+
+def prep_cal_day(pg):
+    cal_login(pg)
+    pg.click('.mc[data-cday="%s"]' % IV_DAY["d"])
+    wait(pg, ".dv")
+    try:
+        pg.wait_for_selector(".dv-wx", timeout=10000)
+    except Exception:
+        print("  면접 지역 날씨를 받지 못함")
+    pg.click("[data-cnew]")
+    wait(pg, ".ev-form")
+    pg.fill(".ev-title", "자소서 최종 점검")
+    pg.fill('[data-cf="time"]', "20:00")
+    pg.click('.ev-imp label:has(input[value=high])')
+    scroll_to(pg, ".cal", 150)
 
 
 def prep_status(pg):
@@ -255,89 +426,226 @@ def prep_status(pg):
 
 
 # ---------------------------------------------------------------- 첨삭 탭(가짜 서버)
-CHAT_READY = {"done": False}
-DRAFT = ("저는 품질은 마지막 검사보다 처음 기록에서 정해진다고 생각합니다. 학부 분석화학 실험에서 검량선이 맞지 않던 날, "
-         "실험노트를 처음부터 다시 보며 표준용액 희석 기록이 빠진 구간을 찾았습니다.")
+DRAFT = ("저는 품질은 마지막 검사에서 정해진다고 생각하지 않습니다. 학부 실험실에서 원료 입고 기록을 맡았는데 기록이 자주 빠졌고, "
+         "그래서 양식을 고쳤더니 누락이 줄었습니다. 이 경험을 살려 귀사의 품질 관리에 보탬이 되고 싶습니다.")
+MORE_Q = ("사진은 제 지원동기 초안이에요. 학부연구생 경험은 기억해 두고, 매일 아침 8시에 새 공고 정리를 예약해 줘. "
+          "대화가 길게 이어지니 앞부분은 정리해 두고 이어 가 줘.")
+
+
+def demo_image():
+    """첨삭 탭에 올릴 예시 사진(지원동기 초안을 찍은 것처럼 보이는 그림)"""
+    path = os.path.join(tempfile.gettempdir(), "지원동기_초안.png")
+    im = Image.new("RGB", (900, 1200), (250, 248, 242))
+    d = ImageDraw.Draw(im)
+    try:
+        big = ImageFont.truetype("C:/Windows/Fonts/malgunbd.ttf", 54)
+        small = ImageFont.truetype("C:/Windows/Fonts/malgun.ttf", 34)
+    except Exception:
+        big = small = ImageFont.load_default()
+    d.rectangle([40, 40, 860, 1160], outline=(220, 214, 200), width=4)
+    d.text((90, 100), "지원동기 초안", fill=(40, 40, 40), font=big)
+    lines = ["품질은 마지막 검사에서 정해진다고", "생각하지 않습니다. 학부 실험실에서", "원료 입고 기록을 맡았는데 기록이",
+             "자주 빠졌고, 양식을 고쳤더니", "누락이 줄었습니다.", "", "이 경험을 살려 귀사의 품질 관리에", "보탬이 되고 싶습니다."]
+    y = 230
+    for t in lines:
+        d.text((90, y), t, fill=(70, 70, 70), font=small)
+        d.line([90, y + 52, 810, y + 52], fill=(200, 210, 225), width=2)
+        y += 74
+    im.save(path)
+    return path
 
 
 def chat_login(pg):
     pg.goto(BASE + "chat.html", wait_until="networkidle")
     pg.wait_for_timeout(800)
     if pg.is_visible("#lock-pw"):
-        pg.fill("#lock-pw", "test1234")   # 로컬 시험 서버의 시험용 비밀번호
+        pg.fill("#lock-pw", PW)
         pg.click("#lock-go")
     wait(pg, "#cw:not([hidden])")
     pg.evaluate("() => localStorage.setItem('__demo', '1')")
 
 
+def answers(pg):
+    return pg.evaluate("() => document.querySelectorAll('.msg.ai:not(.wait):not(.err)').length")
+
+
+def wait_answer(pg, before):
+    pg.wait_for_function("(n) => !document.getElementById('live-st') && document.querySelectorAll('.msg.ai:not(.wait):not(.err)').length > n && !/보내는 중/.test(document.getElementById('msgs').innerText)", arg=before, timeout=60000)
+    pg.wait_for_timeout(600)
+
+
 def chat_ask(pg, text, wait_done=True):
+    before = answers(pg)
     pg.fill("#q", text)
     pg.press("#q", "Enter")
     if wait_done:
-        pg.wait_for_function("() => !document.getElementById('live-st') && document.querySelectorAll('.msg.ai:not(.wait)').length > 0 && !/보내는 중/.test(document.getElementById('msgs').innerText)", timeout=60000)
-        pg.wait_for_timeout(600)
+        wait_answer(pg, before)
+
+
+def prompt_click(pg, sel, answer):
+    pg.once("dialog", lambda d: d.accept(answer))
+    pg.locator(sel).first.click()
+    pg.wait_for_timeout(800)
+
+
+FOLD_JS = """([name, act, want]) => {
+  const f = [...document.querySelectorAll('.cw-fold')].find((x) => (x.querySelector(':scope > .cw-fh .t') || {}).textContent === name);
+  if (!f) throw new Error('폴더 없음 ' + name);
+  if (act === 'f-menu' && !!f.querySelector(':scope > .cw-fa') === want) return;
+  f.querySelector(':scope > .cw-fh [data-act="' + act + '"]').click();
+}"""
+
+
+def fclick(pg, name, act):
+    """폴더 머리의 단추(f-add: 이 폴더에 새 질문, f-menu: ⋯)를 누른다"""
+    pg.evaluate(FOLD_JS, [name, act, None])
+    pg.wait_for_timeout(400)
+
+
+def fmenu(pg, name, want):
+    """폴더 ⋯ 칸을 열거나(want=True) 닫는다"""
+    pg.evaluate(FOLD_JS, [name, "f-menu", want])
+    pg.wait_for_timeout(300)
 
 
 def chat_seed(pg):
-    if CHAT_READY["done"]:
+    if "chat.html" in pg.url and pg.evaluate("() => !!window.__seeded"):
         return
+    go(pg, "index.html", ".posts li")
+    reset_local(pg)
     chat_login(pg)
-    pg.once("dialog", lambda d: d.accept("코스맥스 QA"))
-    pg.click('[data-act="f-new"]')
+    prompt_click(pg, '[data-act="f-new"]', "코스맥스 QA")
+    prompt_click(pg, '[data-act="f-new"]', "모의 면접")
+    # 폴더 안 폴더와 폴더 지침
+    fmenu(pg, "코스맥스 QA", True)
+    prompt_click(pg, '.cw-fa [data-act="f-sub"]', "1차 면접")
+    fmenu(pg, "코스맥스 QA", True)
+    pg.click('.cw-fa [data-act="f-guide"]')
+    wait(pg, "#fg-t")
+    pg.fill("#fg-t", "ODM 회사예요. 고객사 기준과 출하 일정을 함께 생각해서 봐 줘.")
+    pg.click('#fg-f button[type="submit"]')
     pg.wait_for_timeout(800)
-    pg.once("dialog", lambda d: d.accept("면접 준비"))
-    pg.click('[data-act="f-new"]')
-    pg.wait_for_timeout(800)
+    fmenu(pg, "코스맥스 QA", False)
     # 폴더 안에서 새 질문
-    pg.locator(".cw-fold", has_text="코스맥스 QA").locator('[data-act="f-add"]').click()
-    pg.wait_for_timeout(400)
+    fclick(pg, "코스맥스 QA", "f-add")
     chat_ask(pg, "코스맥스 품질보증 지원동기 첨삭해 줘. 700자 제한이고, 실험 기록 경험을 살리고 싶어.\n\n" + DRAFT)
+    fclick(pg, "1차 면접", "f-add")
+    chat_ask(pg, "OOS와 일탈의 차이를 면접에서 1분 안에 말하는 법")
     pg.click("#new")
     pg.wait_for_timeout(400)
     chat_ask(pg, "화장품 QC 신입 면접에서 나올 질문 10개 뽑아 줘")
-    pg.click("#new")
-    pg.wait_for_timeout(400)
-    chat_ask(pg, "OOS와 일탈의 차이를 면접에서 1분 안에 말하는 법")
-    CHAT_READY["done"] = True
+    # 모의 면접: 준비 탭 연습에서 'Claude에게 평가받기'를 누른 것처럼 들어온다
+    before = answers(pg)
+    pg.evaluate("""(o) => { sessionStorage.setItem('cq.iv', JSON.stringify(o)); location.hash = '#iv'; }""",
+                {"type": "실무 면접", "question": IV_Q, "answer": SAY, "secs": 23, "chars": len(SAY.replace(" ", "")), "source": "drill"})
+    pg.wait_for_function("() => /면접 답변 평가해 줘/.test(document.getElementById('msgs').innerText)", timeout=20000)
+    wait_answer(pg, 0)
+    pg.set_input_files("#q-file", demo_image())
+    pg.wait_for_timeout(500)
+    chat_ask(pg, MORE_Q)
+    chat_ask(pg, "다음엔 어떤 면접을 연습할지 선택하게 해 줘")
+    pg.evaluate("() => { window.__seeded = 1; }")
 
 
 def prep_chat_lock(pg):
+    go(pg, "index.html", ".posts li")
+    reset_local(pg)
     pg.goto(BASE + "chat.html", wait_until="networkidle")
     wait(pg, "#lock-pw")
 
 
-def open_first_folder_conv(pg):
-    # 가짜 서버는 메모리에만 저장하므로 새로 고치지 않고 화면 안에서 옮겨 다닌다
-    pg.locator(".cw-fold", has_text="코스맥스 QA").locator(".cw-item").first.click()
+def open_conv(pg, has):
+    pg.keyboard.press("Escape")
+    pg.evaluate("() => { if (location.hash) location.hash = ''; }")   # 같은 대화를 눌러도 새로 열리게(계획 먼저 같은 표시를 비운다)
+    pg.wait_for_timeout(400)
+    pg.locator(".cw-item", has_text=has).first.click()
     wait(pg, ".msg.ai")
     pg.wait_for_timeout(600)
 
 
+def msgs_scroll(pg, where):
+    pg.evaluate("(w) => { const m = document.getElementById('msgs'); m.scrollTop = w === 'top' ? 0 : w === 'bottom' ? m.scrollHeight : w; }", where)
+    pg.wait_for_timeout(300)
+
+
 def prep_chat(pg):
     chat_seed(pg)
-    open_first_folder_conv(pg)
+    open_conv(pg, "지원동기")
+    fmenu(pg, "코스맥스 QA", True)
     pg.fill("#q", "")
-    pg.evaluate("() => { const m = document.getElementById('msgs'); m.scrollTop = 0; }")
-    pg.wait_for_timeout(300)
+    msgs_scroll(pg, "top")
 
 
-def prep_chat_bottom(pg):
+def prep_chat_block(pg):
     chat_seed(pg)
-    open_first_folder_conv(pg)
-    pg.evaluate("() => { const m = document.getElementById('msgs'); m.scrollTop = m.scrollHeight; }")
+    fmenu(pg, "코스맥스 QA", False)
+    open_conv(pg, "지원동기")
+    msgs_scroll(pg, "bottom")
+    pg.click('#msgs [data-act="chk-menu"]')
+    wait(pg, ".cq-menu")
+
+
+def prep_chat_diff(pg):
+    chat_seed(pg)
+    fmenu(pg, "코스맥스 QA", False)
+    open_conv(pg, "지원동기")
+    pg.click('#msgs [data-act="diff"]')
+    wait(pg, ".df")
+    pg.locator(".df .df-tg").first.click()
     pg.wait_for_timeout(300)
+    pg.evaluate("() => { const b = document.querySelector('#msgs .blk'); const m = document.getElementById('msgs'); m.scrollTop += b.getBoundingClientRect().top - m.getBoundingClientRect().top - 12; }")
+    pg.wait_for_timeout(300)
+
+
+def prep_chat_plus(pg):
+    chat_seed(pg)
+    fmenu(pg, "코스맥스 QA", False)
+    open_conv(pg, "지원동기")
+    if pg.locator("#msgs .df").count():   # 앞 화면에서 연 비교는 닫는다
+        pg.click('#msgs [data-act="diff"]')
+    msgs_scroll(pg, "bottom")
+    pg.click("#q-plus")
+    wait(pg, ".cq-menu")
+    pg.locator(".cq-menu .cq-mi", has_text="계획 먼저").click()
+    pg.wait_for_timeout(300)
+    pg.click("#q-plus")
+    wait(pg, ".cq-menu")
 
 
 def prep_chat_live(pg):
     chat_seed(pg)
-    open_first_folder_conv(pg)
+    fmenu(pg, "코스맥스 QA", False)
+    open_conv(pg, "지원동기")
     pg.evaluate("() => { const s = document.getElementById('q-model'); s.value = 'opus'; }")
     chat_ask(pg, "지원동기 첫 문장을 세 가지 버전으로 다시 써 줘", wait_done=False)
     pg.wait_for_function("() => /답을 쓰는 중/.test((document.getElementById('live-st') || {}).textContent || '')", timeout=30000)
     chat_ask(pg, "두 번째 버전으로 700자 전체를 다시 써 줘", wait_done=False)
     pg.wait_for_function("() => /기다리는 중/.test(document.getElementById('msgs').innerText)", timeout=20000)
     pg.wait_for_timeout(1200)
-    pg.evaluate("() => { const m = document.getElementById('msgs'); m.scrollTop = m.scrollHeight; }")
+    # 글자가 계속 써지는 칸의 높이를 고정해, 표시를 붙이는 사이에 화면이 밀리지 않게 한다
+    pg.evaluate("() => { const b = document.getElementById('live-body'); if (b) { b.style.height = b.offsetHeight + 'px'; b.style.overflow = 'hidden'; } }")
+    msgs_scroll(pg, "bottom")
+
+
+def open_iv_conv(pg):
+    chat_seed(pg)
+    fmenu(pg, "코스맥스 QA", False)
+    open_conv(pg, "면접 답변 평가")
+    pg.evaluate("() => { const t = document.querySelector('#msgs .thumb'); if (t) t.scrollIntoView({ block: 'center' }); }")
+    pg.wait_for_function("() => [...document.querySelectorAll('#msgs .thumb img')].every((i) => i.complete && i.naturalWidth > 0)", timeout=15000)
+    # 긴 첨삭 본문은 첫 두 줄만 남긴다(평가 카드, 기억, 예약 같은 표시를 한 화면에 보이게)
+    pg.evaluate("() => document.querySelectorAll('#msgs .msg.ai .ai-body').forEach((b) => { if (b.querySelector('.pick')) return; [...b.children].slice(2).forEach((x) => { x.style.display = 'none'; }); })")
+    pg.wait_for_timeout(300)
+
+
+def prep_chat_iv(pg):
+    open_iv_conv(pg)
+    msgs_scroll(pg, "top")
+
+
+def prep_chat_more(pg):
+    open_iv_conv(pg)
+    pg.evaluate("() => { const t = document.querySelector('#msgs .thumb'); const m = document.getElementById('msgs'); m.scrollTop += t.getBoundingClientRect().top - m.getBoundingClientRect().top - 60; }")
     pg.wait_for_timeout(300)
 
 
@@ -345,7 +653,7 @@ def prep_chat_docs(pg):
     chat_seed(pg)
     pg.click("#go-docs")
     pg.wait_for_timeout(1000)
-    pg.locator("#main a.btn", has_text="서류 추가").click()
+    pg.locator("#main a.btn", has_text="서류 추가").first.click()
     wait(pg, "#de-title")
     pg.fill("#de-title", "이력서")
     pg.fill("#de-text", "학력: OO대학교 화학과 졸업 예정\n전공 실험: 분석화학, 기기분석(HPLC, UV-Vis), 미생물학 실험\n자격: 화학분석기사 필기 합격, 토익 850\n경험: 학부연구생 6개월, 시험법 조건 검토와 실험노트 관리\n교육: 화장품 GMP 기초 교육 이수")
@@ -358,6 +666,8 @@ def prep_chat_settings(pg):
     pg.click("#go-settings")
     wait(pg, "#st-g")
     pg.wait_for_timeout(600)
+    pg.evaluate("() => { const c = document.querySelector('#main .cv-scroll'); c.scrollTop = c.scrollHeight; }")   # 아래 비밀번호 바꾸기까지 보이게
+    pg.wait_for_timeout(300)
 
 
 # ---------------------------------------------------------------- 내용
@@ -368,11 +678,11 @@ PAGES = [
          shots=[dict(img="start.webp", prep=prep_start, vh=330, caption="맨 위 메뉴", marks=[
              M(NAV + '[href="index.html"]:not(.brand)', "공고", "지금 접수 중인 화장품 QA, QC 공고를 모아 봐요.", at="b", pad=2),
              M(NAV + '[href="companies.html"]', "회사", "국내 화장품 회사 목록과 회사별 정보, 기업조사를 봐요.", at="b", pad=2),
-             M(NAV + '[href="guide.html"]', "준비", "용어와 면접 질문, 자기소개서 문항, 공고 우대사항, 자격시험 일정이 있어요.", at="b", pad=2),
+             M(NAV + '[href="guide.html"]', "준비", "용어와 면접 질문(말하기 연습), 자기소개서 문항과 작성 팁, 공고 우대사항, 자격시험 일정이 있어요.", at="b", pad=2),
              M(NAV + '[href="conews.html"]', "소식", "회사 소식(실적, 공장, 인증, 회수, 인사)과 식약처 소식을 봐요.", at="b", pad=2),
-             M(NAV + '[href="saved.html"]', "즐겨찾기", "별을 눌러 둔 공고와 회사가 모여요. 옆 숫자는 모아 둔 개수예요.", at="b", pad=2),
+             M(NAV + '[href="calendar.html"]', "캘린더", "즐겨찾기한 공고의 마감과 면접, 개인 일정, 예약을 달력으로 봐요. 날씨와 공휴일도 나와요.", at="b", pad=2),
+             M(NAV + '[href="saved.html"]', "즐겨찾기", "별을 눌러 둔 공고와 회사가 모여요. 지원 현황과 일정을 적어 둬요. 옆 숫자는 모아 둔 개수예요.", at="b", pad=2),
              M(NAV + '[href="chat.html"]', "자기소개서 첨삭 및 면접 준비 (클로드)", "비밀번호를 아는 사람만 쓰는 Claude 첨삭과 면접 준비 공간이에요.", at="b", pad=2),
-             M(".gnav .checked", "마지막 확인", "공고를 마지막으로 모은 시각이에요. 누르면 어디서 몇 건을 찾았는지 보여 줘요.", at="b", pad=3),
              M(".fw-btn", "폭죽", "누르면 '폭죽 터트리기'와 '폭죽 영상 보기'를 골라요.", at="b", pad=3),
              M(".help-btn", "사용법", "지금 보고 있는 페이지의 사용법을 열어요. 창 위쪽에서 다른 페이지 사용법도 골라 볼 수 있어요.", at="b", pad=3),
              M(".theme", "다크 모드", "화면을 어둡게 바꿔요. 고른 값은 이 기기에 저장돼요.", at="b", pad=2),
@@ -381,9 +691,10 @@ PAGES = [
                  M('[data-fw="pop"]', "폭죽 터트리기", "화면 위로 불꽃이 3초쯤 터지고 사라져요. 여러 번 누르면 더 많이 터져요.", at="l", pad=3),
                  M('[data-fw="video"]', "폭죽 영상 보기", "불꽃놀이 영상 창이 열려요. 1시간 불꽃놀이와 서울세계불꽃축제 공식 영상(2026 한국팀, 영국팀, 미국팀, 2024 하이라이트) 중에 골라 보고, 닫으면 영상도 멈춰요.", at="l", pad=3),
              ])],
-         tips=["즐겨찾기, 고른 필터, 메모, 연습 기록은 **이 기기의 이 브라우저에만** 저장돼요. 다른 기기에서는 따로이고, 브라우저 기록을 지우면 사라져요.",
+         tips=["즐겨찾기, 캘린더 일정, 면접 평가 기록은 첨삭 탭 비밀번호를 **한 번 넣은 기기끼리 똑같이** 보여요. 넣기 전에는 이 기기에만 있어요.",
+               "고른 필터, 연습 카드 표시(준비됨, 미흡), 다크 모드는 이 기기에만 저장돼요.",
                "공고 제목을 누르면 원래 공고(사람인, 잡코리아, 회사 채용 사이트)가 새 창으로 열려요. 지원은 그쪽에서 해요.",
-               "휴대폰에서는 메뉴를 옆으로 밀면 나머지 메뉴가 보여요. 마지막 확인 시각은 넓은 화면에서만 보여요."]),
+               "휴대폰에서는 메뉴를 옆으로 밀면 나머지 메뉴가 보여요. 공고를 언제 어디서 모았는지는 페이지 맨 아래 '수집 현황'에서 봐요."]),
 
     dict(key="postings", tab="공고", title="공고",
          lead="접수 중인 화장품 QA, QC 공고를 마감이 가까운 순서로 보여 줘요.",
@@ -447,39 +758,61 @@ PAGES = [
                "회수와 판매중지 공표에 '공표된 회수가 없습니다'가 나오면 소비자24에 이 회사 회수 공표가 없는 거예요."]),
 
     dict(key="guide", tab="용어와 면접", title="준비: 용어와 면접",
-         lead="화장품 QA, QC 면접에 나오는 용어, 기준, 면접 질문, 실제 회수 사례를 정리해 둔 곳이에요.",
+         lead="화장품 QA, QC 면접에 나오는 용어, 기준, 면접 질문, 실제 회수 사례를 정리해 둔 곳이에요. 카드로 한 장씩 말하며 연습하고 Claude에게 평가받을 수 있어요.",
          shots=[
              dict(img="guide-1.webp", prep=prep_guide, vh=820, caption="읽기", marks=[
                  M(".ptabs", "준비 안의 탭", "용어와 면접, 자기소개서, 우대사항, 시험 일정으로 옮겨 가요."),
                  M("#f-q", "검색", "용어, 기준, 질문에 그 글자가 들어간 항목만 남겨요."),
-                 M(".drill-on", "연습", "면접 질문과 용어를 카드로 한 장씩 연습해요.", at="tr"),
+                 M(".drill-on", "연습", "면접 질문과 용어를 카드로 한 장씩 연습해요. 다시 누르면 읽기로 돌아와요.", at="tr"),
                  M('.subnav [data-part]', "분류", "전체, 용어, 기준, 면접 질문, 회수 사례 중 하나만 볼 수 있어요.", all=True),
                  M("[data-group]:not([hidden]) .terms > div:first-child", "항목", "굵은 글씨가 용어, 아래가 뜻과 현업에서 쓰는 장면이에요."),
              ]),
-             dict(img="guide-2.webp", prep=prep_drill, vh=900, caption="연습", marks=[
-                 M(['[data-drill="ask"]', '[data-drill="term"]'], "면접 질문, 용어", "어떤 카드로 연습할지 골라요. 용어는 '뜻 보고 맞히기'로 거꾸로도 할 수 있어요."),
-                 M("#d-scope", "범위", "연습할 묶음을 골라요.", at="t"),
-                 M('[data-dopt="weak"]', "미흡만", "'미흡'으로 표시한 카드만 다시 봐요.", at="t"),
-                 M("#d-prog", "진행", "준비됨, 미흡, 남은 카드 수예요. '기록 지우기'로 처음부터 다시 할 수 있어요."),
-                 M("#d-ans", "내 답변", "말할 답을 적어 봐요. 오른쪽 아래 시계로 걸린 시간을 재요. 적은 답은 이 기기에 남아요."),
+             dict(img="guide-2.webp", prep=prep_drill, vh=1020, clip="#drill", pad=4, caption="연습: 말로 답하기", marks=[
+                 M(['[data-drill="ask"]', '[data-drill="term"]'], "면접 질문, 용어", "어떤 카드로 연습할지 골라요. 용어는 '뜻 보고 맞히기'로 거꾸로도 할 수 있어요.", at="l"),
+                 M('[data-dview="rec"]', "기록", "Claude에게 평가받은 답이 모여요. 아래 '기록' 화면이에요.", at="r"),
+                 M(["#d-scope", '[data-dopt="weak"]'], "범위, 미흡만", "연습할 묶음을 고르거나, '미흡'으로 표시한 카드만 다시 봐요.", at="r"),
+                 M("#d-prog", "진행", "준비됨, 미흡, 남은 카드 수예요. '기록 지우기'로 처음부터 다시 해요.", at="l"),
+                 M("#d-ans", "내 답변", "답을 직접 적거나 말하기로 받아 적어요. 적은 답은 이 기기에 남아요."),
+                 M('#d-card [data-act="mic"]', "말하기", "누르고 말하면 내 답변 칸에 글로 적혀요. 다 말하면 '멈추기'를 눌러요. 처음에는 마이크를 써도 되는지 물어요.", at="l"),
+                 M("#d-time", "시간, 말 빠르기", "카드를 연 뒤 걸린 시간이에요. 말하기를 쓰면 말한 시간과 1분에 몇 자를 말했는지(자/분) 보여 줘요. 250~350자/분이 듣기 편한 빠르기예요.", at="t"),
+                 M('#d-card [data-act="eval"]', "Claude에게 평가받기", "답이 있으면 생겨요. 누르면 첨삭 탭 '모의 면접' 폴더에 새 대화가 열리고, Claude가 점수와 잘한 점, 고칠 점을 알려 줘요.", at="t"),
                  M('[data-act="show"]', "답변 포인트", "누르면 질문 의도와 답변 포인트가 펼쳐져요. 용어 카드에서는 '뜻 보기'예요."),
                  M(['[data-act="weak"]', '[data-act="ok"]', '[data-act="skip"]'], "미흡, 준비됨, 건너뛰기", "내 답을 스스로 표시하고 다음 카드로 넘어가요."),
              ]),
+             dict(img="guide-3.webp", prep=prep_drill_rec, vh=1060, clip="#drill", pad=4, caption="연습: 기록", marks=[
+                 M('[data-dview="rec"]', "기록", "다시 누르면 연습 카드로 돌아와요. 처음에는 첨삭 탭 비밀번호를 한 번 넣어요.", at="r"),
+                 M("#d-rec .iv-stats", "평균 점수", "평가받은 횟수와 전체 평균, 실무, 인사, 임원 면접별 평균 점수예요.", at="l"),
+                 M("#d-rec .iv-low", "점수 낮은 질문", "질문마다 가장 최근 점수로 낮은 세 개를 골라 줘요. '다시 연습'을 누르면 그 질문 카드가 맨 앞에 나와요.", at="l"),
+                 M("#d-rec .iv-list > .iv-item:first-child", "평가 한 건", "날짜, 면접 유형, 별점, 질문, 걸린 시간, 말 빠르기, 잘한 점과 고칠 점이에요.", at="l"),
+                 M("#d-rec .iv-list > .iv-item:first-child .iv-acts > *", "내 답변, 대화 보기, 다시 연습", "그때 한 답을 펼쳐 보거나, 평가받은 첨삭 탭 대화로 가거나, 그 질문을 다시 연습해요.", all=True, at="r"),
+             ]),
          ],
-         tips=["연습 기록은 이 기기에만 저장돼요.",
+         tips=["카드 표시(준비됨, 미흡)와 적어 둔 답은 이 기기에만 저장돼요. 평가 기록은 비밀번호를 넣은 모든 기기에서 같아요.",
+               "말하기는 크롬, 엣지, 삼성 인터넷, 사파리에서 돼요. 시끄러운 곳에서는 잘못 받아 적을 수 있으니 내 답변 칸에서 고쳐요.",
                "아래 '회수 사례'에는 소비자24 회수 공표를 사유별로 묶어 근거 조항, 기준, QA가 확인할 지점을 붙여 뒀어요."]),
 
     dict(key="essay", tab="자기소개서", title="준비: 자기소개서",
          lead="합격 자기소개서에 나온 회사별 문항과 문항 유형별 작성 팁을 모아 둔 곳이에요.",
-         shots=[dict(img="essay.webp", prep=prep_essay, vh=860, caption="문항 찾기", marks=[
-             M("#f-q", "검색", "회사 이름, 직무, 문항 글자로 찾아요."),
-             M("#f-co", "회사", "한 회사의 문항만 봐요. 숫자는 문항 수예요.", at="tl"),
-             M("[data-qa]", "품질 직무", "품질 직무 지원자가 받은 문항만 남겨요.", at="t"),
-             M(['a.chip[href="#tip"]', 'a.chip[href="#source"]'], "작성 팁, QA 소재", "아래의 작성 팁과 QA 지원자가 쓸 소재로 바로 내려가요.", at="t"),
-             M("#types .bars", "문항 유형", "직무 역량, 지원 동기처럼 문항을 유형으로 나눈 비율이에요(화면에서는 아래로 더 이어져요). 막대를 누르면 그 유형 문항만 보고, 한 번 더 누르면 풀려요."),
-             M("#essays .es-co:first-child", "회사별 문항", "회사 이름을 누르면 회사 상세로 가요. 문항마다 연도, 글자 수, 유형, 직무와 작성 포인트가 붙어요."),
-         ])],
-         tips=["맨 아래에 문항 유형별 작성 팁, 글자 수별 구성, 화장품 QA 지원자가 쓸 소재가 있어요."]),
+         shots=[
+             dict(img="essay-1.webp", prep=prep_essay, vh=860, caption="문항 찾기", marks=[
+                 M("#f-q", "검색", "회사 이름, 직무, 문항 글자로 찾아요."),
+                 M("#f-co", "회사", "한 회사의 문항만 봐요. 숫자는 문항 수예요. 고르면 아래 작성 팁도 그 회사 유형에 맞춰져요.", at="tl"),
+                 M("[data-qa]", "품질 직무", "품질 직무 지원자가 받은 문항만 남겨요.", at="t"),
+                 M(['a.chip[href="#tip"]', 'a.chip[href="#source"]'], "작성 팁, QA 소재", "아래의 작성 팁과 QA 지원자가 쓸 소재로 바로 내려가요.", at="t"),
+                 M("#types .bars", "문항 유형", "직무 역량, 지원 동기처럼 문항을 유형으로 나눈 비율이에요(화면에서는 아래로 더 이어져요). 막대를 누르면 그 유형 문항만 보고, 한 번 더 누르면 풀려요."),
+                 M("#essays .es-co:first-child", "회사별 문항", "회사 이름을 누르면 회사 상세로 가요. 문항마다 연도, 글자 수, 유형, 직무가 붙고, 펼치면 작성 팁이 나와요."),
+             ]),
+             dict(img="essay-2.webp", prep=prep_essay_tips, vh=1000, clip="#tip h2, #tips .es-kinds, #tips details[open]", pad=10, caption="문항 유형별 작성 팁", marks=[
+                 M("#tips .es-kinds", "회사 유형", "공통, 브랜드사, ODM, 원료, 용기 중에 골라요. 위에서 회사를 고르면 그 회사 유형이 저절로 골라지고 옆에 회사 이름이 붙어요."),
+                 M("#tips details[open] > summary", "문항 유형", "지원 동기, 직무 역량처럼 유형마다 접혀 있어요. 누르면 펼쳐지고 닫혀요.", pad=0),
+                 M("#tips details[open] .es-ask", "이 문항에서 보는 것", "회사가 이 문항으로 알고 싶은 것이에요.", pad=3, at="l"),
+                 M("#tips details[open] .es-pair:not(.hd) .pro", "현업자 관점", "현업 품질 담당자가 이 문항을 어떻게 읽는지예요. 회사 유형마다 달라져요.", all=True),
+                 M("#tips details[open] .es-pair:not(.hd) .me", "지원자 관점", "그래서 내 글에 무엇을 쓰면 되는지예요. 같은 줄의 현업자 관점과 짝이에요.", all=True, at="tr"),
+                 M("#tips details[open] .es-cols", "소재 찾기, 감점 포인트, 면접 꼬리 질문", "쓸 경험을 찾는 법, 점수를 깎는 표현, 이 글을 보고 면접에서 이어서 물을 만한 질문이에요."),
+             ]),
+         ],
+         tips=["작성 팁은 참고용이에요. 내 경험과 맞지 않는 포인트를 억지로 넣지 않아도 돼요.",
+               "맨 아래에 글자 수별 구성과 화장품 QA 지원자가 쓸 소재가 있어요."]),
 
     dict(key="keywords", tab="우대사항", title="준비: 우대사항",
          lead="공고 본문에 어떤 자격과 우대 조건이 자주 나오는지 비율로 보여 줘요.",
@@ -523,76 +856,151 @@ PAGES = [
          ])],
          tips=["고시 개정과 입법예고는 면접에서 '최근 화장품 규제 변화' 질문을 준비할 때 써요."]),
 
-    dict(key="saved", tab="즐겨찾기", title="즐겨찾기",
-         lead="별을 눌러 둔 공고와 회사가 모이는 곳이에요. 지원 현황, 일정, 메모를 적어 두고 관리해요.",
+    dict(key="calendar", tab="캘린더", title="캘린더",
+         lead="즐겨찾기한 공고의 마감과 면접, 서류 발표 같은 일정, 개인 일정, Claude 예약을 한 달력에서 봐요. 날씨와 공휴일도 같이 나와요.",
          shots=[
-             dict(img="saved-1.webp", prep=prep_saved, vh=860, caption="지원 관리", marks=[
-                 M("#stats", "요약", "모은 공고 수, 아직 지원 안 한 공고 중 3일 안에 마감하는 공고, 지원한 공고 수, 가장 가까운 일정까지 남은 날이에요."),
-                 M("[data-view]", "보기", "전체, 지원 전, 지원함, 마감, 회사, 회사 비교 중에 골라 봐요.", all=True),
-                 M("#saved .posts li:first-child select.state", "지원 현황", "지원 전, 지원함, 서류 합격, 면접, 최종 합격, 불합격 중에 골라요. '최종 합격'을 고르면 축하 불꽃이 한 번 터져요.", at="l"),
-                 M("#saved .posts li:first-child .when", "일정", "면접일 같은 날짜를 넣으면 위 요약의 '다음 일정'에 D-day로 떠요."),
-                 M("#saved .posts li:first-child .memo", "메모", "짧은 메모를 남겨요. 치는 대로 저장돼요.", at="tr"),
+             dict(img="calendar-1.webp", prep=prep_cal_month, vh=1200, clip="header .wrap, .my", pad=10, caption="달력", marks=[
+                 M("#stats", "지원 현황", "지원함, 서류 합격, 면접, 최종 합격이 몇 건인지예요."),
+                 M(".my-next", "다가오는 일정", "가까운 일정 세 개를 D-day로 보여 줘요. 공고 일정, 지원 전 공고의 마감, 중요한 개인 일정이 들어가요. 누르면 그날로 가요."),
+                 M(".cal-seg", "연, 월, 일", "보기를 바꿔요. 연에는 중요 일정만, 월에는 중요와 보통 일정, 일에는 모든 일정이 보여요."),
+                 M([".cal-nav [data-cstep]", ".cal-t", "[data-ctoday]"], "앞뒤로", "‹ ›로 앞뒤 달(연, 날)로 가고 '오늘'로 돌아와요.", all=True, at="l"),
+                 M(".cal-set", "날씨 위치", "날씨를 볼 동네예요. 처음에는 동탄이고, 누르면 지역을 찾아 바꿔요.", at="tr"),
+                 M(".mc.today .wx", "날씨", "앞으로 보름쯤의 날씨와 최고, 최저 기온이에요.", at="t"),
+                 M(".mc-hol", "공휴일", "공휴일은 빨간 날로 이름이 붙어요.", at="b"),
+                 M(".mc .ci.c-iv", "일정 표시", "마감, 면접, 서류 발표·필기, 개인 일정, ⏰ 예약이 색으로 나뉘어요. 날짜를 누르면 그날 일정을 자세히 봐요(아래 화면).", at="l"),
+             ]),
+             dict(img="calendar-2.webp", prep=prep_cal_day, vh=1140, clip=".cal", pad=10, caption="그날 일정", marks=[
+                 M(".dv-head", "그날 날씨, + 일정", "날씨 위치의 그날 날씨와 비 올 확률이에요. '+ 일정'으로 개인 일정을 더해요."),
+                 M(".ev-form .ev-title, .ev-form .ev-row", "일정 칸", "제목, 날짜, 끝 날짜(여러 날 일정), 시간, 메모를 적고 저장해요.", all=True),
+                 M(".ev-imp", "중요도", "중요, 보통, 낮음 중에 골라요. 중요도에 따라 연, 월 보기에 보이는지가 정해져요.", at="l"),
+                 M(".dv-it.c-lo", "개인 일정", "중요도(중요, 보통, 낮음), 제목, 메모가 보여요. 메모는 바로 고치고, '지우기'는 한 번 더 눌러야 지워져요.", at="l"),
+                 M(".dv-it.c-sc", "⏰ 예약", "첨삭 탭에서 만든 예약도 그날에 보여요. 누르면 예약 화면으로 가요.", at="l"),
+                 M(".dv-it.c-iv .dv-t", "면접 일정", "즐겨찾기 공고에 넣은 면접이에요. 회사 이름을 누르면 회사 상세로 가고, 메모는 공고 카드와 같이 바뀌어요.", at="tr"),
+                 M(".dv-it.c-iv .dv-wx", "회사 지역 날씨", "면접 날에는 회사가 있는 지역의 날씨를 보여 줘요.", at="b"),
+                 M(".dv-it.c-iv .dv-prep", "⏰ 전날 준비 예약", "누르면 면접 전날 밤 9시에 Claude가 회사 최근 소식, 예상 질문, 답변 방향을 정리하도록 예약해요. 결과는 첨삭 탭에서 봐요.", at="r"),
+             ]),
+         ],
+         tips=["처음에는 첨삭 탭 비밀번호를 한 번 넣어야 보여요. 넣은 기기끼리 일정이 똑같이 보여요.",
+               "공고 일정(면접, 서류 발표, 필기)은 즐겨찾기의 공고 카드에서 '+ 일정'으로 넣어요.",
+               "날씨는 앞으로 보름쯤까지만 나와요."]),
+
+    dict(key="saved", tab="즐겨찾기", title="즐겨찾기",
+         lead="별을 눌러 둔 공고와 회사가 모이는 곳이에요. 지원 현황, 일정, 메모를 적어 두면 맨 위 '캘린더'에도 나와요.",
+         shots=[
+             dict(img="saved-1.webp", prep=prep_saved, vh=900, caption="공고 관리", marks=[
+                 M("#stats", "요약", "모은 공고 수, 아직 지원 전인데 3일 안에 마감하는 공고, 지원한 공고 수, 가장 가까운 일정까지 남은 날이에요."),
+                 M('[data-view]', "보기", "전체, 지원 전, 지원함, 마감, 회사, 회사 비교 중에 골라 봐요.", all=True),
+                 M("#unlock", "잠금 풀기", "첨삭 탭 비밀번호를 한 번 넣으면 즐겨찾기와 일정이 휴대폰, 컴퓨터 어디서나 똑같이 보이고 캘린더도 열려요. 넣고 나면 이 단추는 사라져요.", at="l"),
+                 M("#saved .posts li:first-child select.state", "지원 현황", "지원 전, 지원함, 서류 합격, 면접, 최종 합격, 불합격 중에 골라요. '최종 합격'을 고르면 축하 불꽃이 터져요.", at="l"),
+                 M("#saved .posts li:first-child .pd-add", "+ 일정", "서류 발표, 필기, 면접 같은 날짜를 여러 개 넣어요. 넣은 날짜는 캘린더에 나와요.", at="t"),
+                 M("#saved .posts li:first-child input.memo", "메모", "공고에 남길 짧은 메모예요. 치는 대로 저장돼요.", at="tr"),
+                 M("#saved .posts li:first-child a.pmatch", "내 서류와 맞춰 보기", "첨삭 탭에서 이 공고와 내 서류(이력서, 자소서)가 얼마나 맞는지 Claude에게 물어요.", at="t"),
+                 M("#saved .posts li:first-child .pds .pd", "일정 줄", "종류(면접, 서류 발표, 필기, 기타), 날짜, 시간, 메모를 적어요. 남은 날이 D-day로 붙고 ×로 지워요.", at="l"),
                  M("#saved .posts li:first-child .fav", "별", "한 번 더 누르면 즐겨찾기에서 빠져요.", at="tr"),
              ]),
              dict(img="saved-2.webp", prep=prep_saved_cmp, vh=760, caption="회사 비교", marks=[
                  M("table.cmp", "회사 비교 표", "즐겨찾기한 회사를 규모, 유형, 사업, 위치, 설립, 사원 수, 매출, 평균 연봉, CGMP, 접수 중 공고로 나란히 비교해요. 회사 이름을 누르면 상세 페이지로 가요."),
              ]),
          ],
-         tips=["즐겨찾기는 **이 기기의 이 브라우저에만** 저장돼요. 휴대폰과 컴퓨터는 따로 모여요.",
-               "공고가 사이트 목록에서 사라져도 즐겨찾기에는 마감으로 남아요."]),
+         tips=["비밀번호를 넣기 전에 모은 즐겨찾기도 잠금을 풀면 그대로 옮겨져요.",
+               "공고가 사이트 목록에서 사라져도 즐겨찾기에는 마감으로 남아요.",
+               "지원 현황 숫자, 다가오는 일정, 달력은 맨 위 '캘린더'에서 봐요."]),
 
     dict(key="chat", tab="첨삭(클로드)", title="자기소개서 첨삭 및 면접 준비 (클로드)",
          lead="Claude에게 자기소개서 첨삭, 면접 준비, 취업 질문을 하는 곳이에요. 대화와 서류는 비공개 저장소에 저장돼요. 아래 화면은 예시 대화예요.",
          shots=[
              dict(img="chat-0.webp", prep=prep_chat_lock, vh=560, caption="들어가기", marks=[
-                 M("#lock-pw", "비밀번호", "처음 한 번 넣고 '들어가기'를 누르면 이 기기에서는 다음부터 바로 열려요."),
+                 M("#lock-pw", "비밀번호", "처음 한 번 넣고 '들어가기'를 누르면 이 기기에서는 다음부터 바로 열려요. 캘린더, 즐겨찾기 맞추기, 연습 기록도 같은 비밀번호로 열려요."),
              ]),
              dict(img="chat-1.webp", prep=prep_chat, vh=860, caption="대화 화면", marks=[
                  M("#new", "새 질문", "새 대화를 열어요."),
-                 M("#find", "대화 검색", "지난 질문과 답 내용에서 찾아요."),
-                 M(".cw-fold", "폴더", "'+ 새 폴더'로 만들어요. 폴더 옆 +는 그 폴더 안에 새 질문, ⋯는 이름 바꾸기와 지우기예요. 목록의 대화를 마우스로 끌어다 폴더에 넣을 수 있어요.", all=True),
-                 M(".cw-tools", "내 서류, 지침", "내 서류에 이력서와 자소서를 넣어 두면 질문할 때마다 같이 보내져요. 지침은 Claude가 답하는 방식을 정해요.", at="tr"),
-                 M(".cv-head", "대화 제목 줄", "폴더 고르기(휴대폰에서는 여기서 폴더를 옮겨요), 제목 바꾸기, 대화 삭제예요."),
-                 M(".msg.me .msg-meta", "내 질문 아래", "글자 수, 복사, 고치기예요. 고치기를 누르면 질문을 고쳐 그 자리부터 다시 물어요.", at="tr"),
+                 M("#find", "대화 검색", "띄어 쓴 낱말이 제목이나 내용에 모두 들어 있는 대화를 찾아요. 찾은 자리가 목록에 같이 보여요."),
+                 M(".cw-fold.top", "폴더", "'+ 새 폴더'로 만들어요. 폴더 옆 +는 그 폴더에 새 질문이에요. 폴더 안에 폴더를 한 단계 더 만들 수 있고, 대화나 폴더를 끌어다 넣어요.", all=True, at="tr"),
+                 M(".cw-fa", "폴더 관리(⋯)", "이름 바꾸기, 폴더 지침, 하위 폴더 만들기, 폴더 삭제예요. 폴더 지침은 그 폴더 대화에만 붙는 부탁이고, 있으면 폴더 이름 옆에 '지침'이 붙어요.", at="r"),
+                 M(".cw-tools", "내 자료", "내 서류(이력서, 자소서), 기억(Claude가 기억한 내 경험), 답변 모음(회사별로 모은 자소서 답), 예약(정한 시각에 Claude가 할 일), 지침·설정(답하는 방식과 비밀번호)이에요.", at="tr"),
+                 M("#h-folder", "폴더 고르기", "이 대화를 넣을 폴더를 골라요. 휴대폰에서는 여기서 폴더를 옮겨요.", at="t"),
+                 M("#h-more", "대화 관리(⋯)", "제목 바꾸기, 갈래 만들기(지금까지의 대화를 복사해 다른 방향으로 이어 가기), 내보내기(PDF, Word, 텍스트), 삭제예요.", at="tr"),
+                 M(".msg.me .msg-meta", "내 질문 아래", "글자 수, 복사, 고치기, 자주 쓰는 부탁에 추가예요. 고치기를 누르면 질문을 고쳐 그 자리부터 다시 물어요.", at="l"),
+                 M(".cw-foot", "사용량 안내", "Claude 사용량은 매주 목요일 오전 11시에 다시 채워져요.", at="t"),
              ]),
-             dict(img="chat-1b.webp", prep=prep_chat_bottom, vh=860, caption="답과 입력칸", marks=[
-                 M(".msg.ai .blk", "첨삭본 상자", "첨삭본은 상자로 따로 나와요. 상자마다 복사와 '서류로 저장' 단추가 있어요.", nth=0),
-                 M(".msg.ai .msg-meta", "답 아래", "모델, 사고 강도, 걸린 시간과 전체 복사, 다시 받기예요.", nth=0),
-                 M("#drop", "입력칸", "Enter는 보내기, Shift+Enter는 줄바꿈이에요. 파일을 이 칸에 끌어다 놓아도 돼요."),
-                 M(".cv-attach", "파일 첨부", "PDF, Word, 엑셀, PPT, 한글, 이미지 등 어떤 파일이든 한 번에 10개, 파일 하나 20MB까지 넣어요.", at="tl"),
-                 M(["#q-model", "#q-effort"], "모델, 사고 강도", "Opus, Fable 같은 모델과 생각을 얼마나 깊게 할지 골라요. 기본값은 지침 화면에서 정해요.", at="tl"),
-                 M("#q-go", "보내기", "누르거나 입력칸에서 Enter를 쳐요.", at="tr"),
+             dict(img="chat-2.webp", prep=prep_chat_block, vh=860, clip="#msgs .msg.ai .blk, .cq-menu", pad=12, caption="첨삭본 상자", marks=[
+                 M("#msgs .blk-h", "첨삭본", "고쳐 쓴 글은 상자로 따로 나오고 글자 수가 붙어요."),
+                 M('#msgs [data-act="copy-blk"]', "복사", "상자 글만 복사해요.", at="bl"),
+                 M('#msgs [data-act="diff"]', "비교", "원래 글과 견줘서 바뀐 곳을 보여 줘요(아래 화면).", at="b"),
+                 M(".cq-menu", "점검", "'점검'을 누르면 열려요. 따로 검토는 누가 썼는지 모르는 사람이 처음 읽듯 이 글만 같은 기준으로 다시 평가해요. 제출 전 점검은 다른 회사 이름, 맞춤법, 글자 수, 문항에 다 답했는지 확인해요. 글자 수 맞춤은 글자 수와 세는 방법(공백 포함, 공백 제외, 바이트)을 넣으면 그 제한에 맞춰 고쳐 줘요.", at="r"),
+                 M('#msgs [data-act="save-menu"]', "저장", "내 서류, 답변 모음(회사와 문항을 붙여 모아 두기), 내보내기(텍스트, Word) 중에 골라요.", at="tr"),
              ]),
-             dict(img="chat-2.webp", prep=prep_chat_live, vh=860, caption="답을 쓰는 동안", marks=[
+             dict(img="chat-3.webp", prep=prep_chat_diff, vh=860, clip="#msgs .blk", pad=12, caption="비교", marks=[
+                 M("#msgs .df-bar", "바뀐 곳", "바뀐 곳 수와 합친 글의 글자 수예요. '모두 받기', '모두 원래대로'로 한꺼번에 정해요."),
+                 M("#msgs .df-h:not(.off)", "지운 곳, 넣은 곳", "'비교'를 누르면 원래 글과 견줘 보여 줘요. 빨간 줄은 지운 글, 파란 글은 넣은 글이에요. 옆 '원래대로'를 누르면 그곳만 원래 글로 돌아가요.", at="t"),
+                 M("#msgs .df-h.off", "받기", "원래 글로 돌린 곳이에요. '받기'를 누르면 고친 글로 다시 바꿔요.", at="l"),
+                 M("#msgs .df .blk-a", "합친 글 복사, 저장", "고른 대로 합친 글을 복사하거나 내 서류, 답변 모음에 저장해요.", at="l"),
+             ]),
+             dict(img="chat-4.webp", prep=prep_chat_plus, vh=860, clip=".cv-form, .cq-menu", pad=12, caption="입력칸과 + 메뉴", marks=[
+                 M("#q-plus", "+", "누르면 메뉴가 열려요.", at="l"),
+                 M(".cq-menu .cq-mi", "파일 첨부", "PDF, Word, 엑셀, 한글, 사진 등을 한 번에 10개, 하나에 20MB까지 붙여요. 입력칸에 끌어다 놓거나 붙여 넣어도 돼요.", has="파일 첨부", at="r"),
+                 M(".cq-menu .cq-mi", "대화 불러오기", "다른 대화를 5개까지 골라 같이 보내요. 앞에서 한 이야기를 이어서 물을 때 좋아요.", has="대화 불러오기", at="r"),
+                 M(".cq-menu .cq-mi", "계획 먼저 보기", "켜면 Claude가 바로 쓰지 않고 어떻게 할지 계획부터 보여 줘요. 켜져 있으면 입력칸 위에 표시가 붙어요.", has="계획 먼저", at="r"),
+                 M(".cq-menu .cq-mi.pr", "자주 쓰는 부탁", "누르면 입력칸에 그 글이 채워져요. 내 질문 아래 '자주 쓰는 부탁에 추가'로 늘려요.", all=True, at="r"),
+                 M(".cq-menu .cq-mi.ed", "편집", "메뉴 항목을 켜고 끄고 순서를 바꾸고, 부탁을 넣고 지워요. 따로 검토, 제출 전 점검, 글자 수 맞춤, 내보내기, 말로 입력도 넣을 수 있어요.", at="r"),
+                 M(["#q-model", "#q-effort"], "모델, 사고 강도", "Opus, Fable 같은 모델과 생각을 얼마나 깊게 할지 골라요. 기본값은 지침·설정에서 정해요.", at="b"),
+                 M("#q-mic", "말로 입력", "누르고 말하면 입력칸에 글로 적혀요. 다시 누르면 멈춰요.", at="b"),
+                 M("#q-go", "보내기", "누르거나 Enter를 쳐요. Shift+Enter는 줄바꿈이에요.", at="tr"),
+             ]),
+             dict(img="chat-5.webp", prep=prep_chat_live, vh=860, caption="답을 쓰는 동안", marks=[
                  M(".live-st", "진행 상황", "생각하는 중, 자료 찾는 중, 답을 쓰는 중과 걸린 시간이 나오고 글자가 실시간으로 써져요."),
                  M(["#stop", "#q-stop"], "멈추기", "진행 줄이나 보내기 옆의 '멈추기'를 누르면 지금까지 쓴 데까지 남기고 멈춰요.", all=True, each=True, at="tr"),
                  M(".msg.me", "기다리는 질문", "답을 쓰는 중에 보낸 질문은 줄을 서 있다가 앞 답이 끝나면 바로 시작해요. '고치기', '취소'로 바꿀 수 있어요.", has="두 번째 버전", pad=8),
              ]),
-             dict(img="chat-3.webp", prep=prep_chat_docs, vh=860, caption="내 서류 추가하기('내 서류'를 누르고 '서류 추가')", marks=[
+             dict(img="chat-6.webp", prep=prep_chat_iv, vh=1500, clip="#msgs .msg.me[data-i=\"0\"], #msgs .evc, #msgs .sumline", pad=12, caption="모의 면접 평가와 답 아래", marks=[
+                 M("#msgs .msg.me .msg-meta .tag", "모의 면접, 말로 입력", "준비 > 용어와 면접 연습에서 'Claude에게 평가받기'를 누르면 이 표시가 붙은 질문이 저절로 보내져요.", all=True, at="l"),
+                 M("#msgs .evc", "면접 평가", "점수, 말한 시간, 말 빠르기, 잘한 점, 고칠 점이 카드로 나와요. 준비 탭 연습의 '기록'에 모여요.", at="tl"),
+                 M("#msgs .msg.ai .msg-meta", "답 아래", "모델, 사고 강도, 걸린 시간, 전체 복사, 여기서 갈래(이 답까지를 새 대화로 복사해 다른 방향으로 이어 가기)예요. 마지막 답에는 다시 받기도 있어요.", nth=0, at="r"),
+                 M("#msgs .sumline", "여기까지 요약됨", "대화가 길어지면 앞부분을 요약해 두고 이어 가요. 이 줄 위쪽이 요약된 부분이에요.", at="t"),
+             ]),
+             dict(img="chat-7.webp", prep=prep_chat_more, vh=1500, clip="#msgs .thumb, #msgs .pick", pad=12, caption="사진, 기억, 예약, 선택 단추", marks=[
+                 M("#msgs .thumb", "사진", "올린 사진은 작은 그림으로 보여요. 누르면 크게 열리고 휠, +/−, 두 손가락으로 확대해요. ← →로 다른 사진을 봐요.", at="tl"),
+                 M("#msgs .mx-l", "🧠 기억함", "Claude가 기억해 둔 내용이에요. 다음 대화에서도 참고해요. '지우기'로 바로 빼고, 왼쪽 아래 '기억'에서 모아 봐요.", at="r"),
+                 M("#msgs .mx-c", "⏰ 예약함", "Claude에게 부탁해 만든 예약이에요. 누르면 예약 화면으로 가요.", at="r"),
+                 M('#msgs [data-act="cont-new"]', "새 탭에서 이어 가기", "대화가 아주 길어지면 생겨요. 새 대화를 열고 지금 대화를 붙여서 이어 가요.", at="r"),
+                 M("#msgs .pick", "선택 단추", "Claude가 되물을 때 나와요. 단추를 누르면 그 답으로 바로 이어 가요.", at="tl"),
+             ]),
+             dict(img="chat-8.webp", prep=prep_chat_docs, vh=860, caption="내 서류 추가하기('내 서류'를 누르고 '서류 추가')", marks=[
                  M("#de-title", "제목", "이력서, 자기소개서처럼 알아보기 쉬운 이름을 적어요."),
                  M("#de-kind", "종류", "서류 종류를 골라요.", at="tr"),
                  M("#de-file", "파일 올리기", "PDF, Word, 한글 같은 파일을 고르면 글자를 뽑아 내용 칸에 넣어 줘요. 글자를 못 뽑는 파일(한글, PPT 등)은 원본으로 저장되고 Claude가 필요할 때 열어 봐요.", at="tr"),
                  M("#de-text", "내용", "서류 내용이에요. 고쳐서 저장하면 이전 버전도 남아서 되돌릴 수 있어요."),
                  M("#de-save", "저장", "저장한 서류는 질문할 때마다 Claude에게 같이 보내져요. 고치면 다음 질문부터 반영돼요.", at="tr"),
              ]),
-             dict(img="chat-4.webp", prep=prep_chat_settings, vh=860, caption="지침", marks=[
-                 M("#st-g", "지침", "Claude가 답할 때 지킬 규칙이에요. 저장하면 다음 질문부터 바로 적용돼요."),
+             dict(img="chat-9.webp", prep=prep_chat_settings, vh=1100, clip="#main", pad=0, caption="지침·설정", marks=[
+                 M("#st-g", "지침", "Claude가 답할 때 지킬 규칙이에요. 저장하면 다음 질문부터 바로 적용돼요.", within="#main .cv-scroll"),
                  M(["#st-m", "#st-e"], "기본 모델, 사고 강도", "새 질문을 열 때 처음 골라져 있는 값이에요.", at="tl"),
                  M("#st-save", "저장", "'기본 지침으로'를 누르면 칸이 처음 지침으로 바뀌고, 저장을 눌러야 적용돼요.", at="tr"),
+                 M("#pw", "비밀번호 바꾸기", "현재 비밀번호와 새 비밀번호를 넣어요. 바꾸면 다른 기기에서는 새 비밀번호를 한 번 다시 넣어야 해요.", at="l"),
              ]),
          ],
          tips=["답을 쓰는 동안 다른 대화로 옮겨 가거나 창을 닫아도 답은 계속 써져요. 여러 대화를 동시에 물어볼 수 있고, 끝나면 목록에 '새 답'이 붙어요.",
                "Claude가 만든 파일(Word, 엑셀, PDF 등)은 답 아래에서 내려받아요.",
-               "사용량은 Claude 구독과 함께 써요. 사고 강도를 높일수록 오래 걸려요."]),
+               "사용량은 Claude 구독과 함께 써요. 한도에 걸리면 다시 쓸 수 있는 시각이 나오고, 그 뒤에 '다시 시도'를 눌러요.",
+               "즐겨찾기의 '내 서류와 맞춰 보기', 연습의 'Claude에게 평가받기'를 누르면 이 화면으로 와서 바로 물어봐요."]),
 
     dict(key="status", tab="수집 현황", title="수집 현황",
-         lead="공고를 어디서 언제 모았는지, 잘 됐는지 보여 주는 페이지예요. 맨 위 '마지막 확인'을 누르면 와요.",
+         lead="공고를 어디서 언제 모았는지, 잘 됐는지 보여 주는 페이지예요. 페이지 맨 아래 '수집 현황'을 누르면 와요.",
          shots=[dict(img="status.webp", prep=prep_status, vh=760, caption="수집 결과", marks=[
              M("#status .stats", "요약", "마지막 확인 시각, 접수 중, 마감, 이번에 새로 찾은 공고 수, 실패한 곳 수예요."),
              M("#status .tbl", "출처별 결과", "사이트마다 확인 시각, 정상과 실패, 찾은 품질 공고 수, 실패 이유예요."),
          ])],
          tips=["한두 곳 실패는 자주 있어요. 상대 사이트가 잠깐 막히거나 느린 경우가 대부분이고, 다음 확인 때 다시 모아요."]),
 ]
+
+
+# saved.html, calendar.html, guide.html 에도 가짜 서버(boot.js)를 끼운다(serve.py 가 chat.html 에 하듯이)
+def inject_boot(route):
+    r = route.fetch()
+    body = r.text()
+    if "/__t/boot.js" not in body:
+        body = body.replace('<script src="sync.js', '<script src="/__t/boot.js"></script>\n<script src="sync.js', 1)
+    route.fulfill(status=200, body=body, headers={"content-type": "text/html; charset=utf-8", "cache-control": "no-store"})
 
 
 def main():
@@ -605,10 +1013,16 @@ def main():
     pages = {}
     with sync_playwright() as p:
         b = p.chromium.launch(channel="msedge", headless=True)
-        ctx = b.new_context(viewport={"width": W, "height": 860}, device_scale_factor=DSF, color_scheme="light", locale="ko-KR")
+        ctx = b.new_context(viewport={"width": W, "height": 860}, device_scale_factor=DSF, color_scheme="light", locale="ko-KR", timezone_id="Asia/Seoul")
+        # 진짜 서버로는 아무것도 보내지 않는다
+        ctx.route(lambda u: "workers.dev" in u or "raw.githubusercontent.com" in u, lambda r: r.abort())
+        ctx.route("**/saved.html*", inject_boot)
+        ctx.route("**/guide.html*", inject_boot)
+        ctx.route("**/calendar.html*", inject_boot)
         ctx.add_init_script("""try { localStorage.setItem('theme', 'light');
           Object.keys(localStorage).forEach((k) => { if (k.indexOf('cqj.f.') === 0 || k === 'cqj.visit') localStorage.removeItem(k); }); } catch (e) {}
-          document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = 'html { scroll-behavior: auto !important; }'; document.head.appendChild(st); });""")
+          document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = 'html { scroll-behavior: auto !important; } .toast { display: none !important; }'; document.head.appendChild(st); });""")
+        ctx.add_init_script(FAKE_SPEECH)
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: print("  페이지 오류", e))
         for P in PAGES:
@@ -618,7 +1032,9 @@ def main():
                     prev = [x for x in old.get(P["key"], {}).get("shots", []) if x["img"] == s["img"]]
                     if prev:
                         shots.append(dict(prev[0], steps=[m["step"] for m in s["marks"]], caption=s.get("caption", "")))
-                        continue
+                    else:
+                        print("  아직 찍지 않은 캡처(빠짐)", s["img"])
+                    continue
                 print(P["key"], s["img"])
                 pg.set_viewport_size({"width": W, "height": s.get("vh", 860)})
                 s["prep"](pg)
@@ -629,6 +1045,10 @@ def main():
     data = {"v": time.strftime("%Y%m%d%H%M"), "order": [P["key"] for P in PAGES], "pages": pages}
     json.dump(data, open(hp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("help.json", os.path.getsize(hp) // 1024, "KB")
+    used = {s["img"] for P in PAGES for s in P["shots"]}
+    for f in sorted(os.listdir(OUT)):
+        if f.endswith(".webp") and f not in used:
+            print("  쓰지 않는 캡처", f)
 
 
 if __name__ == "__main__":
