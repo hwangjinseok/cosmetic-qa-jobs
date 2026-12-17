@@ -1,7 +1,7 @@
 """식약처 누리집에서 화장품 관련 보도자료, 제·개정 고시, 입법·행정예고, 공지의 제목을 받아 docs/data/news.json 에 저장한다.
 
 - 제목, 날짜, 담당부서, 원문 주소만 남긴다. 본문과 첨부파일은 받지 않는다.
-- robots.txt 가 허용하는 주소만 받는다. 하루에 한 번만 받는다(--force 로 바로 받을 수 있다).
+- robots.txt 가 허용하는 주소만 받는다. 하루 두 번(오전 9시, 오후 6시 뒤 첫 수집 때)만 받는다(--force 로 바로 받을 수 있다).
 """
 import argparse
 import json
@@ -33,6 +33,13 @@ DAY = re.compile(r'<div class="right_column">\s*(\d{4}-\d{2}-\d{2})')
 DEPT = re.compile(r"담당부서\s*\|\s*(.*?)\s*</p>", re.S)
 
 
+
+def half_day(now):
+    """하루 두 번(오전 9시, 오후 6시) 받는 구간. 9시 전은 전날 저녁 구간으로 친다"""
+    if now.hour < 9:
+        return (now.date() - timedelta(days=1)).isoformat() + " 저녁"
+    return now.date().isoformat() + (" 아침" if now.hour < 18 else " 저녁")
+
 def text(html):
     return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", html))).strip()
 
@@ -50,8 +57,8 @@ def main():
     path = DATA / "news.json"
     old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"items": []}
     today = datetime.now(KST).date().isoformat()
-    if old.get("checked") == today and not args.force:
-        print("오늘 이미 받음")
+    if old.get("slot") == half_day(datetime.now(KST)) and not args.force:
+        print("이번 구간에 이미 받음")
         return
     rp = urllib.robotparser.RobotFileParser()
     rp.parse(get(HOST + "/robots.txt").splitlines())
@@ -89,7 +96,7 @@ def main():
     if not rows:
         print("받은 글이 없음")
         return
-    path.write_text(json.dumps({"checked": today, "items": rows}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    path.write_text(json.dumps({"checked": today, "slot": half_day(datetime.now(KST)), "items": rows}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"식약처 소식 {len(rows)}건, 새 글 {new}건")
 
 

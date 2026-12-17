@@ -4,7 +4,7 @@
 - robots.txt 가 허용하는 주소만 받는다. 허용되지 않으면 아무것도 받지 않고 끝낸다.
 - 해외에서 회수된 화장품의 국내 판매차단 안내는 한국소비자원 소비자위해감시시스템 목록에서 제목과 날짜만 받는다.
 - 목록에서 내려간 공표도 지우지 않고 남겨 둔다.
-- 하루에 한 번만 받는다(--force 로 바로 받을 수 있다). 목록 한 번, 새로 올라온 건만 상세 한 번씩.
+- 하루 두 번(오전 9시, 오후 6시 뒤 첫 수집 때)만 받는다(--force 로 바로 받을 수 있다). 목록 한 번, 새로 올라온 건만 상세 한 번씩.
 """
 import argparse
 import json
@@ -36,6 +36,13 @@ CISS_TITLE = re.compile(r"화장품|향수|퍼퓸|립\s*(?:밤|스틱|글로스|
                         r"|염모|염색약|헤어\s*(?:오일|에센스|스프레이|왁스|젤|토닉|컬러)|데오도란트|물티슈|(?:바디|마사지|베이비)\s*오일")
 CISS_NOT = re.compile(r"식품|과자|음료|완구|장난감|의약품|치아|치약|디스펜서|반려동물|커스터드|램프|키트|마취|의료용|초음파|점\s*제거")
 
+
+
+def half_day(now):
+    """하루 두 번(오전 9시, 오후 6시) 받는 구간. 9시 전은 전날 저녁 구간으로 친다"""
+    if now.hour < 9:
+        return (now.date() - timedelta(days=1)).isoformat() + " 저녁"
+    return now.date().isoformat() + (" 아침" if now.hour < 18 else " 저녁")
 
 def ciss_wanted(title):
     return "화장품" in title or bool(CISS_TITLE.search(title) and not CISS_NOT.search(title))
@@ -94,8 +101,8 @@ def main():
     path = DATA / "recalls.json"
     old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"items": []}
     today = datetime.now(KST).date().isoformat()
-    if old.get("checked") == today and not args.force:
-        print("오늘 이미 받음")
+    if old.get("slot") == half_day(datetime.now(KST)) and not args.force:
+        print("이번 구간에 이미 받음")
         return
 
     rp = urllib.robotparser.RobotFileParser()
@@ -148,7 +155,7 @@ def main():
             rows.append(prev)
     rows.sort(key=lambda r: (r["start"], r["sn"]), reverse=True)
     abroad = overseas(old.get("overseas") or [], args.backfill)
-    path.write_text(json.dumps({"checked": today, "source": "소비자24 리콜-화장품(식품의약품안전처 공표)", "items": rows, "overseas": abroad}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    path.write_text(json.dumps({"checked": today, "slot": half_day(datetime.now(KST)), "source": "소비자24 리콜-화장품(식품의약품안전처 공표)", "items": rows, "overseas": abroad}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"회수 공표 {len(rows)}건, 새로 읽은 상세 {new}건, 해외 판매차단 {len(abroad)}건")
 
 

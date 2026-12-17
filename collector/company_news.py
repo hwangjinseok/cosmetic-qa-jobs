@@ -3,7 +3,7 @@
 실적, 공장과 투자, CGMP와 인증, 회수와 처분, 대표와 임원 인사, 채용 여섯 가지만 받는다. 할인, 이벤트, 신제품 홍보,
 주가 기사는 뺀다. 제목에 회사 이름(또는 브랜드 이름)이 단어로 들어 있고 분류 단어가 있는 글만 남긴다.
 
-    python collector/company_news.py              # RSS 와 DART 최근 목록
+    python collector/company_news.py              # 업계지 RSS 는 하루 두 번(오전 9시, 오후 6시 뒤 첫 수집 때), DART 최근 목록은 그 사이에도 새 공시가 있을 때만
     python collector/company_news.py --backfill 100   # 코스모닝, 장업신문 전체기사 목록 100쪽까지 더 읽기(처음 한 번)
 """
 import argparse
@@ -58,6 +58,13 @@ DART_CATS = [
     ("대표와 임원 인사", re.compile(r"대표이사\s*변경|대표이사변경")),
 ]
 JOSA = "은는이가을를의에와과도로만"
+
+
+def half_day(now):
+    """하루 두 번(오전 9시, 오후 6시) 받는 구간. 9시 전은 전날 저녁 구간으로 친다"""
+    if now.hour < 9:
+        return (now.date() - timedelta(days=1)).isoformat() + " 저녁"
+    return now.date().isoformat() + (" 아침" if now.hour < 18 else " 저녁")
 
 
 def get(url):
@@ -209,6 +216,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--backfill", type=int, default=0)
     ap.add_argument("--src", default="", help="--backfill 때 이 매체만")
+    ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"items": []}
     cos = companies()
@@ -228,8 +236,10 @@ def main():
             robots[base] = rp
         return robots[base].can_fetch(USER_AGENT, url)
 
+    slot = half_day(datetime.now(KST))
+    full = args.force or args.backfill or old.get("slot") != slot
     raw, fails = [], []
-    for src, url in FEEDS:
+    for src, url in (FEEDS if full else []):
         if not allowed(url):
             continue
         time.sleep(DELAY_SEC)
@@ -272,6 +282,13 @@ def main():
             fails.append("DART")
             print("FAIL DART", str(e)[:80])
 
+    if not full:
+        # 구간 사이에는 DART 공시만 본다(최근 50건만 보여 주는 목록이라 자주 봐야 빠지지 않음). 새 공시가 없으면 파일을 그대로 둔다
+        have = {(x["id"], x["u"]) for x in old["items"]}
+        new = [x for x in new if (x["id"], x["u"]) not in have]
+        if not new:
+            print("이번 구간에 이미 받음, 새 공시 없음")
+            return
     cut = (datetime.now(KST) - timedelta(days=KEEP_DAYS)).date().isoformat()
     valid = {c[0] for c in cos}
     items, seen_u = [], set()
@@ -287,7 +304,7 @@ def main():
     items.sort(key=lambda x: x["d"], reverse=True)
     per = {}
     items = [x for x in items if per.setdefault(x["id"], 0) < PER_COMPANY and not per.__setitem__(x["id"], per[x["id"]] + 1)]
-    OUT.write_text(json.dumps({"checked": datetime.now(KST).isoformat(timespec="minutes"), "fail": fails, "items": items},
+    OUT.write_text(json.dumps({"checked": datetime.now(KST).isoformat(timespec="minutes") if full else old.get("checked", ""), "slot": slot if full else old.get("slot", ""), "fail": fails if full else old.get("fail", []), "items": items},
                               ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     print("회사 소식", len(items), "건, 회사", len(per), "곳, 새로", len([x for x in new if x["d"] >= cut]), "건 확인", ("실패 " + ", ".join(fails)) if fails else "")
 

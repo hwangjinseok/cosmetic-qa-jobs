@@ -94,17 +94,17 @@ jobs:
         run: python -u collector/essays.py --limit 3
         continue-on-error: true
         timeout-minutes: 8
-      - name: 식약처 화장품 소식 받기(하루 한 번)
+      - name: 식약처 화장품 소식 받기(하루 두 번)
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/news.py
         continue-on-error: true
         timeout-minutes: 5
-      - name: 회수·판매중지 공표 받기(하루 한 번)
+      - name: 회수와 판매중지 공표 받기(하루 두 번)
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/recalls.py
         continue-on-error: true
         timeout-minutes: 5
-      - name: 회사별 소식 받기(업계지 RSS, DART 공시)
+      - name: 회사별 소식 받기(업계지 하루 두 번, DART 공시는 새 공시만)
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/company_news.py
         continue-on-error: true
