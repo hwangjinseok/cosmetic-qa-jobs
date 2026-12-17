@@ -226,14 +226,14 @@
   }
 
   // ---------- 화면 ----------
-  var S = { mode: "month", cur: "", form: "", fd: null, arm: "", armT: 0, pop: false, q: "", res: null, busy: false, box: null, ctx: null, ime: false, wait: false };
+  var S = { mode: "month", cur: "", form: "", fd: null, arm: "", armT: 0, pop: false, q: "", res: null, busy: false, box: null, ctx: null, ime: false, wait: false, memo: "" };
   S.mode = (lsGet("cqj.cal") || {}).mode || "month";
   if (["year", "month", "day"].indexOf(S.mode) < 0) S.mode = "month";
   var phone = window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
   if (phone && phone.addEventListener) phone.addEventListener("change", function () { redraw(); });
 
   function lockHtml(title) {
-    return '<form class="lock-card mini" data-lock autocomplete="on"><h2>' + esc(title) + "</h2>" +
+    return '<form class="lock-card mini" data-lock autocomplete="on">' + (title ? "<h2>" + esc(title) + "</h2>" : "") +
       '<input class="sr" type="text" name="username" autocomplete="username" value="첨삭" tabindex="-1" aria-hidden="true">' +
       '<input class="lock-in" type="password" name="password" autocomplete="current-password" inputmode="numeric" placeholder="비밀번호" aria-label="비밀번호" required>' +
       '<button class="btn" type="submit">들어가기</button><p class="lock-msg" role="alert"></p></form>';
@@ -283,7 +283,7 @@
     if (!box._cal) { bind(box); box._cal = true; }
     if (!CQ || !CQ.signedIn()) {
       // 이미 떠 있는 잠금 카드는 그대로 둔다(치던 비밀번호가 지워지지 않게)
-      if (!box.querySelector(":scope > .my-lock")) box.innerHTML = '<div class="my-lock">' + lockHtml("캘린더") + "</div>";
+      if (!box.querySelector(":scope > .my-lock")) box.innerHTML = '<div class="my-lock">' + lockHtml("") + "</div>";   // 페이지 제목이 이미 '캘린더'라 카드 제목은 없다
       return;
     }
     var items = collect(ctx);
@@ -426,6 +426,10 @@
   function postLink(p) {
     return p.company_id ? '<a href="company.html?id=' + encodeURIComponent(p.company_id) + '">' + esc(p.company || "") + "</a>" : esc(p.company || "");
   }
+  // 메모 칸: 메모가 있거나 방금 '+ 메모'를 눌렀을 때만 보인다
+  function memoField(key, val, input) {
+    return val || S.memo === key ? input : '<button type="button" class="chip sm dv-addmemo" data-cmemo="' + esc(key) + '">+ 메모</button>';
+  }
   function dayItem(it, day, ctx) {
     var tm = '<span class="dv-tm">' + (it.time ? esc(it.time) : "종일") + "</span>", n = left(day);
     var dd = (it.t === "dl" || it.t === "pd") && n >= 0 ? '<b class="dv-dd' + (n <= 3 ? " soon" : "") + '">' + ddText(day) + "</b>" : "";
@@ -439,14 +443,14 @@
       }
       return '<li class="dv-it ' + cls(it) + '">' + tm + '<div class="dv-m"><p class="dv-t"><span class="dv-k">' + (it.t === "dl" ? "마감" : esc(it.kind)) + "</span>" + postLink(p) + dd + "</p>" +
         (p.url ? '<a class="dv-s" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title || "") + "</a>" : '<p class="dv-s">' + esc(p.title || "") + "</p>") +
-        (it.t === "pd" ? '<input class="dv-memo" type="text" data-cpm="' + esc(p.id) + '" data-cdid="' + esc(it.d.id) + '" value="' + esc(it.d.memo || "") + '" placeholder="메모" aria-label="메모" maxlength="200">' : "") +
+        (it.t === "pd" ? memoField(it.d.id, it.d.memo, '<input class="dv-memo" type="text" data-cpm="' + esc(p.id) + '" data-cdid="' + esc(it.d.id) + '" value="' + esc(it.d.memo || "") + '" placeholder="메모" aria-label="메모" maxlength="200">') : "") +
         (extra ? '<div class="dv-x">' + extra + "</div>" : "") + "</div></li>";
     }
     if (it.t === "ev") {
       var e = it.e, armed = S.arm === it.id;
       return '<li class="dv-it ' + cls(it) + '">' + tm + '<div class="dv-m"><p class="dv-t"><span class="dv-k">' + (it.imp === "high" ? "중요" : it.imp === "mid" ? "보통" : "낮음") + "</span>" +
         '<span class="dv-n">' + esc(e.title || "일정") + "</span>" + (it.end ? '<span class="dv-r">' + md(it.date) + " ~ " + md(it.end) + "</span>" : "") + "</p>" +
-        '<input class="dv-memo" type="text" data-cem="' + esc(it.id) + '" value="' + esc(e.memo || "") + '" placeholder="메모" aria-label="메모" maxlength="1000"></div>' +
+        memoField(it.id, e.memo, '<input class="dv-memo" type="text" data-cem="' + esc(it.id) + '" value="' + esc(e.memo || "") + '" placeholder="메모" aria-label="메모" maxlength="1000">') + "</div>" +
         '<div class="dv-act"><button type="button" class="chip sm" data-cedit="' + esc(it.id) + '">고치기</button>' +
         '<button type="button" class="chip sm dv-del' + (armed ? " armed" : "") + '" data-cdel="' + esc(it.id) + '">' + (armed ? "지울까요?" : "지우기") + "</button></div></li>";
     }
@@ -555,11 +559,22 @@
     ul.innerHTML = resHtml(S.list, home());
   }
   function bind(box) {
+    box.addEventListener("focusout", function (e) {
+      if (!e.target.classList || !e.target.classList.contains("dv-memo") || e.target.value) return;
+      if (S.memo) { S.memo = ""; setTimeout(redraw, 0); }
+    });
     box.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-cmode], [data-cstep], [data-ctoday], [data-cday], [data-cmonth], [data-cset], [data-cloc], [data-cnew], [data-cedit], [data-ccancel], [data-cdel], [data-cprep]");
+      var b = e.target.closest("[data-cmode], [data-cstep], [data-ctoday], [data-cday], [data-cmonth], [data-cset], [data-cloc], [data-cnew], [data-cedit], [data-ccancel], [data-cdel], [data-cprep], [data-cmemo]");
       if (S.pop && !e.target.closest(".cal-setw")) { S.pop = false; if (!b) { redraw(); return; } }
       if (!b || !box.contains(b)) return;
       var d = b.dataset;
+      if (d.cmemo) {
+        S.memo = d.cmemo;
+        redraw();
+        var mi = box.querySelector('[data-cem="' + CSS.escape(d.cmemo) + '"], [data-cdid="' + CSS.escape(d.cmemo) + '"].dv-memo');
+        if (mi) mi.focus();
+        return;
+      }
       if (d.cmode) return go("", d.cmode);
       if (d.cstep) return step(+d.cstep);
       if (d.ctoday != null) return go(today());
