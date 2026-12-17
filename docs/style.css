@@ -821,3 +821,12 @@ button.fchip:hover { background: var(--g200); }
   .gnav-in { margin-right: 60px; padding-right: 12px; }
   .theme { right: 12px; }
 }
+
+/* 올리브 포인트 색: 로고, 지금 있는 메뉴, 고른 칩, 건수 */
+:root { --olive: #6b7a22; --olive-text: #56621a; --olive-soft: #eef2dc; }
+:root[data-theme="dark"] { --olive: #a3b35a; --olive-text: #c3d17a; --olive-soft: #2b3118; }
+.gnav a.brand::before { background: #6b7a22; color: #fff; }
+.gnav a.on { background: var(--olive-soft); color: var(--olive-text); }
+.chip.on, select.chip.set, .cw-tool.on { background-color: var(--olive); color: #fff; }
+[data-theme="dark"] .chip.on, [data-theme="dark"] select.chip.set, [data-theme="dark"] .cw-tool.on { background-color: var(--olive); color: #121418; }
+.tile.slim .count { color: var(--olive); }
