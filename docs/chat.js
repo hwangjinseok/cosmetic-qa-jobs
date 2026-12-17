@@ -2218,7 +2218,7 @@
     rec.timer = setInterval(paintMic, 500);
     paintMic();
     try {
-      window.CQVoice.start({
+      var started = window.CQVoice.start({
         // finalText 가 지금까지 모인 글이든 새로 끝난 조각이든 맞게 이어 붙인다
         onText: function (fin, interim) {
           if (S.rec !== rec) return;
@@ -2231,6 +2231,14 @@
         onState: function (st, msg) { if (st === "error") toast(msg || "말로 입력하지 못했어요"); },
         onEnd: function (r) { endRec(rec, r || {}); }
       });
+      // 앞 녹음이 아직 끝나는 중이면 시작하지 못하고 알림도 오지 않는다. 녹음 중으로 멈춰 있지 않게 되돌린다
+      if (started === false && window.CQVoice.active()) {
+        clearInterval(rec.timer);
+        rec.done = true;
+        if (S.rec === rec) S.rec = null;
+        paintMic();
+        toast("잠시 뒤에 다시 눌러 주세요");
+      }
     } catch (e) { endRec(rec, {}); toast("말로 입력하지 못했어요"); }
   }
   // 녹음이 끝나면 들은 글을 입력칸에 두고, 말한 시간과 글자 수를 모아 둔다
