@@ -1,5 +1,5 @@
-/* 즐겨찾기 화면의 '내 지원': 지원 현황, 다가오는 일정, 캘린더(연, 월, 일), 날씨, 공휴일, 잠금 카드.
-   app.js 의 initSaved 가 window.CQCal.render(box, ctx) 로 그린다.
+/* 캘린더 페이지(calendar.html): 지원 현황, 다가오는 일정, 캘린더(연, 월, 일), 날씨, 공휴일, 잠금 카드.
+   app.js 의 initSaved(true) 가 window.CQCal.render(box, ctx) 로 그린다. 즐겨찾기 화면은 잠금 풀기 창(unlock)만 쓴다.
      ctx.posts()    즐겨찾기한 공고(목록에서 사라진 공고는 저장해 둔 snap)
      ctx.region(p)  공고 회사의 시·도("경기" 등)
      ctx.stats      머리의 요약 숫자 칸
@@ -283,7 +283,7 @@
     if (!box._cal) { bind(box); box._cal = true; }
     if (!CQ || !CQ.signedIn()) {
       // 이미 떠 있는 잠금 카드는 그대로 둔다(치던 비밀번호가 지워지지 않게)
-      if (!box.querySelector(":scope > .my-lock")) box.innerHTML = '<div class="my-lock">' + lockHtml("내 지원") + "</div>";
+      if (!box.querySelector(":scope > .my-lock")) box.innerHTML = '<div class="my-lock">' + lockHtml("캘린더") + "</div>";
       return;
     }
     var items = collect(ctx);

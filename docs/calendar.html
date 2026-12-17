@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<title>캘린더 | 화장품 품질 채용</title>
+<meta name="description" content="즐겨찾기한 공고 마감과 면접, 개인 일정, 예약을 한 달력에서">
+<link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=10">
+</head>
+<body data-page="calendar">
+<nav class="gnav"><div class="gnav-in">
+  <a class="brand" href="index.html" aria-label="화장품 품질 채용"><span>화장품 품질 채용</span></a>
+  <a href="index.html">공고</a>
+  <a href="companies.html">회사</a>
+  <a href="guide.html">준비</a>
+  <a href="conews.html">소식</a>
+  <a href="calendar.html" class="on">캘린더</a>
+  <a href="saved.html">즐겨찾기<b class="n" id="fav-n"></b></a>
+  <a href="chat.html">자기소개서 첨삭 및 면접 준비 (클로드)</a>
+</div></nav>
+<header class="tile parchment slim"><div class="wrap">
+  <h1>캘린더</h1>
+  <dl class="stats" id="stats"></dl>
+</div></header>
+<main class="section list"><div class="wrap">
+  <div id="saved"></div>
+</div></main>
+<footer><div class="wrap">
+  <p>공고 출처: 사람인, 잡코리아, 각 회사 채용 사이트</p>
+  <p>회사 정보 출처: 사람인 기업정보, 각 회사 홈페이지, 식약처 화장품 GMP 적합업소 현황, 대한화장품협회 회원사 소개</p>
+  <p><a href="status.html">수집 현황</a> · <a href="data/feed.xml">새 공고 RSS</a></p>
+</div></footer>
+<script src="sync.js?v=1"></script>
+<script src="calendar.js?v=2"></script>
+<script src="app.js?v=10"></script>
+</body>
+</html>

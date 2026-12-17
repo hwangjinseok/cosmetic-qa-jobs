@@ -923,7 +923,7 @@
     else { f.cv.remove(); FW = null; }
   }
 
-  // 즐겨찾기. '내 지원'(캘린더)은 calendar.js(window.CQCal)가 그린다
+  // 즐겨찾기와 캘린더(calendar.html). 캘린더는 calendar.js(window.CQCal)가 그린다. calOnly 면 캘린더 페이지
   var STATES = ["지원 전", "지원함", "서류 합격", "면접", "최종 합격", "불합격"];
   var DKINDS = ["면접", "서류 발표", "필기", "기타"];
   // 다시 그려도 쓰던 칸에 글쇠 자리가 그대로 남게 한다(data-* 로 같은 칸을 찾는다)
@@ -942,9 +942,10 @@
     try { n.focus({ preventScroll: true }); } catch (er) { n.focus(); }
     try { if (s != null) n.setSelectionRange(s, e); } catch (er) {}
   }
-  function initSaved() {
+  function initSaved(calOnly) {
+    if (!calOnly && location.hash === "#my") { location.replace("calendar.html"); return; }  // 예전 주소(즐겨찾기 안 내 지원)
     var box = document.getElementById("saved"), count = document.getElementById("count"), statsEl = document.getElementById("stats");
-    var state = { view: location.hash === "#my" ? "my" : "" }, byId = {}, cos = {}, open = {}, loaded = false;
+    var state = { view: calOnly ? "my" : "" }, byId = {}, cos = {}, open = {}, loaded = false;
     var muted = 0, drafts = {}, redrawT = 0, waitIme = false;
     var views = document.querySelectorAll("[data-view]"), unlock = document.getElementById("unlock");
     function paintViews() {
@@ -999,7 +1000,7 @@
       posts.forEach(function (p) { ((f[p.id] || {}).dates || []).forEach(function (d) { if (d.date && dayOf(d.date) >= t0) dates.push(d.date); }); });
       dates.sort();
       var left = dates.length ? Math.round((dayOf(dates[0]) - t0) / DAY) : -1;
-      count.textContent = (posts.length + companies.length) + "개";
+      if (count) count.textContent = (posts.length + companies.length) + "개";
       statsEl.innerHTML = [
         ["", "공고", posts.length, "건"],
         ["hot", "3일 안 마감", live.filter(function (p) { return st(p) === STATES[0] && p.deadline && dayOf(p.deadline) - t0 <= 3 * DAY; }).length, "건"],
@@ -1055,14 +1056,12 @@
     }
     function later() { clearTimeout(redrawT); redrawT = setTimeout(render, 30); }
     function setView(v) {
-      if (state.view === v) return;
+      if (calOnly || state.view === v) return;
       state.view = v;
-      var h = v === "my" ? "#my" : "";
-      if (location.hash !== h && (h || location.hash === "#my")) history.replaceState(null, "", location.pathname + location.search + h);
       render();
     }
     views.forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.view); }); });
-    window.addEventListener("hashchange", function () { if (location.hash === "#my") setView("my"); });
+    window.addEventListener("hashchange", function () { if (!calOnly && location.hash === "#my") location.replace("calendar.html"); });
     if (unlock) unlock.addEventListener("click", function () {
       if (!window.CQCal) return;
       if (state.view === "my") { var pw = box.querySelector("[data-lock] input[type=password]"); if (pw) { pw.focus(); return; } }
@@ -2191,12 +2190,12 @@
 
   var page = document.body.dataset.page;
   favCount();
-  showChecked();
   if (page === "postings") initPostings();
   if (page === "companies") initCompanies();
   if (page === "company") initCompany();
   if (page === "status") initStatus();
   if (page === "saved") initSaved();
+  if (page === "calendar") initSaved(true);
   if (page === "keywords") initKeywords();
   if (page === "exams") initExams();
   if (page === "guide") initGuide();
