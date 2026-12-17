@@ -3835,9 +3835,9 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=K0VKOGZxZ0NQZ2JiTkZLMHBqUlB5UT09",
-  "agency": false,
+  "agency": true,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-385db7326a",
