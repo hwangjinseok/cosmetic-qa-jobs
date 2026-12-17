@@ -537,11 +537,7 @@
       '<i class="arr"></i><span class="t">' + name + "</span>" + (f.guide ? '<span class="cw-fg" title="폴더 지침 있음">지침</span>' : "") + '<span class="n">' + all.length + "</span>" +
       (!open && (busy || fresh) ? '<span class="st">' + (busy ? "답 쓰는 중" : "새 답") + "</span>" : "") + "</button>" +
       '<button type="button" class="cw-fb" data-act="f-add" data-fid="' + id + '" title="이 폴더에 새 질문" aria-label="' + name + ' 폴더에 새 질문">+</button>' +
-      '<button type="button" class="cw-fb" data-act="f-menu" data-fid="' + id + '" title="폴더 관리" aria-label="' + name + ' 폴더 관리" aria-expanded="' + (S.fmenu === f.id) + '">⋯</button></div>' +
-      (S.fmenu === f.id ? '<div class="cw-fa"><button type="button" class="link" data-act="f-rename" data-fid="' + id + '">이름 바꾸기</button>' +
-        '<button type="button" class="link" data-act="f-guide" data-fid="' + id + '">폴더 지침</button>' +
-        (sub ? '<button type="button" class="link" data-act="f-out" data-fid="' + id + '">밖으로 꺼내기</button>' : '<button type="button" class="link" data-act="f-sub" data-fid="' + id + '">하위 폴더 만들기</button>') +
-        '<button type="button" class="link" data-act="f-del" data-fid="' + id + '">폴더 삭제</button></div>' : "") +
+      '<button type="button" class="cw-fb" data-act="f-menu" data-fid="' + id + '" title="폴더 관리" aria-label="' + name + ' 폴더 관리" aria-haspopup="menu" aria-expanded="' + (S.fmenu === f.id) + '">⋯</button></div>' +
       (open ? '<div class="cw-fl">' + (inner || '<p class="cw-empty">비어 있어요. 대화를 끌어다 놓거나 +를 눌러요</p>') + "</div>" : "") +
       "</div>";
   }
@@ -573,7 +569,8 @@
     return rows;
   }
   function renderList() {
-    if (S.drag) { S.listDirty = true; return; }  // 끌고 있는 동안에는 목록을 다시 그리지 않는다
+    // 끌고 있거나 폴더 ⋯ 메뉴가 열려 있는 동안에는 목록을 다시 그리지 않는다(닫을 때 그린다)
+    if (S.drag || S.fmenu) { S.listDirty = true; tools(); return; }
     var q = S.find.toLowerCase();
     var html;
     if (q) {
@@ -585,14 +582,20 @@
         var f = folderOf(c);
         if (f) (by[f.id] = by[f.id] || []).push(c); else loose.push(c);
       });
-      html = '<div class="cw-sec" data-top="1"><span>폴더</span><button type="button" class="link" data-act="f-new">+ 새 폴더</button></div>' +
+      // 폴더가 없으면 "폴더" 제목 대신 "대화" 제목 줄에 + 새 폴더를 둔다(폴더 밖 대화가 폴더 안처럼 보이지 않게)
+      var nf = '<button type="button" class="link" data-act="f-new">+ 새 폴더</button>';
+      html = S.folders.length ? '<div class="cw-sec" data-top="1"><span>폴더</span>' + nf + "</div>" +
         S.folders.filter(function (f) { return !parentOf(f); }).map(function (f) { return folderBlock(f, by, false); }).join("") +
-        (S.folders.length ? '<div class="cw-sec"><span>폴더 밖 대화</span></div>' : "") +
-        '<div class="cw-loose" data-fid="">' + loose.map(function (c) { return listItem(c, ""); }).join("") + "</div>";
+        '<div class="cw-sec"><span>폴더 밖 대화</span></div>' : '<div class="cw-sec"><span>대화</span>' + nf + "</div>";
+      html += '<div class="cw-loose" data-fid="">' + loose.map(function (c) { return listItem(c, ""); }).join("") + "</div>";
     }
     $("list").innerHTML = html;
+    tools();
+  }
+  // 옆 목록 아래 단추: 내 서류(서류, 답변 모음), 예약, 지침·설정(지침, 기억)
+  function tools() {
     var h = location.hash;
-    [["go-docs", h === "#docs" || h.indexOf("#doc-") === 0], ["go-memory", h === "#memory"], ["go-bank", h === "#bank"], ["go-sched", h === "#sched"], ["go-settings", h === "#settings"]].forEach(function (x) {
+    [["go-docs", h === "#docs" || h === "#bank" || h.indexOf("#doc-") === 0], ["go-sched", h === "#sched"], ["go-settings", h === "#settings" || h === "#memory"]].forEach(function (x) {
       var el = $(x[0]);
       if (el) { el.classList.toggle("on", x[1]); if (x[1]) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current"); }
     });
@@ -799,6 +802,16 @@
   function head(title, right) {
     return '<header class="cv-head"><button type="button" class="cv-menu" data-act="menu" aria-label="대화 목록">목록</button><h2 class="cv-title" id="cv-title">' + esc(title) + "</h2>" + (right || "") + "</header>";
   }
+  // 내 서류(서류, 답변 모음)와 지침·설정(지침·설정, 기억)은 머리에 탭 두 개를 둔다
+  var TABS = { docs: [["#docs", "서류"], ["#bank", "답변 모음"]], settings: [["#settings", "지침·설정"], ["#memory", "기억"]] };
+  function tabHead(title, group, right) {
+    var h = location.hash;
+    return '<header class="cv-head"><button type="button" class="cv-menu" data-act="menu" aria-label="대화 목록">목록</button><h2 class="sr" id="cv-title">' + esc(title) + "</h2>" +
+      '<nav class="cv-tabs" aria-label="' + esc(group === "docs" ? "내 서류" : "지침·설정") + '">' + TABS[group].map(function (t) {
+        var on = t[0] === h;
+        return '<a class="cv-tab' + (on ? " on" : "") + '" href="' + t[0] + '"' + (on ? ' aria-current="page"' : "") + ">" + t[1] + "</a>";
+      }).join("") + '</nav><span class="sp"></span>' + (right || "") + "</header>";
+  }
 
   // ---------- 대화 ----------
   function pending() { return !!S.meta && S.meta.status === "pending"; }
@@ -821,6 +834,7 @@
     S.editing = "";
     S.stopping = false;
     S.live = null;
+    S.tapI = null;
     S.meta = id ? S.convs.find(function (c) { return c.id === id; }) || null : null;
     S.voice = null;
     if (!S.keepRefs) { S.refs = []; S.plan = false; }
@@ -830,10 +844,9 @@
       S.newFolder = "";
       if (S.meta && S.meta.folder) openFolder(S.meta.folder);
     }
-    var model = store("chat-model") || S.settings.model || "opus";
-    var effort = store("chat-effort") || S.settings.effort || "xhigh";
+    // 휴대폰에서는 폴더 고르기를 ⋯ 메뉴에 넣고 머리를 한 줄로 쓴다(그래서 새 질문에서도 ⋯ 가 보인다)
     var right = '<select class="cv-folder" id="h-folder" aria-label="폴더"></select>' +
-      '<button type="button" class="cw-fb cv-more" data-act="h-more" id="h-more" aria-label="대화 관리" aria-haspopup="menu" aria-expanded="false" hidden>⋯</button>';
+      '<button type="button" class="cw-fb cv-more solo" data-act="h-more" id="h-more" aria-label="대화 관리" aria-haspopup="menu" aria-expanded="false">⋯</button>';
     main.innerHTML = '<div class="cv">' + head(S.meta ? S.meta.title : "새 질문", right) +
       '<div class="cv-msgs" id="msgs">' + (id ? '<p class="cv-wait">불러오는 중</p>' : "") + "</div>" +
       '<form class="cv-form" id="ask">' +
@@ -842,12 +855,10 @@
       '<div class="cv-bar"><button type="button" class="cv-plus" data-act="plus" id="q-plus" aria-label="파일 첨부와 더 보기" aria-haspopup="menu" aria-expanded="false">+</button>' +
       '<input type="file" id="q-file" multiple hidden aria-label="파일 첨부">' +
       '<span class="cv-cnt" id="q-cnt"></span>' +
-      '<select id="q-model" aria-label="모델">' + options(MODELS, model) + "</select>" +
-      '<select id="q-effort" aria-label="사고 강도">' + options(EFFORTS, effort) + "</select>" +
+      '<button type="button" class="cv-pick" data-act="q-pick" id="q-pick" aria-label="모델과 사고 강도" aria-haspopup="menu" aria-expanded="false"><span id="q-pick-t">' + esc(pickLabel()) + "</span></button>" +
       '<button type="button" class="chip sm cv-stop" data-act="stop" id="q-stop" hidden>멈추기</button>' +
       '<button type="button" class="cv-mic" data-act="mic" id="q-mic" aria-label="말로 입력" aria-pressed="false" hidden>' + MIC_SVG + '<span class="t" id="q-mic-t"></span></button>' +
-      '<button class="btn" type="submit" id="q-go">보내기</button></div>' +
-      '<p class="cv-hint" id="q-hint"></p></form></div>';
+      '<button class="btn" type="submit" id="q-go">보내기</button></div></form></div>';
     var q = $("q");
     q.value = store(dkey()) || "";
     function cnt() { $("q-cnt").textContent = q.value ? counts(q.value) : ""; }
@@ -881,20 +892,8 @@
         if (n === "drop" && ev.dataTransfer && ev.dataTransfer.files.length) { ev.preventDefault(); addFiles(ev.dataTransfer.files); }
       });
     });
-    $("q-model").addEventListener("change", function () { store("chat-model", this.value); });
-    $("q-effort").addEventListener("change", function () { store("chat-effort", this.value); });
     $("ask").addEventListener("submit", function (ev) { ev.preventDefault(); send(); });
-    $("h-folder").addEventListener("change", function () {
-      var v = this.value;
-      if (v === "__new") { v = newFolder(); if (!v) { headState(); return; } }
-      if (S.cur && S.meta) moveConv(S.cur, v);
-      else {  // 아직 만들어지지 않은 새 대화
-        S.newFolder = v;
-        S.outbox.forEach(function (j) { if (j.id === S.cur && j.isNew) j.folder = v; });
-        renderList();
-        headState();
-      }
-    });
+    $("h-folder").addEventListener("change", function () { setConvFolder(this.value); });
     grow(q);
     hint();
     headState();
@@ -904,29 +903,45 @@
   function dkey() { return "chat-draft-" + (S.cur || "new"); }
   function headState() {
     var on = !!S.cur && !!S.meta;
-    if ($("h-more")) $("h-more").hidden = !on;
+    // solo: 아직 만들어지지 않은 대화. ⋯ 에는 폴더 고르기만 있어서 큰 화면(폴더 고르기 칸이 보이는 곳)에서는 숨긴다
+    if ($("h-more")) $("h-more").classList.toggle("solo", !on);
     if ($("cv-title") && S.meta) $("cv-title").textContent = S.meta.title || "새 질문";
     var hf = $("h-folder");
     if (hf) {
-      var cur = S.meta ? S.meta.folder || "" : S.newFolder;
-      if (!S.folders.some(function (f) { return f.id === cur; })) cur = "";
+      var cur = convFolder();
       hf.innerHTML = folderOptions(cur);
       hf.value = cur;
       hf.classList.toggle("set", !!cur);
     }
   }
-
-  function hint() {
-    var el = $("q-hint");
-    if (!el) return;
-    var key = TOUCH ? "" : "Enter 보내기 · Shift+Enter 줄바꿈";
-    el.textContent = pending() ? "답을 쓰는 중에 보내면 기다렸다가 이어서 물어봐요" + (key ? " · " + key : "") : key;
-    stopState();
+  // 지금 대화(또는 새 질문)의 폴더
+  function convFolder() {
+    var cur = S.meta ? S.meta.folder || "" : S.newFolder;
+    return S.folders.some(function (f) { return f.id === cur; }) ? cur : "";
   }
+  // 폴더 고르기 칸과 휴대폰 ⋯ 메뉴의 "폴더 옮기기" 가 같이 쓴다. v 가 "__new" 면 새 폴더를 만들어 넣는다
+  function setConvFolder(v) {
+    if (v === "__new") { v = newFolder(); if (!v) { headState(); return; } }
+    if (S.cur && S.meta) moveConv(S.cur, v);
+    else {  // 아직 만들어지지 않은 새 대화
+      S.newFolder = v;
+      S.outbox.forEach(function (j) { if (j.id === S.cur && j.isNew) j.folder = v; });
+      renderList();
+      headState();
+    }
+  }
+  function folderItems() {
+    var cur = convFolder(), it = function (f) { return { label: fpath(f), radio: true, check: cur === f.id, run: function () { setConvFolder(f.id); } }; };
+    return [{ label: "폴더 없음", radio: true, check: !cur, run: function () { setConvFolder(""); } }].concat(
+      S.folders.filter(function (f) { return !parentOf(f); }).reduce(function (a, f) { return a.concat(it(f), kidsOf(f.id).map(it)); }, []),
+      { sep: true }, { label: "+ 새 폴더", run: function () { setConvFolder("__new"); } });
+  }
+
+  // 입력칸 아래 안내 줄은 없앴고, 멈추기 단추만 맞춘다
+  function hint() { stopState(); }
   function stopState() {
     var off = !pending() || S.stopping || !!(S.live && S.live.done);
     if ($("q-stop")) $("q-stop").hidden = off;
-    if ($("stop")) $("stop").hidden = off;
   }
 
   function grow(t) {
@@ -1006,9 +1021,10 @@
     if (effortName(m.effort)) parts.push(effortName(m.effort));
     var st = m.stats;
     if (st && st.secs) parts.push(dur(st.secs) + (st.think ? " (생각 " + dur(st.think) + ")" : ""));
-    if (st) parts.push("사이트 자료 " + (st.site || 0) + "번" + (st.web ? " · 웹 " + st.web + "번" : ""));
+    if (st && st.web) parts.push("웹 " + st.web + "번");
     parts.push(when(m.at));
-    return '<div class="msg-meta">' + (m.stopped ? '<span class="tag">멈춤</span>' : "") + "<span>" + esc(parts.filter(Boolean).join(" · ")) + "</span>" +
+    // hv: 마우스를 올리거나(휴대폰은 누르면) 보이는 줄. 마지막 답은 늘 보인다
+    return '<div class="msg-meta hv">' + (m.stopped ? '<span class="tag">멈춤</span>' : "") + "<span>" + esc(parts.filter(Boolean).join(" · ")) + "</span>" +
       '<button type="button" class="link" data-act="copy-all" data-i="' + i + '">전체 복사</button>' +
       (m.at ? '<button type="button" class="link" data-act="fork" data-i="' + i + '">여기서 갈래</button>' : "") +
       (last && !pending() ? '<button type="button" class="link" data-act="regen">다시 받기</button>' : "") + "</div>";
@@ -1036,18 +1052,22 @@
     if (m.eval && typeof m.eval === "object") h += evalCard(m.eval);
     var mem = Array.isArray(m.memory) ? m.memory : [];
     var sc = Array.isArray(m.schedule) ? m.schedule : [];
-    if (mem.length || sc.length) {
+    // 기억, 예약, 새 탭에서 이어 가기는 같은 작은 칩으로 한 줄에(넘치면 다음 줄로)
+    var chips = "";
+    if (mem.length) {
       var have = cqGet("mem");
-      h += '<div class="mx">' + mem.map(function (x) {
+      chips += mem.map(function (x) {
         // 이 기기에서 지웠거나, 답이 저장되고 한참 뒤에 받아 온 자료에 없으면 지운 것으로 본다
         var del = x.op === "del", gone = !del && !!x.id && (!!(S.memGone && S.memGone[x.id]) || (S.cqLoadedAt > Date.parse(m.at || 0) + 5000 && !have[x.id]));
-        return '<div class="mx-l"><span>🧠 ' + (del ? "기억에서 뺌: " : "기억함: ") + esc(x.text || "") + "</span>" +
-          (del ? "" : gone ? '<span class="tag">지움</span>' : '<button type="button" class="link" data-act="mem-forget" data-id="' + esc(x.id || "") + '">지우기</button>') + "</div>";
-      }).join("") + sc.map(function (x) {
-        return '<a class="mx-c" href="#sched">⏰ 예약함: ' + esc(x.title || "") + (x.when ? " · " + esc(x.when) : "") + "</a>";
-      }).join("") + "</div>";
+        return '<span class="mx-c mem' + (gone || del ? " off" : "") + '"><span class="mx-t">🧠 ' + (del ? "기억에서 뺌: " : "기억함: ") + esc(x.text || "") + "</span>" +
+          (del ? "" : gone ? '<span class="mx-s">지움</span>' : '<button type="button" class="mx-x" data-act="mem-forget" data-id="' + esc(x.id || "") + '">지우기</button>') + "</span>";
+      }).join("");
     }
-    if (m.suggest_new) h += '<div class="mx"><button type="button" class="chip sm" data-act="cont-new">새 탭에서 이어 가기</button></div>';
+    chips += sc.map(function (x) {
+      return '<a class="mx-c" href="#sched"><span class="mx-t">⏰ 예약함: ' + esc(x.title || "") + (x.when ? " · " + esc(x.when) : "") + "</span></a>";
+    }).join("");
+    if (m.suggest_new) chips += '<button type="button" class="mx-c go" data-act="cont-new"><span class="mx-t">새 탭에서 이어 가기</span></button>';
+    if (chips) h += '<div class="mx">' + chips + "</div>";
     return h;
   }
   function stars(n) { n = Math.max(0, Math.min(5, Math.round(Number(n) || 0))); return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
@@ -1090,7 +1110,7 @@
             '<button type="button" class="chip sm" data-act="edit-x">취소</button><button type="button" class="btn sm" data-act="edit-go">다시 묻기</button></div></div>' + after;
         }
         return '<div class="msg me" data-i="' + i + '">' + refChips(m.refs) + fileChips(m.files) + (m.text ? '<div class="bub">' + esc(m.text) + "</div>" : "") +
-          '<div class="msg-meta">' + msgTags(m) + "<span>" + (m.text ? esc(counts(m.text)) + " · " : "") + esc(when(m.at)) + (m.edited ? " · 고침" : "") + "</span>" +
+          '<div class="msg-meta hv">' + msgTags(m) + "<span>" + (m.text ? esc(counts(m.text)) + " · " : "") + esc(when(m.at)) + (m.edited ? " · 고침" : "") + "</span>" +
           '<button type="button" class="link" data-act="copy-all" data-i="' + i + '">복사</button>' +
           '<button type="button" class="link" data-act="edit" data-i="' + i + '">고치기</button>' +
           (m.text ? '<button type="button" class="link" data-act="to-prompt" data-i="' + i + '">자주 쓰는 부탁에 추가</button>' : "") + "</div></div>" + after;
@@ -1099,14 +1119,13 @@
       S.mdCtx = { i: i, at: m.at || String(i), n: 0, chosen: nx ? nx.text : null, done: !!nx || pending() || i !== msgs.length - 1 };
       var body = md(m.text);
       S.mdCtx = null;
-      return '<div class="msg ai" data-i="' + i + '"><div class="ai-body">' + body + "</div>" + aiExtras(m) + fileChips(m.files) + aiMeta(m, i, i === lastAi) + "</div>" + after;
+      return '<div class="msg ai' + (i === lastAi ? " last" : "") + '" data-i="' + i + '"><div class="ai-body">' + body + "</div>" + aiExtras(m) + fileChips(m.files) + aiMeta(m, i, i === lastAi) + "</div>" + after;
     }).join("");
     var mt = S.meta || {};
     if (mt.status === "pending") {
       html += '<div class="msg ai wait" id="pending"><div class="live-st"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="live-st">준비하는 중</span>' +
         '<span class="d" id="live-d"></span><b class="el" id="elapsed"></b><span class="sp"></span>' +
-        '<button type="button" class="chip sm" data-act="retry" id="stale-retry" hidden>다시 시도</button>' +
-        '<button type="button" class="chip sm" data-act="stop" id="stop">멈추기</button></div>' +
+        '<button type="button" class="chip sm" data-act="retry" id="stale-retry" hidden>다시 시도</button></div>' +
         '<div class="ai-body live" id="live-body" hidden></div></div>';
     } else if (mt.status === "error") {
       html += '<div class="msg ai err' + (mt.limit ? " lim" : "") + '"><div class="ai-body"><span>' + esc(mt.limit ? limitText(mt) : mt.error || "답을 쓰지 못했어요") + '</span><button type="button" class="chip sm" data-act="retry">다시 시도</button></div></div>';
@@ -1122,6 +1141,7 @@
         (j.text ? '<div class="bub">' + esc(j.text) + "</div>" : "") + '<div class="msg-meta">' + msgTags(j) + "<span>" + esc(j.note || "보내는 중") + "</span></div></div>";
     }).join("");
     box.innerHTML = html;
+    if (S.tapI != null) { var tm = box.querySelector('.msg[data-i="' + S.tapI + '"]'); if (tm) tm.classList.add("tap"); else S.tapI = null; }
     watchImgs(box);
     var et = $("edit-t");
     if (et) {
@@ -1165,8 +1185,8 @@
   // 보내기 공통: 입력칸에서 보낸 것과 단추(점검, 선택지, 공고 맞춰 보기 등)로 보낸 것. 단추로 보낼 때는 입력칸을 건드리지 않는다.
   function sendJob(o) {
     var isNew = !S.cur;
-    var job = { id: S.cur || newId(), text: o.text || "", att: o.att || [], model: $("q-model") ? $("q-model").value : store("chat-model") || S.settings.model || "opus",
-      effort: $("q-effort") ? $("q-effort").value : store("chat-effort") || S.settings.effort || "xhigh", note: "", isNew: isNew, folder: isNew ? S.newFolder : "",
+    var job = { id: S.cur || newId(), text: o.text || "", att: o.att || [], model: curModel(),
+      effort: curEffort(), note: "", isNew: isNew, folder: isNew ? S.newFolder : "",
       refs: o.refs && o.refs.length ? o.refs : null, plan: !!o.plan, task: o.task || null, voice: o.voice || null, iv: o.iv || null, fromInput: !!o.fromInput };
     if (isNew) {  // 새 대화는 번호를 여기서 정하고 화면은 그대로 둔다
       S.cur = job.id;
@@ -1243,7 +1263,7 @@
     if (!m) return;
     if (!text && !(m.files || []).length) { toast("내용을 입력해 주세요"); return; }
     try {
-      var r = await api("POST", "/conv/" + S.cur + "/edit", { at: m.at, text: text, model: $("q-model").value, effort: $("q-effort").value });
+      var r = await api("POST", "/conv/" + S.cur + "/edit", { at: m.at, text: text, model: curModel(), effort: curEffort() });
       S.editing = "";
       apply(r, true);
     } catch (e) { toast(e.message); }
@@ -1500,7 +1520,7 @@
 
   async function viewDocs() {
     S.cur = "";
-    main.innerHTML = '<div class="cv">' + head("내 서류", '<a class="btn sm" href="#doc-new">서류 추가</a>') + '<div class="cv-scroll"><div class="dl" id="dl"><p class="cv-wait">불러오는 중</p></div></div></div>';
+    main.innerHTML = '<div class="cv">' + tabHead("내 서류", "docs", '<a class="btn sm" href="#doc-new">서류 추가</a>') + '<div class="cv-scroll"><div class="dl" id="dl"><p class="cv-wait">불러오는 중</p></div></div></div>';
     try {
       var docs = await getDocs(true);
       if (location.hash !== "#docs") return;
@@ -1666,18 +1686,19 @@
     var def = await defaultGuide();
     if (location.hash !== "#settings") return;
     var st = S.settings || {};
-    main.innerHTML = '<div class="cv">' + head("지침·설정") + '<div class="cv-scroll"><form class="de" id="st">' +
+    main.innerHTML = '<div class="cv">' + tabHead("지침·설정", "settings") + '<div class="cv-scroll"><form class="de" id="st">' +
       '<p class="de-msg">저장하면 다음 질문부터 바로 반영돼요</p>' +
       '<textarea class="de-text tall" id="st-g" aria-label="지침">' + esc(st.guidelines || def) + "</textarea>" +
       '<div class="de-row"><label class="de-lab">기본 모델<select id="st-m">' + options(MODELS, st.model || "opus") + "</select></label>" +
       '<label class="de-lab">기본 사고 강도<select id="st-e">' + options(EFFORTS, st.effort || "xhigh") + "</select></label></div>" +
       '<div class="de-bar"><button type="button" class="chip sm" data-act="reset-guide">기본 지침으로</button><span class="sp"></span><button class="btn" type="submit" id="st-save">저장</button></div></form>' +
-      '<form class="de cq-pw" id="pw" autocomplete="on"><h3>비밀번호 바꾸기</h3>' +
+      '<details class="cq-pw" id="pw-box"><summary>비밀번호 바꾸기</summary><form class="de" id="pw" autocomplete="on">' +
       '<input class="sr" type="text" name="username" autocomplete="username" value="첨삭" tabindex="-1" aria-hidden="true">' +
       '<input class="de-in" type="password" id="pw-cur" autocomplete="current-password" placeholder="현재 비밀번호" aria-label="현재 비밀번호" required>' +
       '<input class="de-in" type="password" id="pw-new" autocomplete="new-password" placeholder="새 비밀번호" aria-label="새 비밀번호" minlength="4" maxlength="64" required>' +
       '<input class="de-in" type="password" id="pw-new2" autocomplete="new-password" placeholder="새 비밀번호 확인" aria-label="새 비밀번호 확인" required>' +
-      '<div class="de-bar"><span class="de-msg" id="pw-msg" role="alert"></span><span class="sp"></span><button class="btn sm" type="submit" id="pw-go">바꾸기</button></div></form></div></div>';
+      '<div class="de-bar"><span class="de-msg" id="pw-msg" role="alert"></span><span class="sp"></span><button class="btn sm" type="submit" id="pw-go">바꾸기</button></div></form></details></div></div>';
+    $("pw-box").addEventListener("toggle", function () { if (this.open) $("pw-cur").focus(); });
     $("pw").addEventListener("submit", async function (ev) {
       ev.preventDefault();
       var cur = $("pw-cur").value, nx = $("pw-new").value, nx2 = $("pw-new2").value, msg = $("pw-msg");
@@ -1690,6 +1711,7 @@
         await CQ.changePassword(cur, nx);
         token = store("chat-token") || token;  // 새 열쇠로 이어서 쓴다
         ["pw-cur", "pw-new", "pw-new2"].forEach(function (k) { $(k).value = ""; });
+        if ($("pw-box")) $("pw-box").open = false;
         toast("비밀번호를 바꿨어요");
       } catch (e) {
         msg.textContent = e.message;
@@ -1814,8 +1836,11 @@
       m.anchor.setAttribute("aria-expanded", "false");
       if (back && document.body.contains(m.anchor)) m.anchor.focus();
     }
+    if (m.onClose) m.onClose();
   }
-  // items: [{ label, run, sub, check, disabled, sep, cls }]. opt.html 을 주면 작은 입력 창(opt.bind(el, close))
+  // items: [{ label, run, sub, check, radio, stay, note, disabled, sep, head, cls }] 또는 그 목록을 만드는 함수.
+  // head: 묶음 제목 줄, radio: 하나만 고르는 항목, stay: 눌러도 메뉴를 닫지 않고 다시 그린다, note: 오른쪽에 작게 보일 지금 값.
+  // opt.html 을 주면 작은 입력 창(opt.bind(el, close)), opt.onClose 는 닫힐 때
   function openMenu(anchor, items, opt) {
     opt = opt || {};
     var again = MENU && MENU.anchor === anchor;
@@ -1826,7 +1851,7 @@
     el.setAttribute("role", opt.html ? "dialog" : "menu");
     if (opt.label) el.setAttribute("aria-label", opt.label);
     document.body.appendChild(el);
-    var m = MENU = { el: el, anchor: anchor };
+    var m = MENU = { el: el, anchor: anchor, onClose: opt.onClose };
     anchor.setAttribute("aria-expanded", "true");
     function place() {
       var r = anchor.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
@@ -1837,26 +1862,30 @@
       el.style.left = left + "px";
       el.style.top = Math.max(8, Math.min(top, vh - h - 8)) + "px";
     }
-    function draw(list, stack) {
+    // gen: 이 목록을 다시 만드는 함수(고른 표시가 바뀌면 다시 그린다), focus: 다시 그린 뒤 둘 자리
+    function draw(list, stack, gen, focus) {
       el.innerHTML = (stack.length ? '<button type="button" class="cq-mi back" role="menuitem" data-mi="back"><span>‹ ' + esc(stack[stack.length - 1].title) + "</span></button><div class=\"cq-sep\" role=\"separator\"></div>" : "") +
         list.map(function (it, i) {
           if (it.sep) return '<div class="cq-sep" role="separator"></div>';
+          if (it.head) return '<div class="cq-mh" role="presentation">' + esc(it.head) + "</div>";
           var chk = it.check != null;
-          return '<button type="button" class="cq-mi' + (it.cls ? " " + it.cls : "") + '" role="' + (chk ? "menuitemcheckbox" : "menuitem") + '"' +
+          return '<button type="button" class="cq-mi' + (it.cls ? " " + it.cls : "") + '" role="' + (chk ? (it.radio ? "menuitemradio" : "menuitemcheckbox") : "menuitem") + '"' +
             (chk ? ' aria-checked="' + !!it.check + '"' : "") + (it.sub ? ' aria-haspopup="menu"' : "") + (it.disabled ? " disabled" : "") + ' data-mi="' + i + '"><span>' + esc(it.label) + "</span>" +
+            (it.note ? '<i class="nt">' + esc(it.note) + "</i>" : "") +
             (it.sub ? '<i class="ar" aria-hidden="true">›</i>' : chk && it.check ? '<i class="ck" aria-hidden="true">✓</i>' : "") + "</button>";
         }).join("");
       el.onclick = function (ev) {
         var b = ev.target.closest("[data-mi]");
         if (!b || b.disabled) return;
-        if (b.dataset.mi === "back") { draw(stack[stack.length - 1].list, stack.slice(0, -1)); return; }
+        if (b.dataset.mi === "back") { var up = stack[stack.length - 1]; draw(up.gen ? up.gen() : up.list, stack.slice(0, -1), up.gen); return; }
         var it = list[+b.dataset.mi];
-        if (it.sub) { draw(typeof it.sub === "function" ? it.sub() : it.sub, stack.concat({ list: list, title: it.label })); return; }
+        if (it.sub) { var sg = typeof it.sub === "function" ? it.sub : null; draw(sg ? sg() : it.sub, stack.concat({ list: list, title: it.label, gen: gen }), sg); return; }
+        if (it.stay) { if (it.run) it.run(anchor); draw(gen ? gen() : list, stack, gen, +b.dataset.mi); return; }
         closeMenu();
         if (it.run) it.run(anchor);
       };
       place();
-      var f = el.querySelector(".cq-mi:not([disabled])");
+      var f = (focus != null && el.querySelector('[data-mi="' + focus + '"]')) || el.querySelector(".cq-mi:not([disabled])");
       if (f) f.focus();
     }
     m.out = function (ev) { if (!el.contains(ev.target) && !anchor.contains(ev.target)) closeMenu(); };
@@ -1882,7 +1911,8 @@
       if (opt.bind) opt.bind(el, function () { closeMenu(true); });
       var f = el.querySelector("input, select, textarea, button");
       if (f) f.focus();
-    } else draw(items, []);
+    } else if (typeof items === "function") draw(items(), [], items);
+    else draw(items, []);
   }
   // 가운데 창. bind(md): md.el(내용), md.close(). [data-close] 를 누르면 닫힌다.
   function openModal(title, html, bind, cls) {
@@ -1950,14 +1980,35 @@
   }
   function promptName(p) { return p.label || firstLine(p.text, 20) || "부탁"; }
   function plusMenu(anchor) {
-    var list = [];
-    menuItems().forEach(function (it) {
-      if (it.hidden) return;
-      if (it.type === "prompt") list.push({ label: promptName(it), cls: "pr", run: function () { fillPrompt(it.text); } });
-      else { var f = featItem(it.key, anchor); if (f) list.push(f); }
-    });
-    list.push({ sep: true }, { label: "편집", cls: "ed", run: editMenu });
-    openMenu(anchor, list, { label: "더 보기" });
+    openMenu(anchor, function () {
+      var list = [];
+      // 휴대폰에서는 입력칸 아래 모델 단추를 숨기고 여기서 고른다
+      if (phone()) list.push({ label: "모델", note: pickLabel(), sub: pickItems }, { sep: true });
+      menuItems().forEach(function (it) {
+        if (it.hidden) return;
+        if (it.type === "prompt") list.push({ label: promptName(it), cls: "pr", run: function () { fillPrompt(it.text); } });
+        else { var f = featItem(it.key, anchor); if (f) list.push(f); }
+      });
+      list.push({ sep: true }, { label: "편집", cls: "ed", run: editMenu });
+      return list;
+    }, { label: "더 보기" });
+  }
+  // ---------- 모델과 사고 강도: 입력칸 아래 단추 하나(휴대폰은 + 메뉴) ----------
+  function phone() { return !!(window.matchMedia && window.matchMedia("(max-width: 640px)").matches); }
+  function curModel() { return store("chat-model") || S.settings.model || "opus"; }
+  function curEffort() { return store("chat-effort") || S.settings.effort || "xhigh"; }
+  function pickLabel() {
+    var m = MODELS.find(function (x) { return x[0] === curModel(); });
+    return (m ? m[1] : modelName(curModel())) + " · " + (effortName(curEffort()) || curEffort());
+  }
+  function paintPick() { var b = $("q-pick-t"); if (b) b.textContent = pickLabel(); }
+  // 고르면 메뉴를 닫지 않고 고른 표시만 옮긴다(모델과 사고 강도를 이어서 고를 수 있게)
+  function pickItems() {
+    return [{ head: "모델" }].concat(MODELS.map(function (o) {
+      return { label: o[1], radio: true, stay: true, check: curModel() === o[0], run: function () { store("chat-model", o[0]); paintPick(); } };
+    }), { sep: true }, { head: "사고 강도" }, EFFORTS.map(function (o) {
+      return { label: o[1], radio: true, stay: true, check: curEffort() === o[0], run: function () { store("chat-effort", o[0]); paintPick(); } };
+    }));
   }
   function featItem(k, anchor) {
     var label = FEATS[k];
@@ -2365,7 +2416,7 @@
   function viewBank() {
     S.cur = "";
     S.view = "bank";
-    main.innerHTML = '<div class="cv">' + head("답변 모음", '<button type="button" class="btn sm" data-act="bk-add">+ 직접 추가</button>') +
+    main.innerHTML = '<div class="cv">' + tabHead("답변 모음", "docs", '<button type="button" class="btn sm" data-act="bk-add">+ 직접 추가</button>') +
       '<div class="cv-scroll"><div class="cq-page"><input class="cw-find cq-find" type="search" id="bk-find" placeholder="회사, 문항, 내용 검색" aria-label="답변 검색" autocomplete="off"><div id="bk"></div></div></div></div>';
     $("bk-find").value = S.bankQ || "";
     $("bk-find").addEventListener("input", function () { S.bankQ = this.value; drawBank(); });
@@ -2415,7 +2466,7 @@
     S.cur = "";
     S.view = "memory";
     S.edit.memory = "";
-    main.innerHTML = '<div class="cv">' + head("기억", '<button type="button" class="btn sm" data-act="mem-add">+ 직접 추가</button>') + '<div class="cv-scroll"><div class="cq-page" id="mm"></div></div></div>';
+    main.innerHTML = '<div class="cv">' + tabHead("기억", "settings", '<button type="button" class="btn sm" data-act="mem-add">+ 직접 추가</button>') + '<div class="cv-scroll"><div class="cq-page" id="mm"></div></div></div>';
     drawMemory();
   }
   function memForm(id, it) {
@@ -2601,6 +2652,50 @@
     if (act === "sc-folder") { showSchedFolder(); return; }
   }
 
+  // 폴더 ⋯: 단추 옆에 붙는 작은 메뉴(바깥을 누르거나 Esc 로 닫힌다). 폴더 삭제는 맨 아래 빨간 글씨
+  function folderMenu(b) {
+    var fid = b.dataset.fid, f = S.folders.find(function (x) { return x.id === fid; });
+    if (!f) return;
+    var run = function (a) { return function () { folderAct(a, fid); }; };
+    S.fmenu = fid;  // 열려 있는 동안에는 목록을 다시 그리지 않는다
+    openMenu(b, [
+      { label: "이름 바꾸기", run: run("f-rename") },
+      { label: "폴더 지침", run: run("f-guide") },
+      parentOf(f) ? { label: "밖으로 꺼내기", run: run("f-out") } : { label: "하위 폴더 만들기", run: run("f-sub") },
+      { sep: true },
+      { label: "폴더 삭제", cls: "bad", run: run("f-del") }
+    ], { right: true, label: f.name + " 폴더 관리", onClose: function () {
+      if (S.fmenu !== fid) return;
+      S.fmenu = "";
+      if (S.listDirty) { S.listDirty = false; renderList(); }
+    } });
+  }
+  function folderAct(act, fid) {
+    var f = S.folders.find(function (x) { return x.id === fid; });
+    if (!f) return;
+    if (act === "f-rename") {
+      var rn = (window.prompt("폴더 이름", f.name) || "").replace(/\s+/g, " ").trim().slice(0, 30);
+      if (rn && rn !== f.name) saveFolders(S.folders.map(function (x) { return x.id === fid ? Object.assign({}, x, { name: rn }) : x; }));
+      return;
+    }
+    if (act === "f-sub") { newFolder(fid); return; }
+    if (act === "f-out") { nestFolder(fid, ""); return; }
+    if (act === "f-guide") { folderGuide(fid); return; }
+    if (act === "f-del") {
+      var inside = S.convs.filter(function (x) { return x.folder === fid; }).length;
+      var subs = kidsOf(fid).length;
+      if (!window.confirm("이 폴더를 지울까요?" + (inside ? " 안에 있는 대화 " + inside + "개는 지워지지 않고 폴더 밖으로 나와요" : "") + (subs ? " 하위 폴더 " + subs + "개는 맨 위로 올라가요" : ""))) return;
+      if (S.newFolder === fid) S.newFolder = "";
+      // 하위 폴더는 맨 위 폴더로 올린다
+      saveFolders(S.folders.filter(function (x) { return x.id !== fid; }).map(function (x) {
+        if (x.parent !== fid) return x;
+        var n = Object.assign({}, x);
+        delete n.parent;
+        return n;
+      }));
+    }
+  }
+
   // ---------- 폴더 지침 ----------
   function folderGuide(fid) {
     var f = S.folders.find(function (x) { return x.id === fid; });
@@ -2629,13 +2724,19 @@
 
   // ---------- 대화 관리(⋯): 제목, 갈래, 내보내기, 삭제 ----------
   function convMenu(anchor) {
-    openMenu(anchor, [
-      { label: "제목 바꾸기", run: renameConv },
-      { label: "갈래 만들기", run: function () { var ms = (S.conv && S.conv.messages) || []; forkAt(ms[ms.length - 1]); } },
-      { label: "내보내기", sub: exportItems },
-      { sep: true },
-      { label: "삭제", cls: "bad", run: deleteConv }
-    ], { right: true, label: "대화 관리" });
+    openMenu(anchor, function () {
+      var on = !!S.cur && !!S.meta, f = S.folders.find(function (x) { return x.id === convFolder(); });
+      // 휴대폰: 머리의 폴더 고르기 칸 대신 여기서 폴더를 옮긴다
+      if (!on) return phone() ? [{ head: "폴더" }].concat(folderItems()) : [];  // 아직 만들어지지 않은 새 질문: 폴더만
+      var list = phone() ? [{ label: "폴더 옮기기", note: f ? fpath(f) : "폴더 없음", sub: folderItems }, { sep: true }] : [];
+      return list.concat([
+        { label: "제목 바꾸기", run: renameConv },
+        { label: "갈래 만들기", run: function () { var ms = (S.conv && S.conv.messages) || []; forkAt(ms[ms.length - 1]); } },
+        { label: "내보내기", sub: exportItems },
+        { sep: true },
+        { label: "삭제", cls: "bad", run: deleteConv }
+      ]);
+    }, { right: true, label: "대화 관리" });
   }
   function exportItems() {
     return [
@@ -3053,6 +3154,7 @@
     if (act === "ref-x") { S.refs.splice(+b.dataset.i, 1); renderAtt(); return; }
     if (act === "plan-x") { S.plan = false; renderAtt(); return; }
     if (act === "plus") { plusMenu(b); return; }
+    if (act === "q-pick") { openMenu(b, pickItems, { right: true, label: "모델과 사고 강도", cls: "pk" }); return; }
     if (act === "mic") { toggleVoice(); return; }
     if (act === "h-more") { convMenu(b); return; }
     if (act === "chk-menu") { checkMenu(b, S.blocks[+b.dataset.k]); return; }
@@ -3081,7 +3183,7 @@
     if (act === "retry" || act === "regen") {
       b.disabled = true;
       try {
-        var body = act === "regen" ? { regen: true, model: $("q-model").value, effort: $("q-effort").value } : {};
+        var body = act === "regen" ? { regen: true, model: curModel(), effort: curEffort() } : {};
         apply(await api("POST", "/conv/" + S.cur + "/retry", body), true);
       } catch (e) { toast(e.message); b.disabled = false; }
       return;
@@ -3119,7 +3221,7 @@
       renderList();
       return;
     }
-    if (act === "f-menu") { S.fmenu = S.fmenu === b.dataset.fid ? "" : b.dataset.fid; renderList(); return; }
+    if (act === "f-menu") { folderMenu(b); return; }
     if (act === "f-add") {  // 이 폴더 안에서 새 질문
       S.newFolder = b.dataset.fid;
       openFolder(S.newFolder);
@@ -3127,33 +3229,7 @@
       if (location.hash) location.hash = ""; else route();
       return;
     }
-    if (act === "f-rename") {
-      var rf = S.folders.find(function (f) { return f.id === b.dataset.fid; });
-      var rn = rf && (window.prompt("폴더 이름", rf.name) || "").replace(/\s+/g, " ").trim().slice(0, 30);
-      S.fmenu = "";
-      if (!rn || rn === rf.name) { renderList(); return; }
-      saveFolders(S.folders.map(function (f) { return f.id === rf.id ? Object.assign({}, f, { name: rn }) : f; }));
-      return;
-    }
-    if (act === "f-sub") { S.fmenu = ""; renderList(); newFolder(b.dataset.fid); return; }
-    if (act === "f-out") { S.fmenu = ""; nestFolder(b.dataset.fid, ""); return; }
-    if (act === "f-guide") { S.fmenu = ""; renderList(); folderGuide(b.dataset.fid); return; }
-    if (act === "f-del") {
-      var df = b.dataset.fid;
-      var inside = S.convs.filter(function (x) { return x.folder === df; }).length;
-      var subs = kidsOf(df).length;
-      if (!window.confirm("이 폴더를 지울까요?" + (inside ? " 안에 있는 대화 " + inside + "개는 지워지지 않고 폴더 밖으로 나와요" : "") + (subs ? " 하위 폴더 " + subs + "개는 맨 위로 올라가요" : ""))) return;
-      S.fmenu = "";
-      if (S.newFolder === df) S.newFolder = "";
-      // 하위 폴더는 맨 위 폴더로 올린다
-      saveFolders(S.folders.filter(function (f) { return f.id !== df; }).map(function (f) {
-        if (f.parent !== df) return f;
-        var n = Object.assign({}, f);
-        delete n.parent;
-        return n;
-      }));
-      return;
-    }
+    if (/^f-(rename|sub|out|guide|del)$/.test(act)) { folderAct(act, b.dataset.fid); return; }
     if (act === "rename") { renameConv(); return; }
     if (act === "del") { deleteConv(); return; }
     if (act === "hist") { showHistory(b.dataset.id); return; }
@@ -3204,6 +3280,17 @@
     if (location.hash) location.hash = ""; else route();
   });
   $("scrim").addEventListener("click", function () { document.body.classList.remove("side-open"); });
+  // 마우스를 올릴 수 없는 기기(휴대폰): 메시지를 누르면 아래 줄(시간, 복사 등)을 보이고, 다른 곳을 누르면 숨긴다
+  document.addEventListener("click", function (ev) {
+    var box = $("msgs");
+    if (!box || (window.matchMedia && window.matchMedia("(hover: hover)").matches)) return;
+    var m = ev.target.closest && ev.target.closest("#msgs .msg");
+    if (m && ev.target.closest("a, button, input, textarea, select, label, summary")) return;  // 단추를 누른 것은 그대로 둔다
+    if (m && (!m.querySelector(".msg-meta.hv") || m.classList.contains("last"))) m = null;
+    Array.prototype.forEach.call(box.querySelectorAll(".msg.tap"), function (x) { if (x !== m) x.classList.remove("tap"); });
+    if (m) m.classList.toggle("tap");
+    S.tapI = m && m.classList.contains("tap") ? m.dataset.i : null;
+  });
   // 다른 창에 있다 돌아오면 바로 최신 상태를 본다
   document.addEventListener("visibilitychange", function () {
     if (document.hidden || $("cw").hidden) return;

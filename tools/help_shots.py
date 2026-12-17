@@ -488,24 +488,37 @@ def prompt_click(pg, sel, answer):
     pg.wait_for_timeout(800)
 
 
-FOLD_JS = """([name, act, want]) => {
+FOLD_JS = """([name, act]) => {
   const f = [...document.querySelectorAll('.cw-fold')].find((x) => (x.querySelector(':scope > .cw-fh .t') || {}).textContent === name);
   if (!f) throw new Error('폴더 없음 ' + name);
-  if (act === 'f-menu' && !!f.querySelector(':scope > .cw-fa') === want) return;
   f.querySelector(':scope > .cw-fh [data-act="' + act + '"]').click();
 }"""
 
 
 def fclick(pg, name, act):
     """폴더 머리의 단추(f-add: 이 폴더에 새 질문, f-menu: ⋯)를 누른다"""
-    pg.evaluate(FOLD_JS, [name, act, None])
+    pg.evaluate(FOLD_JS, [name, act])
     pg.wait_for_timeout(400)
 
 
 def fmenu(pg, name, want):
-    """폴더 ⋯ 칸을 열거나(want=True) 닫는다"""
-    pg.evaluate(FOLD_JS, [name, "f-menu", want])
+    """폴더 ⋯ 메뉴(단추 옆 작은 메뉴)를 열거나(want=True) 닫는다"""
+    opened = pg.evaluate("(n) => { const m = document.querySelector('.cq-menu'); return !!m && (m.getAttribute('aria-label') || '') === n + ' 폴더 관리'; }", name)
+    if want and not opened:
+        pg.keyboard.press("Escape")
+        pg.evaluate(FOLD_JS, [name, "f-menu"])
+    elif not want and pg.evaluate("() => !!document.querySelector('.cq-menu')"):
+        pg.keyboard.press("Escape")
     pg.wait_for_timeout(300)
+
+
+def fmenu_pick(pg, name, label, answer=None):
+    """폴더 ⋯ 메뉴를 열고 항목을 누른다(answer 를 주면 뜨는 입력 창에 넣는다)"""
+    fmenu(pg, name, True)
+    if answer is not None:
+        pg.once("dialog", lambda d: d.accept(answer))
+    pg.locator(".cq-menu .cq-mi", has_text=label).first.click()
+    pg.wait_for_timeout(800)
 
 
 def chat_seed(pg):
@@ -517,15 +530,12 @@ def chat_seed(pg):
     prompt_click(pg, '[data-act="f-new"]', "코스맥스 QA")
     prompt_click(pg, '[data-act="f-new"]', "모의 면접")
     # 폴더 안 폴더와 폴더 지침
-    fmenu(pg, "코스맥스 QA", True)
-    prompt_click(pg, '.cw-fa [data-act="f-sub"]', "1차 면접")
-    fmenu(pg, "코스맥스 QA", True)
-    pg.click('.cw-fa [data-act="f-guide"]')
+    fmenu_pick(pg, "코스맥스 QA", "하위 폴더 만들기", "1차 면접")
+    fmenu_pick(pg, "코스맥스 QA", "폴더 지침")
     wait(pg, "#fg-t")
     pg.fill("#fg-t", "ODM 회사예요. 고객사 기준과 출하 일정을 함께 생각해서 봐 줘.")
     pg.click('#fg-f button[type="submit"]')
     pg.wait_for_timeout(800)
-    fmenu(pg, "코스맥스 QA", False)
     # 폴더 안에서 새 질문
     fclick(pg, "코스맥스 QA", "f-add")
     chat_ask(pg, "코스맥스 품질보증 지원동기 첨삭해 줘. 700자 제한이고, 실험 기록 경험을 살리고 싶어.\n\n" + DRAFT)
@@ -571,9 +581,11 @@ def msgs_scroll(pg, where):
 def prep_chat(pg):
     chat_seed(pg)
     open_conv(pg, "지원동기")
-    fmenu(pg, "코스맥스 QA", True)
     pg.fill("#q", "")
     msgs_scroll(pg, "top")
+    fmenu(pg, "코스맥스 QA", True)
+    pg.hover("#msgs .msg.me .bub")   # 질문 아래 줄은 마우스를 올려야 보인다
+    pg.wait_for_timeout(300)
 
 
 def prep_chat_block(pg):
@@ -616,7 +628,7 @@ def prep_chat_live(pg):
     chat_seed(pg)
     fmenu(pg, "코스맥스 QA", False)
     open_conv(pg, "지원동기")
-    pg.evaluate("() => { const s = document.getElementById('q-model'); s.value = 'opus'; }")
+    pg.evaluate("() => localStorage.setItem('chat-model', 'opus')")
     chat_ask(pg, "지원동기 첫 문장을 세 가지 버전으로 다시 써 줘", wait_done=False)
     pg.wait_for_function("() => /답을 쓰는 중/.test((document.getElementById('live-st') || {}).textContent || '')", timeout=30000)
     chat_ask(pg, "두 번째 버전으로 700자 전체를 다시 써 줘", wait_done=False)
@@ -641,6 +653,8 @@ def open_iv_conv(pg):
 def prep_chat_iv(pg):
     open_iv_conv(pg)
     msgs_scroll(pg, "top")
+    pg.hover("#msgs .msg.ai .evc")   # 답 아래 줄은 마우스를 올려야 보인다
+    pg.wait_for_timeout(300)
 
 
 def prep_chat_more(pg):
@@ -667,6 +681,7 @@ def prep_chat_settings(pg):
     wait(pg, "#st-g")
     pg.wait_for_timeout(600)
     pg.evaluate("() => { const c = document.querySelector('#main .cv-scroll'); c.scrollTop = c.scrollHeight; }")   # 아래 비밀번호 바꾸기까지 보이게
+    pg.mouse.move(5, 5)
     pg.wait_for_timeout(300)
 
 
@@ -915,12 +930,12 @@ PAGES = [
              dict(img="chat-1.webp", prep=prep_chat, vh=860, caption="대화 화면", marks=[
                  M("#new", "새 질문", "새 대화를 열어요."),
                  M("#find", "대화 검색", "띄어 쓴 낱말이 제목이나 내용에 모두 들어 있는 대화를 찾아요. 찾은 자리가 목록에 같이 보여요."),
-                 M(".cw-fold.top", "폴더", "'+ 새 폴더'로 만들어요. 폴더 옆 +는 그 폴더에 새 질문이에요. 폴더 안에 폴더를 한 단계 더 만들 수 있고, 대화나 폴더를 끌어다 넣어요.", all=True, at="tr"),
-                 M(".cw-fa", "폴더 관리(⋯)", "이름 바꾸기, 폴더 지침, 하위 폴더 만들기, 폴더 삭제예요. 폴더 지침은 그 폴더 대화에만 붙는 부탁이고, 있으면 폴더 이름 옆에 '지침'이 붙어요.", at="r"),
-                 M(".cw-tools", "내 자료", "내 서류(이력서, 자소서), 기억(Claude가 기억한 내 경험), 답변 모음(회사별로 모은 자소서 답), 예약(정한 시각에 Claude가 할 일), 지침·설정(답하는 방식과 비밀번호)이에요.", at="tr"),
-                 M("#h-folder", "폴더 고르기", "이 대화를 넣을 폴더를 골라요. 휴대폰에서는 여기서 폴더를 옮겨요.", at="t"),
+                 M(".cw-fold.top", "폴더", "'+ 새 폴더'로 만들어요. 폴더에 마우스를 올리면 +와 ⋯가 보여요(휴대폰은 늘 보여요). +는 그 폴더에 새 질문이에요. 폴더 안에 폴더를 한 단계 더 만들 수 있고, 대화나 폴더를 끌어다 넣어요.", all=True, at="tr"),
+                 M(".cq-menu", "폴더 관리(⋯)", "이름 바꾸기, 폴더 지침, 하위 폴더 만들기, 폴더 삭제예요. 폴더 지침은 그 폴더 대화에만 붙는 부탁이고, 있으면 폴더 이름 옆에 '지침'이 붙어요.", at="r"),
+                 M(".cw-tools", "내 자료", "내 서류(이력서, 자소서와 회사별로 모은 답변 모음), 예약(정한 시각에 Claude가 할 일), 지침·설정(답하는 방식, Claude가 기억한 내 경험, 비밀번호)이에요.", at="tr"),
+                 M("#h-folder", "폴더 고르기", "이 대화를 넣을 폴더를 골라요. 휴대폰에서는 오른쪽 ⋯의 '폴더 옮기기'에서 옮겨요.", at="t"),
                  M("#h-more", "대화 관리(⋯)", "제목 바꾸기, 갈래 만들기(지금까지의 대화를 복사해 다른 방향으로 이어 가기), 내보내기(PDF, Word, 텍스트), 삭제예요.", at="tr"),
-                 M(".msg.me .msg-meta", "내 질문 아래", "글자 수, 복사, 고치기, 자주 쓰는 부탁에 추가예요. 고치기를 누르면 질문을 고쳐 그 자리부터 다시 물어요.", at="l"),
+                 M(".msg.me .msg-meta", "내 질문 아래", "질문에 마우스를 올리면(휴대폰은 질문을 누르면) 글자 수, 복사, 고치기, 자주 쓰는 부탁에 추가가 보여요. 고치기를 누르면 질문을 고쳐 그 자리부터 다시 물어요.", at="l"),
                  M(".cw-foot", "사용량 안내", "Claude 사용량은 매주 목요일 오전 11시에 다시 채워져요.", at="t"),
              ]),
              dict(img="chat-2.webp", prep=prep_chat_block, vh=860, clip="#msgs .msg.ai .blk, .cq-menu", pad=12, caption="첨삭본 상자", marks=[
@@ -943,26 +958,26 @@ PAGES = [
                  M(".cq-menu .cq-mi", "계획 먼저 보기", "켜면 Claude가 바로 쓰지 않고 어떻게 할지 계획부터 보여 줘요. 켜져 있으면 입력칸 위에 표시가 붙어요.", has="계획 먼저", at="r"),
                  M(".cq-menu .cq-mi.pr", "자주 쓰는 부탁", "누르면 입력칸에 그 글이 채워져요. 내 질문 아래 '자주 쓰는 부탁에 추가'로 늘려요.", all=True, at="r"),
                  M(".cq-menu .cq-mi.ed", "편집", "메뉴 항목을 켜고 끄고 순서를 바꾸고, 부탁을 넣고 지워요. 따로 검토, 제출 전 점검, 글자 수 맞춤, 내보내기, 말로 입력도 넣을 수 있어요.", at="r"),
-                 M(["#q-model", "#q-effort"], "모델, 사고 강도", "Opus, Fable 같은 모델과 생각을 얼마나 깊게 할지 골라요. 기본값은 지침·설정에서 정해요.", at="b"),
+                 M("#q-pick", "모델, 사고 강도", "누르면 Opus, Fable 같은 모델과 생각을 얼마나 깊게 할지 한 번에 골라요. 휴대폰에서는 + 메뉴 맨 위 '모델'에서 골라요. 기본값은 지침·설정에서 정해요.", at="b"),
                  M("#q-mic", "말로 입력", "누르고 말하면 입력칸에 글로 적혀요. 다시 누르면 멈춰요.", at="b"),
                  M("#q-go", "보내기", "누르거나 Enter를 쳐요. Shift+Enter는 줄바꿈이에요.", at="tr"),
              ]),
              dict(img="chat-5.webp", prep=prep_chat_live, vh=860, caption="답을 쓰는 동안", marks=[
                  M(".live-st", "진행 상황", "생각하는 중, 자료 찾는 중, 답을 쓰는 중과 걸린 시간이 나오고 글자가 실시간으로 써져요."),
-                 M(["#stop", "#q-stop"], "멈추기", "진행 줄이나 보내기 옆의 '멈추기'를 누르면 지금까지 쓴 데까지 남기고 멈춰요.", all=True, each=True, at="tr"),
+                 M("#q-stop", "멈추기", "보내기 옆의 '멈추기'를 누르면 지금까지 쓴 데까지 남기고 멈춰요.", at="tr"),
                  M(".msg.me", "기다리는 질문", "답을 쓰는 중에 보낸 질문은 줄을 서 있다가 앞 답이 끝나면 바로 시작해요. '고치기', '취소'로 바꿀 수 있어요.", has="두 번째 버전", pad=8),
              ]),
              dict(img="chat-6.webp", prep=prep_chat_iv, vh=1500, clip="#msgs .msg.me[data-i=\"0\"], #msgs .evc, #msgs .sumline", pad=12, caption="모의 면접 평가와 답 아래", marks=[
                  M("#msgs .msg.me .msg-meta .tag", "모의 면접, 말로 입력", "준비 > 용어와 면접 연습에서 'Claude에게 평가받기'를 누르면 이 표시가 붙은 질문이 저절로 보내져요.", all=True, at="l"),
                  M("#msgs .evc", "면접 평가", "점수, 말한 시간, 말 빠르기, 잘한 점, 고칠 점이 카드로 나와요. 준비 탭 연습의 '기록'에 모여요.", at="tl"),
-                 M("#msgs .msg.ai .msg-meta", "답 아래", "모델, 사고 강도, 걸린 시간, 전체 복사, 여기서 갈래(이 답까지를 새 대화로 복사해 다른 방향으로 이어 가기)예요. 마지막 답에는 다시 받기도 있어요.", nth=0, at="r"),
+                 M("#msgs .msg.ai .msg-meta", "답 아래", "답에 마우스를 올리면(휴대폰은 답을 누르면) 모델, 사고 강도, 걸린 시간, 전체 복사, 여기서 갈래(이 답까지를 새 대화로 복사해 다른 방향으로 이어 가기)가 보여요. 마지막 답에는 늘 보이고 다시 받기도 있어요.", nth=0, at="r"),
                  M("#msgs .sumline", "여기까지 요약됨", "대화가 길어지면 앞부분을 요약해 두고 이어 가요. 이 줄 위쪽이 요약된 부분이에요.", at="t"),
              ]),
              dict(img="chat-7.webp", prep=prep_chat_more, vh=1500, clip="#msgs .thumb, #msgs .pick", pad=12, caption="사진, 기억, 예약, 선택 단추", marks=[
                  M("#msgs .thumb", "사진", "올린 사진은 작은 그림으로 보여요. 누르면 크게 열리고 휠, +/−, 두 손가락으로 확대해요. ← →로 다른 사진을 봐요.", at="tl"),
-                 M("#msgs .mx-l", "🧠 기억함", "Claude가 기억해 둔 내용이에요. 다음 대화에서도 참고해요. '지우기'로 바로 빼고, 왼쪽 아래 '기억'에서 모아 봐요.", at="r"),
-                 M("#msgs .mx-c", "⏰ 예약함", "Claude에게 부탁해 만든 예약이에요. 누르면 예약 화면으로 가요.", at="r"),
-                 M('#msgs [data-act="cont-new"]', "새 탭에서 이어 가기", "대화가 아주 길어지면 생겨요. 새 대화를 열고 지금 대화를 붙여서 이어 가요.", at="r"),
+                 M("#msgs .mx-c.mem", "🧠 기억함", "Claude가 기억해 둔 내용이에요. 다음 대화에서도 참고해요. '지우기'로 바로 빼고, 왼쪽 아래 지침·설정의 '기억' 탭에서 모아 봐요.", at="b"),
+                 M('#msgs a.mx-c[href="#sched"]', "⏰ 예약함", "Claude에게 부탁해 만든 예약이에요. 누르면 예약 화면으로 가요.", at="b"),
+                 M('#msgs [data-act="cont-new"]', "새 탭에서 이어 가기", "대화가 아주 길어지면 생겨요. 새 대화를 열고 지금 대화를 붙여서 이어 가요.", at="b"),
                  M("#msgs .pick", "선택 단추", "Claude가 되물을 때 나와요. 단추를 누르면 그 답으로 바로 이어 가요.", at="tl"),
              ]),
              dict(img="chat-8.webp", prep=prep_chat_docs, vh=860, caption="내 서류 추가하기('내 서류'를 누르고 '서류 추가')", marks=[
@@ -973,10 +988,11 @@ PAGES = [
                  M("#de-save", "저장", "저장한 서류는 질문할 때마다 Claude에게 같이 보내져요. 고치면 다음 질문부터 반영돼요.", at="tr"),
              ]),
              dict(img="chat-9.webp", prep=prep_chat_settings, vh=1100, clip="#main", pad=0, caption="지침·설정", marks=[
+                 M(".cv-tabs", "지침·설정, 기억", "'기억' 탭에는 Claude가 기억한 내 경험이 주제별로 모여 있어요. 고치거나 지우고, 직접 넣을 수도 있어요.", at="r"),
                  M("#st-g", "지침", "Claude가 답할 때 지킬 규칙이에요. 저장하면 다음 질문부터 바로 적용돼요.", within="#main .cv-scroll"),
                  M(["#st-m", "#st-e"], "기본 모델, 사고 강도", "새 질문을 열 때 처음 골라져 있는 값이에요.", at="tl"),
                  M("#st-save", "저장", "'기본 지침으로'를 누르면 칸이 처음 지침으로 바뀌고, 저장을 눌러야 적용돼요.", at="tr"),
-                 M("#pw", "비밀번호 바꾸기", "현재 비밀번호와 새 비밀번호를 넣어요. 바꾸면 다른 기기에서는 새 비밀번호를 한 번 다시 넣어야 해요.", at="l"),
+                 M("#pw-box > summary", "비밀번호 바꾸기", "누르면 펼쳐져요. 현재 비밀번호와 새 비밀번호를 넣어요. 바꾸면 다른 기기에서는 새 비밀번호를 한 번 다시 넣어야 해요.", at="r"),
              ]),
          ],
          tips=["답을 쓰는 동안 다른 대화로 옮겨 가거나 창을 닫아도 답은 계속 써져요. 여러 대화를 동시에 물어볼 수 있고, 끝나면 목록에 '새 답'이 붙어요.",
