@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자기소개서 첨삭 및 면접 준비 | 화장품 품질 채용</title>
+<meta name="robots" content="noindex">
+<link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="chat" class="chat-page">
+<nav class="gnav"><div class="gnav-in">
+  <a class="brand" href="index.html" aria-label="화장품 품질 채용"><span>화장품 품질 채용</span></a>
+  <a href="index.html">공고</a>
+  <a href="companies.html">회사</a>
+  <a href="guide.html">준비</a>
+  <a href="news.html">소식</a>
+  <a href="saved.html">즐겨찾기<b class="n" id="fav-n"></b></a>
+  <a href="chat.html" class="on">자기소개서 첨삭 및 면접 준비 (클로드)</a>
+  <a class="checked" href="status.html" id="checked"></a>
+</div></nav>
+
+<section class="lock" id="lock" hidden>
+  <form class="lock-card" id="lock-form" autocomplete="on">
+    <h1>자기소개서 첨삭 및 면접 준비</h1>
+    <input class="sr" type="text" name="username" id="lock-user" autocomplete="username" value="첨삭" tabindex="-1" aria-hidden="true">
+    <input class="lock-in" type="password" name="password" id="lock-pw" autocomplete="current-password" inputmode="numeric" placeholder="비밀번호" aria-label="비밀번호" required>
+    <button class="btn" type="submit" id="lock-go">들어가기</button>
+    <p class="lock-msg" id="lock-msg" role="alert"></p>
+  </form>
+</section>
+
+<div class="cw" id="cw" hidden>
+  <aside class="cw-side" id="side">
+    <button type="button" class="btn cw-new" id="new">새 질문</button>
+    <div class="cw-list" id="list"></div>
+    <div class="cw-tools">
+      <a class="cw-tool" href="#docs" id="go-docs">내 서류</a>
+      <a class="cw-tool" href="#settings" id="go-settings">지침</a>
+    </div>
+  </aside>
+  <div class="cw-scrim" id="scrim"></div>
+  <main class="cw-main" id="main"></main>
+</div>
+
+<script src="app.js"></script>
+<script src="chat.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+name: 첨삭 서버 배포
+
+# chat-worker 를 Cloudflare Workers 에 올리고, 접속 주소를 docs/data/chat_api.json 에 적는다.
+# 필요한 저장소 비밀값: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, CHAT_GH_TOKEN, CHAT_PASSWORD
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["chat-worker/**", ".github/workflows/chat-worker.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chat-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 설정 확인
+        id: chk
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$T" ]; then echo "Cloudflare 비밀값이 아직 없어 배포를 건너뜀"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - name: 배포
+        id: deploy
+        if: steps.chk.outputs.skip != '1'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: chat-worker
+          wranglerVersion: "4"
+          secrets: |
+            GH_TOKEN
+            CHAT_PASSWORD
+        env:
+          GH_TOKEN: ${{ secrets.CHAT_GH_TOKEN }}
+          CHAT_PASSWORD: ${{ secrets.CHAT_PASSWORD }}
+      - name: 접속 주소 저장
+        if: steps.chk.outputs.skip != '1'
+        env:
+          URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          if [ -z "$URL" ]; then echo "주소를 받지 못함"; exit 0; fi
+          printf '{"url": "%s"}\n' "$URL" > docs/data/chat_api.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/chat_api.json
+          if git diff --cached --quiet; then echo "주소 그대로"; exit 0; fi
+          git commit -q -m "첨삭 서버 주소"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((i * 3))
+          done
+          exit 1

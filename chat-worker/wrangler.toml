@@ -1,0 +1,22 @@
+name = "cosmetic-qa-chat"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[vars]
+OWNER = "hwangjinseok"
+DATA_REPO = "cosmetic-qa-chat"
+SITE_REPO = "cosmetic-qa-jobs"
+WORKFLOW = "answer.yml"
+ORIGINS = "https://hwangjinseok.github.io,http://localhost:8765"
+
+# 비밀번호 틀린 시도 제한(접속 주소별, 전체)
+[[ratelimits]]
+name = "LOGIN_IP"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }
+
+[[ratelimits]]
+name = "LOGIN_ALL"
+namespace_id = "1002"
+simple = { limit = 20, period = 60 }
