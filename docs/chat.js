@@ -442,6 +442,7 @@
       showApp();
     } catch (e) {
       $("lock-msg").textContent = e.message;
+      $("lock-pw").select();  // 틀린 비밀번호를 바로 고쳐 칠 수 있게
     } finally {
       $("lock-go").disabled = false;
     }
@@ -1111,7 +1112,7 @@
         }
         return '<div class="msg me" data-i="' + i + '">' + refChips(m.refs) + fileChips(m.files) + (m.text ? '<div class="bub">' + esc(m.text) + "</div>" : "") +
           '<div class="msg-meta hv">' + msgTags(m) + "<span>" + (m.text ? esc(counts(m.text)) + " · " : "") + esc(when(m.at)) + (m.edited ? " · 고침" : "") + "</span>" +
-          '<button type="button" class="link" data-act="copy-all" data-i="' + i + '">복사</button>' +
+          (m.text ? '<button type="button" class="link" data-act="copy-all" data-i="' + i + '">복사</button>' : "") +
           '<button type="button" class="link" data-act="edit" data-i="' + i + '">고치기</button>' +
           (m.text ? '<button type="button" class="link" data-act="to-prompt" data-i="' + i + '">자주 쓰는 부탁에 추가</button>' : "") + "</div></div>" + after;
       }
@@ -1129,6 +1130,9 @@
         '<div class="ai-body live" id="live-body" hidden></div></div>';
     } else if (mt.status === "error") {
       html += '<div class="msg ai err' + (mt.limit ? " lim" : "") + '"><div class="ai-body"><span>' + esc(mt.limit ? limitText(mt) : mt.error || "답을 쓰지 못했어요") + '</span><button type="button" class="chip sm" data-act="retry">다시 시도</button></div></div>';
+    } else if (S.meta && msgs.length && msgs[msgs.length - 1].role === "user" && !S.editing && !queued() && !S.outbox.some(function (j) { return j.id === S.cur; })) {
+      // 글을 쓰기 전에 멈췄거나, 답 없는 질문에서 갈래를 만들면 마지막 질문에 답이 없다. 다시 받을 수 있게 한다
+      html += '<div class="msg ai err none"><div class="ai-body"><span>답이 없어요</span><button type="button" class="chip sm" data-act="retry">다시 시도</button></div></div>';
     }
     html += ((S.conv && S.conv.queue) || []).map(function (x) {
       return '<div class="msg me q">' + refChips(x.refs) + fileChips(x.files) + (x.text ? '<div class="bub">' + esc(x.text) + "</div>" : "") +
@@ -1418,6 +1422,7 @@
       var t = lines[lines.length - 1].replace(/([^*])\*$/, "$1");
       if ((t.match(/\*\*/g) || []).length % 2) t = /\*\*$/.test(t) ? t.slice(0, -2) : t + "**";
       if ((t.match(/`/g) || []).length % 2) t = /`$/.test(t) ? t.slice(0, -1) : t + "`";
+      if (/^\s*\|/.test(t) && !/\|\s*$/.test(t)) t = "";  // 쓰다 만 표 줄은 끝날 때까지 숨긴다(| 만 글처럼 보이지 않게)
       lines[lines.length - 1] = t;
     }
     while (i < lines.length) {
@@ -1683,6 +1688,7 @@
   }
   async function viewSettings() {
     S.cur = "";
+    if (S.defGuide == null) main.innerHTML = '<div class="cv">' + tabHead("지침·설정", "settings") + '<div class="cv-scroll"><p class="cv-wait">불러오는 중</p></div></div>';
     var def = await defaultGuide();
     if (location.hash !== "#settings") return;
     var st = S.settings || {};
@@ -1727,7 +1733,7 @@
         store("chat-model", null);
         store("chat-effort", null);
         toast("저장했어요");
-      } catch (e) { toast(e.message); } finally { $("st-save").disabled = false; }
+      } catch (e) { toast(e.message); } finally { if ($("st-save")) $("st-save").disabled = false; }
     });
   }
 
@@ -1881,7 +1887,8 @@
         var it = list[+b.dataset.mi];
         if (it.sub) { var sg = typeof it.sub === "function" ? it.sub : null; draw(sg ? sg() : it.sub, stack.concat({ list: list, title: it.label, gen: gen }), sg); return; }
         if (it.stay) { if (it.run) it.run(anchor); draw(gen ? gen() : list, stack, gen, +b.dataset.mi); return; }
-        closeMenu();
+        // 초점을 메뉴를 연 단추로 돌려 두고 실행한다(창을 열면 닫을 때 그 단추로 돌아오게)
+        closeMenu(true);
         if (it.run) it.run(anchor);
       };
       place();
@@ -1983,7 +1990,7 @@
     openMenu(anchor, function () {
       var list = [];
       // 휴대폰에서는 입력칸 아래 모델 단추를 숨기고 여기서 고른다
-      if (phone()) list.push({ label: "모델", note: pickLabel(), sub: pickItems }, { sep: true });
+      if (phone()) list.push({ label: "모델", note: pickLabel(), sub: function () { return pickItems().slice(1); } }, { sep: true });  // 위 ‹ 모델 과 겹치는 첫 제목 줄은 뺀다
       menuItems().forEach(function (it) {
         if (it.hidden) return;
         if (it.type === "prompt") list.push({ label: promptName(it), cls: "pr", run: function () { fillPrompt(it.text); } });
@@ -3141,7 +3148,7 @@
     var msgs = (S.conv && S.conv.messages) || [];
     if (act === "menu") { document.body.classList.toggle("side-open"); return; }
     if (act === "copy-blk") { copy(S.blocks[+b.dataset.k].text); return; }
-    if (act === "copy-all") { copy(msgs[+b.dataset.i].text); return; }
+    if (act === "copy-all") { copy((msgs[+b.dataset.i] || {}).text || ""); return; }
     if (act === "dl") { download(b.dataset.path, b.dataset.name); return; }
     if (act === "att-x") { var ax = S.att.splice(+b.dataset.i, 1)[0]; if (ax && ax.url) URL.revokeObjectURL(ax.url); renderAtt(); return; }
     if (act === "img") { var il = convImages(), ii = il.findIndex(function (x) { return x.path === b.dataset.path; }); lightbox(ii >= 0 ? il : [{ path: b.dataset.path, name: b.getAttribute("aria-label") }], Math.max(0, ii), b); return; }
@@ -3280,6 +3287,13 @@
     if (location.hash) location.hash = ""; else route();
   });
   $("scrim").addEventListener("click", function () { document.body.classList.remove("side-open"); });
+  // 좁은 화면에서 열린 대화 목록은 Esc 로도 닫는다(작은 메뉴, 가운데 창, 사진 크게 보기가 먼저 닫힌다)
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape" || ev.defaultPrevented || MENU || document.querySelector(".cq-ov, .lb") || !document.body.classList.contains("side-open")) return;
+    document.body.classList.remove("side-open");
+    var m = document.querySelector("#main .cv-menu");
+    if (m && document.getElementById("side").contains(document.activeElement)) m.focus();
+  });
   // 마우스를 올릴 수 없는 기기(휴대폰): 메시지를 누르면 아래 줄(시간, 복사 등)을 보이고, 다른 곳을 누르면 숨긴다
   document.addEventListener("click", function (ev) {
     var box = $("msgs");

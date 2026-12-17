@@ -122,7 +122,9 @@
   };
 
   // ---------- 가짜 답변 실행기 ----------
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // localStorage "__fast" 가 있으면 기다리는 시간을 줄인다(자동 점검용)
+  const SPEED = localStorage.getItem("__fast") ? 0.2 : 1;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms * SPEED));
   async function hmac(key, msg) {
     const k = await crypto.subtle.importKey("raw", enc.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
     return Array.from(new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(msg))), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -131,9 +133,11 @@
     const r = await callWorker(location.origin + "/live/" + conv + path, { method: "POST", headers: { "Content-Type": "application/json", "X-Live-Key": await hmac(env.GH_TOKEN, "live-v1:" + conv) }, body: JSON.stringify(data) });
     return r.json();
   }
-  // 시험용 낱말: "선택"(되묻기 블록), "기억", "예약", "평가"(모의 면접 평가), "길게"(새 탭 권유와 요약). 없으면 기본 답 그대로.
+  // 시험용 낱말: "선택"(되묻기 블록), "기억", "예약", "평가"(모의 면접 평가), "길게"(새 탭 권유와 요약),
+  // "마크다운"(넓은 표, 코드, 인용, 링크, 겹친 목록, 첨삭본 여럿, 면접평가 원본). 없으면 기본 답 그대로.
   function answerFor(q) {
     if (/선택/.test(q)) return "어떤 면접을 준비할지 먼저 알려 주세요.\n\n```선택\n어떤 면접을 준비할까요?\n- 실무 면접\n- 인사 면접\n- 임원 면접\n- 섞어서\n```\n";
+    if (/마크다운/.test(q)) return richAnswer();
     let extra = "";
     if (/평가/.test(q)) extra += "\n### 면접 답변 평가\n\n결론을 먼저 말한 점이 좋아요. 수치가 하나 있으면 더 설득력 있어요.\n";
     return baseAnswer(q) + extra;
@@ -144,6 +148,20 @@
       "| 항목 | 지금 | 고친 뒤 |\n|---|---|---|\n| 첫 문장 | 포부 | 경험의 결론 |\n| 분량 | 480자 | 690자 |\n\n" +
       "```첨삭본 ① 제시한 방향\n품질은 마지막 검사에서 만들어지지 않는다고 생각합니다. 학부 실험실에서 원료 입고 기록을 맡았을 때, 기록 누락이 반복되는 구간을 찾아 양식을 고쳤고 누락이 줄었습니다. 이 경험을 귀사의 공정 품질 관리에 쓰겠습니다.\n```\n\n" +
       "### 더 나은 방향\n\n1. 결론을 먼저 쓴다\n2. 행동을 구체적으로 쓴다\n" + (localStorage.getItem("__demo") ? "" : "\n받은 질문: " + q.slice(0, 60) + "\n");
+  }
+  function richAnswer() {
+    const long = "아주길게이어지는띄어쓰기없는낱말".repeat(12);
+    return "# 큰 제목\n\n본문에 `코드`와 **굵게**, [식약처](https://www.mfds.go.kr) 링크, 맨 주소 https://example.com/a/b?c=1 가 있어요.\n" +
+      "줄을 바꾼 둘째 줄이에요.\n\n" +
+      "> 인용한 글이에요.\n> 인용 둘째 줄.\n\n" +
+      "1. 첫째\n   - 겹친 항목 가\n   - 겹친 항목 나\n2. 둘째\n\n---\n\n" +
+      "| 회사 | 공정 | 시험 | 기준 | 담당 | 주기 | 기록 | 비고 |\n|---|---|---|---|---|---|---|---|\n" +
+      "| 코스맥스 | 충진 | 점도 | 3,000~5,000cP | QC | 로트마다 | 시험성적서 | 고객사 기준이 더 엄격하면 그 기준을 따름 |\n" +
+      "| 한국콜마 | 포장 | 외관 | 이물 없음 | QA | 매일 | 점검표 | " + long + " |\n\n" +
+      "```python\nprint('한 줄이 아주 긴 코드입니다 ' * 20)  # " + "가".repeat(80) + "\n```\n\n" +
+      "```첨삭본 ① 제시한 방향\n저는 기록이 품질을 만든다고 믿습니다.\n\n둘째 문단입니다.\n```\n\n" +
+      "```답변 ② 더 나은 방향\n" + long + "\n```\n\n" +
+      "```면접평가\n{\"score\": 4}\n```\n\n끝 문단이에요.\n";
   }
   const chain = new Map();
   function dispatch(conv) {
