@@ -327,6 +327,53 @@ def successfactors(page, site, pick, robots):
     return out, rows, rows
 
 
+# ---------- 회사가 직접 만든 채용 화면(씨앤씨인터내셔널) ----------
+# 목록: <a class="job" href="/careers/jobs/번호" data-career=.. data-emp=..><p class="t">제목</p>..</a>
+# 마감일과 근무지 주소는 공고 화면에만 있어, 받을 공고만 연다
+JOB_A = re.compile(r'<a class="job" href="(/careers/jobs/([^"/?#]+))"([^>]*)>(.*?)</a>', re.S)
+ADDR = re.compile(r"((?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충청|충북|충남|전라|전북|전남|경상|경북|경남|제주)\S*\s+\S+[시군구])")
+
+
+def data_attr(attrs, name):
+    m = re.search(r'data-%s="([^"]*)"' % name, attrs)
+    return unescape(m.group(1)).strip() if m else ""
+
+
+def jobs_page(page, site, pick, robots):
+    url = site["base"] + site.get("list", "/")
+    resp = fetch(page, url)
+    if resp.status != 200:
+        raise RuntimeError(f"HTTP {resp.status}")
+    out, seen = [], set()
+    for href, jid, attrs, inner in JOB_A.findall(page.content()):
+        if jid in seen:
+            continue
+        seen.add(jid)
+        t = re.search(r'<p class="t">(.*?)</p>', inner, re.S)
+        title = text_of(t.group(1) if t else inner)
+        picked = pick(title)
+        if not picked:
+            continue
+        link = site["base"] + href
+        c = data_attr(attrs, "career").replace(" ", "")
+        career = career_text("new") if c == "신입" else career_text("any") if c in ("경력무관", "무관") else career_text("exp") if c.startswith("경력") else ""
+        day, region, sido = None, "", ""
+        if not late() and robots.allowed(link):
+            time.sleep(DELAY_SEC)
+            try:
+                body = plain_body(page, link)
+                d = re.search(r"마감기한\s*(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})", body)
+                if d:
+                    day = f"{d.group(1)}-{int(d.group(2)):02d}-{int(d.group(3)):02d}"
+                a = ADDR.search(body.split("근무지", 1)[-1])
+                if a:
+                    region, sido = region_of(a.group(1))
+            except Exception as e:
+                print("FAIL 공고 화면", jid, str(e).splitlines()[0][:100], flush=True)
+        out.append(record(site, picked, jid, title, link, career, data_attr(attrs, "emp"), region, sido, day))
+    return out, len(seen), len(seen)
+
+
 def plain_body(page, url):
     resp = fetch(page, url)
     if resp.status != 200:
@@ -617,6 +664,8 @@ def main():
                     found, total, got = ninehire(page, site, pick, robots, memo.setdefault(site["key"], {}), stamp)
                 elif site["kind"] == "sf":
                     found, total, got = successfactors(page, site, pick, robots)
+                elif site["kind"] == "jobs":
+                    found, total, got = jobs_page(page, site, pick, robots)
                 elif site["kind"] == "lg":
                     found, total, got = lg(browser, site, pick, memo.setdefault(site["key"], {}), checked, stamp, now.date())
                 else:
@@ -635,7 +684,7 @@ def main():
                                 body = greeting_body(page, rec["url"])
                             elif site["kind"] == "ninehire":
                                 body = ninehire_body(page, rec["url"])
-                            elif site["kind"] == "sf":
+                            elif site["kind"] in ("sf", "jobs"):
                                 body = plain_body(page, rec["url"])
                             else:
                                 body = recruiter_body(browser, rec["url"])

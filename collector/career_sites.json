@@ -11,7 +11,7 @@
   {"key": "lg", "company": "lghnh", "kind": "lg", "base": "https://careers.lg.com", "list": "/apply", "pick_name": "LG생활건강"},
   {"key": "ak", "company": "aekyung", "kind": "greeting", "base": "https://ak.career.greetinghr.com"},
   {"key": "oliveyoung", "company": "oliveyoung", "kind": "greeting", "base": "https://career.oliveyoung.com"},
-  {"key": "cnc", "company": "cnc", "kind": "greeting", "base": "https://cnccosmetic.career.greetinghr.com"},
+  {"key": "cnc", "company": "cnc", "kind": "jobs", "base": "https://career.cnccosmetic.com", "list": "/careers/jobs"},
   {"key": "samhwa", "company": "samhwa", "kind": "greeting", "base": "https://samhwa.career.greetinghr.com"},
   {"key": "forcompany", "company": "forcompany", "kind": "greeting", "base": "https://fourcompany.career.greetinghr.com"},
   {"key": "dalba", "company": "dalba", "kind": "greeting", "base": "https://dalba.career.greetinghr.com"},
