@@ -47,10 +47,16 @@ jobs:
           k=$(printf 'live-v1:%s' "$CONV" | openssl dgst -sha256 -hmac "$T" -r | cut -d' ' -f1)
           echo "::add-mask::$k"
           echo "key=$k" >> "$GITHUB_OUTPUT"
-          # Claude를 돌릴 권한 없는 사용자와 작업 폴더
-          sudo useradd -m -s /bin/bash claudeuser
-          sudo mkdir -p /srv/chat
+          echo "열쇠 준비"
+          # Claude를 돌릴 권한 없는 사용자와 작업 폴더. useradd 는 이 서버에서 30초 가까이 걸려서 계정 파일에 직접 적는다.
+          echo 'claudeuser:x:2468:2468::/home/claudeuser:/bin/bash' | sudo tee -a /etc/passwd > /dev/null
+          echo 'claudeuser:x:2468:' | sudo tee -a /etc/group > /dev/null
+          echo 'claudeuser:!:20000:0:99999:7:::' | sudo tee -a /etc/shadow > /dev/null
+          sudo mkdir -p /home/claudeuser /srv/chat
+          sudo chown 2468:2468 /home/claudeuser
+          sudo chmod 750 /home/claudeuser
           sudo chown "$(id -un)" /srv/chat
+          echo "사용자 준비"
           # 그 사용자에게 허락하는 단 하나의 관리자 명령: LibreOffice와 한글 글꼴 설치
           printf '%s\n' '#!/bin/sh' 'export DEBIAN_FRONTEND=noninteractive' \
             'apt-get update -qq > /dev/null 2>&1' \
@@ -59,6 +65,7 @@ jobs:
           sudo chmod 755 /usr/local/sbin/chat-office-full
           echo 'claudeuser ALL=(root) NOPASSWD: /usr/local/sbin/chat-office-full' | sudo tee /etc/sudoers.d/chat-office > /dev/null
           sudo chmod 440 /etc/sudoers.d/chat-office
+          echo "준비 끝"
       - name: 답변 쓰기
         env:
           CONV: ${{ inputs.conv }}
