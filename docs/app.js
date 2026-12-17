@@ -1295,8 +1295,142 @@
     });
   }
 
+  // 준비(용어와 면접, 자기소개서, 우대사항, 시험 일정) 공통 목차. 넓은 화면은 왼쪽 목차, 좁은 화면은 위 '목차' 단추로 여는 판.
+  // o.secs 를 주면 한 번에 한 절만 보이고 주소 #id 로 옮겨 다닌다(뒤로 가기, 링크). 주소에 절이 없으면 이 브라우저에서 마지막에 본 절
+  // o.secs: [{ id, label, grp, els }], o.groups: [{ key, label, icon }], o.first: 주소보다 뒤, 마지막에 본 절보다 앞, o.onShow(id, prev)
+  function prepToc(o) {
+    var side = document.getElementById("pside"), sub = document.getElementById("pside-sub"), btn = document.getElementById("ptoc-btn");
+    var curEl = document.getElementById("ptoc-cur"), nextEl = document.getElementById("pnext"), box = document.querySelector(".prep");
+    if (!side || !btn) return null;
+    o = o || {};
+    var secs = o.secs || [], groups = o.groups || [], byId = {}, cur = "", KEY = "cqj.toc", page = document.body.dataset.page;
+    var pageName = (side.querySelector('[aria-current="page"]') || {}).textContent || "";
+    secs.forEach(function (s, i) { s.i = i; byId[s.id] = s; });
+    function grpOf(s) { return groups.filter(function (g) { return g.key === s.grp; })[0] || null; }
+    function item(s) { return '<li><a href="#' + s.id + '" data-go="' + s.id + '">' + esc(s.label) + "</a></li>"; }
+    if (sub && secs.length) {
+      sub.innerHTML = groups.length ? groups.map(function (g) {
+        return '<div class="pside-grp" data-grp="' + g.key + '"><button type="button" class="pside-gh" aria-expanded="false">' + (g.icon || "") + "<span>" + esc(g.label) + "</span></button>" +
+          "<ul>" + secs.filter(function (s) { return s.grp === g.key; }).map(item).join("") + "</ul></div>";
+      }).join("") : "<ul>" + secs.map(item).join("") + "</ul>";
+    }
+    function opened() { return btn.getAttribute("aria-expanded") === "true"; }
+    function panel(on) {
+      document.documentElement.classList.toggle("toc-open", on);
+      btn.setAttribute("aria-expanded", on);
+      if (on) reveal();
+    }
+    // 지금 절이 목차 안에서 보이게 목차만 굴린다
+    function reveal() {
+      var a = side.querySelector("a.on");
+      if (!a || !side.getClientRects().length) return;
+      var r = a.getBoundingClientRect(), b = side.getBoundingClientRect();
+      if (r.top < b.top + 8 || r.bottom > b.bottom - 8) side.scrollTop += r.top - b.top - side.clientHeight / 3;
+    }
+    function top() {
+      if (!window.scrollY) return;
+      var h = document.documentElement, was = h.style.scrollBehavior;
+      h.style.scrollBehavior = "auto";
+      window.scrollTo(0, 0);
+      h.style.scrollBehavior = was;
+    }
+    function link(x, cls, word, g) {
+      var xg = grpOf(x);
+      return '<a class="' + cls + '" href="#' + x.id + '" data-go="' + x.id + '"><small>' + word + (xg && xg !== g ? " · " + esc(xg.label) : "") + "</small><span>" + esc(x.label) + "</span></a>";
+    }
+    function paint() {
+      var s = byId[cur], g = s ? grpOf(s) : null;
+      side.querySelectorAll("[data-go]").forEach(function (a) {
+        var on = a.dataset.go === cur;
+        a.classList.toggle("on", on);
+        if (on) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+      });
+      side.querySelectorAll(".pside-grp").forEach(function (x) {
+        var on = !!g && x.dataset.grp === g.key;
+        x.classList.toggle("open", on);
+        x.querySelector(".pside-gh").setAttribute("aria-expanded", on);
+      });
+      side.classList.toggle("sub", !!s);
+      if (curEl) curEl.innerHTML = s ? (g ? "<small>" + esc(g.label) + "</small>" : "") + esc(s.label) : esc(pageName);
+      if (nextEl && s) {
+        var a = secs[s.i - 1], b = secs[s.i + 1];
+        nextEl.innerHTML = (a ? link(a, "prev", "이전", g) : "") + (b ? link(b, "next", "다음", g) : "");
+        nextEl.hidden = false;
+      }
+      reveal();
+    }
+    function show(id, force, still) {
+      var s = byId[id] || secs[0], prev = cur;
+      if (!s || (s.id === cur && !force)) return;
+      cur = s.id;
+      secs.forEach(function (x) { if (x !== s) (x.els || []).forEach(function (el) { el.hidden = true; }); });
+      (s.els || []).forEach(function (el) { el.hidden = false; });
+      document.querySelectorAll("[data-show]").forEach(function (el) { el.hidden = el.dataset.show.split(" ").indexOf(cur) < 0; });
+      paint();
+      var m = store(KEY);
+      m[page] = cur;
+      keep(KEY, m);
+      if (o.onShow) o.onShow(cur, prev);
+      if (prev && !still) top();
+    }
+    function fromHash() {
+      var h = "";
+      try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+      return byId[h] ? h : "";
+    }
+    btn.addEventListener("click", function () { panel(!opened()); });
+    document.addEventListener("click", function (e) {
+      if (opened() && !side.contains(e.target) && !btn.contains(e.target)) panel(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && opened()) { panel(false); btn.focus(); }
+    });
+    document.addEventListener("click", function (e) {
+      var g = e.target.closest(".pside-gh");
+      if (g) {
+        var x = g.parentNode, on = !x.classList.contains("open");
+        x.classList.toggle("open", on);
+        g.setAttribute("aria-expanded", on);
+        return;
+      }
+      var a = e.target.closest("a[data-go]");
+      if (!a) return;
+      if (side.contains(a)) panel(false);
+      if (a.dataset.go === cur) { e.preventDefault(); show(cur, true); }   // 지금 절을 다시 누르면 맨 위로(찾는 중이면 찾기를 끝낸다)
+    });
+    if (secs.length) {
+      var start = fromHash(), last = store(KEY)[page];
+      if (!start) start = byId[o.first] ? o.first : byId[last] ? last : secs[0].id;
+      if (!location.hash) history.replaceState(null, "", location.pathname + location.search + "#" + start);
+      show(start);
+      window.addEventListener("hashchange", function () { var id = fromHash(); if (id && id !== cur) show(id); });
+      window.addEventListener("popstate", function () { var id = fromHash(); if (id && id !== cur) show(id); });
+    } else paint();
+    if (box) box.classList.add("ready");
+    return {
+      cur: function () { return cur; },
+      go: function (id) {
+        if (!byId[id]) return;
+        if (id !== cur) history.pushState(null, "", "#" + id);
+        show(id, true);
+      },
+      // 절 안에서 바뀐 것(연습 카드와 기록)을 목차와 주소에만 옮긴다
+      note: function (id) {
+        if (!byId[id] || id === cur) return;
+        cur = id;
+        history.pushState(null, "", "#" + id);
+        paint();
+        var m = store(KEY);
+        m[page] = cur;
+        keep(KEY, m);
+      },
+      refresh: function () { show(cur, true, true); }
+    };
+  }
+
   // 공고 본문에 나오는 조건
   function initKeywords() {
+    prepToc();
     getPostings().then(function (all) {
       var posts = all.map(expire).filter(function (p) { return p.tags; });
       var state = { job: "QA", sec: "", entry: false, closed: false, tag: "" };
@@ -1353,12 +1487,15 @@
 
   // 시험 일정
   function initExams() {
+    prepToc();
     getJSON("exams.json").then(function (data) {
       var t0 = todayKST(), state = { past: false };
       function left(iso) { return Math.round((dayOf(iso) - t0) / DAY); }
       function dd(iso) { var n = left(iso); return n < 0 ? "" : n === 0 ? "오늘" : "D-" + n; }
       function day(iso) { return iso.slice(2, 10).replace(/-/g, ".") + "(" + WEEK[new Date(dayOf(iso)).getUTCDay()] + ")"; }
       function short(iso) { return day(iso).slice(3); }
+      // 날짜 한 덩이는 줄을 바꾸지 않는다(기간은 ~ 앞에서만 줄바꿈)
+      function d(s) { return '<span class="d">' + esc(s) + "</span>"; }
       function lastDay(x, r) {
         var m = "";
         x.columns.forEach(function (c) {
@@ -1369,23 +1506,35 @@
       function render() {
         var tiles = [];
         var html = data.exams.map(function (x) {
+          // 시험마다 가장 가까운 날짜 하나에만 D-day 를 붙인다
           var near = null;
-          function note(at, what) { if (!near || at < near.at) near = { at: at, what: what }; }
-          var rows = x.rounds.map(function (r) {
+          function note(at, what, ri, key) { if (!near || at < near.at) near = { at: at, what: what, ri: ri, key: key }; }
+          x.rounds.forEach(function (r, ri) {
+            if (dayOf(lastDay(x, r)) < t0) return;
+            x.columns.forEach(function (c) {
+              if (!c.event) return;
+              var a = r[c.key + "_start"], z = r[c.key + "_end"], v = r[c.key];
+              if (a) {
+                if (left(a) <= 0 && left(z || a) >= 0) { if (c.apply) note(z || a, r.round + " " + c.event + " 마감", ri, c.key); }
+                else if (left(a) > 0) note(a, r.round + " " + c.event + (c.apply ? " 시작" : ""), ri, c.key);
+              } else if (v && left(v) >= 0) note(v, r.round + " " + c.event, ri, c.key);
+            });
+          });
+          var rows = x.rounds.map(function (r, ri) {
             var over = dayOf(lastDay(x, r)) < t0, taking = false;
             var tds = x.columns.map(function (c) {
-              var a = r[c.key + "_start"], z = r[c.key + "_end"], v = r[c.key], txt = "", badge = "", hot = false;
+              var a = r[c.key + "_start"], z = r[c.key + "_end"], v = r[c.key], txt = "", badge = "", hot = false, mine = !!near && near.ri === ri && near.key === c.key;
               if (a) {
-                txt = day(a) + (z && z !== a ? " ~ " + short(z) : "");
+                txt = d(day(a)) + (z && z !== a ? " " + d("~ " + short(z)) : "");
                 if (c.event && left(a) <= 0 && left(z || a) >= 0) {
-                  if (c.apply) { taking = true; badge = "마감 " + dd(z || a); hot = left(z || a) <= 3; note(z || a, r.round + " " + c.event + " 마감"); }
+                  if (c.apply) { taking = true; if (mine) { badge = "마감 " + dd(z || a); hot = left(z || a) <= 3; } }
                   else { badge = "진행 중"; hot = true; }
-                } else if (c.event && left(a) > 0) { badge = dd(a); note(a, r.round + " " + c.event + (c.apply ? " 시작" : "")); }
+                } else if (mine) badge = dd(a);
               } else if (v) {
-                txt = day(v) + (r[c.key + "2"] ? " · " + short(r[c.key + "2"]) : "");
-                if (c.event && left(v) >= 0) { badge = dd(v); hot = left(v) <= 3; note(v, r.round + " " + c.event); }
+                txt = d(day(v)) + (r[c.key + "2"] ? " " + d("· " + short(r[c.key + "2"])) : "");
+                if (mine) { badge = dd(v); hot = left(v) <= 3; }
               }
-              return "<td>" + esc(txt) + (badge && !over ? '<span class="dday' + (hot ? " hot" : "") + '">' + badge + "</span>" : "") + "</td>";
+              return '<td data-label="' + esc(c.label) + '"><span class="dv">' + txt + "</span>" + (badge && !over ? '<span class="dday' + (hot ? " hot" : "") + '">' + badge + "</span>" : "") + "</td>";
             }).join("");
             if (over && !state.past) return "";
             return "<tr" + (over ? ' class="past"' : "") + "><td>" + esc(r.round) + (taking ? '<span class="badge">접수 중</span>' : "") + "</td>" + tds + "</tr>";
@@ -1401,7 +1550,6 @@
         st.className = "stats n" + tiles.length;
         st.innerHTML = tiles.join("");
         document.getElementById("exams").innerHTML = html;
-        document.getElementById("count").textContent = data.checked.replace(/-/g, ".") + " 확인";
       }
       document.querySelectorAll("[data-toggle]").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -1454,33 +1602,51 @@
       }).join("") + "</tbody></table></div>";
   }
 
-  // 용어·면접: 검색어가 들어간 항목만 남긴다
+  // 용어·면접: 왼쪽 목차에서 고른 절 하나만 보인다. 검색어가 있으면 모든 절에서 그 글자가 들어간 항목만 모아 보여 준다
+  var GUIDE_GROUPS = [{ key: "term", label: "용어" }, { key: "limit", label: "기준" }, { key: "ask", label: "면접 질문" }, { key: "drill", label: "면접 연습" }, { key: "recall", label: "회수 사례" }];
+  var GUIDE_OF = { term: "term", field: "term", limit: "limit", ask: "ask", recall: "recall" };
   function initGuide() {
-    var q = document.getElementById("f-q"), tabs = document.querySelectorAll("[data-part]"), part = "", PARTS = { term: ["term", "field"] };
-    function apply() {
-      var v = q.value.trim().toLowerCase();
-      document.querySelectorAll("[data-find]").forEach(function (el) { el.hidden = !!v && el.textContent.toLowerCase().indexOf(v) < 0; });
-      document.querySelectorAll("[data-group]").forEach(function (g) {
-        g.hidden = !g.querySelector("[data-find]:not([hidden])") || (!!part && (PARTS[part] || [part]).indexOf(g.dataset.group) < 0);
+    var q = document.getElementById("f-q"), main = document.querySelector(".pmain"), found = document.getElementById("g-found"), pnext = document.getElementById("pnext");
+    var boxes = [].slice.call(document.querySelectorAll("section.guide[data-toc]")), secs = [], finding = false, toc = null;
+    GUIDE_GROUPS.forEach(function (g) {
+      if (g.key === "drill") {
+        g.icon = MIC;
+        secs.push({ id: "drill", label: "연습 카드", grp: "drill" }, { id: "drill-rec", label: "기록", grp: "drill" });
+        return;
+      }
+      boxes.forEach(function (el) {
+        if (GUIDE_OF[el.dataset.group] !== g.key) return;
+        el.dataset.glabel = g.label;
+        secs.push({ id: el.dataset.toc, label: el.dataset.label || el.querySelector("h2").textContent.trim(), grp: g.key, els: [el] });
       });
+    });
+    function find() {
+      var v = q.value.trim().toLowerCase(), n = 0;
+      finding = !!v;
+      main.classList.toggle("finding", finding);
+      document.querySelectorAll("[data-find]").forEach(function (el) {
+        var hit = !v || el.textContent.toLowerCase().indexOf(v) >= 0;
+        el.hidden = !hit;
+        if (v && hit) n++;
+      });
+      if (finding) {
+        drill.show(false);
+        boxes.forEach(function (el) { el.hidden = !el.querySelector("[data-find]:not([hidden])"); });
+        found.textContent = n ? "검색 결과 " + n + "개" : "찾는 항목이 없습니다.";
+        found.classList.toggle("none", !n);
+        pnext.hidden = true;
+      } else if (toc) toc.refresh();
+      found.hidden = !finding;
     }
-    q.addEventListener("input", function () {
-      if (part === "drill" && q.value.trim()) tabs[0].click();
-      else apply();
-    });
-    tabs.forEach(function (b) {
-      b.addEventListener("click", function () {
-        part = b.dataset.part;
-        tabs.forEach(function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
-        apply();
-        drill.show(part === "drill");
-      });
-    });
-    var drill = initDrill();
-    if (location.hash === "#drill" || location.hash === "#drill-rec") document.querySelector('[data-part="drill"]').click();
+    q.addEventListener("input", find);
+    var drill = initDrill(function (id) { if (toc) toc.note(id); });
+    toc = prepToc({ secs: secs, groups: GUIDE_GROUPS, onShow: function (id) {
+      if (finding) { q.value = ""; find(); }
+      drill.show(id === "drill" || id === "drill-rec", id === "drill-rec");
+    } });
     opt("recalls.json", null).then(function (d) {
       if (!d || !d.items.length) return;
-      document.getElementById("recall-note").textContent = "소비자24 리콜-화장품, " + d.checked.replace(/-/g, ".") + " 확인";
+      document.getElementById("recall-note").textContent = "소비자24 리콜-화장품";
       var co = document.getElementById("rc-co"), cnt = {};
       d.items.forEach(function (x) { var c = cleanName(x.company); cnt[c] = (cnt[c] || 0) + 1; });
       co.innerHTML = '<option value="">전체 회사 ' + d.items.length + "건</option>" + Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a] || a.localeCompare(b); }).map(function (c) {
@@ -1504,7 +1670,7 @@
             }).join("") + "</ul></dd></dl></article>";
         }).join("");
         document.getElementById("recalls").innerHTML = recallRows(items, true);
-        apply();
+        if (finding) find();
       }
       co.addEventListener("change", draw);
       draw();
@@ -1514,7 +1680,7 @@
           return "<tr data-find><td>" + esc(x.date.replace(/-/g, ".")) + '</td><td><a href="https://www.ciss.go.kr/www/selectBbsNttPrductView.do?key=738&pKnd=&bKnd=brknews&nttNo=' + encodeURIComponent(x.no) + '" target="_blank" rel="noopener">' + esc(x.title) + "</a></td></tr>";
         }).join("") + "</tbody></table></div>";
       }
-      apply();
+      if (finding) find();
     });
   }
 
@@ -1558,7 +1724,8 @@
     };
   }
 
-  function initDrill() {
+  // onView(id): 연습 카드(drill)와 기록(drill-rec) 사이를 오가면 목차와 주소에 알린다
+  function initDrill(onView) {
     var KEY = "cqj.drill", marks = store(KEY), opt0 = store("cqj.drillopt");
     var ds = { deck: opt0.deck === "term" ? "term" : "ask", scope: "", weak: !!opt0.weak, flip: !!opt0.flip };
     var sec = document.getElementById("drill"), card = document.getElementById("d-card"), prog = document.getElementById("d-prog"), scope = document.getElementById("d-scope");
@@ -1628,6 +1795,7 @@
       prog.hidden = card.hidden = rec;
       if (recBox) recBox.hidden = !rec;
       keep("cqj.drillopt", { deck: ds.deck, weak: ds.weak, flip: ds.flip });
+      if (open && onView) onView(rec ? "drill-rec" : "drill");
     }
     function progress() {
       var all = pool(), ok = 0, weak = 0;
@@ -1935,14 +2103,14 @@
     });
     decorate();
     return {
-      show: function (on) {
+      // rec: 기록 화면. 이미 열려 있던 화면이면 카드를 다시 섞지 않는다
+      show: function (on, rec) {
+        var was = open;
         open = on;
         sec.hidden = !on;
-        if (on) {
-          restart();
-          if (location.hash === "#drill-rec") setView("rec");
-          sec.scrollIntoView({ block: "start" });
-        } else { quiet(); clearInterval(timer); decorate(); }
+        if (!on) { if (was) { quiet(); clearInterval(timer); decorate(); } return; }
+        if (rec) { if (!was || view !== "rec") setView("rec"); }
+        else if (!was || view === "rec") restart();
       }
     };
   }
@@ -2243,9 +2411,14 @@
 
   // 자기소개서: 회사별로 2020년 이후 문항과 회사에 맞춘 작성 팁을 본다
   function initEssay() {
+    // 절: 문항 유형, 회사별 문항, 작성 팁, 글자 수별 구성, QA 소재. 주소에 회사(?c=)가 있으면 회사별 문항부터
+    var want = new URLSearchParams(location.search).get("c");
+    var toc = prepToc({ first: want ? "questions" : "", secs: [].slice.call(document.querySelectorAll("section.guide[data-toc]")).map(function (el) {
+      return { id: el.dataset.toc, label: el.dataset.label || el.querySelector("h2").textContent.trim(), els: [el] };
+    }) });
     Promise.all([opt("essays.json", null), getCompanies(), opt("essay_tips.json", null), getScope()]).then(function (res) {
       var d = res[0], state = { co: "", qa: false, type: "", q: "", more: 12 };
-      var box = document.getElementById("essays"), count = document.getElementById("count"), sel = document.getElementById("f-co");
+      var box = document.getElementById("essays"), count = document.getElementById("count"), sel = document.getElementById("f-co"), typeSel = document.getElementById("f-type");
       var kindOf = {}, nameOf = {}, tipsKind = "";
       res[1].forEach(function (c) { if (KINDS.indexOf(c.type) >= 0) kindOf[c.id] = c.type; nameOf[c.id] = c.name; });
       function drawTips(keepOpen) {
@@ -2261,13 +2434,11 @@
         drawTips(true);
       });
       if (!d) { box.innerHTML = '<p class="empty">아직 받은 문항이 없습니다.</p>'; return; }
-      document.getElementById("checked-on").textContent = (d.checked || "").replace(/-/g, ".") + " 확인";
       var groups = essayGroups(d, res[2], res[3]);
       var list = Object.keys(groups).map(function (k) { return groups[k]; })
         .sort(function (a, b) { return b.last - a.last || a.name.localeCompare(b.name, "ko"); });
       sel.innerHTML = '<option value="">회사 전체</option>' + list.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); })
         .map(function (g) { return '<option value="' + esc(g.cid) + '">' + esc(g.name) + " " + g.order.length + "</option>"; }).join("");
-      var want = new URLSearchParams(location.search).get("c");
       if (want) list.forEach(function (g) { if (g.cid === want || g.cid === idmap[want]) state.co = g.cid; });
       sel.value = state.co;
       if (kindOf[state.co]) { tipsKind = kindOf[state.co]; drawTips(); }
@@ -2295,6 +2466,10 @@
           return '<li><button type="button" class="bar' + (t.key === state.type ? " on" : "") + '" data-type="' + t.key + '" aria-pressed="' + (t.key === state.type) + '"><span class="bar-name">' + esc(t.label) +
             '</span><span class="bar-track"><span class="bar-fill" style="width:' + Math.max(pct, 1) + '%"></span></span><span class="bar-n"><b>' + pct + "%</b>" + n[t.key] + "개</span></button></li>";
         }).join("") + "</ul>" : "";
+        if (state.type && !n[state.type]) bars.push(ESSAY_TYPES.filter(function (t) { return t.key === state.type; })[0]);
+        typeSel.innerHTML = '<option value="">유형 전체</option>' + bars.map(function (t) { return '<option value="' + t.key + '">' + esc(t.label) + " " + (n[t.key] || 0) + "</option>"; }).join("");
+        typeSel.value = state.type;
+        typeSel.classList.toggle("set", !!state.type);
         box.innerHTML = shown.length ? shown.slice(0, state.more).map(function (s) {
           return '<section class="es-co" data-find><div class="es-co-head"><h3><a href="company.html?id=' + encodeURIComponent(s.g.cid) + '">' + esc(s.g.name) + "</a></h3>" +
             '<p class="post-meta">' + (kindOf[s.g.cid] ? "<span>" + esc(kindOf[s.g.cid]) + "</span>" : "") + "<span>자소서 " + s.g.items + "건</span><span>문항 " + s.g.order.length + "개</span></p></div>" + essayCompany(s.qs, !!state.co, kindOf[s.g.cid] || "") + "</section>";
@@ -2306,12 +2481,22 @@
         if (kindOf[state.co]) { tipsKind = kindOf[state.co]; drawTips(true); } else if (!state.co) drawTips(true);
         render();
       });
-      document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; state.more = 12; render(); });
+      document.getElementById("f-q").addEventListener("input", function (e) {
+        state.q = e.target.value; state.more = 12; render();
+        if (toc && state.q.trim() && ["types", "questions"].indexOf(toc.cur()) < 0) toc.go("questions");
+      });
+      typeSel.addEventListener("change", function () { state.type = typeSel.value; state.more = 12; render(); });
       var qa = document.querySelector("[data-qa]");
       qa.addEventListener("click", function () { state.qa = !state.qa; qa.classList.toggle("on", state.qa); qa.setAttribute("aria-pressed", state.qa); state.more = 12; render(); });
       document.addEventListener("click", function (ev) {
         var b = ev.target.closest("[data-type]");
-        if (b) { state.type = state.type === b.dataset.type ? "" : b.dataset.type; render(); return; }
+        if (b) {
+          state.type = state.type === b.dataset.type ? "" : b.dataset.type;
+          state.more = 12;
+          render();
+          if (state.type && toc) toc.go("questions");   // 유형 막대를 누르면 그 유형 문항으로
+          return;
+        }
         if (ev.target.id === "more") { state.more += 12; render(); }
       });
       render();

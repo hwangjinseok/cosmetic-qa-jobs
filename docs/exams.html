@@ -20,17 +20,23 @@
   <a href="saved.html">즐겨찾기<b class="n" id="fav-n"></b></a>
   <a href="chat.html">첨삭 (클로드)</a>
 </div></nav>
-<header class="tile parchment slim"><div class="wrap">
-  <nav class="ptabs" aria-label="준비"><a href="guide.html">용어와 면접</a><a href="essay.html">자기소개서</a><a href="keywords.html">우대사항</a><h1>시험 일정</h1></nav>
-  <p class="count sub" id="count"></p>
-  <dl class="stats" id="stats"></dl>
-</div></header>
-<div class="subnav"><div class="wrap">
+<div class="ptoc"><button type="button" class="ptoc-btn" id="ptoc-btn" aria-expanded="false" aria-controls="pside"><span class="ptoc-lab">목차</span><span class="ptoc-cur" id="ptoc-cur">시험 일정</span></button></div>
+<div class="prep">
+<nav class="pside" id="pside" aria-label="준비 목차"><div class="pside-in">
+  <a class="pside-pg" href="guide.html">용어와 면접</a>
+  <a class="pside-pg" href="essay.html">자기소개서</a>
+  <a class="pside-pg" href="keywords.html">우대사항</a>
+  <a class="pside-pg" href="exams.html" aria-current="page">시험 일정</a>
+</div></nav>
+<main class="pmain section list">
+<header class="phead">
+  <h1>시험 일정</h1>
   <button type="button" class="chip" data-toggle="past" aria-pressed="false">지난 회차 포함</button>
-</div></div>
-<main class="section list"><div class="wrap">
-  <div id="exams"></div>
-</div></main>
+</header>
+<dl class="stats" id="stats"></dl>
+<div id="exams"></div>
+</main>
+</div>
 <footer><div class="wrap">
   <p>일정 출처: 한국TOEIC위원회, 대한상공회의소 자격평가사업단, 고용노동부 2027년도 국가기술자격 검정시행계획</p>
   <p><a href="status.html">수집 현황</a> · <a href="data/feed.xml">새 공고 RSS</a></p>

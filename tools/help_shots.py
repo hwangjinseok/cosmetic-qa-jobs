@@ -226,8 +226,23 @@ def prep_company2(pg):
     pg.wait_for_timeout(300)
 
 
+# 준비 탭은 주소 #절 로 한 절씩 연다. 같은 페이지 안의 # 이동이 되지 않게 빈 페이지를 거쳐 새로 연다
+def open_guide(pg, sec="law"):
+    pg.goto("about:blank")
+    go(pg, "guide.html#" + sec, "[data-toc]")
+
+
 def prep_guide(pg):
-    go(pg, "guide.html", "[data-group]")
+    open_guide(pg, "law")
+
+
+# 휴대폰 폭: 위 '목차' 단추를 눌러 목차 판을 연 화면
+def prep_guide_phone(pg):
+    pg.set_viewport_size({"width": 390, "height": 760})
+    open_guide(pg, "law")
+    pg.click("#ptoc-btn")
+    pg.wait_for_selector("#pside", state="visible")
+    pg.wait_for_timeout(300)
 
 
 # 연습 카드: 정해 둔 질문을 띄우고, 말하기로 받아 적은 뒤 멈춘 화면
@@ -237,10 +252,11 @@ SAY = ("먼저 해당 제조단위를 보류하고 품질책임자에게 보고�
 
 
 def open_drill(pg):
-    go(pg, "guide.html", "[data-group]")
+    open_guide(pg, "law")
     pg.evaluate("() => { Math.random = () => 0.0001; }")   # 카드를 섞지 않고 늘 같은 순서로
-    pg.click('[data-part="drill"]')
+    pg.evaluate("() => { location.hash = 'drill'; }")      # 목차의 면접 연습 > 연습 카드
     wait(pg, "#d-card .drill-q")
+    pg.add_style_tag(content=".pside { visibility: hidden; }")   # 연습 캡처 가장자리에 왼쪽 목차가 걸리지 않게
 
 
 def prep_drill(pg):
@@ -302,19 +318,20 @@ def prep_drill_rec(pg):
 
 
 def prep_essay(pg):
-    go(pg, "essay.html", "#essays .es-co")
-    pg.evaluate("() => document.querySelectorAll('#types .bars li:nth-child(n+5)').forEach((x) => { x.style.display = 'none'; })")
+    pg.goto("about:blank")
+    go(pg, "essay.html#questions", "#essays .es-co")
 
 
 def prep_essay_tips(pg):
-    go(pg, "essay.html?c=cosmax", "#essays .es-co")
+    pg.goto("about:blank")
+    go(pg, "essay.html?c=cosmax#tip", "#essays .es-co")
     wait(pg, "#tips .es-kinds")
     if not pg.is_visible('#tips [data-kind="ODM"].on'):
         pg.click('#tips [data-kind="ODM"]')
         pg.wait_for_timeout(300)
     pg.evaluate("() => { const d = document.querySelector('#tips details[data-tk=\"motive\"]'); if (d) d.open = true; }")
     pg.wait_for_timeout(200)
-    scroll_to(pg, "#tip", 150)
+    scroll_to(pg, '[data-toc="tip"]', 150)
 
 
 def prep_keywords(pg):
@@ -780,11 +797,16 @@ PAGES = [
          lead="화장품 QA, QC 면접에 나오는 용어, 기준, 면접 질문, 실제 회수 사례를 정리해 둔 곳이에요. 카드로 한 장씩 말하며 연습하고 Claude에게 평가받을 수 있어요.",
          shots=[
              dict(img="guide-1.webp", prep=prep_guide, vh=820, caption="읽기", marks=[
-                 M(".ptabs", "준비 안의 탭", "용어와 면접, 자기소개서, 우대사항, 시험 일정으로 옮겨 가요."),
-                 M("#f-q", "검색", "용어, 기준, 질문에 그 글자가 들어간 항목만 남겨요."),
-                 M(".drill-on", "연습", "면접 질문과 용어를 카드로 한 장씩 연습해요. 다시 누르면 읽기로 돌아와요.", at="tr"),
-                 M('.subnav [data-part]', "분류", "전체, 용어, 기준, 면접 질문, 회수 사례 중 하나만 볼 수 있어요.", all=True),
-                 M("[data-group]:not([hidden]) .terms > div:first-child", "항목", "굵은 글씨가 용어, 아래가 뜻과 현업에서 쓰는 장면이에요."),
+                 M(".pside-in > .pside-pg", "준비 안의 탭", "용어와 면접, 자기소개서, 우대사항, 시험 일정으로 옮겨 가요.", all=True, at="tr"),
+                 M(".pside-grp.open", "목차", "용어, 기준, 면접 질문, 면접 연습, 회수 사례로 묶여 있어요. 누른 부분만 오른쪽에 보이고, 묶음 이름을 누르면 접고 펼쳐요.", at="r"),
+                 M('.pside-grp[data-grp="drill"] .pside-gh', "면접 연습", "면접 질문과 용어를 카드로 한 장씩 연습하는 '연습 카드'와, Claude에게 평가받은 답이 모이는 '기록'이 있어요.", at="r"),
+                 M("#f-q", "검색", "모든 묶음에서 그 글자가 들어간 항목만 모아 보여 줘요. 지우면 보던 곳으로 돌아와요."),
+                 M('section.guide:not([hidden]) .terms > div:first-child', "항목", "굵은 글씨가 용어, 아래가 뜻과 현업에서 쓰는 장면이에요."),
+             ]),
+             dict(img="guide-4.webp", prep=prep_guide_phone, vh=760, caption="휴대폰: 목차", marks=[
+                 M("#ptoc-btn", "목차 단추", "지금 보는 곳이 적혀 있어요. 누르면 목차가 펼쳐지고, 하나를 고르면 닫혀요.", at="tr"),
+                 M(".pside-in > .pside-pg", "준비 안의 탭", "용어와 면접, 자기소개서, 우대사항, 시험 일정으로 옮겨 가요.", all=True, at="tr"),
+                 M('.pside-grp[data-grp="term"] ul', "묶음", "용어, 기준, 면접 질문, 면접 연습, 회수 사례가 차례로 이어져요. 아래로 밀면 나머지가 나와요.", at="tr"),
              ]),
              dict(img="guide-2.webp", prep=prep_drill, vh=1020, clip="#drill", pad=4, caption="연습: 말로 답하기", marks=[
                  M(['[data-drill="ask"]', '[data-drill="term"]'], "면접 질문, 용어", "어떤 카드로 연습할지 골라요. 용어는 '뜻 보고 맞히기'로 거꾸로도 할 수 있어요.", at="l"),
@@ -806,7 +828,8 @@ PAGES = [
                  M("#d-rec .iv-list > .iv-item:first-child .iv-acts > *", "내 답변, 대화 보기, 다시 연습", "그때 한 답을 펼쳐 보거나, 평가받은 첨삭 탭 대화로 가거나, 그 질문을 다시 연습해요.", all=True, at="r"),
              ]),
          ],
-         tips=["카드 표시(준비됨, 미흡)와 적어 둔 답은 이 기기에만 저장돼요. 평가 기록은 비밀번호를 넣은 모든 기기에서 같아요.",
+         tips=["맨 아래 '이전', '다음'으로 앞뒤 부분을 차례로 넘겨 볼 수 있어요. 주소 끝(#law 같은)을 저장해 두면 그 부분이 바로 열려요.",
+               "카드 표시(준비됨, 미흡)와 적어 둔 답은 이 기기에만 저장돼요. 평가 기록은 비밀번호를 넣은 모든 기기에서 같아요.",
                "말하기는 크롬, 엣지, 삼성 인터넷, 사파리에서 돼요. 시끄러운 곳에서는 잘못 받아 적을 수 있으니 내 답변 칸에서 고쳐요.",
                "아래 '회수 사례'에는 소비자24 회수 공표를 사유별로 묶어 근거 조항, 기준, QA가 확인할 지점을 붙여 뒀어요."]),
 
@@ -814,15 +837,16 @@ PAGES = [
          lead="합격 자기소개서에 나온 회사별 문항과 문항 유형별 작성 팁을 모아 둔 곳이에요.",
          shots=[
              dict(img="essay-1.webp", prep=prep_essay, vh=860, caption="문항 찾기", marks=[
-                 M("#f-q", "검색", "회사 이름, 직무, 문항 글자로 찾아요."),
-                 M("#f-co", "회사", "한 회사의 문항만 봐요. 숫자는 문항 수예요. 고르면 아래 작성 팁도 그 회사 유형에 맞춰져요.", at="tl"),
+                 M(".pside-sub", "목차", "문항 유형, 회사별 문항, 유형별 작성 팁, 글자 수별 구성, QA 소재 중 누른 것만 오른쪽에 보여요. '문항 유형'은 유형별 비율 막대이고, 막대를 누르면 그 유형 문항으로 와요.", at="tr"),
+                 M("#f-q", "검색", "회사 이름, 직무, 문항 글자로 찾아요. 다른 부분을 보다가 쳐도 회사별 문항으로 옮겨 가요."),
+                 M("#f-co", "회사", "한 회사의 문항만 봐요. 숫자는 문항 수예요. 고르면 작성 팁도 그 회사 유형에 맞춰져요.", at="tl"),
                  M("[data-qa]", "품질 직무", "품질 직무 지원자가 받은 문항만 남겨요.", at="t"),
-                 M(['a.chip[href="#tip"]', 'a.chip[href="#source"]'], "작성 팁, QA 소재", "아래의 작성 팁과 QA 지원자가 쓸 소재로 바로 내려가요.", at="t"),
-                 M("#types .bars", "문항 유형", "직무 역량, 지원 동기처럼 문항을 유형으로 나눈 비율이에요(화면에서는 아래로 더 이어져요). 막대를 누르면 그 유형 문항만 보고, 한 번 더 누르면 풀려요."),
+                 M("#f-type", "문항 유형", "직무 역량, 지원 동기처럼 한 유형 문항만 봐요. 숫자는 그 유형 문항 수예요.", at="t"),
                  M("#essays .es-co:first-child", "회사별 문항", "회사 이름을 누르면 회사 상세로 가요. 문항마다 연도, 글자 수, 유형, 직무가 붙고, 펼치면 작성 팁이 나와요."),
              ]),
-             dict(img="essay-2.webp", prep=prep_essay_tips, vh=1000, clip="#tip h2, #tips .es-kinds, #tips details[open]", pad=10, caption="문항 유형별 작성 팁", marks=[
-                 M("#tips .es-kinds", "회사 유형", "공통, 브랜드사, ODM, 원료, 용기 중에 골라요. 위에서 회사를 고르면 그 회사 유형이 저절로 골라지고 옆에 회사 이름이 붙어요."),
+             dict(img="essay-2.webp", prep=prep_essay_tips, vh=1000, clip='[data-toc="tip"] h2, #tips .es-kinds, #tips details[open]', pad=10, caption="문항 유형별 작성 팁", marks=[
+                 M("#f-co", "회사", "회사를 고르면 아래 회사 유형이 저절로 골라져요.", at="tl"),
+                 M("#tips .es-kinds", "회사 유형", "공통, 브랜드사, ODM, 원료, 용기 중에 골라요. 회사를 골라 정해졌으면 옆에 회사 이름이 붙어요."),
                  M("#tips details[open] > summary", "문항 유형", "지원 동기, 직무 역량처럼 유형마다 접혀 있어요. 누르면 펼쳐지고 닫혀요.", pad=0),
                  M("#tips details[open] .es-ask", "이 문항에서 보는 것", "회사가 이 문항으로 알고 싶은 것이에요.", pad=3, at="l"),
                  M("#tips details[open] .es-pair:not(.hd) .pro", "현업자 관점", "현업 품질 담당자가 이 문항을 어떻게 읽는지예요. 회사 유형마다 달라져요.", all=True),
@@ -831,7 +855,7 @@ PAGES = [
              ]),
          ],
          tips=["작성 팁은 참고용이에요. 내 경험과 맞지 않는 포인트를 억지로 넣지 않아도 돼요.",
-               "맨 아래에 글자 수별 구성과 화장품 QA 지원자가 쓸 소재가 있어요."]),
+               "글자 수별 구성과 화장품 QA 지원자가 쓸 소재는 목차에서 바로 열어요."]),
 
     dict(key="keywords", tab="우대사항", title="준비: 우대사항",
          lead="공고 본문에 어떤 자격과 우대 조건이 자주 나오는지 비율로 보여 줘요.",
@@ -849,9 +873,10 @@ PAGES = [
              M("#stats", "가까운 일정", "시험마다 가장 가까운 접수나 시험이 언제인지 D-day로 보여 줘요."),
              M('[data-toggle="past"]', "지난 회차 포함", "이미 끝난 회차도 표에 보여 줘요.", at="tr"),
              M("#exams .exam:first-child .exam-head", "시험 이름과 공식 사이트", "오른쪽 주소를 누르면 접수하는 공식 사이트가 열려요."),
-             M("#exams .exam:first-child .tbl", "회차 표", "접수 기간, 시험일, 발표일이에요. 지금 접수 중인 회차에는 '접수 중', 3일 안에 다가오는 날짜는 빨간 D-day가 붙어요."),
+             M("#exams .exam:first-child .tbl", "회차 표", "접수 기간, 시험일, 발표일이에요. 지금 접수 중인 회차에는 '접수 중'이 붙고, 시험마다 가장 가까운 날짜 하나에 D-day가 붙어요(3일 안이면 빨간색)."),
          ])],
-         tips=["날짜는 시행 기관 발표 기준이에요. 접수 전에 공식 사이트에서 한 번 더 확인해요."]),
+         tips=["날짜는 시행 기관 발표 기준이에요. 접수 전에 공식 사이트에서 한 번 더 확인해요.",
+               "휴대폰에서는 표 대신 회차마다 카드로 보여요."]),
 
     dict(key="conews", tab="회사 소식", title="소식: 회사 소식",
          lead="업계 신문과 DART 공시에서 화장품 회사 소식을 모아 분류해 둔 곳이에요.",

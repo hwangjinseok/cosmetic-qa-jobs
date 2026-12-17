@@ -20,21 +20,24 @@
   <a href="saved.html">즐겨찾기<b class="n" id="fav-n"></b></a>
   <a href="chat.html">첨삭 (클로드)</a>
 </div></nav>
-<header class="tile parchment slim"><div class="wrap act">
-  <nav class="ptabs" aria-label="준비"><h1>용어와 면접</h1><a href="essay.html">자기소개서</a><a href="keywords.html">우대사항</a><a href="exams.html">시험 일정</a></nav>
+<div class="ptoc"><button type="button" class="ptoc-btn" id="ptoc-btn" aria-expanded="false" aria-controls="pside"><span class="ptoc-lab">목차</span><span class="ptoc-cur" id="ptoc-cur">용어와 면접</span></button></div>
+<div class="prep">
+<nav class="pside" id="pside" aria-label="준비 목차"><div class="pside-in">
+  <a class="pside-pg" href="guide.html" aria-current="page">용어와 면접</a>
+  <div class="pside-sub" id="pside-sub"></div>
+  <a class="pside-pg" href="essay.html">자기소개서</a>
+  <a class="pside-pg" href="keywords.html">우대사항</a>
+  <a class="pside-pg" href="exams.html">시험 일정</a>
+</div></nav>
+<main class="pmain section list">
+<header class="phead">
+  <h1>용어와 면접</h1>
   <input class="search" type="search" id="f-q" placeholder="용어, 기준, 질문 검색" aria-label="검색">
-  <button type="button" class="chip drill-on" data-part="drill" aria-pressed="false">연습</button>
-</div></header>
-<div class="subnav"><div class="wrap">
-  <button type="button" class="chip on" data-part="" aria-pressed="true">전체</button>
-  <button type="button" class="chip" data-part="term" aria-pressed="false">용어</button>
-  <button type="button" class="chip" data-part="limit" aria-pressed="false">기준</button>
-  <button type="button" class="chip" data-part="ask" aria-pressed="false">면접 질문</button>
-  <button type="button" class="chip" data-part="recall" aria-pressed="false">회수 사례</button>
-</div></div>
-<main class="section list"><div class="wrap">
+</header>
+<p class="pfound" id="g-found" role="status" hidden></p>
 
 <section class="drill" id="drill" hidden>
+  <h2>면접 연습</h2>
   <div class="drill-top">
     <button type="button" class="chip on" data-drill="ask" aria-pressed="true">면접 질문</button>
     <button type="button" class="chip" data-drill="term" aria-pressed="false">용어</button>
@@ -48,7 +51,7 @@
   <div class="iv-rec" id="d-rec" hidden></div>
 </section>
 
-<section class="guide" data-group="term">
+<section class="guide" data-group="term" data-toc="law">
   <h2>법규와 제도</h2>
   <dl class="terms">
     <div data-find><dt>화장품법</dt><dd>화장품의 제조, 수입, 판매, 수출과 영업자 의무를 정한 법. 영업은 화장품제조업, 화장품책임판매업, 맞춤형화장품판매업 세 가지</dd><dd class="t-x"><ul><li>법, 시행령, 시행규칙(총리령), 식약처 고시 순으로 내려가는 구조. 숫자 기준은 대부분 고시에 있음</li><li>면접에서 "근거가 어디 있나"를 물으면 법 조항과 고시 이름을 같이 답하는 방식</li></ul></dd><dd class="t-law">화장품법 제2조의2(영업의 종류), 제3조(영업의 등록), 제3조의2(맞춤형화장품판매업의 신고)</dd></div>
@@ -70,10 +73,21 @@
     <div data-find><dt>CPNP</dt><dd>EU 화장품 제품 신고 포털. EU 내 책임자(RP)가 판매 전 제품을 등록</dd><dd class="t-x"><ul><li>EU 수출은 RP 지정, PIF 보관, CPSR 작성이 선행</li></ul></dd></div>
     <div data-find><dt>MoCRA</dt><dd>미국 화장품 규제 현대화법. 시설 등록, 제품 리스팅, 중대한 이상 사례 보고, 안전성 입증 자료 보관을 요구</dd><dd class="t-x"><ul><li>미국 수출 제조소는 시설 등록과 책임자 지정 등 대응 문서를 QA가 정비</li></ul></dd></div>
     <div data-find><dt>NMPA</dt><dd>중국 국가약품감독관리국. 일반 화장품은 비안(등록), 특수 화장품은 허가</dd><dd class="t-x"><ul><li>중국 수출 제품은 안전성 평가 자료와 처방 자료 제출이 필요해 처방 변경 때마다 영향 확인</li></ul></dd></div>
+    <div data-find><dt>영유아와 어린이 사용 화장품</dt><dd>영유아는 3세 이하, 어린이는 4세 이상부터 13세 이하. 표시, 광고하려면 제품별 안전성 자료를 작성하고 보관</dd><dd class="t-x"><ul><li>영유아, 어린이용 표시 제품에는 일부 보존제(살리실릭애씨드, IPBC 등)를 쓰지 못하는 제한이 있음</li></ul></dd><dd class="t-law">화장품법 제4조의2</dd></div>
+    <div data-find><dt>안전용기와 포장</dt><dd>어린이가 열기 어렵게 만든 용기와 포장. 아세톤을 함유한 네일 리무버, 어린이용 오일 등 정해진 품목에 사용</dd><dd class="t-x"><ul><li>위반 시 회수 대상 중 나등급</li></ul></dd><dd class="t-law">화장품법 제9조</dd></div>
+    <div data-find><dt>전성분 표시</dt><dd>제품에 쓴 모든 성분을 포장에 표시. 함량이 많은 순서로 적고 1% 이하 성분, 착향제, 착색제는 순서 무관</dd><dd class="t-x"><ul><li>처방 변경이 생기면 문안 검토 단계에서 전성분 표기가 같이 바뀌는지 확인</li></ul></dd><dd class="t-law">화장품법 제10조, 시행규칙 제19조</dd></div>
+    <div data-find><dt>알레르기 유발성분 표시</dt><dd>착향제 구성 성분 가운데 고시된 25종은 사용 후 씻어 내는 제품 0.01% 초과, 씻어 내지 않는 제품 0.001% 초과면 성분명 표시</dd><dd class="t-x"><ul><li>향료 공급사 COA의 알레르기 성분 함량으로 표시 여부를 판단</li></ul></dd><dd class="t-law">화장품 사용할 때의 주의사항 표시 및 알레르기 유발성분 표시에 관한 규정</dd></div>
+    <div data-find><dt>원료 목록 보고와 생산 실적 보고</dt><dd>책임판매업자가 대한화장품협회 등을 통해 보고. 원료 목록은 유통과 판매 전, 생산 실적은 해마다 보고</dd><dd class="t-law">화장품법 제5조 제5항</dd></div>
+    <div data-find><dt>기능성화장품 심사와 보고</dt><dd>고시된 성분과 함량, 시험 방법을 그대로 쓰면 보고, 그렇지 않으면 안전성과 유효성 자료로 심사</dd><dd class="t-law">기능성화장품 심사에 관한 규정(식약처고시 제2026-75호)</dd></div>
+    <div data-find><dt>천연화장품과 유기농화장품</dt><dd>식약처 기준에 맞는 천연, 유기농 원료 함량으로 만든 화장품. 천연, 유기농으로 표시, 광고하려면 기준에 맞는 원료 함량을 기재</dd></div>
+    <div data-find><dt>위해평가</dt><dd>원료나 제품의 위해 가능성을 과학적으로 평가하는 절차. 위험성 확인, 위험성 결정, 노출 평가, 위해도 결정</dd></div>
+    <div data-find><dt>화장품의 색소</dt><dd>식약처 고시에 실린 색소만 사용. 색소마다 사용 부위와 한도가 다름</dd><dd class="t-x"><ul><li>색조 제품 처방 변경과 회수 사례에서 자주 등장하는 항목</li></ul></dd></div>
+    <div data-find><dt>사용할 때의 주의사항</dt><dd>포장에 표시해야 하는 문구. 공통 사항과 화장품 유형별, 함유 성분별 사항으로 나뉨</dd></div>
+    <div data-find><dt>행정처분</dt><dd>법 위반에 대한 시정명령, 판매 또는 광고 업무정지, 등록 취소 등. 식약처 누리집에 공개</dd></div>
   </dl>
 </section>
 
-<section class="guide" data-group="term">
+<section class="guide" data-group="term" data-toc="qa" data-label="QA 업무">
   <h2>품질보증(QA) 업무</h2>
   <dl class="terms">
     <div data-find><dt>QA와 QC</dt><dd>QA는 품질 시스템을 운영하는 부서로 문서, 일탈, 변경, 출하 승인, 감사, 불만, 협력사를 관리. QC는 원료, 자재, 반제품, 완제품을 시험, 검사해 적합 여부를 판정</dd><dd class="t-x"><ul><li>QC가 낸 시험 결과가 기준에 맞는지 QA가 검토하고 출하 판정으로 연결</li><li>면접 질문의 단골: "QA는 시험을 하나요" 답은 시험은 QC, 시험이 신뢰할 수 있게 나왔는지 확인하는 쪽이 QA</li></ul></dd></div>
@@ -106,7 +120,7 @@
   </dl>
 </section>
 
-<section class="guide" data-group="term">
+<section class="guide" data-group="term" data-toc="test">
   <h2>시험과 검사</h2>
   <dl class="terms">
     <div data-find><dt>입고 검사</dt><dd>원료와 자재가 들어올 때 하는 검사. 공급자 COA 확인, 성상, 확인 시험, 자재 치수와 인쇄 상태 점검</dd><dd class="t-x"><ul><li>합격 전에는 보류 라벨을 붙여 격리하고 합격 후 적합 라벨로 교체</li><li>검사 결과는 입고 검사 기록서에 로트별로 기록</li></ul></dd></div>
@@ -119,29 +133,6 @@
     <div data-find><dt>기기분석</dt><dd>HPLC(보존제, 기능성 주성분 함량), GC(메탄올, 프탈레이트, 디옥산), ICP(납, 비소 등 중금속), UV 분광광도계</dd><dd class="t-x"><ul><li>장비마다 사용 전 적합성 확인과 로그북 기록</li></ul></dd></div>
     <div data-find><dt>검체 채취</dt><dd>제조단위를 대표하도록 정해진 방법과 수량으로 채취. 채취자, 일자, 제조번호 표시</dd></div>
     <div data-find><dt>표준품과 시약 관리</dt><dd>입고일, 개봉일, 사용기한, 보관 조건 표시. 조제한 시액은 조제자와 조제일 기록</dd><dd class="t-x"><ul><li>표준품은 순도와 사용기한을 확인하고 개봉 후 사용기한을 별도로 관리</li></ul></dd></div>
-  </dl>
-</section>
-
-<!-- term-more -->
-<section class="guide" data-group="term">
-  <h2>법규와 제도 더 보기</h2>
-  <dl class="terms">
-    <div data-find><dt>영유아와 어린이 사용 화장품</dt><dd>영유아는 3세 이하, 어린이는 4세 이상부터 13세 이하. 표시, 광고하려면 제품별 안전성 자료를 작성하고 보관</dd><dd class="t-x"><ul><li>영유아, 어린이용 표시 제품에는 일부 보존제(살리실릭애씨드, IPBC 등)를 쓰지 못하는 제한이 있음</li></ul></dd><dd class="t-law">화장품법 제4조의2</dd></div>
-    <div data-find><dt>안전용기와 포장</dt><dd>어린이가 열기 어렵게 만든 용기와 포장. 아세톤을 함유한 네일 리무버, 어린이용 오일 등 정해진 품목에 사용</dd><dd class="t-x"><ul><li>위반 시 회수 대상 중 나등급</li></ul></dd><dd class="t-law">화장품법 제9조</dd></div>
-    <div data-find><dt>전성분 표시</dt><dd>제품에 쓴 모든 성분을 포장에 표시. 함량이 많은 순서로 적고 1% 이하 성분, 착향제, 착색제는 순서 무관</dd><dd class="t-x"><ul><li>처방 변경이 생기면 문안 검토 단계에서 전성분 표기가 같이 바뀌는지 확인</li></ul></dd><dd class="t-law">화장품법 제10조, 시행규칙 제19조</dd></div>
-    <div data-find><dt>알레르기 유발성분 표시</dt><dd>착향제 구성 성분 가운데 고시된 25종은 사용 후 씻어 내는 제품 0.01% 초과, 씻어 내지 않는 제품 0.001% 초과면 성분명 표시</dd><dd class="t-x"><ul><li>향료 공급사 COA의 알레르기 성분 함량으로 표시 여부를 판단</li></ul></dd><dd class="t-law">화장품 사용할 때의 주의사항 표시 및 알레르기 유발성분 표시에 관한 규정</dd></div>
-    <div data-find><dt>원료 목록 보고와 생산 실적 보고</dt><dd>책임판매업자가 대한화장품협회 등을 통해 보고. 원료 목록은 유통과 판매 전, 생산 실적은 해마다 보고</dd><dd class="t-law">화장품법 제5조 제5항</dd></div>
-    <div data-find><dt>기능성화장품 심사와 보고</dt><dd>고시된 성분과 함량, 시험 방법을 그대로 쓰면 보고, 그렇지 않으면 안전성과 유효성 자료로 심사</dd><dd class="t-law">기능성화장품 심사에 관한 규정(식약처고시 제2026-75호)</dd></div>
-    <div data-find><dt>천연화장품과 유기농화장품</dt><dd>식약처 기준에 맞는 천연, 유기농 원료 함량으로 만든 화장품. 천연, 유기농으로 표시, 광고하려면 기준에 맞는 원료 함량을 기재</dd></div>
-    <div data-find><dt>위해평가</dt><dd>원료나 제품의 위해 가능성을 과학적으로 평가하는 절차. 위험성 확인, 위험성 결정, 노출 평가, 위해도 결정</dd></div>
-    <div data-find><dt>화장품의 색소</dt><dd>식약처 고시에 실린 색소만 사용. 색소마다 사용 부위와 한도가 다름</dd><dd class="t-x"><ul><li>색조 제품 처방 변경과 회수 사례에서 자주 등장하는 항목</li></ul></dd></div>
-    <div data-find><dt>사용할 때의 주의사항</dt><dd>포장에 표시해야 하는 문구. 공통 사항과 화장품 유형별, 함유 성분별 사항으로 나뉨</dd></div>
-    <div data-find><dt>행정처분</dt><dd>법 위반에 대한 시정명령, 판매 또는 광고 업무정지, 등록 취소 등. 식약처 누리집에 공개</dd></div>
-  </dl>
-</section>
-<section class="guide" data-group="term">
-  <h2>시험과 검사 더 보기</h2>
-  <dl class="terms">
     <div data-find><dt>관능검사</dt><dd>색, 향, 사용감, 외관을 사람의 감각으로 표준견본과 비교하는 검사</dd></div>
     <div data-find><dt>내용량 시험</dt><dd>표시량 대비 실제 들어 있는 양을 재는 시험. 충전 공정 검사의 기본 항목</dd><dd class="t-x"><ul><li>유통화장품 기준은 제품 3개의 평균이 표기량의 97% 이상. 미달하면 6개를 더 취해 9개 평균 97% 이상</li></ul></dd><dd class="t-law">화장품 안전기준 등에 관한 규정 제6조</dd></div>
     <div data-find><dt>중금속 시험</dt><dd>납, 비소, 수은, 안티몬, 카드뮴, 니켈 등을 ICP 등으로 정량</dd><dd class="t-x"><ul><li>기준은 비의도적 유래 물질의 검출 허용 한도. 점토 원료 분말 제품은 납 기준이 따로 있음</li></ul></dd></div>
@@ -154,7 +145,9 @@
     <div data-find><dt>포장재 시험</dt><dd>용기의 내용물 적합성, 기밀성, 낙하, 펌프 토출량, 인쇄 내구성 등을 확인</dd></div>
   </dl>
 </section>
-<section class="guide" data-group="term">
+
+<!-- term-more -->
+<section class="guide" data-group="term" data-toc="global">
   <h2>해외 인허가와 인증</h2>
   <dl class="terms">
     <div data-find><dt>SCPN</dt><dd>영국 화장품 제품 신고 포털. 브렉시트 이후 EU와 따로 등록</dd></div>
@@ -171,7 +164,7 @@
 <!-- /term-more -->
 
 <!-- field -->
-<section class="guide" data-group="field">
+<section class="guide" data-group="field" data-toc="field">
   <h2>현장에서 쓰는 말</h2>
   <dl class="terms">
     <div data-find><dt>벌크</dt><dd>충전하기 전의 내용물. 제조 탱크에서 만든 뒤 저장 탱크나 통에 받아 둔 상태</dd><dd class="t-x"><ul><li>벌크 보관 기한을 넘기면 재시험 후 사용</li></ul></dd></div>
@@ -214,7 +207,7 @@
     <div data-find><dt>정제수</dt><dd>화장품 제조에 쓰는 물. 전도도, 미생물을 주기적으로 시험. 미생물 오염의 주요 원인</dd></div>
   </dl>
 </section>
-<section class="guide" data-group="field">
+<section class="guide" data-group="field" data-toc="flow">
   <h2>개발과 생산 흐름</h2>
   <dl class="terms">
     <div data-find><dt>OEM, ODM, OBM</dt><dd>주문자 처방으로 생산, 제조사가 개발까지 해서 공급, 제조사가 자체 브랜드까지 운영하는 방식</dd></div>
@@ -233,7 +226,7 @@
     <div data-find><dt>품질 협약서</dt><dd>위탁자와 수탁자가 품질 책임 범위를 정한 문서. 변경 통보, 일탈 보고, 실사 권한을 기재</dd></div>
   </dl>
 </section>
-<section class="guide" data-group="field">
+<section class="guide" data-group="field" data-toc="docs">
   <h2>문서와 기록</h2>
   <dl class="terms">
     <div data-find><dt>제품표준서</dt><dd>품목별 처방, 제조 방법, 규격, 시험 방법, 사용기한을 담은 기준 문서</dd></div>
@@ -254,7 +247,7 @@
     <div data-find><dt>로그북</dt><dd>설비 사용, 세척, 점검, 교정 이력을 날짜순으로 적는 장부</dd></div>
   </dl>
 </section>
-<section class="guide" data-group="field">
+<section class="guide" data-group="field" data-toc="abbr">
   <h2>약어</h2>
   <dl class="terms">
     <div data-find><dt>QA, QC, QM</dt><dd>품질보증, 품질관리, 품질경영</dd></div>
@@ -279,7 +272,7 @@
 </section>
 <!-- /field -->
 
-<section class="guide" data-group="limit">
+<section class="guide" data-group="limit" data-toc="limit">
   <h2>유통화장품 안전관리 기준</h2>
   <p class="caption">화장품 안전기준 등에 관한 규정(식약처고시 제2026-19호) 제6조. 납부터 프탈레이트류까지는 비의도적으로 유래된 물질의 검출 허용 한도</p>
   <div class="tbl"><table class="plain lim">
@@ -305,7 +298,7 @@
 </section>
 
 <!-- limit-more -->
-<section class="guide" data-group="limit">
+<section class="guide" data-group="limit" data-toc="clean" data-label="작업소 청정도 등급">
   <h2>CGMP 작업소 청정도 등급</h2>
   <p class="caption">우수화장품 제조 및 품질관리기준 해설서(식약처 민원인 안내서)</p>
   <div class="tbl"><table class="plain lim">
@@ -318,7 +311,7 @@
     </tbody>
   </table></div>
 </section>
-<section class="guide" data-group="limit">
+<section class="guide" data-group="limit" data-toc="label">
   <h2>표시 기준</h2>
   <p class="caption">화장품법 제10조, 시행규칙 제19조</p>
   <div class="tbl"><table class="plain lim">
@@ -333,7 +326,7 @@
     </tbody>
   </table></div>
 </section>
-<section class="guide" data-group="limit">
+<section class="guide" data-group="limit" data-toc="functional" data-label="기능성화장품 성분과 함량">
   <h2>기능성화장품 고시 성분과 함량</h2>
   <p class="caption">기능성화장품 심사에 관한 규정(식약처고시 제2026-75호), 기능성화장품 기준 및 시험방법</p>
   <div class="tbl"><table class="plain lim">
@@ -355,7 +348,7 @@
     </tbody>
   </table></div>
 </section>
-<section class="guide" data-group="limit">
+<section class="guide" data-group="limit" data-toc="restricted">
   <h2>사용 한도가 있는 원료</h2>
   <p class="caption">화장품 안전기준 등에 관한 규정 별표 2(사용상의 제한이 필요한 원료)</p>
   <div class="tbl"><table class="plain lim">
@@ -375,7 +368,7 @@
     </tbody>
   </table></div>
 </section>
-<section class="guide" data-group="limit">
+<section class="guide" data-group="limit" data-toc="stability">
   <h2>안정성시험</h2>
   <p class="caption">화장품 안정성시험 가이드라인(식약처)</p>
   <div class="tbl"><table class="plain lim">
@@ -389,7 +382,7 @@
     </tbody>
   </table></div>
 </section>
-<section class="guide" data-group="limit">
+<section class="guide" data-group="limit" data-toc="recall-grade">
   <h2>회수 위해성 등급과 기한</h2>
   <p class="caption">화장품법 시행규칙 제14조의2(회수 대상과 위해성 등급), 제14조의3(회수계획서와 회수 절차)</p>
   <div class="tbl"><table class="plain lim">
@@ -405,7 +398,7 @@
     </tbody>
   </table></div>
 </section>
-<section class="guide" data-group="limit">
+<section class="guide" data-group="limit" data-toc="safety-report">
   <h2>안전성 정보 보고 기한</h2>
   <p class="caption">화장품법 제5조 제2항, 시행규칙 제12조, 화장품 안전성 정보 관리 규정</p>
   <div class="tbl"><table class="plain lim">
@@ -416,7 +409,7 @@
     </tbody>
   </table></div>
 </section>
-<section class="guide" data-group="limit">
+<section class="guide" data-group="limit" data-toc="cgmp">
   <h2>CGMP에 나오는 기준</h2>
   <p class="caption">우수화장품 제조 및 품질관리기준(식약처 고시)</p>
   <div class="tbl"><table class="plain lim">
@@ -432,7 +425,7 @@
     </tbody>
   </table></div>
 </section>
-<section class="guide" data-group="limit">
+<section class="guide" data-group="limit" data-toc="sampling" data-label="입고 검사 샘플링">
   <h2>원료와 포장재 입고 검사 샘플링</h2>
   <p class="caption">KS Q ISO 2859-1 계수형 샘플링검사 절차 제1부 로트별 합격품질한계(AQL) 지표형 샘플링검사 방식</p>
   <div class="tbl"><table class="plain lim">
@@ -450,7 +443,7 @@
     </tbody>
   </table></div>
 </section>
-<section class="guide" data-group="limit">
+<section class="guide" data-group="limit" data-toc="validation">
   <h2>시험법 밸리데이션 항목</h2>
   <p class="caption">ICH Q2(R1) 분석법 밸리데이션 가이드라인, ICH Q2(R2)</p>
   <div class="tbl"><table class="plain lim">
@@ -469,7 +462,7 @@
     </tbody>
   </table></div>
 </section>
-<section class="guide" data-group="limit">
+<section class="guide" data-group="limit" data-toc="ad" data-label="광고 금지 표현">
   <h2>표시 광고에서 금지되는 표현</h2>
   <p class="caption">화장품법 제13조, 시행규칙 제22조 및 별표 5, 화장품 표시 광고 관리 지침(식약처 민원인 안내서)</p>
   <div class="tbl"><table class="plain lim">
@@ -488,7 +481,7 @@
     </tbody>
   </table></div>
 </section>
-<section class="guide" data-group="limit">
+<section class="guide" data-group="limit" data-toc="kids">
   <h2>영유아, 어린이 화장품</h2>
   <p class="caption">화장품법 제4조의2, 화장품법 시행규칙, 영유아 또는 어린이 사용 화장품 안전성 자료의 작성 보관에 관한 규정(식약처고시 제2020-66호), 화장품 안전기준 등에 관한 규정</p>
   <div class="tbl"><table class="plain lim">
@@ -506,7 +499,7 @@
     </tbody>
   </table></div>
 </section>
-<section class="guide" data-group="limit">
+<section class="guide" data-group="limit" data-toc="global-rules">
   <h2>해외 규제 한눈에</h2>
   <p class="caption">미국 MoCRA(FDA), EU 화장품 규정 Regulation (EC) No 1223/2009, 중국 화장품감독관리조례(국무원령 제727호)</p>
   <div class="tbl"><table class="plain lim">
@@ -538,7 +531,7 @@
 <!-- /limit-more -->
 
 
-<section class="guide" data-group="ask">
+<section class="guide" data-group="ask" data-toc="ask-job">
   <h2>직무 이해</h2>
   <div class="asks">
     <details data-find><summary>QA와 QC의 차이를 설명해 보세요.</summary><dl class="qa">
@@ -594,7 +587,7 @@
   </div>
 </section>
 
-<section class="guide" data-group="ask">
+<section class="guide" data-group="ask" data-toc="ask-case">
   <h2>상황 대응</h2>
   <div class="asks">
     <details data-find><summary>완제품 시험에서 부적합(기준일탈)이 나오면 어떻게 하겠습니까?</summary><dl class="qa">
@@ -653,7 +646,7 @@
   </div>
 </section>
 
-<section class="guide" data-group="ask">
+<section class="guide" data-group="ask" data-toc="ask-motive">
   <h2>지원 동기와 역량</h2>
   <div class="asks">
     <details data-find><summary>왜 QC가 아니라 QA인가요?</summary><dl class="qa">
@@ -720,7 +713,7 @@
   </div>
 </section>
 
-<section class="guide" data-group="ask">
+<section class="guide" data-group="ask" data-toc="ask-odm" data-label="ODM 면접">
   <h2>제조사(ODM) 면접</h2>
   <div class="asks">
     <details data-find><summary>고객사 실사를 앞두고 무엇을 준비하겠습니까?</summary><dl class="qa">
@@ -778,7 +771,7 @@
   </div>
 </section>
 
-<section class="guide" data-group="ask">
+<section class="guide" data-group="ask" data-toc="ask-brand" data-label="브랜드사 면접">
   <h2>브랜드사(책임판매업자) 면접</h2>
   <div class="asks">
     <details data-find><summary>책임판매업자가 지켜야 하는 기준은 무엇입니까?</summary><dl class="qa">
@@ -825,7 +818,7 @@
 </section>
 
 <!-- ask-more -->
-<section class="guide" data-group="ask">
+<section class="guide" data-group="ask" data-toc="ask-law">
   <h2>법규와 기준 지식</h2>
   <div class="asks">
     <details data-find><summary>화장품 미생물 한도 기준을 말해 보세요.</summary><dl class="qa">
@@ -915,7 +908,7 @@
 </dl></details>
   </div>
 </section>
-<section class="guide" data-group="ask">
+<section class="guide" data-group="ask" data-toc="ask-test">
   <h2>시험과 분석 지식</h2>
   <div class="asks">
     <details data-find><summary>HPLC의 원리를 설명해 보세요.</summary><dl class="qa">
@@ -980,7 +973,7 @@
 </dl></details>
   </div>
 </section>
-<section class="guide" data-group="ask">
+<section class="guide" data-group="ask" data-toc="ask-docs">
   <h2>문서와 데이터</h2>
   <div class="asks">
     <details data-find><summary>기록을 잘못 적었을 때 어떻게 고칩니까?</summary><dl class="qa">
@@ -1028,7 +1021,7 @@
 </dl></details>
   </div>
 </section>
-<section class="guide" data-group="ask">
+<section class="guide" data-group="ask" data-toc="ask-new">
   <h2>신입 공통</h2>
   <div class="asks">
     <details data-find><summary>1분 자기소개를 해 보세요.</summary><dl class="qa">
@@ -1103,7 +1096,7 @@
 </dl></details>
   </div>
 </section>
-<section class="guide" data-group="ask">
+<section class="guide" data-group="ask" data-toc="ask-back">
   <h2>면접 끝에 물어볼 질문</h2>
   <div class="asks">
     <details data-find><summary>입사하면 처음 맡게 되는 업무는 무엇입니까?</summary><dl class="qa">
@@ -1144,31 +1137,33 @@
 
 
 <!-- recall-more -->
-<section class="guide" data-group="recall">
+<section class="guide" data-group="recall" data-toc="recall">
   <div class="rc-top"><h2>회수 사유</h2><select class="chip" id="rc-co" aria-label="회사"></select></div>
   <div id="recall-stat"></div>
 </section>
-<section class="guide" data-group="recall">
+<section class="guide" data-group="recall" data-toc="recall-std">
   <h2>사유별 관련 기준</h2>
   <div class="whys" id="recall-why"></div>
 </section>
 <!-- /recall-more -->
 
-<section class="guide" data-group="recall">
+<section class="guide" data-group="recall" data-toc="recall-list">
   <h2>회수와 판매중지 공표</h2>
   <p class="caption" id="recall-note"></p>
   <div id="recalls"></div>
 </section>
 
 <!-- recall-overseas -->
-<section class="guide" data-group="recall">
+<section class="guide" data-group="recall" data-toc="recall-overseas" data-label="해외 리콜 판매차단">
   <h2>해외 리콜 제품 판매차단</h2>
   <p class="caption" id="overseas-note"></p>
   <div id="overseas"></div>
 </section>
 <!-- /recall-overseas -->
 
-</div></main>
+<nav class="pnext" id="pnext" aria-label="이전, 다음" hidden></nav>
+</main>
+</div>
 <footer><div class="wrap">
   <p>기준 출처: 화장품법, 화장품법 시행규칙, 우수화장품 제조 및 품질관리기준, 화장품 안전기준 등에 관한 규정</p>
   <p>회수 공표 출처: 소비자24 리콜-화장품(식품의약품안전처 공표)</p>
