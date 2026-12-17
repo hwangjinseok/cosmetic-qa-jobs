@@ -1123,7 +1123,11 @@ html.cq-lock, html.cq-lock body { overflow: hidden; }
 .dl-guide b { font-weight: 700; color: var(--g700); }
 @media (max-width: 640px) {
   .cv-bar .cv-cnt { order: -1; }
+  .cv-bar { gap: 6px; }
+  .cw .cv-bar select { padding: 0 2px 0 8px; font-size: 14px; }
+  .cv-bar .btn { padding: 0 15px; }
   .cv-bar .cv-mic { padding: 0 10px; }
+  .cq-form .cq-row .cv-cnt { flex-basis: 100%; }
   .cw-foot { padding: 0 12px 6px; font-size: 11px; }
   .cq-ov { align-items: flex-end; padding: 0; }
   .cq-box, .cq-box.wide { width: 100%; max-height: 92dvh; border-radius: 22px 22px 0 0; }

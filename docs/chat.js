@@ -420,7 +420,6 @@
     route();
     // 비교(원래 글 찾기)에 쓰려고 내 서류를 미리 받아 둔다
     getDocs().then(function () { if (S.view === "conv" && S.conv && (S.conv.messages || []).length) renderMsgs(); }).catch(function () {});
-    setTimeout(function () { companyNames(); }, 3000);  // 회사 이름 짐작(제출 전 점검, 답변 모음)에 쓸 목록을 미리 받아 둔다
     clearInterval(S.listT);
     S.listT = setInterval(refreshState, 8000);
   }
@@ -2228,6 +2227,7 @@
   }
   function checkMenu(anchor, blk) {
     if (!blk) return;
+    companyNames();  // 제출 전 점검에 쓸 회사 이름을 미리 받아 둔다
     openMenu(anchor, [
       { label: "따로 검토", run: function () { sendTask("review", blk.text); } },
       { label: "제출 전 점검", run: function () { sendTask("check", blk.text); } },
@@ -2250,6 +2250,7 @@
   }
   function saveMenu(anchor, blk) {
     if (!blk) return;
+    companyNames();
     openMenu(anchor, [
       { label: "내 서류", run: function () { saveToDocs(blk); } },
       { label: "답변 모음", run: function () { bankFromBlock(blk); } },
@@ -2266,8 +2267,10 @@
 
   // ---------- 회사, 문항, 글자 수 짐작(답변 모음 저장, 제출 전 점검) ----------
   var postP = null, coP = null;
-  function getPostings() {
-    return postP || (postP = fetch("data/postings.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { postP = null; return []; }));
+  // fresh: 공고 맞춰 보기처럼 최신이 필요할 때. 회사 이름 짐작에는 브라우저에 받아 둔 것을 써도 된다.
+  function getPostings(fresh) {
+    if (fresh) return fetch("data/postings.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
+    return postP || (postP = fetch("data/postings.json").then(function (r) { return r.ok ? r.json() : []; }).catch(function () { postP = null; return []; }));
   }
   function cleanCo(n) { return String(n || "").replace(/\(구[ ,].*$/, "").replace(/\(주\)|㈜|주식회사|\(유\)|유한회사/g, "").replace(/\s+/g, " ").trim(); }
   function companyNames() {
@@ -2992,7 +2995,7 @@
     S.newFolder = "";
     viewConv("");
     var p = null;
-    try { p = ((await getPostings()) || []).find(function (x) { return x.id === id; }) || null; } catch (e) {}
+    try { p = ((await getPostings(true)) || []).find(function (x) { return x.id === id; }) || null; } catch (e) {}
     if (!p) { var f = cqGet("fav")[id]; p = f && f.snap ? f.snap : null; }
     if (S.cur || S.view !== "conv" || location.hash) return;  // 그 사이에 다른 화면으로 갔다
     if (!p) { toast("공고를 찾지 못했어요"); return; }
