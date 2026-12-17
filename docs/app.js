@@ -34,6 +34,94 @@
     paint();
   })();
 
+  // 사용법: 상단 오른쪽 단추를 누르면 지금 페이지의 사용법을 캡처와 함께 보여 준다. 내용은 help/help.json
+  (function () {
+    var nav = document.querySelector(".gnav-in");
+    if (!nav || document.querySelector(".help-btn")) return;
+    var btn = document.createElement("button"), ov = null, data = null, back = null;
+    btn.type = "button";
+    btn.className = "help-btn";
+    btn.setAttribute("aria-haspopup", "dialog");
+    btn.setAttribute("aria-label", "사용법");
+    btn.title = "사용법";
+    btn.innerHTML = '<span aria-hidden="true">?</span>';
+    nav.parentNode.appendChild(btn);
+    function h(s) {
+      return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+    }
+    function txt(s) { return h(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
+    function load() {
+      if (data) return Promise.resolve(data);
+      return fetch("help/help.json?t=" + Date.now()).then(function (r) {
+        if (!r.ok) throw new Error("help");
+        return r.json();
+      }).then(function (d) { data = d; return d; });
+    }
+    function draw(key) {
+      if (!data.pages[key]) key = data.order[0];
+      var p = data.pages[key];
+      ov.querySelector(".help-tabs").innerHTML = data.order.map(function (k) {
+        return '<button type="button" class="chip' + (k === key ? " on" : "") + '" data-help="' + k + '" aria-pressed="' + (k === key) + '">' + h(data.pages[k].tab) + "</button>";
+      }).join("");
+      var body = ov.querySelector(".help-body");
+      body.innerHTML = '<h2 id="help-title">' + h(p.title) + "</h2>" + (p.lead ? '<p class="help-lead">' + txt(p.lead) + "</p>" : "") +
+        p.shots.map(function (s) {
+          return '<figure class="help-shot">' + (s.caption ? "<figcaption>" + h(s.caption) + "</figcaption>" : "") +
+            '<a class="help-zoom" href="help/' + h(s.img) + "?v=" + h(data.v) + '" target="_blank" rel="noopener" title="크게 보기">' +
+            '<img src="help/' + h(s.img) + "?v=" + h(data.v) + '" width="' + s.w + '" height="' + s.h + '" alt="' + h(s.caption || p.title) + ' 화면" loading="lazy"></a>' +
+            '<ol class="help-steps">' + s.steps.map(function (t, i) {
+              return '<li><span class="help-n">' + (i + 1) + "</span><div><b>" + h(t[0]) + "</b>" + (t[1] ? "<p>" + txt(t[1]) + "</p>" : "") + "</div></li>";
+            }).join("") + "</ol></figure>";
+        }).join("") +
+        (p.tips && p.tips.length ? '<h3>알아 두면 좋은 것</h3><ul class="help-tips">' + p.tips.map(function (t) { return "<li>" + txt(t) + "</li>"; }).join("") + "</ul>" : "");
+      body.scrollTop = 0;
+      var on = ov.querySelector(".help-tabs .on");
+      if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
+    }
+    function close() {
+      if (!ov) return;
+      ov.remove();
+      ov = null;
+      document.documentElement.classList.remove("help-open");
+      document.removeEventListener("keydown", onKey);
+      if (location.hash === "#help") history.replaceState(null, "", location.pathname + location.search);
+      if (back && back.focus) back.focus();
+    }
+    function onKey(e) {
+      if (!ov) return;
+      if (e.key === "Escape") { e.preventDefault(); close(); return; }
+      if (e.key !== "Tab") return;
+      var f = ov.querySelectorAll("button, a[href], select, input");
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    function open(key) {
+      if (ov) return;
+      back = document.activeElement;
+      ov = document.createElement("div");
+      ov.className = "help-ov";
+      ov.innerHTML = '<div class="help-box" role="dialog" aria-modal="true" aria-labelledby="help-title">' +
+        '<div class="help-head"><strong>사용법</strong><button type="button" class="help-x" aria-label="닫기">×</button></div>' +
+        '<div class="help-tabs" role="group" aria-label="페이지"></div><div class="help-body"><p class="help-lead">불러오는 중</p></div></div>';
+      document.body.appendChild(ov);
+      document.documentElement.classList.add("help-open");
+      document.addEventListener("keydown", onKey);
+      ov.addEventListener("click", function (e) {
+        if (e.target === ov || e.target.closest(".help-x")) { close(); return; }
+        var t = e.target.closest("[data-help]");
+        if (t) draw(t.dataset.help);
+      });
+      ov.querySelector(".help-x").focus();
+      load().then(function () { if (ov) draw(key); }).catch(function () {
+        if (ov) ov.querySelector(".help-body").innerHTML = '<p class="empty">사용법을 불러오지 못했어요.</p>';
+      });
+    }
+    btn.addEventListener("click", function () { open(document.body.dataset.page || ""); });
+    if (location.hash === "#help") open(document.body.dataset.page || "");
+  })();
+
   var DAY = 86400000;
   var WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -323,7 +411,7 @@
   function showChecked() {
     getJSON("status.json").then(function (s) {
       var el = document.getElementById("checked");
-      if (el) el.textContent = "마지막 확인 " + fmtStamp(s.last_run);
+      if (el) el.textContent = "마지막 확인 " + fmtStamp(s.last_run).slice(5);
     }).catch(function () {});
   }
 
