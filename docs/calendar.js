@@ -168,7 +168,7 @@
       var s = sched[id], r = s && s.rule;
       if (!r) return;
       if (r.type === "once") { if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(r.at || "")) out.push({ t: "sc", id: id, date: r.at.slice(0, 10), time: r.at.slice(11, 16), s: s }); }
-      else out.push({ t: "sr", id: id, time: r.time || "", s: s, from: s.created ? ymd(Date.parse(s.created) + KST) : "" });
+      else { var made = Date.parse(s.created || ""); out.push({ t: "sr", id: id, time: r.time || "", s: s, from: isFinite(made) ? ymd(made + KST) : "" }); }
     });
     return out;
   }

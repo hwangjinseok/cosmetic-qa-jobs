@@ -287,7 +287,8 @@
     return n.replace(/\(구[ ,].*$/, "").replace(/\(주\)|㈜|주식회사|\(유\)|유한회사/g, "").trim();
   }
   function normName(n) {
-    return cleanName(n).replace(/[\s.·\-]/g, "").toLowerCase();
+    // 끝에 붙은 영문 이름 괄호는 빼고 맞춘다(하이뷰티와 하이뷰티(HYBEAUTYCo.,Ltd.)는 같은 회사)
+    return cleanName(n).replace(/\s*\([^()가-힣]*\)\s*$/, "").replace(/[\s.·\-]/g, "").toLowerCase();
   }
   function domainOf(u) {
     return u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[\/?#].*$/, "");
@@ -320,6 +321,10 @@
       function merge(e, c) {
         idmap[c.id] = e.id;
         if (!r[7][e.id] && e.research !== true && !e.researchId && r[7][c.id]) e.researchId = c.id;
+        // 회사 정보(사람인)도 본 회사에 빈 칸이면 합쳐진 쪽 것으로 채운다
+        var ei = r[3][e.id] = r[3][e.id] || {}, ci = r[3][c.id] || {};
+        Object.keys(ci).forEach(function (k) { if (ei[k] == null || ei[k] === "") ei[k] = ci[k]; });
+        if (!e.business && c.business) e.business = c.business;
       }
       [0, 1, 2, 4].forEach(function (k) { r[k] = r[k].filter(function (c) { return !dropped(c.id, c.name); }); });
       r[0].forEach(function (c) {
@@ -1579,7 +1584,10 @@
         st.innerHTML = tiles.join("");
         document.getElementById("exams").innerHTML = html;
       }
+      // 지난 회차가 없으면 '지난 회차 포함' 단추를 숨긴다
+      var anyPast = data.exams.some(function (x) { return x.rounds.some(function (r) { return dayOf(lastDay(x, r)) < t0; }); });
       document.querySelectorAll("[data-toggle]").forEach(function (b) {
+        b.hidden = !anyPast;
         b.addEventListener("click", function () {
           state.past = !state.past;
           b.classList.toggle("on", state.past);
