@@ -822,11 +822,13 @@ button.fchip:hover { background: var(--g200); }
   .theme { right: 12px; }
 }
 
-/* 올리브 포인트 색: 로고, 지금 있는 메뉴, 고른 칩, 건수 */
-:root { --olive: #6b7a22; --olive-text: #56621a; --olive-soft: #eef2dc; }
-:root[data-theme="dark"] { --olive: #a3b35a; --olive-text: #c3d17a; --olive-soft: #2b3118; }
-.gnav a.brand::before { background: #6b7a22; color: #fff; }
+/* 올리브 포인트 색: 로고, 지금 있는 메뉴, 고른 칩, 건수. 칩 글자는 밝은 올리브 위에서 읽히게 짙은 색 */
+:root { --olive: #8aa236; --olive-ink: #24300a; --olive-text: #5d7419; --olive-soft: #eef5d8; }
+:root[data-theme="dark"] { --olive: #a9c04f; --olive-ink: #161c06; --olive-text: #c2d677; --olive-soft: #2c3416; }
+.gnav a.brand::before { background: var(--olive); color: #fff; }
 .gnav a.on { background: var(--olive-soft); color: var(--olive-text); }
-.chip.on, select.chip.set, .cw-tool.on { background-color: var(--olive); color: #fff; }
-[data-theme="dark"] .chip.on, [data-theme="dark"] select.chip.set, [data-theme="dark"] .cw-tool.on { background-color: var(--olive); color: #121418; }
-.tile.slim .count { color: var(--olive); }
+.chip.on, select.chip.set, .cw-tool.on,
+[data-theme="dark"] .chip.on, [data-theme="dark"] select.chip.set, [data-theme="dark"] .cw-tool.on { background-color: var(--olive); color: var(--olive-ink); }
+.tile.slim .count { color: #7a9430; }
+[data-theme="dark"] .tile.slim .count { color: var(--olive-text); }
+select.chip.set { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2324300a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
