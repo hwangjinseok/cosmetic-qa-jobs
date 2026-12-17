@@ -1660,6 +1660,28 @@ html.cq-lock, html.cq-lock body { overflow: hidden; }
   .chat-page .cv-head .btn.sm { padding: 8px 10px; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) { .chat-page .cw-fold.flash > .cw-fh { animation: none; } .chat-page .msg-meta.hv > * { transition: none; } }
+/* 실패·한도·답 없음 카드의 '다시 시도'는 흰 카드 위에서도 단추로 보이게 */
+.chat-page .msg.err .chip { background: var(--g100); }
+.chat-page .msg.err .chip:hover { background: var(--g200); }
+.chat-page .msg.err.none .ai-body { color: var(--g700); }
+/* 고른 선택지는 올리브(밝은 화면에서도) */
+.chat-page .pick-o .chip.on { background-color: var(--act); color: var(--act-ink); box-shadow: none; }
+/* 답 속 표: 한글 낱말 중간에서 줄을 바꾸지 않는다(좁으면 표가 옆으로 밀린다) */
+.chat-page .ai-body th, .chat-page .ai-body td { word-break: keep-all; overflow-wrap: break-word; }
+/* 띄어쓰기 없는 긴 제목이 서류 카드와 버전 기록 밖으로 넘치지 않게 */
+.chat-page .de { grid-template-columns: minmax(0, 1fr); }
+.chat-page .blk-h b { min-width: 0; overflow-wrap: anywhere; }
+.chat-page .dcard { min-width: 0; }
+.chat-page .dcard b, .chat-page .dcard .m { overflow-wrap: anywhere; }
+/* 알림은 가운데 창과 사진 크게 보기 위에 */
+.chat-page .toast { z-index: 90; }
+@media (max-width: 640px) {
+  /* 메뉴 편집: 기능 줄은 한 줄(↑↓ 가 나뉘지 않게), 부탁 줄은 이름 아래에 단추 */
+  .chat-page .me-on { flex-basis: calc(100% - 116px); }
+  .chat-page .me-row:has(.tag) .me-on { flex-basis: calc(100% - 22px); }
+  .chat-page .me-row:has(.tag) .tag { margin-left: 22px; }
+  .chat-page .me-row:has(.tag) [data-me="up"] { margin-left: auto; }
+}
 /* ===== 첨삭 탭 정리 (끝) ===== */
 
 /* ===== 모의 면접 (시작) ===== */
