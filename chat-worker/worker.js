@@ -15,7 +15,7 @@ const DEAD_MS = 150 * 1000; // 이 시간 동안 실행기 소식이 없으면 �
 const MAX_QUEUE = 10;
 const MAX_FILE = 20 * 1024 * 1024;
 const MAX_FILES = 10;
-const MAX_FOLDERS = 40;
+const MAX_FOLDERS = 60;
 const DIR = /^(uploads|files)\/[a-z0-9]{6,24}$/;
 const FILE_PATH = /^(uploads|outputs|files)\/[a-z0-9]{6,24}\/[^\/]{1,200}$/;
 const MODELS = ["fable", "opus", "sonnet", "haiku"];
@@ -122,9 +122,16 @@ async function route(req, env) {
       if (!ID.test(id) || !name || seen.has(id)) continue;
       seen.add(id);
       const guide = typeof f.guide === "string" ? f.guide.replace(/\r\n/g, "\n").trim().slice(0, 4000) : "";
-      folders.push(guide ? { id, name, guide } : { id, name });
+      const parent = typeof f.parent === "string" && ID.test(f.parent) && f.parent !== id ? f.parent : "";
+      const o = { id, name };
+      if (parent) o.parent = parent;
+      if (guide) o.guide = guide;
+      folders.push(o);
       if (folders.length >= MAX_FOLDERS) break;
     }
+    // 폴더 안에는 폴더를 한 단계만 둔다. 상위 폴더가 없거나 그 자신이 하위 폴더면 맨 위로 올린다.
+    const top = new Set(folders.filter((f) => !f.parent).map((f) => f.id));
+    for (const f of folders) if (f.parent && !top.has(f.parent)) delete f.parent;
     await update(env, "settings.json", (cur) => ({ ...(cur || {}), folders }), "폴더 수정");
     return json({ folders });
   }
