@@ -240,7 +240,10 @@ def rmtree(path):
         except OSError:
             pass
     if os.path.lexists(path):
-        shutil.rmtree(path, onerror=fix)
+        if sys.version_info >= (3, 12):
+            shutil.rmtree(path, onexc=fix)
+        else:
+            shutil.rmtree(path, onerror=fix)
 
 
 def write_text(path, text):

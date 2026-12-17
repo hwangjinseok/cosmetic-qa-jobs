@@ -1,10 +1,10 @@
 """시험용 가짜 claude. 진짜 Claude Code처럼 stream-json 을 내보내고, 작업 폴더에 ops/, out/ 파일을 쓴다.
 
 answer.py 를 CLAUDE_BIN=이 파일 로 돌린다. 이번 질문에 든 표시로 무엇을 할지 고른다.
-  [[기억]] ops/memory.json   [[예약]] ops/schedule.json   [[평가]] 면접평가 블록   [[파일]] out/결과.txt
-  [[선택]] 선택 블록   [[느림]] 천천히 쓰기(멈춤 시험)   [[큰옵스]] 너무 큰 ops 파일
-  [[한도1]] "…|epoch"   [[한도2]] "resets 3pm (Asia/Seoul)"   [[한도3]] rate_limit_event   [[한도4]] 한도 문구가 답처럼 옴
-  [[실패]] 오류
+  [[MEM]] ops/memory.json   [[SCHED]] ops/schedule.json   [[EVAL]] 면접평가 블록   [[FILE]] out/결과.txt
+  [[CHOICE]] 선택 블록   [[SLOW]] 천천히 쓰기(멈춤 시험)   [[BIGOPS]] 너무 큰 ops 파일
+  [[LIMIT1]] "…|epoch"   [[LIMIT2]] "resets 3pm (Asia/Seoul)"   [[LIMIT3]] rate_limit_event   [[LIMIT4]] 한도 문구가 답처럼 옴
+  [[FAIL]] 오류
 FAKE_LOG 가 있으면 부를 때마다 모델, 도구, 폴더, 시스템 프롬프트, 프롬프트를 한 줄(JSON)씩 적는다.
 """
 import json
@@ -28,7 +28,7 @@ def out(d):
 
 def write(path, data):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False))
 
 
@@ -78,23 +78,23 @@ def main():
         result(text, model)
         return 0
 
-    if "[[한도1]]" in q:
+    if "[[LIMIT1]]" in q:
         msg = "Claude AI usage limit reached|%d" % int(time.time() + 3 * 3600)
         result(msg, model, error=True)
         return 1
-    if "[[한도2]]" in q:
+    if "[[LIMIT2]]" in q:
         msg = "You've hit your limit · resets 3pm (Asia/Seoul)"
         out({"type": "assistant", "message": {"content": [{"type": "text", "text": msg}]}, "error": "rate_limit"})
         result(msg, model, error=True)
         return 1
-    if "[[한도3]]" in q:
+    if "[[LIMIT3]]" in q:
         out({"type": "rate_limit_event", "rate_limit_info": {"status": "rejected", "resetsAt": int(time.time() + 2 * 3600), "rateLimitType": "five_hour"}})
         result("API Error: Rate limit reached", model, error=True)
         return 1
-    if "[[한도4]]" in q:
+    if "[[LIMIT4]]" in q:
         result("Claude AI usage limit reached|%d" % int(time.time() + 3600), model)
         return 0
-    if "[[실패]]" in q:
+    if "[[FAIL]]" in q:
         result("뭔가 잘못됨", model, error=True)
         return 1
 
@@ -102,7 +102,7 @@ def main():
     out({"type": "stream_event", "event": {"type": "content_block_start", "content_block": {"type": "thinking"}}})
     out({"type": "stream_event", "event": {"type": "content_block_stop"}})
     tool("Read", {"file_path": os.path.join(os.getcwd(), "chats", "목록.md")})
-    if "[[기억]]" in q:
+    if "[[MEM]]" in q:
         ops = [{"op": "add", "topic": "경험", "text": "학부 3학년 때 미생물 실험 기록 양식을 고쳐 누락을 줄였다"},
                {"op": "add", "topic": "이상한주제", "text": "주제가 이상한 기억"},
                {"op": "add", "topic": "강점", "text": "가" * 400},
@@ -113,7 +113,7 @@ def main():
                "문자열"] + [{"op": "add", "topic": "기타", "text": "넘치는 기억 %d" % i} for i in range(10)]
         tool("Write", {"file_path": os.path.join(os.getcwd(), "ops", "memory.json")})
         write(os.path.join("ops", "memory.json"), ops)
-    if "[[예약]]" in q:
+    if "[[SCHED]]" in q:
         tomorrow = (now + timedelta(days=1)).strftime("%Y-%m-%d")
         ops = [{"title": "면접 전날 준비", "prompt": "코스맥스 면접 예상 질문 정리", "rule": {"type": "once", "at": tomorrow + "T21:00"}},
                {"title": "아침 소식", "prompt": "화장품 업계 소식 정리", "rule": {"type": "weekly", "days": [1, 3, 9], "time": "8:00"}},
@@ -121,19 +121,19 @@ def main():
                {"title": "", "prompt": "", "rule": {"type": "daily", "time": "08:00"}}]
         tool("Write", {"file_path": os.path.join(os.getcwd(), "ops", "schedule.json")})
         write(os.path.join("ops", "schedule.json"), ops)
-    if "[[큰옵스]]" in q:
+    if "[[BIGOPS]]" in q:
         write(os.path.join("ops", "memory.json"), json.dumps([{"op": "add", "topic": "기타", "text": "큰 파일"}]) + " " * 70000)
-    if "[[파일]]" in q:
+    if "[[FILE]]" in q:
         tool("Write", {"file_path": os.path.join(os.getcwd(), "out", "결과.txt")})
         write(os.path.join("out", "결과.txt"), "시험용 결과 파일\n")
     text = "## 평가\n\n직무 연결이 분명해요. 다만 수치가 없어요.\n\n```첨삭본 ① 제시한 방향\n품질은 마지막 검사에서 만들어지지 않는다고 생각합니다.\n```\n"
-    if "[[선택]]" in q:
+    if "[[CHOICE]]" in q:
         text += "\n```선택\n어떤 면접을 준비할까요?\n- 실무 면접\n- 인사 면접\n- 임원 면접\n- 섞어서\n```\n"
-    if "[[평가]]" in q:
+    if "[[EVAL]]" in q:
         text += "\n```면접평가\n{\"type\":\"인사 면접\",\"question\":\"지원 동기를 말해 보세요\",\"score\":4.4,\"good\":[\"결론부터 말함\"],\"fix\":[\"수치가 없음\",\"\"]}\n```\n"
-    if "[[느림]]" in q:
+    if "[[SLOW]]" in q:
         text = "천천히 쓰는 답입니다. " * 40
-    stream_text(text, slow="[[느림]]" in q)
+    stream_text(text, slow="[[SLOW]]" in q)
     result(text, model)
     return 0
 

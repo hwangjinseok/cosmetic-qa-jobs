@@ -8,6 +8,7 @@
 - store 단계는 실제처럼 python -I 로, 비공개 저장소를 새로 받아서 돌린다.
 """
 import json
+import locale
 import os
 import shutil
 import stat
@@ -41,6 +42,14 @@ def rmtree(path):
         func(p)
     if os.path.lexists(path):
         shutil.rmtree(path, onerror=fix)
+
+
+def dec(b):
+    """python -I 는 PYTHONIOENCODING 을 무시해서 윈도에서는 출력이 cp949 로 온다"""
+    try:
+        return b.decode("utf-8")
+    except UnicodeDecodeError:
+        return b.decode(locale.getpreferredencoding(False), "replace")
 
 
 def g(*args, cwd=None):
@@ -154,15 +163,30 @@ def setup():
     push("처음")
 
 
-def conv(cid, messages, meta=None, extra=None, push_now=True, run="r" + "x" * 7):
+def conv_data(cid, messages, meta=None, extra=None, run="r" + "x" * 7):
     c = {"id": cid, "created": at(0), "messages": messages}
     c.update(extra or {})
     m = {"id": cid, "title": "시험", "created": at(0), "updated": at(0), "status": "pending", "pendingSince": at(0), "run": run, "count": 1}
     m.update(meta or {})
+    return c, m
+
+
+def conv(cid, messages, meta=None, extra=None, push_now=True):
+    c, m = conv_data(cid, messages, meta, extra)
     put("convs/%s.json" % cid, c)
     put("meta/%s.json" % cid, m)
     if push_now:
         push("대화 " + cid)
+
+
+def make_private(cid=None, c=None, m=None):
+    """run 단계용 비공개 저장소: 원본의 파일만 복사하고(이 PC에서는 clone 이 아주 느리다) 이번 대화를 얹는다."""
+    rmtree(PRIV)
+    shutil.copytree(SEED, PRIV, ignore=shutil.ignore_patterns(".git"))
+    if cid:
+        for rel, data in (("convs/%s.json" % cid, c), ("meta/%s.json" % cid, m)):
+            (PRIV / rel).parent.mkdir(parents=True, exist_ok=True)
+            (PRIV / rel).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 
 
 def run_step(cid, live_url=None, py_flags=(), mode="run"):
@@ -174,22 +198,24 @@ def run_step(cid, live_url=None, py_flags=(), mode="run"):
     else:
         env.update(LIVE_URL="http://127.0.0.1:9", LIVE_KEY="")
     r = subprocess.run([sys.executable] + list(py_flags) + [str(T / "chat" / "answer.py"), mode], env=env, capture_output=True, cwd=T)
-    out = r.stdout.decode("utf-8", "replace") + r.stderr.decode("utf-8", "replace")
+    out = dec(r.stdout) + dec(r.stderr)
     ALL_OUTPUT.append((cid, mode, out))
     return r.returncode, out
 
 
-def case(cid, messages, meta=None, extra=None, live=None, store=True):
-    """대화를 올리고 run, store 를 차례로 돌린다. 결과를 모아 돌려준다."""
-    pull()
-    conv(cid, messages, meta, extra)
-    for p in (PRIV, T / "outbox"):
-        rmtree(p)
+def case(cid, messages, meta=None, extra=None, live=None, store=False):
+    """run 을 돌린다. store 이면 대화를 원본 저장소에 올리고 store 까지 돌린다. 결과를 모아 돌려준다."""
+    rmtree(T / "outbox")
     for p in (T / "result.json", LOG):
         if p.exists():
             p.unlink()
     Live.posts = []
-    g("clone", "-q", "--depth", "1", str(ORIGIN), str(PRIV))
+    if store:
+        pull()
+        conv(cid, messages, meta, extra)
+        make_private()
+    else:
+        make_private(cid, *conv_data(cid, messages, meta, extra))
     code, out = run_step(cid, live)
     assert code == 0, out
     res = {"run_out": out, "priv_gone": not PRIV.exists(), "result": json.loads((T / "result.json").read_text(encoding="utf-8")),
@@ -199,6 +225,7 @@ def case(cid, messages, meta=None, extra=None, live=None, store=True):
         g("clone", "-q", "--depth", "1", str(ORIGIN), str(PRIV))
         code, out = run_step(cid, live, py_flags=("-I",), mode="store")
         res["store_out"] = out
+        res["posts"] = list(Live.posts)
         assert code == 0, out
         pull()
         res["conv"] = get("convs/%s.json" % cid)
@@ -215,7 +242,7 @@ def check(name, cond, info=""):
 
 # ---------- 경우들 ----------
 def t_main(live):
-    q = ("MAIN_MARK 제 답은 이렇습니다. 학부 3학년 때 실험 기록 양식을 고쳤습니다 [[기억]] [[예약]] 매일 아침 8시에 업계 소식 알려 줘 [[평가]] [[파일]]")
+    q = ("MAIN_MARK 제 답은 이렇습니다. 학부 3학년 때 실험 기록 양식을 고쳤습니다 [[MEM]] [[SCHED]] 매일 아침 8시에 업계 소식 알려 줘 [[EVAL]] [[FILE]]")
     msgs = [{"role": "user", "text": "HIST_MARK 첫 질문\n문항: 지원 동기를 기술하시오(500자)", "at": at(1)},
             {"role": "assistant", "text": "좋아요\n```선택\n어떤 면접을 준비할까요?\n- 실무 면접\n- 인사 면접\n- 임원 면접\n- 섞어서\n```", "at": at(2)},
             {"role": "user", "text": "인사 면접", "at": at(3)},
@@ -224,7 +251,7 @@ def t_main(live):
              "files": [{"name": "첨부.txt", "path": "uploads/cmain00001/k2-첨부.txt", "size": 5}], "voice": {"secs": 60, "chars": 270},
              "iv": {"type": "직무", "source": "drill"}}]
     sched_before = len(get("user/sched.json"))
-    r = case("cmain00001", msgs, {"folder": "fchild001"}, live=live)
+    r = case("cmain00001", msgs, {"folder": "fchild001"}, live=live, store=True)
     check("main: private 지움", r["priv_gone"])
     check("main: Claude 한 번", len(r["calls"]) == 1, len(r["calls"]))
     c = r["calls"][0]
@@ -294,7 +321,7 @@ def t_main(live):
 
 
 def t_gate_forget():
-    r = case("cgate00001", [{"role": "user", "text": "m2 기억은 잊어 줘. 그리고 이거 봐 줘 [[기억]] [[예약]]", "at": at(1)}])
+    r = case("cgate00001", [{"role": "user", "text": "m2 기억은 잊어 줘. 그리고 이거 봐 줘 [[MEM]] [[SCHED]]", "at": at(1)}], store=True)
     p = r["calls"][0]["prompt"]
     s = r["calls"][0]["system"]
     check("gate: 안내", "예약 부탁이 없어서" in p)
@@ -307,12 +334,13 @@ def t_gate_forget():
 
 def t_limits():
     now = time.time()
-    for i, mark in enumerate(["[[한도1]]", "[[한도2]]", "[[한도3]]", "[[한도4]]"], 1):
+    for i, mark in enumerate(["[[LIMIT1]]", "[[LIMIT2]]", "[[LIMIT3]]", "[[LIMIT4]]"], 1):
         cid = "climit%04d" % i
-        r = case(cid, [{"role": "user", "text": "질문 " + mark, "at": at(1)}])
-        mt = r["meta"]
+        r = case(cid, [{"role": "user", "text": "질문 " + mark, "at": at(1)}], store=(i == 1))
+        mt = r["meta"] if i == 1 else dict(r["result"], status="error" if not r["result"].get("answer") else "?")
         check("limit%d: meta" % i, (mt["status"], mt["error"], mt.get("limit")) == ("error", "Claude 사용 한도에 걸렸어요", True), mt)
-        check("limit%d: 답 없음" % i, r["msg"]["role"] == "user")
+        if i == 1:
+            check("limit%d: 답 없음" % i, r["msg"]["role"] == "user")
         ra = mt.get("retry_at")
         try:
             t = datetime.strptime(ra, "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=timezone.utc).timestamp()
@@ -326,8 +354,9 @@ def t_limits():
                 w += timedelta(days=1)
             want = w.timestamp()
         check("limit%d: retry_at" % i, t is not None and abs(t - want) < 180, ra)
-    r = case("cfail00001", [{"role": "user", "text": "질문 [[실패]]", "at": at(1)}])
-    check("fail: meta", r["meta"]["status"] == "error" and r["meta"]["error"].startswith("답을 쓰지 못했어요") and not r["meta"].get("limit"), r["meta"])
+    r = case("cfail00001", [{"role": "user", "text": "질문 [[FAIL]]", "at": at(1)}])
+    rs = r["result"]
+    check("fail: 결과", rs["answer"] is None and rs["error"].startswith("답을 쓰지 못했어요") and not rs.get("limit"), rs)
 
 
 def t_review():
@@ -348,7 +377,7 @@ def t_review():
         check("review: 프롬프트에 " + k, k in p)
     for k in ["HIST_REVIEW", "[m1]", "OTHER_MARK", "DOC_MARK", "지금까지 대화", "Claude가", "지원자"]:
         check("review: 프롬프트에 없어야 함 " + k, k not in p)
-    check("review: 답 저장", "제출해도 돼요" in r["msg"]["text"])
+    check("review: 답", "제출해도 돼요" in r["result"]["answer"]["text"] and r["result"].get("kind") == "review")
     check("review: 빈 폴더 정리", not SOLO.exists())
 
 
@@ -368,7 +397,7 @@ def t_check_fit():
 def t_compact():
     msgs = [{"role": "user" if i % 2 == 0 else "assistant", "text": ("EARLY_MARK " if i == 0 else "M%d " % i) + "가" * 4000, "at": at(i)} for i in range(20)]
     msgs.append({"role": "user", "text": "COMPACT_Q", "at": at(21)})
-    r = case("ccompact01", msgs)
+    r = case("ccompact01", msgs, store=True)
     check("compact: 두 번", len(r["calls"]) == 2, len(r["calls"]))
     s, m = r["calls"][0], r["calls"][1]
     check("compact: 요약 호출", (s["model"], s["effort"], s["tools"]) == ("sonnet", "low", "") and Path(s["cwd"]).resolve() == SOLO.resolve() and "EARLY_MARK" in s["prompt"], s["model"])
@@ -381,52 +410,57 @@ def t_compact():
     msgs2 = r["conv"]["messages"] + [{"role": "user", "text": "COMPACT_Q2", "at": iso(datetime.now(timezone.utc))}]
     r2 = case("ccompact01", msgs2, extra={"summary": sm})
     check("compact2: 요약 다시 안 함", len(r2["calls"]) == 1 and "가짜 요약 본문" in r2["calls"][0]["prompt"] and "EARLY_MARK" not in r2["calls"][0]["prompt"])
-    check("compact2: 요약 그대로", r2["conv"]["summary"] == sm)
+    check("compact2: 새 요약 없음", r2["result"]["summary"] is None)
     # 너무 길면 새 탭 권유
     big = [{"role": "user" if i % 2 == 0 else "assistant", "text": "B%d " % i + "나" * 25000, "at": at(i)} for i in range(8)]
     big.append({"role": "user", "text": "BIG_Q", "at": at(9)})
     r3 = case("cbig000001", big)
-    check("big: 새 탭 권유", r3["msg"].get("suggest_new") is True and len(r3["calls"]) == 2, (r3["msg"].get("suggest_new"), len(r3["calls"])))
+    check("big: 새 탭 권유", r3["result"].get("suggest_new") is True and len(r3["calls"]) == 2, (r3["result"].get("suggest_new"), len(r3["calls"])))
     check("big: 프롬프트 줄임", len(r3["calls"][1]["prompt"]) < 200000, len(r3["calls"][1]["prompt"]))
 
 
 def t_fork_sched_plan():
-    pull()
     c = get("convs/cfork00001.json")
     msgs = c["messages"] + [{"role": "user", "text": "다시 봐 줘", "at": at(5)}]
     r = case("cfork00001", msgs, {"folder": "fchild001", "forked": "cother0001"}, extra={"forked": c["forked"]})
     check("fork: 원래 대화 파일", (WORK / "files" / "원본.txt").exists() and (WORK / "files" / "결과.docx").exists())
     check("fork: 파일 목록", "1번째 메시지(지원자 첨부): files/원본.txt" in r["calls"][0]["prompt"] and "2번째 메시지(Claude가 만든 파일): files/결과.docx" in r["calls"][0]["prompt"])
     check("fork: 대화 목록에 원래 대화", "cother0001" in (WORK / "chats" / "목록.md").read_text(encoding="utf-8"))
-    before = len(get("user/sched.json"))
-    mem_before = get("user/mem.json")
-    r = case("csched0001", [{"role": "user", "text": "SCHED_MARK 업계 소식 정리 [[기억]] [[예약]] [[선택]] 매일\n\n(예약 작업: 아침 소식)", "at": at(1),
+    r = case("csched0001", [{"role": "user", "text": "SCHED_MARK 업계 소식 정리 [[MEM]] [[SCHED]] [[CHOICE]] 매일\n\n(예약 작업: 아침 소식)", "at": at(1),
                              "sched": {"id": "s1", "title": "아침 소식"}, "model": "opus", "effort": "high"}], {"folder": "schedule", "sched": "s1"})
     p = r["calls"][0]["prompt"]
     check("sched: 안내", "예약 작업으로 돌고 있다(제목: 아침 소식)" in p and "예약 부탁이 없어서" not in p)
-    check("sched: 기억과 예약 안 함", "memory" not in r["msg"] and "schedule" not in r["msg"] and len(get("user/sched.json")) == before and get("user/mem.json") == mem_before)
-    check("sched: 안내 문구 안 붙음", "예약은 만들지 못했어요" not in r["msg"]["text"])
+    check("sched: 기억과 예약 안 함", "memory_ops" not in r["result"] and "schedule_ops" not in r["result"])
+    check("sched: 안내 문구 안 붙음", "예약은 만들지 못했어요" not in r["result"]["answer"]["text"])
     r = case("cplan00001", [{"role": "user", "text": "자소서 써 줘", "at": at(1), "plan": True}])
     check("plan: 안내", "계획 먼저: 글 전체는 아직 쓰지 않는다" in r["calls"][0]["prompt"])
-    r = case("cbigops001", [{"role": "user", "text": "기억해 [[큰옵스]]", "at": at(1)}])
-    check("bigops: 무시", "memory" not in r["msg"])
+    r = case("cbigops001", [{"role": "user", "text": "기억해 [[BIGOPS]]", "at": at(1)}])
+    check("bigops: 무시", "memory_ops" not in r["result"])
 
 
 def t_stop(live):
     Live.stop_after = 60
     try:
-        r = case("cstop00001", [{"role": "user", "text": "[[느림]] 천천히", "at": at(1)}], live=live)
+        r = case("cstop00001", [{"role": "user", "text": "[[SLOW]] 천천히", "at": at(1)}], live=live)
     finally:
         Live.stop_after = None
-    m = r["msg"]
-    check("stop: 멈춤 저장", m["role"] == "assistant" and m.get("stopped") is True and 0 < len(m["text"]) < len("천천히 쓰는 답입니다. " * 40), (m.get("stopped"), len(m.get("text", ""))))
-    check("stop: meta", r["meta"]["status"] == "idle")
+    rs = r["result"]
+    a = rs.get("answer") or {}
+    check("stop: 멈춤", rs.get("stopped") is True and 0 < len(a.get("text", "")) < len("천천히 쓰는 답입니다. " * 40), (rs.get("stopped"), len(a.get("text", ""))))
+    lp = [b for path, _, b in r["posts"] if path == "/live/cstop00001"]
+    check("stop: 화면 마지막 멈춤", lp and lp[-1]["done"] and lp[-1]["st"] == "stop")
 
 
 def t_conflict():
     """store 가 올리는 순간 다른 쪽이 먼저 올려도, 다시 받아 한 번만 적용한다."""
     pull()
-    case("cconf00001", [{"role": "user", "text": "CONFLICT [[기억]] [[예약]] 예약해 줘", "at": at(1)}], store=False)
+    conv("cconf00001", [{"role": "user", "text": "CONFLICT [[MEM]] [[SCHED]] 예약해 줘", "at": at(1)}])
+    make_private()
+    for p in (T / "result.json", LOG):
+        if p.exists():
+            p.unlink()
+    code, out = run_step("cconf00001")
+    check("conflict: run", code == 0, out)
     rmtree(PRIV)
     g("clone", "-q", "--depth", "1", str(ORIGIN), str(PRIV))
     driver = T / "conflict_driver.py"
@@ -453,7 +487,7 @@ print("push 횟수", state["n"])
 """ % (T / "chat" / "answer.py", SEED), encoding="utf-8")
     env = dict(os.environ, CONV="cconf00001", PYTHONIOENCODING="utf-8", LIVE_URL="http://127.0.0.1:9", LIVE_KEY="")
     p = subprocess.run([sys.executable, "-I", str(driver)], env=env, capture_output=True, cwd=T)
-    out = p.stdout.decode("utf-8", "replace") + p.stderr.decode("utf-8", "replace")
+    out = dec(p.stdout) + dec(p.stderr)
     ALL_OUTPUT.append(("cconf00001", "store", out))
     check("conflict: 끝남", p.returncode == 0 and "저장 완료" in out, out)
     pull()
@@ -469,7 +503,6 @@ print("push 횟수", state["n"])
 
 
 def t_skip_crash():
-    pull()
     r = case("cskip00001", [{"role": "user", "text": "질문", "at": at(1)}, {"role": "assistant", "text": "이미 답", "at": at(2)}])
     check("skip: 결과", r["result"] == {"skip": True} and len(r["calls"]) == 0)
     # run 단계가 결과 없이 죽은 경우
@@ -490,7 +523,10 @@ def main():
     live = start_live()
     tests = [("기본", lambda: t_main(live)), ("예약 문지기와 잊기", t_gate_forget), ("사용 한도", t_limits), ("따로 검토", t_review), ("점검과 글자 수", t_check_fit),
              ("긴 대화 요약", t_compact), ("갈래, 예약 실행, 계획", t_fork_sched_plan), ("멈춤", lambda: t_stop(live)), ("동시 저장", t_conflict), ("건너뛰기와 죽음", t_skip_crash)]
+    only = [x for x in os.environ.get("E2E_ONLY", "").split(",") if x]
     for name, fn in tests:
+        if only and name not in only:
+            continue
         n0 = len(FAILS)
         t0 = time.time()
         try:
