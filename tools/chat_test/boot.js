@@ -116,7 +116,8 @@
   window.fetch = function (input, init) {
     const u = new URL(typeof input === "string" ? input : input.url, location.href);
     if (u.hostname === "api.github.com") return github(u.href, init);
-    if (u.origin === location.origin && API.test(u.pathname)) return callWorker(u.href, init);
+    // data/*.json, data/*.md 같은 사이트 파일은 그대로 받는다(중간 서버의 /data, /data/<이름> 과 구별)
+    if (u.origin === location.origin && API.test(u.pathname) && !/^\/data\/[^/]+\.[a-z]+$/.test(u.pathname)) return callWorker(u.href, init);
     return realFetch(input, init);
   };
 
@@ -130,7 +131,14 @@
     const r = await callWorker(location.origin + "/live/" + conv + path, { method: "POST", headers: { "Content-Type": "application/json", "X-Live-Key": await hmac(env.GH_TOKEN, "live-v1:" + conv) }, body: JSON.stringify(data) });
     return r.json();
   }
+  // 시험용 낱말: "선택"(되묻기 블록), "기억", "예약", "평가"(모의 면접 평가), "길게"(새 탭 권유와 요약). 없으면 기본 답 그대로.
   function answerFor(q) {
+    if (/선택/.test(q)) return "어떤 면접을 준비할지 먼저 알려 주세요.\n\n```선택\n어떤 면접을 준비할까요?\n- 실무 면접\n- 인사 면접\n- 임원 면접\n- 섞어서\n```\n";
+    let extra = "";
+    if (/평가/.test(q)) extra += "\n### 면접 답변 평가\n\n결론을 먼저 말한 점이 좋아요. 수치가 하나 있으면 더 설득력 있어요.\n";
+    return baseAnswer(q) + extra;
+  }
+  function baseAnswer(q) {
     return "## 먼저 평가\n\n제시한 방향은 **직무 연결이 분명한 점**이 좋아요. 다만 수치가 없어서 근거가 약해 보여요.\n\n" +
       "- 좋은 점: 경험과 QA 업무의 연결\n- 아쉬운 점: 결과를 보여 주는 숫자 없음\n  - 예: 검사 건수, 부적합률\n\n" +
       "| 항목 | 지금 | 고친 뒤 |\n|---|---|---|\n| 첫 문장 | 포부 | 경험의 결론 |\n| 분량 | 480자 | 690자 |\n\n" +
@@ -184,6 +192,33 @@
       const msg = { role: "assistant", text: st.text, at: now, model: "claude-opus-5-5", effort: last.effort,
         stats: { secs: Math.round((Date.now() - t0) / 1000), think: 2, site: steps.some((s) => s[0] === "site") ? 1 : 0, web: steps.some((s) => s[0] === "web") ? 1 : 0, turns: 1 } };
       if (stop) msg.stopped = true;
+      const q = last.text || "";
+      if (!stop && /기억/.test(q)) {  // answer.py 처럼 기억을 user/mem.json 에 넣고 답에 표시
+        const mem = readJ("user/mem.json") || {}, id = "m" + Date.now().toString(36);
+        mem[id] = { topic: "경험", text: "학부연구생 6개월, 시험법 조건 검토와 실험노트 관리", src: { conv, at: now }, at: now, u: now };
+        const old = /잊어/.test(q) && Object.keys(mem).find((k) => k !== id);
+        msg.memory = [{ id, op: "add", topic: "경험", text: mem[id].text }];
+        if (old) { msg.memory.push({ id: old, op: "del", topic: mem[old].topic || "기타", text: mem[old].text || "" }); delete mem[old]; }
+        writeJ("user/mem.json", mem);
+      }
+      if (!stop && /예약/.test(q)) {
+        const sc = readJ("user/sched.json") || {}, id = "s" + Date.now().toString(36);
+        sc[id] = { title: "아침 공고 정리", prompt: "새 공고를 정리해 줘", rule: { type: "daily", time: "08:00" }, enabled: true, model: "opus", effort: "high", created: now, u: now, src: { conv } };
+        writeJ("user/sched.json", sc);
+        msg.schedule = [{ id, title: "아침 공고 정리", when: "매일 08:00" }];
+      }
+      if (!stop && /평가/.test(q)) {
+        const secs = (last.voice && last.voice.secs) || 72, chars = (last.voice && last.voice.chars) || 330;
+        msg.eval = { type: (last.iv && last.iv.type) || "실무 면접", question: (last.iv && last.iv.question) || "OOS가 나오면 어떻게 하나요?", score: 4, secs, cpm: Math.round(chars / secs * 60),
+          good: ["결론을 먼저 말했어요", "절차를 순서대로 설명했어요"], fix: ["재시험 기준을 한 문장 더 넣어 보세요"] };
+        const iv = readJ("user/iv.json") || {};
+        iv["v" + Date.now().toString(36)] = { at: now, type: msg.eval.type, question: msg.eval.question, answer: q.slice(0, 300), secs, cpm: msg.eval.cpm, score: 4, good: msg.eval.good, fix: msg.eval.fix, conv, u: now };
+        writeJ("user/iv.json", iv);
+      }
+      if (!stop && /길게/.test(q)) {
+        msg.suggest_new = true;
+        c2.summary = { upto: Math.max(0, c2.messages.length - 2), text: "앞 대화 요약(시험용)", at: now };
+      }
       if (/파일/.test(last.text) && !stop) {
         const path = "outputs/" + conv + "/" + c2.messages.length + "-결과.txt";
         const bytes = enc.encode("시험용 결과 파일입니다.\n");
