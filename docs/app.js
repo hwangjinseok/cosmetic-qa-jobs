@@ -1944,7 +1944,8 @@
           if (s.after) s.after();
         }
       });
-      if (!ok) { s.dead = true; vmsg("음성 입력을 쓸 수 없어요", true); return; }
+      // 앞 녹음이 아직 끝나는 중이면(카드를 넘긴 직후 등) 시작하지 못한다. 녹음 중 표시로 남지 않게 두고 다시 누르라고 알린다
+      if (!ok) { s.dead = true; micBtn(false); vmsg(V.active() ? "잠시 뒤에 다시 눌러 주세요" : "음성 입력을 쓸 수 없어요", true); return; }
       vs = s;
       clearInterval(timer);
       micBtn(true);
