@@ -145,8 +145,9 @@
   }
   function flush(keepalive) {
     if (flushing) return flushing.then(function () { return flush(keepalive); });
-    if (!signedIn()) return Promise.resolve();
+    if (!signedIn() || !NAMES.some(pending)) return Promise.resolve();
     flushing = (async function () {
+      await null;  // flushing 에 먼저 담긴 뒤에 끝나게(바로 끝나면 finally 가 먼저 돌아 flushing 이 남는다)
       try {
         for (var i = 0; i < NAMES.length; i++) {
           var name = NAMES[i];
