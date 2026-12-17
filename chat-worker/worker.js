@@ -1,7 +1,10 @@
 // 자기소개서 첨삭 및 면접 준비 탭의 중간 서버.
 // 비밀번호 확인, 비공개 저장소(대화, 서류, 지침) 읽고 쓰기, 답변 Actions 실행을 맡는다.
 // 답을 쓰는 동안의 진행 상황과 글자는 Durable Object(Live)에 잠깐 담아 두고 화면이 1초마다 읽어 간다.
-// 비밀값: GH_TOKEN(비공개 저장소 Contents 읽기쓰기 + 사이트 저장소 Actions 쓰기), CHAT_PASSWORD
+// 비밀값: GH_TOKEN(비공개 저장소 Contents 읽기쓰기 + 사이트 저장소 Actions 쓰기), CHAT_PASSWORD(처음 비밀번호)
+// 사이트에서 비밀번호를 바꾸면 Durable Object(Store)에 저장하고, 그때부터는 CHAT_PASSWORD 대신 그것을 쓴다.
+// 즐겨찾기, 캘린더, 답변 모음, 기억, 예약 같은 내 자료는 비공개 저장소 user/<이름>.json 에 둔다.
+// 5분마다 도는 예약(cron)이 예약 작업을 시작하고, 사용 한도에 걸렸던 예약 작업을 한도가 풀린 뒤 다시 시작한다.
 import { DurableObject } from "cloudflare:workers";
 
 const GH = "https://api.github.com";
@@ -18,6 +21,15 @@ const FILE_PATH = /^(uploads|outputs|files)\/[a-z0-9]{6,24}\/[^\/]{1,200}$/;
 const MODELS = ["fable", "opus", "sonnet", "haiku"];
 const EFFORTS = ["low", "medium", "high", "xhigh", "max"];
 const KINDS = ["이력서", "경험 정리", "자기소개서", "기타"];
+// 내 자료 파일 이름과 항목 수 한도
+const DATA = { fav: 3000, favco: 2000, cal: 5000, bank: 2000, mem: 500, iv: 3000, sched: 200, prefs: 100 };
+const ITEM_ID = /^[A-Za-z0-9_.:-]{1,100}$/;
+const MAX_ITEM = 40000;
+const MAX_DATA = 1500000;
+const SCHED_FOLDER = { id: "schedule", name: "예약" };
+const TASKS = ["review", "check", "fit"];
+const UNITS = ["공백 포함", "공백 제외", "바이트"];
+const KST = 9 * 3600 * 1000;
 
 export default {
   async fetch(req, env) {
@@ -43,6 +55,9 @@ export default {
     h.set("Cache-Control", "no-store");
     return new Response(res.body, { status: res.status, headers: h });
   },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runSchedules(env).catch((e) => console.log("cron", e && e.message)));
+  },
 };
 
 async function route(req, env) {
@@ -52,6 +67,12 @@ async function route(req, env) {
 
   if (p === "/" && m === "GET") return json({ ok: true });
   if (p === "/login" && m === "POST") return login(req, env);
+  // 비밀번호를 잊었을 때 처음 비밀번호(CHAT_PASSWORD)로 되돌린다. GitHub Actions(비밀번호 되돌리기)가 부른다.
+  if (p === "/admin/reset-password" && m === "POST") {
+    if (!env.GH_TOKEN || !safeEqual(req.headers.get("X-Admin-Key") || "", await hmacHex(String(env.GH_TOKEN), "admin-reset-v1"))) throw fail(401, "열쇠가 맞지 않아요", "auth");
+    await store(env).clearAuth();
+    return json({ ok: true });
+  }
   let g;
 
   // 답변 실행기(GitHub Actions)가 부르는 주소. 대화 번호로 만든 열쇠로 확인한다.
@@ -63,6 +84,15 @@ async function route(req, env) {
   }
 
   await requireAuth(req, env);
+
+  if (p === "/password" && m === "POST") return changePassword(req, env);
+  if (p === "/data" && m === "GET") return dataAll(env);
+  if ((g = p.match(/^\/data\/([a-z]+)$/))) {
+    const name = g[1];
+    if (!DATA[name]) throw fail(404, "없는 자료예요");
+    if (m === "GET") return dataOne(env, name);
+    if (m === "PATCH") return dataPatch(req, env, name);
+  }
 
   if (p === "/state" && m === "GET") {
     const [convs, settings] = await Promise.all([listDir(env, "meta"), readJSON(env, "settings.json")]);
@@ -91,7 +121,8 @@ async function route(req, env) {
       const name = String((f && f.name) || "").replace(/\s+/g, " ").trim().slice(0, 30);
       if (!ID.test(id) || !name || seen.has(id)) continue;
       seen.add(id);
-      folders.push({ id, name });
+      const guide = typeof f.guide === "string" ? f.guide.replace(/\r\n/g, "\n").trim().slice(0, 4000) : "";
+      folders.push(guide ? { id, name, guide } : { id, name });
       if (folders.length >= MAX_FOLDERS) break;
     }
     await update(env, "settings.json", (cur) => ({ ...(cur || {}), folders }), "폴더 수정");
@@ -142,8 +173,9 @@ async function route(req, env) {
       return json({ ok: true });
     }
   }
-  if ((g = p.match(/^\/conv\/([a-z0-9]+)\/(retry|edit|stop|next)$/)) && m === "POST") {
+  if ((g = p.match(/^\/conv\/([a-z0-9]+)\/(retry|edit|stop|next|fork)$/)) && m === "POST") {
     const id = checkId(g[1]);
+    if (g[2] === "fork") return fork(req, env, id);
     if (g[2] === "retry") return retry(req, env, id);
     if (g[2] === "edit") return edit(req, env, id);
     if (g[2] === "stop") return stop(env, id);
@@ -211,13 +243,39 @@ async function login(req, env) {
     }
   }
   if (!env.CHAT_PASSWORD || !env.GH_TOKEN) throw fail(503, "아직 연결 설정이 끝나지 않았어요", "setup");
+  const st = store(env);
+  await notLocked(st);
   const b = await body(req);
-  const ok = safeEqual(await sha256(String(b.password || "")), await sha256(String(env.CHAT_PASSWORD)));
-  if (!ok) throw fail(401, "비밀번호가 맞지 않아요", "wrong");
-  return json({ token: await sessionToken(env) });
+  const auth = await st.auth();
+  if (!(await passwordOk(env, auth, String(b.password || "")))) {
+    await st.failed();
+    throw fail(401, "비밀번호가 맞지 않아요", "wrong");
+  }
+  await st.passed();
+  return json({ token: await sessionToken(env, auth) });
 }
 
-async function sessionToken(env) {
+function store(env) {
+  return env.STORE.get(env.STORE.idFromName("main"));
+}
+
+// 여러 번 틀리면 잠시 막는다(5번 1분, 10번 15분, 20번 1시간)
+async function notLocked(st) {
+  const until = await st.locked();
+  if (until) {
+    const min = Math.max(1, Math.ceil((until - Date.now()) / 60000));
+    throw fail(429, `비밀번호를 여러 번 틀렸어요. ${min}분 뒤에 다시 입력해 주세요`, "locked");
+  }
+}
+
+async function passwordOk(env, auth, pw) {
+  if (auth && auth.salt && auth.hash) return safeEqual(await hmacHex(String(env.GH_TOKEN), "pw-v2:" + auth.salt + ":" + pw), auth.hash);
+  return safeEqual(await sha256(pw), await sha256(String(env.CHAT_PASSWORD)));
+}
+
+// 비밀번호가 바뀌면 열쇠도 바뀌어서, 다른 기기는 새 비밀번호를 한 번 다시 넣어야 한다
+async function sessionToken(env, auth) {
+  if (auth && auth.hash) return hmacHex(String(env.GH_TOKEN), "session-v2:" + auth.hash);
   return hmacHex(String(env.GH_TOKEN), "session-v1:" + String(env.CHAT_PASSWORD));
 }
 
@@ -225,7 +283,26 @@ async function requireAuth(req, env) {
   if (!env.CHAT_PASSWORD || !env.GH_TOKEN) throw fail(503, "아직 연결 설정이 끝나지 않았어요", "setup");
   const h = req.headers.get("Authorization") || "";
   const t = h.startsWith("Bearer ") ? h.slice(7).trim() : "";
-  if (!t || !safeEqual(t, await sessionToken(env))) throw fail(401, "비밀번호를 다시 입력해 주세요", "auth");
+  if (!t || !safeEqual(t, await sessionToken(env, await store(env).auth()))) throw fail(401, "비밀번호를 다시 입력해 주세요", "auth");
+}
+
+async function changePassword(req, env) {
+  const st = store(env);
+  await notLocked(st);
+  const b = await body(req);
+  const cur = String(b.current || "");
+  const next = String(b.next || "");
+  const auth = await st.auth();
+  if (!(await passwordOk(env, auth, cur))) {
+    await st.failed();
+    throw fail(401, "지금 비밀번호가 맞지 않아요", "wrong");
+  }
+  if (next.length < 4 || next.length > 64 || !next.trim()) throw fail(400, "새 비밀번호는 4~64자로 넣어 주세요");
+  if (next === cur) throw fail(400, "지금과 다른 비밀번호를 넣어 주세요");
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+  const nauth = { salt, hash: await hmacHex(String(env.GH_TOKEN), "pw-v2:" + salt + ":" + next), at: new Date().toISOString() };
+  await st.setAuth(nauth);
+  return json({ token: await sessionToken(env, nauth) });
 }
 
 // ---------- 질문 ----------
@@ -245,20 +322,60 @@ function attachments(list, id) {
   });
 }
 
+// 질문에 붙는 부가 정보. 화면이 보내고 answer.py 가 읽는다.
+//  refs: 참고할 다른 대화 번호들, plan: 계획 먼저 보기, task: 첨삭본 아래 단추(따로 검토, 제출 전 점검, 글자 수 맞춤),
+//  voice: 마이크로 답한 시간과 글자 수, iv: 모의 면접 정보, sched: 예약 작업(서버만 붙인다)
+function extras(b) {
+  const x = {};
+  if (Array.isArray(b.refs)) {
+    const r = [...new Set(b.refs.map(String).filter((s) => ID.test(s)))].slice(0, 5);
+    if (r.length) x.refs = r;
+  }
+  if (b.plan === true) x.plan = true;
+  const t = b.task;
+  if (t && typeof t === "object" && TASKS.includes(t.kind)) {
+    const task = { kind: t.kind, text: String(t.text || "").slice(0, 20000) };
+    if (t.question) task.question = String(t.question).slice(0, 1000);
+    if (t.company) task.company = String(t.company).slice(0, 60);
+    const lim = Math.round(Number(t.limit));
+    if (lim >= 10 && lim <= 20000) task.limit = lim;
+    if (UNITS.includes(t.unit)) task.unit = t.unit;
+    if (task.text.trim()) x.task = task;
+  }
+  const v = b.voice;
+  if (v && typeof v === "object") x.voice = { secs: clampNum(v.secs, 0, 7200), chars: clampNum(v.chars, 0, 100000) };
+  const iv = b.iv;
+  if (iv && typeof iv === "object") {
+    x.iv = {};
+    for (const k of ["type", "question", "source"]) if (iv[k]) x.iv[k] = String(iv[k]).slice(0, k === "question" ? 500 : 30);
+  }
+  return x;
+}
+
+function clampNum(n, lo, hi) {
+  n = Math.round(Number(n) || 0);
+  return Math.min(hi, Math.max(lo, n));
+}
+
 async function ask(req, env) {
-  const b = await body(req);
+  return json(await startAsk(env, await body(req)));
+}
+
+// 질문을 넣고 답변 실행을 시작한다(화면의 질문과 예약 작업이 같이 쓴다)
+async function startAsk(env, b, sched) {
   const text = String(b.text || "").replace(/\r\n/g, "\n").trim();
   if (text.length > 60000) throw fail(400, "한 번에 6만 자까지 보낼 수 있어요");
   const model = pick(MODELS, b.model, "opus");
   const effort = pick(EFFORTS, b.effort, "xhigh");
   const now = new Date().toISOString();
   const id = b.id ? checkId(String(b.id)) : newId();
-  const attached = attachments(b.files, id);
+  const attached = sched ? [] : attachments(b.files, id);
   if (!text && !attached.length) throw fail(400, "내용을 입력해 주세요");
   const cur0 = b.id ? await readJSON(env, `meta/${id}.json`) : null;
   if (b.id && !cur0 && !b.isNew) throw fail(404, "대화를 찾지 못했어요");
-  const msg = { role: "user", text, at: now, model, effort };
+  const msg = { role: "user", text, at: now, model, effort, ...extras(b) };
   if (attached.length) msg.files = attached;
+  if (sched) msg.sched = sched;
   const folder = typeof b.folder === "string" && ID.test(b.folder) ? b.folder : "";  // 새 대화를 폴더 안에서 시작할 때
 
   // 앞 질문의 답을 쓰는 중이면 대기열에 넣는다. 답이 끝나면 이어서 시작한다.
@@ -272,9 +389,9 @@ async function ask(req, env) {
     }, "대기 질문");
     // 그 사이에 답이 끝났으면 바로 시작한다
     const started = await next(env, id).catch(() => null);
-    if (started) return json({ id, ...started });
+    if (started) return { id, ...started };
     const meta = await readJSON(env, `meta/${id}.json`);
-    return json({ id, meta: meta ? meta.data : cur0.data, conv, queued: true });
+    return { id, meta: meta ? meta.data : cur0.data, conv, queued: true };
   }
 
   const run = newId();
@@ -284,16 +401,19 @@ async function ask(req, env) {
     return cc;
   }, "질문");
   const meta = await update(env, `meta/${id}.json`, (cur) => ({
-    ...(cur || { id, title: makeTitle(text || attached.map((f) => f.name).join(", ")), created: now, ...(folder ? { folder } : {}) }),
+    ...(cur || { id, title: sched ? ("예약 · " + sched.title).slice(0, 60) : makeTitle(text || attached.map((f) => f.name).join(", ")), created: now, ...(folder ? { folder } : {}) }),
     updated: now,
     status: "pending",
     pendingSince: now,
     run,
     error: null,
+    limit: null,
+    retry_at: null,
     count: ((cur && cur.count) || 0) + 1,
+    ...(sched ? { sched: sched.id } : {}),
   }), "질문");
   await dispatchOrFail(env, id);
-  return json({ id, meta, conv });
+  return { id, meta, conv };
 }
 
 // 대기열 맨 앞 질문을 대화로 옮기고 답변 실행을 시작한다. 시작했으면 { meta, conv }, 아니면 null.
@@ -305,7 +425,7 @@ async function next(env, id) {
   // 먼저 상태를 "답 쓰는 중"으로 바꿔 자리를 잡는다(동시에 두 번 시작되지 않게)
   const claimed = await update(env, `meta/${id}.json`, (m) => {
     if (!m || isPending(m)) return undefined;
-    return { ...m, status: "pending", pendingSince: now, run, error: null, updated: now };
+    return { ...m, status: "pending", pendingSince: now, run, error: null, limit: null, retry_at: null, updated: now };
   }, "대기 질문 시작");
   if (!claimed) return null;
   let moved = false;
@@ -327,7 +447,10 @@ async function next(env, id) {
 
 // 실패했거나 끊긴 질문을 다시 보낸다. regen 이면 마지막 답을 지우고 다시 받는다.
 async function retry(req, env, id) {
-  const b = await bodyOpt(req);
+  return json(await retryCore(env, id, await bodyOpt(req)));
+}
+
+async function retryCore(env, id, b) {
   const cur = await readJSON(env, `meta/${id}.json`);
   if (!cur) throw fail(404, "대화를 찾지 못했어요");
   if (isPending(cur.data) && (await live(env, id).alive(cur.data.run || "", Date.parse(cur.data.pendingSince || 0)))) throw fail(409, "아직 답을 쓰는 중이에요");
@@ -342,9 +465,30 @@ async function retry(req, env, id) {
     msgs[msgs.length - 1] = { ...last, model: pick(MODELS, b.model, last.model), effort: pick(EFFORTS, b.effort, last.effort) };
     return { ...c, messages: msgs };
   }, "다시 질문");
-  const meta = await update(env, `meta/${id}.json`, (c) => ({ ...c, status: "pending", pendingSince: now, run, error: null, updated: now }), "다시 질문");
+  const meta = await update(env, `meta/${id}.json`, (c) => ({ ...c, status: "pending", pendingSince: now, run, error: null, limit: null, retry_at: null, updated: now }), "다시 질문");
   await dispatchOrFail(env, id);
-  return json({ meta, conv });
+  return { meta, conv };
+}
+
+// 대화를 이 지점에서 갈라 새 대화로 만든다(at 의 메시지까지 복사). 첨부 파일은 원래 대화의 것을 그대로 가리킨다.
+async function fork(req, env, id) {
+  const b = await body(req);
+  const [meta0, conv0] = await Promise.all([readJSON(env, `meta/${id}.json`), readJSON(env, `convs/${id}.json`)]);
+  if (!meta0 || !conv0) throw fail(404, "대화를 찾지 못했어요");
+  const msgs = conv0.data.messages || [];
+  const i = b.at ? msgs.findIndex((x) => x.at === b.at) : msgs.length - 1;
+  if (i < 0) throw fail(404, "가를 지점을 찾지 못했어요");
+  const nid = newId();
+  const now = new Date().toISOString();
+  const conv = { id: nid, created: now, messages: msgs.slice(0, i + 1), forked: { from: id, at: msgs[i].at } };
+  const sum = conv0.data.summary;
+  if (sum && typeof sum.upto === "number" && sum.upto <= i) conv.summary = sum;
+  const title = ("갈래 · " + String(meta0.data.title || "새 질문")).slice(0, 60);
+  const meta = { id: nid, title, created: now, updated: now, status: "idle", count: conv.messages.filter((x) => x.role === "user").length, forked: id };
+  if (meta0.data.folder) meta.folder = meta0.data.folder;
+  await writeFile(env, `convs/${nid}.json`, new TextEncoder().encode(JSON.stringify(conv, null, 1) + "\n"), null, "대화 가르기");
+  await writeFile(env, `meta/${nid}.json`, new TextEncoder().encode(JSON.stringify(meta, null, 1) + "\n"), null, "대화 가르기");
+  return json({ id: nid, meta, conv });
 }
 
 // 보낸 질문을 고쳐서 다시 묻는다. 그 질문 뒤의 대화는 지운다.
@@ -367,7 +511,7 @@ async function edit(req, env, id) {
   }, "질문 수정");
   // 쓰고 있던 답은 멈춘다(실행 번호가 달라져 저장되지 않는다)
   if (isPending(cur.data) && cur.data.run) await live(env, id).stop(cur.data.run).catch(() => {});
-  const meta = await update(env, `meta/${id}.json`, (c) => ({ ...c, status: "pending", pendingSince: now, run, error: null, updated: now }), "질문 수정");
+  const meta = await update(env, `meta/${id}.json`, (c) => ({ ...c, status: "pending", pendingSince: now, run, error: null, limit: null, retry_at: null, updated: now }), "질문 수정");
   await dispatchOrFail(env, id);
   return json({ meta, conv });
 }
@@ -439,6 +583,180 @@ async function saveDoc(req, env, id) {
     };
   }, "서류 저장");
   return json({ doc });
+}
+
+// ---------- 내 자료(즐겨찾기, 캘린더, 답변 모음, 기억, 모의 면접 기록, 예약, 화면 설정) ----------
+// 파일 하나는 { 항목 번호: 항목 } 꼴. 읽기는 GitHub 응답을 풀지 않고 그대로 넘긴다(무료 플랜 CPU 한도 때문). 화면이 풀어 쓴다.
+async function dataAll(env) {
+  return passGql(env, "query($o:String!,$r:String!){repository(owner:$o,name:$r){object(expression:\"HEAD:user\"){... on Tree{entries{name object{... on Blob{text isTruncated}}}}}}}", {});
+}
+
+async function dataOne(env, name) {
+  return passGql(env, "query($o:String!,$r:String!,$e:String!){repository(owner:$o,name:$r){object(expression:$e){... on Blob{text isTruncated}}}}", { e: `HEAD:user/${name}.json` });
+}
+
+async function passGql(env, query, variables) {
+  const r = await fetch(GH + "/graphql", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + env.GH_TOKEN, "User-Agent": "cosmetic-qa-chat", "Content-Type": "application/json" },
+    body: JSON.stringify({ query, variables: Object.assign({ o: env.OWNER, r: env.DATA_REPO }, variables) }),
+    cache: "no-store",
+  });
+  if (!r.ok) throw fail(502, "자료를 불러오지 못했어요");
+  return new Response(r.body, { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } });
+}
+
+// 바꿀 항목만 보낸다. set: 넣거나 바꾸기(null 이면 지우기), add: 없을 때만 넣기(다른 기기 자료를 옮겨 올 때), del: 지우기
+async function dataPatch(req, env, name) {
+  const b = await body(req);
+  const ops = [];
+  for (const [kind, src] of [["set", b.set], ["add", b.add]]) {
+    if (!src || typeof src !== "object" || Array.isArray(src)) continue;
+    for (const id of Object.keys(src)) {
+      if (!ITEM_ID.test(id)) throw fail(400, "잘못된 항목 번호예요");
+      const v = src[id];
+      if (v !== null && (typeof v !== "object" || Array.isArray(v))) throw fail(400, "잘못된 항목이에요");
+      if (v !== null && JSON.stringify(v).length > MAX_ITEM) throw fail(413, "항목이 너무 커요");
+      ops.push([v === null ? "del" : kind, id, v]);
+    }
+  }
+  for (const id of Array.isArray(b.del) ? b.del : []) {
+    if (!ITEM_ID.test(String(id))) throw fail(400, "잘못된 항목 번호예요");
+    ops.push(["del", String(id), null]);
+  }
+  if (!ops.length) throw fail(400, "바꿀 내용이 없어요");
+  if (ops.length > 500) throw fail(400, "한 번에 너무 많이 바꿨어요");
+  if (name === "sched") for (const op of ops) if (op[2]) op[2] = normSched(op[2], op[1]);
+  let changed = 0;
+  await update(env, `user/${name}.json`, (cur) => {
+    changed = 0;
+    const d = cur && typeof cur === "object" && !Array.isArray(cur) ? { ...cur } : {};
+    for (const [kind, id, v] of ops) {
+      if (kind === "del") { if (id in d) { delete d[id]; changed++; } }
+      else if (kind === "add") { if (!(id in d)) { d[id] = v; changed++; } }
+      else { d[id] = v; changed++; }
+    }
+    if (!changed) return undefined;
+    if (Object.keys(d).length > DATA[name]) throw fail(400, "항목이 너무 많아요");
+    if (JSON.stringify(d).length > MAX_DATA) throw fail(413, "자료가 너무 커요");
+    return d;
+  }, "내 자료: " + name);
+  return json({ ok: true, changed });
+}
+
+// ---------- 예약 작업 ----------
+// 항목: { title, prompt, rule, enabled, model, effort, next, last, conv_last, watch, created, u }
+// rule: { type: "once", at: "2026-12-23T21:00" } | { type: "daily", time: "08:00" } | { type: "weekly", days: [1..7(월=1)], time: "08:00" }
+// 시각은 모두 한국 시간. next 는 서버가 계산한 다음 실행 시각(UTC ISO).
+function normSched(v, id) {
+  const r = v.rule || {};
+  const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(r.time || "") ? r.time : "08:00";
+  let rule;
+  if (r.type === "once") {
+    if (!/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(r.at || "")) throw fail(400, "예약 시각이 잘못됐어요");
+    rule = { type: "once", at: r.at };
+  } else if (r.type === "weekly") {
+    const days = [...new Set((Array.isArray(r.days) ? r.days : []).map(Number).filter((n) => n >= 1 && n <= 7))].sort();
+    if (!days.length) throw fail(400, "요일을 골라 주세요");
+    rule = { type: "weekly", days, time };
+  } else rule = { type: "daily", time };
+  const prompt = String(v.prompt || "").trim().slice(0, 4000);
+  if (!prompt) throw fail(400, "예약할 내용을 넣어 주세요");
+  const out = {
+    ...v,
+    title: String(v.title || prompt.split("\n")[0]).trim().slice(0, 60),
+    prompt,
+    rule,
+    enabled: v.enabled !== false,
+    model: pick(MODELS, v.model, "opus"),
+    effort: pick(EFFORTS, v.effort, "high"),
+  };
+  out.next = out.enabled ? nextRun(rule, Date.now(), out.last) : null;
+  return out;
+}
+
+// 다음 실행 시각(UTC ms). 한 번짜리가 이미 돌았거나 너무 지난 시각이면 null.
+function nextRun(rule, from, last) {
+  if (!rule) return null;
+  if (rule.type === "once") {
+    const t = Date.parse(rule.at + ":00+09:00");
+    if (isNaN(t) || last || t < from - 30 * 60 * 1000) return null;
+    return new Date(t).toISOString();
+  }
+  const [hh, mm] = String(rule.time || "08:00").split(":").map(Number);
+  const k = new Date(from + KST); // 한국 시간 기준 날짜
+  for (let i = 0; i < 8; i++) {
+    const t = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate() + i, hh, mm) - KST;
+    if (t <= from) continue;
+    const dow = new Date(t + KST).getUTCDay() || 7;
+    if (rule.type === "weekly" && !rule.days.includes(dow)) continue;
+    return new Date(t).toISOString();
+  }
+  return null;
+}
+
+async function runSchedules(env) {
+  if (!env.GH_TOKEN) return;
+  const f = await readJSON(env, "user/sched.json");
+  if (!f || !f.data) return;
+  const now = Date.now();
+  const patch = {};
+  for (const [id, it] of Object.entries(f.data)) {
+    if (!it || typeof it !== "object") continue;
+    const p = {};
+    // 사용 한도에 걸렸던 예약 작업은 한도가 풀린 뒤 다시 시작한다
+    if (it.watch) {
+      const m = await readJSON(env, `meta/${it.watch}.json`).catch(() => null);
+      const md = m && m.data;
+      if (!md || (md.status !== "pending" && !(md.status === "error" && md.limit))) p.watch = null;
+      else if (md.status === "error" && md.limit) {
+        const at = Date.parse(md.retry_at || "") || Date.parse(md.updated || 0) + 60 * 60 * 1000;
+        if (at <= now) await retryCore(env, it.watch, {}).catch((e) => console.log("cron retry", e && e.message));
+      }
+    }
+    if (it.enabled !== false && it.rule) {
+      const due = it.next ? Date.parse(it.next) : Date.parse(nextRun(it.rule, now - 6 * 60 * 1000, it.last) || "");
+      if (!it.next && !isNaN(due) && due > now) p.next = new Date(due).toISOString();
+      if (!isNaN(due) && due <= now) {
+        try {
+          await ensureSchedFolder(env);
+          const text = String(it.prompt || "") + "\n\n(예약 작업: " + String(it.title || "") + ")";
+          const r = await startAsk(env, { text, model: it.model, effort: it.effort, folder: SCHED_FOLDER.id }, { id, title: String(it.title || "").slice(0, 60) });
+          p.last = new Date(now).toISOString();
+          p.conv_last = r.id;
+          p.watch = r.id;
+        } catch (e) {
+          console.log("cron start", e && e.message);
+          p.last = new Date(now).toISOString();
+          p.error = "시작하지 못했어요";
+        }
+        p.next = nextRun(it.rule, now, p.last);
+        if (it.rule.type === "once") p.enabled = false;
+      }
+    }
+    if (Object.keys(p).length) patch[id] = p;
+  }
+  if (!Object.keys(patch).length) return;
+  await update(env, "user/sched.json", (cur) => {
+    if (!cur) return undefined;
+    const d = { ...cur };
+    for (const [id, p] of Object.entries(patch)) {
+      if (!d[id]) continue;
+      const n = { ...d[id] };
+      for (const [k, v] of Object.entries(p)) { if (v === null) delete n[k]; else n[k] = v; }
+      d[id] = n;
+    }
+    return d;
+  }, "예약 작업 실행");
+}
+
+async function ensureSchedFolder(env) {
+  await update(env, "settings.json", (cur) => {
+    const c = cur || {};
+    const fs = Array.isArray(c.folders) ? c.folders : [];
+    if (fs.some((x) => x.id === SCHED_FOLDER.id)) return undefined;
+    return { ...c, folders: fs.concat(SCHED_FOLDER).slice(-MAX_FOLDERS) };
+  }, "예약 폴더");
 }
 
 // ---------- 파일 ----------
@@ -759,5 +1077,44 @@ export class Live extends DurableObject {
     const s = await this.load();
     if (s.run === run && s.at && Date.now() - s.at < DEAD_MS) return true;
     return Date.now() - (since || 0) < DEAD_MS;
+  }
+}
+
+// ---------- 비밀번호 저장과 틀린 횟수 ----------
+// 하나만 쓴다(이름 "main"). 사이트에서 바꾼 비밀번호의 해시와, 연속으로 틀린 횟수를 둔다.
+export class Store extends DurableObject {
+  async auth() {
+    return (await this.ctx.storage.get("auth")) || null;
+  }
+
+  async setAuth(a) {
+    await this.ctx.storage.put("auth", a);
+    await this.ctx.storage.delete("fails");
+    return true;
+  }
+
+  async clearAuth() {
+    await this.ctx.storage.delete("auth");
+    await this.ctx.storage.delete("fails");
+    return true;
+  }
+
+  async locked() {
+    const f = (await this.ctx.storage.get("fails")) || {};
+    return f.until && f.until > Date.now() ? f.until : 0;
+  }
+
+  async failed() {
+    const f = (await this.ctx.storage.get("fails")) || { n: 0 };
+    f.n = (f.n || 0) + 1;
+    const wait = f.n >= 20 ? 3600e3 : f.n >= 10 ? 900e3 : f.n >= 5 ? 60e3 : 0;
+    f.until = wait ? Date.now() + wait : 0;
+    await this.ctx.storage.put("fails", f);
+    return f.until;
+  }
+
+  async passed() {
+    await this.ctx.storage.delete("fails");
+    return true;
   }
 }

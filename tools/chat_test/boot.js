@@ -39,6 +39,9 @@
     let g;
     if (p === "/graphql") {
       const b = JSON.parse(body), q = b.query, v = b.variables || {};
+      if (q.includes('HEAD:user\\"') || q.includes('HEAD:user"')) { const es = dirEntries("user", true); return J({ data: { repository: { object: es.length ? { entries: es } : null } } }); }
+      if (v.e && files.has(v.e.replace(/^HEAD:/, ""))) return J({ data: { repository: { object: { text: dec.decode(files.get(v.e.replace(/^HEAD:/, "")).bytes), isTruncated: false } } } });
+      if (v.e && /\.json$/.test(v.e)) return J({ data: { repository: { object: null } } });
       if (q.includes("isTruncated")) return J({ data: { repository: { object: { entries: dirEntries("convs", true) } } } });
       if (v.e) { const es = dirEntries(v.e.replace(/^HEAD:/, ""), true); return J({ data: { repository: { object: es.length ? { entries: es } : null } } }); }
       const repo = {}, re = /(\w+): object\(expression: "HEAD:([^"]+)"\) \{ \.\.\. on (Blob|Tree)/g;
@@ -79,7 +82,10 @@
   // ---------- 실제 worker.js ----------
   const env = { GH_TOKEN: "fake-gh-token", CHAT_PASSWORD: "test1234", OWNER: "o", DATA_REPO: "r", SITE_REPO: "site", WORKFLOW: "answer.yml", ORIGINS: location.origin };
   const lives = new Map();
+  const storeMap = new Map();
   const workerP = import("/__w/worker.js").then((mod) => {
+    const sobj = new mod.Store({ storage: { get: async (k) => storeMap.get(k), put: async (k, v) => { storeMap.set(k, JSON.parse(JSON.stringify(v))); }, delete: async (k) => storeMap.delete(k) } }, env);
+    env.STORE = { idFromName: (n) => n, get: () => sobj };
     env.LIVE = {
       idFromName: (n) => n,
       get: (id) => {
@@ -92,7 +98,7 @@
     };
     return mod.default;
   });
-  const API = /^\/(login|state|settings|folders|ask|upload|file|dump|conv|live|docs)(\/|$)/;
+  const API = /^\/(login|password|data|admin|state|settings|folders|ask|upload|file|dump|conv|live|docs)(\/|$)/;
   async function callWorker(url, init) {
     const worker = await workerP;
     init = init || {};
@@ -161,6 +167,7 @@
       }
     }
     const failed = /실패/.test(last.text) && !stop;
+    const limited = /한도/.test(last.text) && !stop;
     st.done = true; st.st = stop ? "stop" : "save";
     if (!stop && !failed) st.text = full;
     await send();
@@ -172,6 +179,7 @@
     if ((m2.run || "") !== run || !l2 || l2.role !== "user" || l2.at !== last.at) { console.log("가짜 실행기: 질문이 바뀌어 저장하지 않음"); return; }
     const now = new Date().toISOString();
     if (failed) { writeJ(metaP, { ...m2, status: "error", error: "답을 쓰지 못했어요 (시험용 실패)", updated: now }); return; }
+    if (limited) { writeJ(metaP, { ...m2, status: "error", error: "Claude 사용 한도에 걸렸어요", limit: true, retry_at: new Date(Date.now() + 60000).toISOString(), updated: now }); return; }
     if (st.text.trim()) {
       const msg = { role: "assistant", text: st.text, at: now, model: "claude-opus-5-5", effort: last.effort,
         stats: { secs: Math.round((Date.now() - t0) / 1000), think: 2, site: steps.some((s) => s[0] === "site") ? 1 : 0, web: steps.some((s) => s[0] === "web") ? 1 : 0, turns: 1 } };
@@ -189,5 +197,12 @@
     await runnerCall(conv, "/next", {});
   }
 
-  window.__t = { files, readJ, lives, log, env };
+  // 5분마다 도는 예약(cron)을 지금 한 번 돌린다
+  async function cron() {
+    const worker = await workerP;
+    let job = Promise.resolve();
+    await worker.scheduled({}, env, { waitUntil: (p) => { job = p; } });
+    await job;
+  }
+  window.__t = { files, readJ, writeJ, lives, log, env, cron, storeMap };
 })();

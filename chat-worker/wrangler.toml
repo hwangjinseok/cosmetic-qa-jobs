@@ -29,3 +29,16 @@ class_name = "Live"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Live"]
+
+# 비밀번호(사이트에서 바꾼 것)와 틀린 횟수
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "Store"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Store"]
+
+# 예약 작업 확인(5분마다)
+[triggers]
+crons = ["*/5 * * * *"]

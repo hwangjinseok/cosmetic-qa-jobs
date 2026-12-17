@@ -1,0 +1,28 @@
+name: 첨삭 비밀번호 되돌리기
+
+# 사이트에서 바꾼 비밀번호를 잊었을 때, 처음 비밀번호(저장소 비밀값 CHAT_PASSWORD)로 되돌린다.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs/data/chat_api.json
+          sparse-checkout-cone-mode: false
+      - name: 되돌리기
+        env:
+          T: ${{ secrets.CHAT_GH_TOKEN }}
+        run: |
+          url=$(python3 -c 'import json;print(json.load(open("docs/data/chat_api.json"))["url"].rstrip("/"))')
+          k=$(printf 'admin-reset-v1' | openssl dgst -sha256 -hmac "$T" -r | cut -d' ' -f1)
+          echo "::add-mask::$k"
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "X-Admin-Key: $k" "$url/admin/reset-password")
+          echo "응답 $code"
+          test "$code" = "200"

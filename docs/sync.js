@@ -1,0 +1,242 @@
+/* 내 자료(즐겨찾기, 캘린더, 답변 모음, 기억, 모의 면접 기록, 예약, 화면 설정)를
+   비공개 저장소와 맞추는 공용 도구. 첨삭 탭과 같은 비밀번호(열쇠, localStorage "chat-token")를 쓴다.
+
+   window.CQ
+     ready()                 중간 서버 주소를 찾는다(Promise<string>)
+     signedIn()              이 기기에서 비밀번호를 넣었는지
+     login(pw)               비밀번호 확인. 맞으면 열쇠를 저장하고 자료를 받아 온다
+     changePassword(cur, nx) 비밀번호 바꾸기. 이 기기는 새 열쇠로 그대로 열려 있다
+     logout()
+     api(method, path, body) 중간 서버 호출(열쇠를 붙인다). 401 이면 열쇠를 지우고 "auth" 를 알린다
+     get(name)               자료 하나({ 항목 번호: 항목 }). 이 기기에 저장해 둔 것을 바로 준다
+     set(name, id, value)    항목 넣기, 바꾸기(value 가 null 이면 지우기). 화면은 바로 바뀌고 서버에는 잠시 뒤 보낸다
+     load(force)             서버에서 다시 받는다(Promise). 비밀번호를 안 넣은 기기에서는 이 기기 자료만 쓴다
+     flush()                 기다리는 변경을 지금 보낸다(Promise)
+     pending(name)           아직 서버에 못 보낸 변경이 있는지
+     on(fn)                  알림 받기 fn(type, name): "change"(자료 바뀜), "load"(서버에서 받음), "auth"(열쇠 없어짐), "login", "error"
+     id()                    새 항목 번호
+   이름: fav(공고 즐겨찾기), favco(회사 즐겨찾기), cal(개인 일정, "_settings"), bank(답변 모음), mem(기억),
+         iv(모의 면접 기록), sched(예약 작업), prefs(화면 설정, "_menu" 등) */
+(function () {
+  "use strict";
+  if (window.CQ) return;
+  var RAW = "https://raw.githubusercontent.com/hwangjinseok/cosmetic-qa-jobs/main/docs/data/chat_api.json";
+  var NAMES = ["fav", "favco", "cal", "bank", "mem", "iv", "sched", "prefs"];
+  var TOKEN = "chat-token", CACHE = "cq.cache.", PEND = "cq.pending";
+
+  function ls(k, v) {
+    try {
+      if (v === undefined) return localStorage.getItem(k);
+      if (v === null) localStorage.removeItem(k);
+      else localStorage.setItem(k, v);
+    } catch (e) { return null; }
+  }
+  function parse(s) { try { var v = JSON.parse(s); return v && typeof v === "object" && !Array.isArray(v) ? v : null; } catch (e) { return null; } }
+  function clone(v) { return v == null ? v : JSON.parse(JSON.stringify(v)); }
+
+  var subs = [];
+  function emit(type, name) { subs.slice().forEach(function (f) { try { f(type, name); } catch (e) { console.error(e); } }); }
+
+  // ---------- 서버 ----------
+  var apiP = null;
+  function ready() {
+    if (apiP) return apiP;
+    apiP = (async function () {
+      var urls = ["data/chat_api.json?t=" + Date.now(), RAW + "?t=" + Date.now()];
+      for (var i = 0; i < urls.length; i++) {
+        try {
+          var r = await fetch(urls[i], { cache: "no-store" });
+          if (!r.ok) continue;
+          var d = await r.json();
+          if (d && /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$)/.test(d.url)) return d.url.replace(/\/+$/, "");
+        } catch (e) {}
+      }
+      apiP = null;  // 다음에 다시 찾는다
+      return "";
+    })();
+    return apiP;
+  }
+  function token() { return ls(TOKEN) || ""; }
+  function signedIn() { return !!token(); }
+  async function api(method, path, body, opt) {
+    var base = await ready();
+    if (!base) throw Object.assign(new Error("연결 설정 전이에요"), { code: "setup" });
+    var o = { method: method, headers: {} };
+    var t = token();
+    if (t) o.headers.Authorization = "Bearer " + t;
+    if (body !== undefined) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); }
+    if (opt && opt.keepalive) o.keepalive = true;
+    var r;
+    try { r = await fetch(base + path, o); } catch (e) { throw Object.assign(new Error("서버에 연결하지 못했어요"), { code: "net" }); }
+    var d = {};
+    try { d = await r.json(); } catch (e) {}
+    if (!r.ok) {
+      if (r.status === 401 && d.code === "auth") { ls(TOKEN, null); emit("auth"); }
+      throw Object.assign(new Error(d.error || "문제가 생겼어요"), { code: d.code || "http", status: r.status });
+    }
+    return d;
+  }
+  async function login(pw) {
+    var r = await api("POST", "/login", { password: pw });
+    ls(TOKEN, r.token);
+    emit("login");
+    await flush().catch(function () {});
+    await load(true).catch(function () {});
+    return true;
+  }
+  async function changePassword(cur, nx) {
+    var r = await api("POST", "/password", { current: cur, next: nx });
+    ls(TOKEN, r.token);
+    return true;
+  }
+  function logout() { ls(TOKEN, null); emit("auth"); }
+
+  // ---------- 자료 ----------
+  var mem = {}, pend = parse(ls(PEND)) || {};
+  NAMES.forEach(function (n) { mem[n] = parse(ls(CACHE + n)) || {}; });
+  function saveLocal(name) { ls(CACHE + name, JSON.stringify(mem[name])); }
+  function savePend() { ls(PEND, JSON.stringify(pend)); }
+  function check(name) { if (NAMES.indexOf(name) < 0) throw new Error("모르는 자료: " + name); }
+
+  // 예전에 이 기기에만 저장하던 즐겨찾기를 한 번 옮긴다. 서버에 이미 있는 항목은 건드리지 않는다(add).
+  (function migrate() {
+    if (ls("cq.migrated")) return;
+    var f = parse(ls("cqj.fav")) || {}, c = parse(ls("cqj.favco")) || {};
+    [["fav", f], ["favco", c]].forEach(function (x) {
+      var name = x[0], src = x[1];
+      Object.keys(src).forEach(function (id) {
+        var it = clone(src[id]) || {};
+        if (it.when) { it.dates = [{ id: "d0", kind: "기타", date: it.when }]; delete it.when; }
+        it.u = it.u || it.at || new Date().toISOString();
+        if (!mem[name][id]) mem[name][id] = it;
+        var p = pend[name] || (pend[name] = {});
+        (p.add || (p.add = {}))[id] = it;
+      });
+      saveLocal(name);
+    });
+    savePend();
+    ls("cq.migrated", "1");
+  })();
+
+  function get(name) { check(name); return mem[name]; }
+  function set(name, id, value) {
+    check(name);
+    id = String(id);
+    if (value == null) delete mem[name][id];
+    else { value = clone(value); if (!value.u) value.u = new Date().toISOString(); mem[name][id] = value; }
+    var p = pend[name] || (pend[name] = {});
+    (p.set || (p.set = {}))[id] = value == null ? null : value;
+    if (p.add) delete p.add[id];
+    saveLocal(name);
+    savePend();
+    emit("change", name);
+    later();
+    return value;
+  }
+  function pending(name) {
+    var p = pend[name];
+    return !!p && (Object.keys(p.set || {}).length + Object.keys(p.add || {}).length) > 0;
+  }
+
+  var flushT = 0, flushing = null, backoff = 0;
+  function later(ms) {
+    clearTimeout(flushT);
+    flushT = setTimeout(function () { flush().catch(function () {}); }, ms == null ? 700 : ms);
+  }
+  function flush(keepalive) {
+    if (flushing) return flushing.then(function () { return flush(keepalive); });
+    if (!signedIn()) return Promise.resolve();
+    flushing = (async function () {
+      try {
+        for (var i = 0; i < NAMES.length; i++) {
+          var name = NAMES[i];
+          if (!pending(name)) continue;
+          var p = pend[name], body = {};
+          if (p.set && Object.keys(p.set).length) body.set = p.set;
+          if (p.add && Object.keys(p.add).length) body.add = p.add;
+          var sent = JSON.stringify(body);
+          await api("PATCH", "/data/" + name, body, { keepalive: !!keepalive && sent.length < 60000 });
+          // 보내는 사이에 또 바뀐 항목은 남긴다
+          var sentObj = JSON.parse(sent);
+          ["set", "add"].forEach(function (k) {
+            Object.keys(sentObj[k] || {}).forEach(function (id) {
+              if (p[k] && id in p[k] && JSON.stringify(p[k][id]) === JSON.stringify(sentObj[k][id])) delete p[k][id];
+            });
+          });
+          savePend();
+        }
+        backoff = 0;
+      } catch (e) {
+        if (e.code === "net" || e.status >= 500) { backoff = Math.min(60000, (backoff || 2500) * 2); later(backoff); }
+        emit("error", e.message);
+        throw e;
+      } finally { flushing = null; }
+    })();
+    return flushing;
+  }
+
+  var loadedAt = 0, loading = null;
+  function load(force) {
+    if (!signedIn()) return Promise.resolve(mem);
+    if (loading) return loading;
+    if (!force && Date.now() - loadedAt < 30000) return Promise.resolve(mem);
+    loading = (async function () {
+      try {
+        var d = await api("GET", "/data");
+        var obj = d && d.data && d.data.repository && d.data.repository.object;
+        var got = {};
+        ((obj && obj.entries) || []).forEach(function (e) {
+          var name = String(e.name || "").replace(/\.json$/, "");
+          if (NAMES.indexOf(name) < 0 || !e.object || e.object.isTruncated || typeof e.object.text !== "string") return;
+          var v = parse(e.object.text);
+          if (v) got[name] = v;
+        });
+        NAMES.forEach(function (name) {
+          var server = got[name] || {};
+          // 아직 못 보낸 변경은 그 위에 얹는다
+          var p = pend[name] || {};
+          Object.keys(p.add || {}).forEach(function (id) { if (!(id in server)) server[id] = p.add[id]; });
+          Object.keys(p.set || {}).forEach(function (id) { if (p.set[id] == null) delete server[id]; else server[id] = p.set[id]; });
+          mem[name] = server;
+          saveLocal(name);
+        });
+        loadedAt = Date.now();
+        emit("load");
+        if (NAMES.some(pending)) later(50);
+        return mem;
+      } finally { loading = null; }
+    })();
+    return loading;
+  }
+
+  // 다른 창에서 바꾼 것도 받는다
+  window.addEventListener("storage", function (e) {
+    if (!e.key) return;
+    if (e.key.indexOf(CACHE) === 0) {
+      var name = e.key.slice(CACHE.length);
+      if (NAMES.indexOf(name) < 0) return;
+      mem[name] = parse(e.newValue) || {};
+      emit("change", name);
+    } else if (e.key === PEND) pend = parse(e.newValue) || {};
+    else if (e.key === TOKEN) emit(e.newValue ? "login" : "auth");
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") { if (NAMES.some(pending)) flush(true).catch(function () {}); }
+    else if (signedIn() && Date.now() - loadedAt > 60000) load(true).catch(function () {});
+  });
+  window.addEventListener("pagehide", function () { if (NAMES.some(pending)) flush(true).catch(function () {}); });
+
+  function id() {
+    var r = "";
+    for (var i = 0; i < 4; i++) r += Math.floor(Math.random() * 36).toString(36);
+    return Date.now().toString(36) + r;
+  }
+
+  window.CQ = {
+    ready: ready, signedIn: signedIn, login: login, changePassword: changePassword, logout: logout, api: api,
+    get: get, set: set, load: load, flush: flush, pending: pending, id: id,
+    on: function (fn) { subs.push(fn); return function () { subs = subs.filter(function (x) { return x !== fn; }); }; },
+    names: NAMES.slice()
+  };
+  if (signedIn()) { load(true).catch(function () {}); if (NAMES.some(pending)) later(200); }
+})();
