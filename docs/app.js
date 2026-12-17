@@ -579,7 +579,7 @@
         var names = {};
         [c.name].concat(c.aliases || []).forEach(function (n) { names[normName(n)] = 1; });
         var hit = res[2].items.filter(function (x) { return names[normName(x.company)] || (x.maker && names[normName(x.maker)]); });
-        recallHtml = '<section class="section info"><div class="wrap"><h2>회수·판매중지 공표</h2><p class="caption">소비자24 리콜-화장품, ' + esc(res[2].checked.replace(/-/g, ".")) + " 확인</p>" +
+        recallHtml = '<section class="section info"><div class="wrap"><h2>회수와 판매중지 공표</h2><p class="caption">소비자24 리콜-화장품, ' + esc(res[2].checked.replace(/-/g, ".")) + " 확인</p>" +
           (hit.length ? recallRows(hit, false) : '<p class="empty">공표된 회수가 없습니다.</p>') +
           '<p class="more"><a href="https://nedrug.mfds.go.kr/pbp/CCBAO01/getList?searchTypeCode=C" target="_blank" rel="noopener">식약처 화장품 행정처분 조회</a></p></div></section>';
       }
@@ -852,6 +852,35 @@
 
   // 회수·판매중지 공표 한 건
   var RECALL_URL = "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/627/selectRecallInfoInternalDetail.do?searchCondition1=0206&recallSn=";
+  // 회수 사유별 근거와 기준. 공표 사유 문구를 위에서부터 맞춰 보고 처음 맞는 것으로 묶는다
+  var WHY = [
+    { k: "미생물 한도 초과", re: /미생물|세균|진균/, grade: "나등급",
+      law: "화장품 안전기준 등에 관한 규정 제6조(유통화장품 안전관리 기준) 미생물 한도. 화장품법 제15조 제5호",
+      std: ["총호기성생균수: 영유아용 제품류, 눈 화장용 제품류 500개/g(mL) 이하", "물휴지: 세균, 진균 각각 100개/g(mL) 이하", "그 밖의 화장품: 1,000개/g(mL) 이하", "대장균, 녹농균, 황색포도상구균 불검출"],
+      qa: ["정제수 미생물 모니터링 주기와 배관 순환, 살균 기록", "설비 세척과 소독 SOP, 세척 후 잔류와 건조 상태 확인", "방부력(보존력) 시험 결과와 처방의 방부 체계, 무방부 콘셉트 제품의 리스크", "출하 전 미생물 시험 성적서 검토, 영유아용과 입욕제는 시험 누락 여부"] },
+    { k: "변패", re: /변패|변질|곰팡이/, grade: "",
+      law: "화장품법 제15조 제2호(전부 또는 일부가 변패된 화장품 판매 금지)",
+      qa: ["물휴지 원단과 함침액의 미생물, 곰팡이 관리, 원단 입고 검사", "캡, 리드 필름 밀봉 불량과 누액 검사", "창고와 유통 보관 온습도, 장기 재고 관리", "변색, 이취 불만 접수 시 같은 제조번호 보관 검체 시험과 확대 조사"] },
+    { k: "사용할 수 없는 원료 검출", re: /사용할\s*수\s*없는|색소|금지\s*원료|금지\s*성분/, grade: "가등급",
+      law: "화장품법 제8조(사용기준이 고시되지 않은 보존제, 색소, 자외선 차단 성분 사용 금지), 화장품 안전기준 등에 관한 규정 별표 1, 화장품의 색소 종류와 기준 및 시험방법",
+      std: ["고시된 색소만 사용, 색소마다 사용 부위 제한(눈 주위, 입술, 영유아용 등)", "별표 1 원료는 소량 검출도 부적합"],
+      qa: ["원료 규격서, 공급자 COA와 전성분의 색소 이름(CI 번호) 대조", "수입 원료와 수입 완제품의 성분 조사, 수출국과 국내 허용 목록 차이", "립, 영유아 제품은 입술과 영유아에 쓸 수 있는 색소인지 처방 검토 단계에서 확인", "신규 협력사 원료는 입고 시험 항목 추가"] },
+    { k: "사용 한도 초과", re: /기준\s*초과|한도\s*초과|함량\s*초과|p-아미노페놀|아미노페놀/, grade: "",
+      law: "화장품 안전기준 등에 관한 규정 별표 2(사용상의 제한이 필요한 원료와 사용 한도)",
+      std: ["p-아미노페놀: 산화염모제에 0.9% 이하, 그 밖의 제품에는 사용 금지", "보존제, 자외선 차단 성분, 염모제 성분마다 최대 배합 한도"],
+      qa: ["처방서의 배합 비율과 별표 2 한도 대조, 개정 고시 반영 여부", "칭량 이중 확인(작업자, 확인자)과 칭량 기록 검토", "벌크 함량 시험, 염모제는 1제와 2제 혼합 기준 확인", "헤나 등 천연 원료 제품은 원료 단계의 염모 성분 혼입 확인"] },
+    { k: "기능성 주원료 함량 미달", re: /함량\s*미달|주원료|기능성/, grade: "다등급",
+      law: "화장품 안전기준 등에 관한 규정 제6조(기능성화장품 주원료 함량), 기능성화장품 기준 및 시험방법, 화장품법 제4조 심사 또는 보고 기준",
+      std: ["심사 또는 보고한 주원료 함량 기준 이내(품목별 기준, 대부분 표시량의 90.0% 이상)"],
+      qa: ["안정성시험에서 사용기한까지 주원료 함량 추이", "자외선 차단 성분처럼 분해되기 쉬운 성분의 공정 중 손실과 보관 조건", "출하 시험의 주성분 정량 결과와 시험법 밸리데이션", "원료 함량(역가) 변동 시 처방 보정 여부"] },
+    { k: "표시 기재 위반, 사용기한 변조", re: /표시|기재|라벨|사용기한|변조|위조/, grade: "",
+      law: "화장품법 제10조(1차, 2차 포장 기재 사항), 제15조 제9호(사용기한 또는 개봉 후 사용기간 위조, 변조 금지)",
+      std: ["화장품 명칭, 영업자 상호와 주소, 전성분, 내용량, 제조번호, 사용기한 또는 개봉 후 사용기간, 가격, 기능성 문구, 사용 시 주의사항 등"],
+      qa: ["문안 검토 체크리스트와 전성분 순서, 기능성 심사 문구 대조", "포장 라인 클리어런스와 라벨 혼입 방지", "제조번호, 사용기한 타각 검사와 기록", "재작업, 재포장 시 사용기한 재표시 금지 원칙"] },
+    { k: "그 밖의 품질 부적합, 자진 회수", re: /./, grade: "",
+      law: "화장품법 제5조의2(위해화장품의 회수), 제15조(영업의 금지)",
+      qa: ["회수 판단 근거와 위해성 평가 기록", "같은 원료, 같은 공정을 쓴 다른 제조번호로 확대 조사", "출하 기록으로 유통 경로 추적, 회수율 관리", "원인 조사와 CAPA, 재발 방지 효과 확인"] }
+  ];
   function recallRows(items, withCompany) {
     return '<div class="tbl"><table class="plain rc"><thead><tr>' + (withCompany ? "<th>업체</th>" : "") + "<th>공표일</th><th>제품</th><th>사유</th><th>구분</th></tr></thead><tbody>" +
       items.map(function (x) {
@@ -887,18 +916,37 @@
     opt("recalls.json", null).then(function (d) {
       if (!d || !d.items.length) return;
       document.getElementById("recall-note").textContent = "소비자24 리콜-화장품, " + d.checked.replace(/-/g, ".") + " 확인";
-      var kinds = [["미생물", /미생물|변패|세균|진균/], ["사용할 수 없는 원료", /사용할 수 없는|금지|색소|기준\s*초과|검출/], ["표시·기재", /표시|기재|라벨|사용기한|위변조|변조/],
-        ["기능성 주원료 함량", /함량|기능성/], ["그 밖", /./]], n = {}, used = {};
-      d.items.forEach(function (x) { for (var k = 0; k < kinds.length; k++) if (kinds[k][1].test(x.reason)) { n[kinds[k][0]] = (n[kinds[k][0]] || 0) + 1; break; } });
-      document.getElementById("recall-stat").innerHTML = '<ul class="bars static">' + kinds.filter(function (k) { return n[k[0]]; }).map(function (k) {
-        var pct = Math.round(n[k[0]] / d.items.length * 100);
-        return '<li><div class="bar"><span class="bar-name">' + k[0] + '</span><span class="bar-track"><span class="bar-fill" style="width:' + pct + '%"></span></span><span class="bar-n"><b>' + pct + "%</b>" + n[k[0]] + "건</span></div></li>";
-      }).join("") + "</ul>";
-      document.getElementById("recalls").innerHTML = recallRows(d.items, true);
+      var co = document.getElementById("rc-co"), cnt = {};
+      d.items.forEach(function (x) { var c = cleanName(x.company); cnt[c] = (cnt[c] || 0) + 1; });
+      co.innerHTML = '<option value="">전체 회사 ' + d.items.length + "건</option>" + Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a] || a.localeCompare(b); }).map(function (c) {
+        return '<option value="' + esc(c) + '">' + esc(c) + " " + cnt[c] + "건</option>";
+      }).join("");
+      function whyOf(x) { for (var k = 0; k < WHY.length; k++) if (WHY[k].re.test(x.reason)) return WHY[k]; }
+      function draw() {
+        var items = d.items.filter(function (x) { return !co.value || cleanName(x.company) === co.value; }), by = {};
+        items.forEach(function (x) { var w = whyOf(x); (by[w.k] = by[w.k] || []).push(x); });
+        var shown = WHY.filter(function (w) { return by[w.k]; });
+        document.getElementById("recall-stat").innerHTML = '<ul class="bars static">' + shown.map(function (w) {
+          var pct = Math.round(by[w.k].length / items.length * 100);
+          return '<li data-find><div class="bar"><span class="bar-name">' + w.k + '</span><span class="bar-track"><span class="bar-fill" style="width:' + pct + '%"></span></span><span class="bar-n"><b>' + pct + "%</b>" + by[w.k].length + "건</span></div></li>";
+        }).join("") + "</ul>";
+        document.getElementById("recall-why").innerHTML = shown.map(function (w) {
+          function ul(a) { return "<ul>" + a.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>"; }
+          return '<article class="why" data-find><header><h3>' + w.k + '</h3><span class="why-n">' + by[w.k].length + "건</span>" + (w.grade ? '<span class="why-g">위해성 ' + w.grade + "</span>" : "") + "</header><dl>" +
+            "<dt>근거</dt><dd>" + esc(w.law) + "</dd>" + (w.std ? "<dt>기준</dt><dd>" + ul(w.std) + "</dd>" : "") + "<dt>QA 확인 지점</dt><dd>" + ul(w.qa) + "</dd>" +
+            '<dt>공표 사례</dt><dd><ul class="why-case">' + by[w.k].map(function (x) {
+              return "<li><span>" + esc(x.start.replace(/-/g, ".")) + "</span>" + esc(cleanName(x.company)) + ' <a href="' + RECALL_URL + encodeURIComponent(x.sn) + '" target="_blank" rel="noopener">' + esc(x.product) + "</a><em>" + esc(x.reason) + "</em></li>";
+            }).join("") + "</ul></dd></dl></article>";
+        }).join("");
+        document.getElementById("recalls").innerHTML = recallRows(items, true);
+        apply();
+      }
+      co.addEventListener("change", draw);
+      draw();
       if (d.overseas && d.overseas.length) {
         document.getElementById("overseas-note").textContent = "한국소비자원 소비자위해감시시스템 위해정보 처리속보, " + d.overseas.length + "건";
         document.getElementById("overseas").innerHTML = '<div class="tbl"><table class="plain rc"><thead><tr><th>게시일</th><th>내용</th></tr></thead><tbody>' + d.overseas.map(function (x) {
-          return "<tr data-find><td>" + esc(x.date.replace(/-/g, ".")) + '</td><td><a href="https://www.ciss.go.kr/www/selectBbsNttPrductView.do?key=738&bKnd=brknews&nttNo=' + encodeURIComponent(x.no) + '" target="_blank" rel="noopener">' + esc(x.title) + "</a></td></tr>";
+          return "<tr data-find><td>" + esc(x.date.replace(/-/g, ".")) + '</td><td><a href="https://www.ciss.go.kr/www/selectBbsNttPrductView.do?key=738&pKnd=&bKnd=brknews&nttNo=' + encodeURIComponent(x.no) + '" target="_blank" rel="noopener">' + esc(x.title) + "</a></td></tr>";
         }).join("") + "</tbody></table></div>";
       }
       apply();

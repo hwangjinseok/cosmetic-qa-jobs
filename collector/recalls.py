@@ -40,7 +40,7 @@ CISS_NOT = re.compile(r"식품|과자|음료|완구|장난감|의약품|치아|�
 def ciss_wanted(title):
     return "화장품" in title or bool(CISS_TITLE.search(title) and not CISS_NOT.search(title))
 CISS_WORDS = ["향수", "립", "비누", "크림", "샴푸", "로션", "세럼", "염모", "마스카라", "네일", "클렌", "선크림", "물티슈", "틴트"]   # --backfill 때 지난 글을 찾는 검색어
-CISS_VIEW = CISS + "/www/selectBbsNttPrductView.do?key=738&bKnd=brknews&nttNo={no}"
+CISS_VIEW = CISS + "/www/selectBbsNttPrductView.do?key=738&pKnd=&bKnd=brknews&nttNo={no}"
 
 ITEM = re.compile(r'<li class="structured-item">(.*?)(?=<li class="structured-item">|</ul>\s*</div>\s*<div class="pag|\Z)', re.S)
 PAIR = re.compile(r'<strong class="key">\s*(.*?)\s*</strong>\s*<span class="value">(.*?)</span>', re.S)
