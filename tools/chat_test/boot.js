@@ -1,0 +1,193 @@
+/* 로컬 시험용. 실제 worker.js 를 이 페이지 안에서 돌리고, GitHub 와 답변 실행기(Actions + Claude)만 흉내 낸다. */
+(function () {
+  "use strict";
+  const realFetch = window.fetch.bind(window);
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  globalThis.__DO = class { constructor(ctx, env) { this.ctx = ctx; this.env = env; } };
+  globalThis.FixedLengthStream = class extends TransformStream { constructor() { super(); } };
+
+  // ---------- 가짜 GitHub ----------
+  const files = new Map();   // path -> { sha, bytes }
+  const commits = [];        // { sha, date, path, bytes }
+  const trees = new Map(), commitTree = new Map();
+  let seq = 0, headSha = "c0";
+  const sha = () => (++seq).toString(16).padStart(40, "0");
+  const b64e = (bytes) => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
+  const b64d = (b) => Uint8Array.from(atob(String(b).replace(/\s+/g, "")), (c) => c.charCodeAt(0));
+  const J = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "Content-Type": "application/json" } });
+  function put(path, bytes) { const s = sha(); files.set(path, { sha: s, bytes }); commits.unshift({ sha: s, date: new Date().toISOString(), path, bytes }); return s; }
+  function readJ(path) { const f = files.get(path); return f ? JSON.parse(dec.decode(f.bytes)) : null; }
+  function writeJ(path, data) { put(path, enc.encode(JSON.stringify(data, null, 1) + "\n")); }
+  function dirEntries(dir, withText) {
+    const pre = dir + "/", out = [];
+    for (const [path, f] of files) {
+      if (!path.startsWith(pre) || path.slice(pre.length).includes("/")) continue;
+      const name = path.slice(pre.length);
+      out.push(withText ? { name, object: { text: dec.decode(f.bytes), isTruncated: false } } : { name, type: "blob" });
+    }
+    return out;
+  }
+  const log = [];
+
+  async function github(url, init) {
+    init = init || {};
+    const u = new URL(url), m = init.method || "GET", p = decodeURIComponent(u.pathname);
+    const headers = new Headers(init.headers || {});
+    let body = null;
+    if (init.body != null) body = typeof init.body === "string" ? init.body : await new Response(init.body).text();
+    log.push(m + " " + p);
+    let g;
+    if (p === "/graphql") {
+      const b = JSON.parse(body), q = b.query, v = b.variables || {};
+      if (q.includes("isTruncated")) return J({ data: { repository: { object: { entries: dirEntries("convs", true) } } } });
+      if (v.e) { const es = dirEntries(v.e.replace(/^HEAD:/, ""), true); return J({ data: { repository: { object: es.length ? { entries: es } : null } } }); }
+      const repo = {}, re = /(\w+): object\(expression: "HEAD:([^"]+)"\) \{ \.\.\. on (Blob|Tree)/g;
+      let mm;
+      while ((mm = re.exec(q))) {
+        if (mm[3] === "Blob") repo[mm[1]] = files.has(mm[2]) ? { oid: files.get(mm[2]).sha } : null;
+        else { const es = dirEntries(mm[2], false); repo[mm[1]] = es.length ? { entries: es } : null; }
+      }
+      return J({ data: { repository: repo } });
+    }
+    if (p === "/repos/o/site/actions/workflows/answer.yml/dispatches") { dispatch(JSON.parse(body).inputs.conv); return new Response(null, { status: 204 }); }
+    if ((g = p.match(/^\/repos\/o\/r\/contents\/(.+)$/))) {
+      const path = g[1];
+      if (m === "GET") {
+        const ref = u.searchParams.get("ref");
+        let f = files.get(path);
+        if (ref) { const c = commits.find((x) => x.sha === ref && x.path === path); f = c ? { sha: c.sha, bytes: c.bytes } : null; }
+        if (!f) return J({ message: "Not Found" }, 404);
+        if ((headers.get("Accept") || "").includes("raw")) return new Response(f.bytes, { status: 200 });
+        return J({ sha: f.sha, content: b64e(f.bytes) });
+      }
+      if (m === "PUT") {
+        const b = JSON.parse(body), cur = files.get(path);
+        if (cur && !b.sha) return J({ message: "sha missing" }, 422);
+        if ((cur && b.sha !== cur.sha) || (!cur && b.sha)) return J({ message: "conflict" }, 409);
+        return J({ content: { sha: put(path, b64d(b.content)) } }, cur ? 200 : 201);
+      }
+    }
+    if (p === "/repos/o/r/commits") { const path = u.searchParams.get("path"); return J(commits.filter((c) => c.path === path).map((c) => ({ sha: c.sha, commit: { committer: { date: c.date } } }))); }
+    if (p === "/repos/o/r/git/ref/heads/main") return J({ object: { sha: headSha } });
+    if (/^\/repos\/o\/r\/git\/commits\/.+/.test(p) && m === "GET") return J({ tree: { sha: "base" } });
+    if (p === "/repos/o/r/git/trees" && m === "POST") { const s = "tree" + (++seq); trees.set(s, JSON.parse(body).tree.map((t) => t.path)); return J({ sha: s }); }
+    if (p === "/repos/o/r/git/commits" && m === "POST") { const s = "commit" + (++seq); commitTree.set(s, JSON.parse(body).tree); return J({ sha: s }); }
+    if (p === "/repos/o/r/git/refs/heads/main" && m === "PATCH") { const b = JSON.parse(body); for (const path of trees.get(commitTree.get(b.sha)) || []) files.delete(path); headSha = b.sha; return J({}); }
+    return J({ message: "가짜 GitHub: 모르는 요청 " + m + " " + p }, 500);
+  }
+
+  // ---------- 실제 worker.js ----------
+  const env = { GH_TOKEN: "fake-gh-token", CHAT_PASSWORD: "test1234", OWNER: "o", DATA_REPO: "r", SITE_REPO: "site", WORKFLOW: "answer.yml", ORIGINS: location.origin };
+  const lives = new Map();
+  const workerP = import("/__w/worker.js").then((mod) => {
+    env.LIVE = {
+      idFromName: (n) => n,
+      get: (id) => {
+        if (!lives.has(id)) {
+          const st = new Map();
+          lives.set(id, new mod.Live({ storage: { get: async (k) => st.get(k), put: async (k, v) => { st.set(k, JSON.parse(JSON.stringify(v))); } } }, env));
+        }
+        return lives.get(id);
+      },
+    };
+    return mod.default;
+  });
+  const API = /^\/(login|state|settings|folders|ask|upload|file|dump|conv|live|docs)(\/|$)/;
+  async function callWorker(url, init) {
+    const worker = await workerP;
+    init = init || {};
+    const headers = new Headers(init.headers || {});
+    headers.set("Origin", location.origin);
+    const text = init.body == null ? null : String(init.body);
+    if (text != null) headers.set("Content-Length", String(enc.encode(text).length));
+    const req = {
+      method: init.method || "GET", url: String(url), headers, body: text == null ? null : new Blob([text]).stream(),
+      json: async () => { if (text == null) throw new Error("본문 없음"); return JSON.parse(text); },
+      text: async () => text || "",
+    };
+    return worker.fetch(req, env);
+  }
+  window.fetch = function (input, init) {
+    const u = new URL(typeof input === "string" ? input : input.url, location.href);
+    if (u.hostname === "api.github.com") return github(u.href, init);
+    if (u.origin === location.origin && API.test(u.pathname)) return callWorker(u.href, init);
+    return realFetch(input, init);
+  };
+
+  // ---------- 가짜 답변 실행기 ----------
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function hmac(key, msg) {
+    const k = await crypto.subtle.importKey("raw", enc.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    return Array.from(new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(msg))), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  async function runnerCall(conv, path, data) {
+    const r = await callWorker(location.origin + "/live/" + conv + path, { method: "POST", headers: { "Content-Type": "application/json", "X-Live-Key": await hmac(env.GH_TOKEN, "live-v1:" + conv) }, body: JSON.stringify(data) });
+    return r.json();
+  }
+  function answerFor(q) {
+    return "## 먼저 평가\n\n제시한 방향은 **직무 연결이 분명한 점**이 좋아요. 다만 수치가 없어서 근거가 약해 보여요.\n\n" +
+      "- 좋은 점: 경험과 QA 업무의 연결\n- 아쉬운 점: 결과를 보여 주는 숫자 없음\n  - 예: 검사 건수, 부적합률\n\n" +
+      "| 항목 | 지금 | 고친 뒤 |\n|---|---|---|\n| 첫 문장 | 포부 | 경험의 결론 |\n| 분량 | 480자 | 690자 |\n\n" +
+      "```첨삭본 ① 제시한 방향\n품질은 마지막 검사에서 만들어지지 않는다고 생각합니다. 학부 실험실에서 원료 입고 기록을 맡았을 때, 기록 누락이 반복되는 구간을 찾아 양식을 고쳤고 누락이 줄었습니다. 이 경험을 귀사의 공정 품질 관리에 쓰겠습니다.\n```\n\n" +
+      "### 더 나은 방향\n\n1. 결론을 먼저 쓴다\n2. 행동을 구체적으로 쓴다\n" + (localStorage.getItem("__demo") ? "" : "\n받은 질문: " + q.slice(0, 60) + "\n");
+  }
+  const chain = new Map();
+  function dispatch(conv) {
+    const p = (chain.get(conv) || Promise.resolve()).then(() => runOnce(conv)).catch((e) => console.error("가짜 실행기", e));
+    chain.set(conv, p);
+  }
+  async function runOnce(conv) {
+    await sleep(1500);
+    const metaP = "meta/" + conv + ".json", convP = "convs/" + conv + ".json";
+    const meta = readJ(metaP), c = readJ(convP);
+    if (!meta || !c || !c.messages.length || c.messages[c.messages.length - 1].role !== "user") return;
+    const last = c.messages[c.messages.length - 1], run = meta.run || "", t0 = Date.now();
+    let stop = false;
+    const st = { run, st: "start", detail: "", m: 0, text: "", stats: {}, done: false };
+    const send = async () => { if ((await runnerCall(conv, "", st)).stop) stop = true; };
+    await send();
+    const steps = [["think", "", 2500]];
+    if (/자료|회사/.test(last.text)) steps.push(["site", "코스맥스.txt", 1300]);
+    if (/웹|검색/.test(last.text)) steps.push(["web", "화장품 QA 신입 채용", 1300]);
+    for (const [code, detail, ms] of steps) { if (stop) break; st.st = code; st.detail = detail; await send(); await sleep(ms); }
+    const full = answerFor(last.text || "(파일만 보냄)");
+    if (!stop) {
+      st.st = "write"; st.detail = ""; st.m = 1;
+      let sent = 0;
+      for (let i = 0; i < full.length && !stop; i += 8) {
+        st.text = full.slice(0, i + 8);
+        if (Date.now() - sent > 1000) { await send(); sent = Date.now(); }
+        await sleep(70);
+      }
+    }
+    const failed = /실패/.test(last.text) && !stop;
+    st.done = true; st.st = stop ? "stop" : "save";
+    if (!stop && !failed) st.text = full;
+    await send();
+    await sleep(1200);
+    // 저장(answer.py store 흉내)
+    const m2 = readJ(metaP), c2 = readJ(convP);
+    if (!m2 || !c2) return;
+    const l2 = c2.messages[c2.messages.length - 1];
+    if ((m2.run || "") !== run || !l2 || l2.role !== "user" || l2.at !== last.at) { console.log("가짜 실행기: 질문이 바뀌어 저장하지 않음"); return; }
+    const now = new Date().toISOString();
+    if (failed) { writeJ(metaP, { ...m2, status: "error", error: "답을 쓰지 못했어요 (시험용 실패)", updated: now }); return; }
+    if (st.text.trim()) {
+      const msg = { role: "assistant", text: st.text, at: now, model: "claude-opus-5-5", effort: last.effort,
+        stats: { secs: Math.round((Date.now() - t0) / 1000), think: 2, site: steps.some((s) => s[0] === "site") ? 1 : 0, web: steps.some((s) => s[0] === "web") ? 1 : 0, turns: 1 } };
+      if (stop) msg.stopped = true;
+      if (/파일/.test(last.text) && !stop) {
+        const path = "outputs/" + conv + "/" + c2.messages.length + "-결과.txt";
+        const bytes = enc.encode("시험용 결과 파일입니다.\n");
+        put(path, bytes);
+        msg.files = [{ name: "결과.txt", path, size: bytes.length }];
+      }
+      c2.messages.push(msg);
+      writeJ(convP, c2);
+    }
+    writeJ(metaP, { ...readJ(metaP), status: "idle", error: null, updated: now });
+    await runnerCall(conv, "/next", {});
+  }
+
+  window.__t = { files, readJ, lives, log, env };
+})();
