@@ -331,6 +331,8 @@ def company_context(cid):
             part = ["- 문항: " + q]
             if t.get("key"):
                 part.append("  핵심: " + t["key"])
+            if t.get("pairs"):
+                part.append("  현업자 관점 → 지원자 관점: " + " / ".join("%s → %s" % (a, b) for a, b in t["pairs"]))
             for k, label in [("write", "쓸 것"), ("find", "찾을 경험"), ("bad", "피할 것")]:
                 if t.get(k):
                     part.append("  %s: %s" % (label, " / ".join(t[k])))
