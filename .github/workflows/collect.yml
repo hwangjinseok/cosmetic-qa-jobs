@@ -109,6 +109,11 @@ jobs:
         run: python -u collector/company_news.py
         continue-on-error: true
         timeout-minutes: 5
+      - name: 공휴일 받기(하루 한 번)
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/holidays.py
+        continue-on-error: true
+        timeout-minutes: 2
       - name: 수집 결과 저장
         if: steps.gate.outputs.go == 'true'
         run: |
