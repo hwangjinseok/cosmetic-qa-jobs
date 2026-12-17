@@ -1207,7 +1207,7 @@
       });
     });
     var drill = initDrill();
-    if (location.hash === "#drill") document.querySelector('[data-part="drill"]').click();
+    if (location.hash === "#drill" || location.hash === "#drill-rec") document.querySelector('[data-part="drill"]').click();
     opt("recalls.json", null).then(function (d) {
       if (!d || !d.items.length) return;
       document.getElementById("recall-note").textContent = "소비자24 리콜-화장품, " + d.checked.replace(/-/g, ".") + " 확인";
@@ -1248,19 +1248,61 @@
     });
   }
 
-  // 면접 질문과 용어 연습. 화면에 있는 질문과 용어를 그대로 카드로 쓰고, 표시와 답변은 이 브라우저에만 저장한다
+  // 면접 질문과 용어 연습. 화면에 있는 질문과 용어를 그대로 카드로 쓰고, 표시와 답변은 이 브라우저에만 저장한다.
+  // 면접 질문은 말로 답할 수 있고(voice.js), 답변을 첨삭 탭으로 넘겨 평가받는다. 평가 기록(iv)은 "기록"에서 본다
+  var IV_TYPE = { "직무 이해": "실무 면접", "상황 대응": "실무 면접", "법규와 기준 지식": "실무 면접", "시험과 분석 지식": "실무 면접", "문서와 데이터": "실무 면접", "지원 동기와 역량": "인사 면접", "신입 공통": "인사 면접" };
+  var IV_ORDER = ["실무 면접", "인사 면접", "임원 면접", "섞어서"];
+  var MIC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5"/></svg>';
+  function ivType(t) {
+    t = String(t || "").trim();
+    if (/섞/.test(t)) return "섞어서";
+    var m = t.match(/실무|인사|임원/);
+    return m ? m[0] + " 면접" : t || "기타";
+  }
+  function ivClock(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    return Math.floor(sec / 60) + ":" + ("0" + sec % 60).slice(-2);
+  }
+  // 한국어 말하기는 1분에 250~350자 정도가 듣기 편하다
+  function ivPace(cpm) { return cpm < 250 ? ["느림", "slow"] : cpm > 350 ? ["빠름", "fast"] : ["알맞음", "ok"]; }
+  function ivDate(iso) {
+    var t = Date.parse(iso || "");
+    if (isNaN(t)) return "";
+    var d = new Date(t + 9 * 3600000), y = new Date(Date.now() + 9 * 3600000).getUTCFullYear();
+    return (d.getUTCFullYear() !== y ? d.getUTCFullYear() + "." : "") + (d.getUTCMonth() + 1) + "." + d.getUTCDate() + "(" + WEEK[d.getUTCDay()] + ")";
+  }
+  function ivStars(n) {
+    return '<span class="iv-star" role="img" aria-label="5점 만점에 ' + n + '점">' + "★★★★★".slice(0, n) + "<i>" + "★★★★★".slice(0, 5 - n) + "</i></span>";
+  }
+  function ivChars(t) { return String(t || "").replace(/\s+/g, "").length; }
+  function ivList(a) {
+    return (Array.isArray(a) ? a : a ? [a] : []).map(function (s) { return String(s == null ? "" : s).trim(); }).filter(Boolean);
+  }
+  // 저장된 기록 한 건을 화면에 쓰기 좋게 고른다(answer.py 가 쓰는 iv 항목)
+  function ivItem(id, x) {
+    if (!x || typeof x !== "object" || !String(x.question || "").trim()) return null;
+    var sc = Math.round(Number(x.score)), secs = Math.max(0, Math.round(Number(x.secs) || 0)), cpm = Math.max(0, Math.round(Number(x.cpm) || 0));
+    return {
+      id: id, at: x.at || x.u || "", t: Date.parse(x.at || x.u || "") || 0, type: ivType(x.type), question: String(x.question).trim(), answer: String(x.answer || "").trim(),
+      score: sc >= 1 && sc <= 5 ? sc : 0, secs: secs, cpm: cpm, good: ivList(x.good), fix: ivList(x.fix), conv: /^[a-z0-9]{1,64}$/.test(x.conv || "") ? x.conv : ""
+    };
+  }
+
   function initDrill() {
     var KEY = "cqj.drill", marks = store(KEY), opt0 = store("cqj.drillopt");
     var ds = { deck: opt0.deck === "term" ? "term" : "ask", scope: "", weak: !!opt0.weak, flip: !!opt0.flip };
     var sec = document.getElementById("drill"), card = document.getElementById("d-card"), prog = document.getElementById("d-prog"), scope = document.getElementById("d-scope");
-    var decks = { ask: [], term: [] }, queue = [], pos = 0, timer = 0, open = false;
+    var recBox = document.getElementById("d-rec"), recChip = sec.querySelector("[data-dview]");
+    var decks = { ask: [], term: [] }, queue = [], pos = 0, timer = 0, open = false, view = "card";
+    var V = window.CQVoice, canTalk = !!(V && V.supported());
+    var t0 = 0, said = { secs: 0, chars: 0 }, vs = null, recMax = 20, recAll = [];
     document.querySelectorAll('[data-group="ask"]').forEach(function (g) {
       var h = g.querySelector("h2").textContent.trim();
       if (/물어볼 질문/.test(h)) return;
       g.querySelectorAll("details[data-find]").forEach(function (d) {
         var s = d.querySelector("summary"), body = d.cloneNode(true);
         body.removeChild(body.querySelector("summary"));
-        decks.ask.push({ key: "q:" + s.textContent.trim(), grp: h, front: esc(s.textContent.trim()), back: body.innerHTML, el: d });
+        decks.ask.push({ key: "q:" + s.textContent.trim(), grp: h, q: s.textContent.trim(), type: IV_TYPE[h] || "", front: esc(s.textContent.trim()), back: body.innerHTML, el: d });
       });
     });
     document.querySelectorAll('[data-group="term"], [data-group="field"]').forEach(function (g) {
@@ -1307,9 +1349,14 @@
       scope.classList.toggle("set", !!ds.scope);
     }
     function paintTop() {
-      sec.querySelectorAll("[data-drill]").forEach(function (b) { var on = b.dataset.drill === ds.deck; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-      sec.querySelectorAll("[data-dopt]").forEach(function (b) { var on = !!ds[b.dataset.dopt]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-      sec.querySelector('[data-dopt="flip"]').hidden = ds.deck !== "term";
+      var rec = view === "rec";
+      sec.querySelectorAll("[data-drill]").forEach(function (b) { var on = !rec && b.dataset.drill === ds.deck; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+      sec.querySelectorAll("[data-dopt]").forEach(function (b) { var on = !!ds[b.dataset.dopt]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.hidden = rec; });
+      sec.querySelector('[data-dopt="flip"]').hidden = rec || ds.deck !== "term";
+      scope.hidden = rec;
+      if (recChip) { recChip.classList.toggle("on", rec); recChip.setAttribute("aria-pressed", rec); }
+      prog.hidden = card.hidden = rec;
+      if (recBox) recBox.hidden = !rec;
       keep("cqj.drillopt", { deck: ds.deck, weak: ds.weak, flip: ds.flip });
     }
     function progress() {
@@ -1321,6 +1368,7 @@
         (ok + weak ? '<button type="button" class="chip reset" data-act="clear">기록 지우기</button>' : "");
     }
     function draw() {
+      quiet();
       clearInterval(timer);
       progress();
       if (!queue.length) { card.innerHTML = '<p class="empty">' + (ds.weak ? "미흡으로 표시한 항목이 없습니다." : "항목이 없습니다.") + "</p>"; return; }
@@ -1328,25 +1376,125 @@
       card.innerHTML = '<p class="drill-meta"><span>' + esc(it.grp) + "</span>" + (s ? '<span class="d-mark ' + (s === 2 ? "ok" : "weak") + '">' + (s === 2 ? "준비됨" : "미흡") + "</span>" : "") +
         '<span class="d-pos">' + (pos + 1) + " / " + queue.length + "</span></p>" +
         '<div class="drill-q' + (flip ? " small" : "") + '">' + (flip ? it.back : it.front) + "</div>" +
-        (ask ? '<textarea id="d-ans" rows="5" maxlength="2000" placeholder="내 답변" aria-label="내 답변">' + esc(m.a || "") + '</textarea><p class="drill-time" id="d-time">0:00</p>' : "") +
+        (ask ? '<textarea id="d-ans" rows="5" maxlength="2000" placeholder="내 답변" aria-label="내 답변">' + esc(m.a || "") + "</textarea>" +
+          '<div class="iv-row">' +
+          (canTalk ? '<button type="button" class="chip iv-mic" data-act="mic" aria-pressed="false" aria-label="말로 답하기">' + MIC + "<span>말하기</span></button>" : "") +
+          '<button type="button" class="chip iv-eval" data-act="eval"' + ((m.a || "").trim() ? "" : " hidden") + ">Claude에게 평가받기</button>" +
+          '<span class="iv-msg" id="d-vmsg" role="status" aria-live="polite"></span>' +
+          '<p class="drill-time" id="d-time">0:00</p></div>' : "") +
         '<div class="drill-back' + (flip ? " big" : "") + '" id="d-back" hidden>' + (flip ? it.front : it.back) + "</div>" +
         '<div class="drill-btns"><button type="button" class="btn ghost" data-act="show">' + (ask ? "답변 포인트" : flip ? "용어 보기" : "뜻 보기") + "</button>" +
         '<button type="button" class="btn weak" data-act="weak">미흡</button><button type="button" class="btn" data-act="ok">준비됨</button>' +
         '<button type="button" class="btn ghost" data-act="skip">건너뛰기</button></div>';
       if (ask) {
-        var t0 = Date.now(), tm = document.getElementById("d-time");
-        timer = setInterval(function () {
-          var sec2 = Math.floor((Date.now() - t0) / 1000);
-          tm.textContent = Math.floor(sec2 / 60) + ":" + ("0" + sec2 % 60).slice(-2);
-        }, 1000);
+        t0 = Date.now();
+        said = { secs: 0, chars: 0 };
+        timer = setInterval(paintTime, 1000);
       }
+    }
+    // 답변 시간: 카드를 열면 바로 재기 시작하고, 말하기를 쓰면 말한 시간만 잰다(말 빠르기도 같이)
+    function paintTime() {
+      var tm = document.getElementById("d-time");
+      if (!tm) return;
+      tm.classList.toggle("rec", !!vs);
+      if (!vs && !said.secs) { tm.textContent = ivClock(Math.floor((Date.now() - t0) / 1000)); return; }
+      var html = ivClock(Math.floor(said.secs + (vs ? (Date.now() - vs.t0) / 1000 : 0)));
+      if (!vs && said.chars) {
+        var c = Math.round(said.chars / said.secs * 60), p = ivPace(c);
+        html += ' <span class="iv-pace ' + p[1] + '">' + c + "자/분 " + p[0] + "</span>";
+      }
+      tm.innerHTML = html;
+    }
+    function vmsg(t, err) {
+      var el = document.getElementById("d-vmsg");
+      if (!el) return;
+      el.textContent = t || "";
+      el.classList.toggle("err", !!err);
+    }
+    function micBtn(on) {
+      var b = card.querySelector('[data-act="mic"]');
+      if (!b) return;
+      b.setAttribute("aria-pressed", on);
+      b.setAttribute("aria-label", on ? "멈추기" : "말로 답하기");
+      b.querySelector("span").textContent = on ? "멈추기" : "말하기";
+    }
+    function saveAns(v) {
+      var it = queue[pos], m = store(KEY);
+      if (!it) return;
+      m[it.key] = m[it.key] || {};
+      m[it.key].a = v;
+      if (!m[it.key].a && !m[it.key].s) delete m[it.key];
+      keep(KEY, m); marks = m;
+      var ev = card.querySelector('[data-act="eval"]');
+      if (ev) ev.hidden = !v.trim();
+    }
+    // 받아 적은 말을 원래 적어 둔 답변 뒤에 붙인다
+    function dictate(s) {
+      var ta = document.getElementById("d-ans");
+      if (!ta) return;
+      var add = (s.fin.slice(s.off) + s.mid).replace(/^\s+/, "");
+      ta.value = (s.base + (add && s.base && !/\s$/.test(s.base) ? " " : "") + add).slice(0, 2000);
+      ta.scrollTop = ta.scrollHeight;
+      saveAns(ta.value);
+    }
+    // 다른 카드로 넘어가면 듣기를 끝낸다
+    function quiet() {
+      if (!vs) return;
+      vs.dead = true;
+      vs = null;
+      if (V) V.stop();
+    }
+    function talk() {
+      if (vs) { V.stop(); return; }
+      var ta = document.getElementById("d-ans");
+      if (!ta || !V) return;
+      var s = { t0: Date.now(), base: ta.value, off: 0, fin: "", mid: "", dead: false, after: null, err: false };
+      var ok = V.start({
+        onText: function (fin, mid) { if (s.dead) return; s.fin = fin; s.mid = mid; dictate(s); },
+        onState: function (st, msg) {
+          if (s.dead) return;
+          if (st === "error") { s.err = true; vmsg(msg, true); }
+          else if (st === "listening") vmsg("듣는 중");
+          else if (!s.err) vmsg("");
+        },
+        onEnd: function (r) {
+          if (s.dead) return;
+          s.dead = true;
+          vs = null;
+          said.secs += r.secs;
+          said.chars += r.chars;
+          clearInterval(timer);
+          if (!said.secs) timer = setInterval(paintTime, 1000);  // 한마디도 못 받았으면 원래 시간을 계속 잰다
+          micBtn(false);
+          paintTime();
+          if (s.after) s.after();
+        }
+      });
+      if (!ok) { s.dead = true; vmsg("음성 입력을 쓸 수 없어요", true); return; }
+      vs = s;
+      clearInterval(timer);
+      micBtn(true);
+      vmsg("");
+      paintTime();
+      timer = setInterval(paintTime, 500);
+    }
+    // 첨삭 탭으로 넘겨 평가받는다. 첨삭 탭이 sessionStorage cq.iv 를 읽어 "모의 면접" 폴더에 새 대화를 만든다
+    function evalAns() {
+      var ta = document.getElementById("d-ans"), it = queue[pos];
+      if (!ta || !it) return;
+      if (vs) { vs.after = evalAns; V.stop(); return; }
+      var a = ta.value.trim();
+      if (!a) return;
+      var o = { type: it.type || "", question: it.q || "", answer: a, secs: said.secs, chars: said.secs ? said.chars : ivChars(a), source: "drill" };
+      try { sessionStorage.setItem("cq.iv", JSON.stringify(o)); } catch (e) {}
+      location.href = "chat.html#iv";
     }
     function next() {
       pos++;
       if (pos >= queue.length) build();
       draw();
     }
-    function restart() { paintTop(); fillScope(); build(); draw(); }
+    function restart() { view = "card"; paintTop(); fillScope(); build(); draw(); }
     function mark(s) {
       var it = queue[pos], m = marks = store(KEY);
       m[it.key] = m[it.key] || {};
@@ -1356,15 +1504,139 @@
       if (ds.weak && s === 2) { queue.splice(pos, 1); pos--; }
       next();
     }
+
+    // ---------- 기록(모의 면접 평가) ----------
+    function setView(v) {
+      if (v === "card") return restart();
+      quiet();
+      clearInterval(timer);
+      view = "rec";
+      recMax = 20;
+      paintTop();
+      drawRec();
+      if (window.CQ && CQ.signedIn()) CQ.load().catch(function () {});
+    }
+    function lockHtml() {
+      return '<form class="lock-card iv-lock" id="d-lock" autocomplete="on"><h3>🔒 잠금 풀기</h3>' +
+        '<input class="sr" type="text" name="username" autocomplete="username" value="첨삭" tabindex="-1" aria-hidden="true">' +
+        '<input class="lock-in" type="password" name="password" id="d-lock-pw" autocomplete="current-password" inputmode="numeric" placeholder="비밀번호" aria-label="비밀번호" required>' +
+        '<button class="btn" type="submit">들어가기</button><p class="lock-msg" role="alert"></p></form>';
+    }
+    function recItem(x) {
+      var p = x.cpm ? ivPace(x.cpm) : null;
+      function ul(a) { return "<ul>" + a.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>"; }
+      return '<li class="iv-item"><div class="iv-head"><span class="iv-date">' + ivDate(x.at) + '</span><span class="tag">' + esc(x.type) + "</span>" + (x.score ? ivStars(x.score) : "") + "</div>" +
+        '<p class="iv-q">' + esc(x.question) + "</p>" +
+        (x.secs || x.cpm ? '<p class="iv-meta">' + (x.secs ? "<span>시간 <b>" + ivClock(x.secs) + "</b></span>" : "") +
+          (p ? '<span>말 빠르기 <b class="iv-pace ' + p[1] + '">' + x.cpm + "자/분 " + p[0] + "</b></span>" : "") + "</p>" : "") +
+        (x.good.length || x.fix.length ? '<div class="iv-gf">' + (x.good.length ? '<div class="good"><b>잘한 점</b>' + ul(x.good) + "</div>" : "") +
+          (x.fix.length ? '<div class="fix"><b>고칠 점</b>' + ul(x.fix) + "</div>" : "") + "</div>" : "") +
+        '<div class="iv-acts">' + (x.answer ? '<button type="button" class="chip" data-act="ans" aria-expanded="false">내 답변</button>' : "") +
+        (x.conv ? '<a class="chip" href="chat.html#c-' + x.conv + '">대화 보기</a>' : "") +
+        '<button type="button" class="chip" data-act="again" data-id="' + esc(x.id) + '">다시 연습</button></div>' +
+        (x.answer ? '<p class="iv-ans" hidden>' + esc(x.answer) + "</p>" : "") + "</li>";
+    }
+    function drawRec() {
+      if (view !== "rec" || !recBox) return;
+      var Q = window.CQ;
+      if (!Q) { recBox.innerHTML = '<p class="empty">불러오지 못했어요</p>'; return; }
+      if (!Q.signedIn()) {
+        if (!document.getElementById("d-lock")) recBox.innerHTML = lockHtml();
+        return;
+      }
+      var bag = Q.get("iv") || {};
+      recAll = Object.keys(bag).map(function (id) { return ivItem(id, bag[id]); }).filter(Boolean)
+        .sort(function (a, b) { return b.t - a.t || (a.id < b.id ? 1 : -1); });
+      if (!recAll.length) { recBox.innerHTML = '<p class="empty">기록이 없어요</p>'; return; }
+      // 유형별 평균 점수
+      var by = {}, sum = 0, n = 0;
+      recAll.forEach(function (x) {
+        if (!x.score) return;
+        sum += x.score; n++;
+        var t = by[x.type] || (by[x.type] = { s: 0, n: 0 });
+        t.s += x.score; t.n++;
+      });
+      var types = Object.keys(by).sort(function (a, b) {
+        var i = IV_ORDER.indexOf(a), j = IV_ORDER.indexOf(b);
+        return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.localeCompare(b);
+      });
+      function avg(s, k) { return (Math.round(s / k * 10) / 10).toFixed(1); }
+      // 질문마다 가장 최근 점수로 보고 낮은 세 개
+      var seen = {}, low = [];
+      recAll.forEach(function (x) { if (!seen[x.question]) { seen[x.question] = 1; if (x.score && x.score < 5) low.push(x); } });
+      low.sort(function (a, b) { return a.score - b.score || b.t - a.t; });
+      low = low.slice(0, 3);
+      recBox.innerHTML = '<dl class="iv-stats"><div><dt>전체</dt><dd>' + recAll.length + "<small>회</small></dd>" + (n ? '<dd class="iv-sub">평균 ' + avg(sum, n) + "</dd>" : "") + "</div>" +
+        types.map(function (t) { return "<div><dt>" + esc(t) + "</dt><dd>" + avg(by[t].s, by[t].n) + '<small>점</small></dd><dd class="iv-sub">' + by[t].n + "회</dd></div>"; }).join("") + "</dl>" +
+        (low.length ? '<section class="iv-low"><h3>점수 낮은 질문</h3><ul>' + low.map(function (x) {
+          return "<li>" + ivStars(x.score) + '<span class="iv-lq">' + esc(x.question) + '</span><button type="button" class="chip" data-act="again" data-id="' + esc(x.id) + '">다시 연습</button></li>';
+        }).join("") + "</ul></section>" : "") +
+        '<ul class="iv-list">' + recAll.slice(0, recMax).map(recItem).join("") + "</ul>" +
+        (recAll.length > recMax ? '<button type="button" class="chip iv-more" data-act="more">더 보기 ' + (recAll.length - recMax) + "</button>" : "");
+    }
+    // 기록의 질문을 연습 카드 맨 앞에 놓는다. 연습 목록에 없는 질문이면 그 질문으로 카드를 하나 만든다
+    function again(id) {
+      var x = recAll.filter(function (r) { return r.id === id; })[0];
+      if (!x) return;
+      var it = decks.ask.filter(function (d) { return d.q === x.question; })[0];
+      if (!it) {
+        it = { key: "x:" + x.question.slice(0, 200), grp: x.type, q: x.question, type: x.type === "기타" ? "" : x.type, front: esc(x.question), el: null,
+          back: x.fix.length ? '<dl class="qa"><dt>고칠 점</dt><dd><ul>' + x.fix.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul></dd></dl>" : "" };
+      }
+      ds.deck = "ask"; ds.scope = "";
+      view = "card";
+      paintTop(); fillScope(); build();
+      queue = [it].concat(queue.filter(function (q) { return q !== it; }));
+      pos = 0;
+      draw();
+      sec.scrollIntoView({ block: "start" });
+    }
+    if (window.CQ) {
+      CQ.on(function (type, name) {
+        if (view !== "rec" || !open) return;
+        if (type === "change" && name !== "iv") return;
+        if (type === "error") return;
+        drawRec();
+      });
+    }
+    if (recBox) {
+      recBox.addEventListener("submit", function (e) {
+        var f = e.target.closest("#d-lock");
+        if (!f) return;
+        e.preventDefault();
+        var pw = f.querySelector("#d-lock-pw"), b = f.querySelector("button"), msg = f.querySelector(".lock-msg");
+        if (!pw.value) return;
+        b.disabled = true;
+        msg.textContent = "";
+        CQ.login(pw.value).then(function () {
+          pw.value = "";
+          drawRec();
+        }, function (err) {
+          msg.textContent = err && err.message || "문제가 생겼어요";
+        }).then(function () { b.disabled = false; });
+      });
+    }
+
     sec.addEventListener("click", function (e) {
       var b = e.target.closest("button");
       if (!b) return;
       if (b.dataset.drill) { ds.deck = b.dataset.drill; ds.scope = ""; restart(); }
+      else if (b.dataset.dview) setView(view === "rec" ? "card" : "rec");
       else if (b.dataset.dopt) { ds[b.dataset.dopt] = !ds[b.dataset.dopt]; restart(); }
       else if (b.dataset.act === "show") { var back = document.getElementById("d-back"); back.hidden = !back.hidden; }
       else if (b.dataset.act === "weak") mark(1);
       else if (b.dataset.act === "ok") mark(2);
       else if (b.dataset.act === "skip") next();
+      else if (b.dataset.act === "mic") talk();
+      else if (b.dataset.act === "eval") evalAns();
+      else if (b.dataset.act === "again") again(b.dataset.id);
+      else if (b.dataset.act === "more") { recMax += 20; drawRec(); }
+      else if (b.dataset.act === "ans") {
+        var p = b.closest(".iv-item").querySelector(".iv-ans"), on = p.hidden;
+        p.hidden = !on;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-expanded", on);
+      }
       else if (b.dataset.act === "clear") {
         var m = store(KEY);
         pool().forEach(function (it) { delete m[it.key]; });
@@ -1375,14 +1647,17 @@
     scope.addEventListener("change", function () { ds.scope = scope.value; restart(); });
     card.addEventListener("input", function (e) {
       if (e.target.id !== "d-ans") return;
-      var it = queue[pos], m = store(KEY);
-      m[it.key] = m[it.key] || {};
-      m[it.key].a = e.target.value;
-      if (!m[it.key].a && !m[it.key].s) delete m[it.key];
-      keep(KEY, m); marks = m;
+      // 받아 적는 중에 손으로 고치면, 고친 글 뒤에 이어서 받아 적는다
+      if (vs) {
+        var v = e.target.value, mid = vs.mid.replace(/^\s+/, ""), i = mid ? v.lastIndexOf(mid) : -1;
+        vs.base = i >= 0 ? (v.slice(0, i) + v.slice(i + mid.length)).replace(/\s+$/, "") : v;
+        vs.off = vs.fin.length;
+        vs.mid = "";
+      }
+      saveAns(e.target.value);
     });
     document.addEventListener("keydown", function (e) {
-      if (!open || /^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || !queue.length) return;
+      if (!open || view !== "card" || /^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || !queue.length) return;
       var act = { " ": "show", "1": "weak", "2": "ok", "ArrowRight": "skip" }[e.key];
       if (!act) return;
       e.preventDefault();
@@ -1393,7 +1668,11 @@
       show: function (on) {
         open = on;
         sec.hidden = !on;
-        if (on) { restart(); sec.scrollIntoView({ block: "start" }); } else { clearInterval(timer); decorate(); }
+        if (on) {
+          restart();
+          if (location.hash === "#drill-rec") setView("rec");
+          sec.scrollIntoView({ block: "start" });
+        } else { quiet(); clearInterval(timer); decorate(); }
       }
     };
   }
