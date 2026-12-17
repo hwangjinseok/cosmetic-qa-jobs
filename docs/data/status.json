@@ -1,6 +1,6 @@
 {
- "last_run": "2026-12-18T00:28:10+09:00",
- "ci_run": "2026-12-18T00:28:10+09:00",
+ "last_run": "2026-12-18T00:58:05+09:00",
+ "ci_run": "2026-12-18T00:58:05+09:00",
  "cursor": 63,
  "checked_now": [
   "카버코리아",
@@ -10,7 +10,7 @@
  "ok": true,
  "open": 347,
  "closed": 165,
- "new": 2,
+ "new": 0,
  "sources": [
   {
    "company_id": "amorepacific",
@@ -585,26 +585,26 @@
    "ok": false,
    "found": 0,
    "error": "HTTP 404",
-   "at": "2026-12-18T00:28:10+09:00",
-   "fails": 2
+   "at": "2026-12-18T00:58:05+09:00",
+   "fails": 3
   },
   {
    "company_id": "havenbe",
    "name": "해브앤비",
    "ok": false,
    "found": 0,
-   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%ED%95%B4%EB%B8%8C%E",
-   "at": "2026-12-18T00:28:10+09:00",
-   "fails": 2
+   "error": "HTTP 404",
+   "at": "2026-12-18T00:58:05+09:00",
+   "fails": 3
   },
   {
    "company_id": "lok",
    "name": "엘오케이",
    "ok": false,
    "found": 0,
-   "error": "HTTP 404",
-   "at": "2026-12-18T00:28:10+09:00",
-   "fails": 2
+   "error": "Page.goto: Timeout 30000ms exceeded.",
+   "at": "2026-12-18T00:58:05+09:00",
+   "fails": 3
   },
   {
    "company_id": "hugel",
@@ -783,7 +783,7 @@
    "ok": true,
    "found": 57,
    "error": "",
-   "at": "2026-12-18T00:28:10+09:00"
+   "at": "2026-12-18T00:58:05+09:00"
   },
   {
    "company_id": null,
@@ -791,7 +791,7 @@
    "ok": true,
    "found": 37,
    "error": "",
-   "at": "2026-12-18T00:28:10+09:00"
+   "at": "2026-12-18T00:58:05+09:00"
   },
   {
    "company_id": null,
@@ -1047,7 +1047,7 @@
    "ok": true,
    "found": 7,
    "error": "",
-   "at": "2026-12-18T00:28:10+09:00"
+   "at": "2026-12-18T00:58:05+09:00"
   }
  ],
  "failures": 4
