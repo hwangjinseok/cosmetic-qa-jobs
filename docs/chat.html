@@ -36,17 +36,24 @@
     <button type="button" class="btn cw-new" id="new">새 질문</button>
     <input class="cw-find" type="search" id="find" placeholder="대화 검색" aria-label="대화 검색" autocomplete="off">
     <div class="cw-list" id="list"></div>
-    <div class="cw-tools">
+    <nav class="cw-tools" aria-label="내 자료">
       <a class="cw-tool" href="#docs" id="go-docs">내 서류</a>
-      <a class="cw-tool" href="#settings" id="go-settings">지침</a>
-    </div>
+      <a class="cw-tool" href="#memory" id="go-memory">기억</a>
+      <a class="cw-tool" href="#bank" id="go-bank">답변 모음</a>
+      <a class="cw-tool" href="#sched" id="go-sched">예약</a>
+      <a class="cw-tool" href="#settings" id="go-settings">지침·설정</a>
+    </nav>
   </aside>
   <div class="cw-scrim" id="scrim"></div>
-  <main class="cw-main" id="main"></main>
+  <div class="cw-main">
+    <main class="cw-view" id="main"></main>
+    <p class="cw-foot">Claude 사용량은 매주 목요일 오전 11시에 초기화돼요.</p>
+  </div>
 </div>
 
 <script src="sync.js?v=1"></script>
 <script src="app.js?v=8"></script>
+<script src="voice.js?v=1"></script>
 <script src="chat.js?v=3"></script>
 </body>
 </html>
