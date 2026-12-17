@@ -488,9 +488,28 @@
       await loadState();
       showApp();
     } catch (e) {
-      if (e.code !== "auth") showLock(e.message);
+      if (e.code === "auth") return;
+      showLock(e.message);
+      // 열쇠는 그대로라서 서버가 다시 닿으면 비밀번호 없이 들어간다
+      if (e.code === "net") retryInit(8000);
     }
   }
+  var reT = 0;
+  function retryInit(ms) {
+    clearTimeout(reT);
+    reT = setTimeout(async function () {
+      if ($("lock").hidden || !token) return;
+      try {
+        await loadState();
+        $("lock-msg").textContent = "";
+        showApp();
+      } catch (e) {
+        if (e.code === "net") retryInit(Math.min(ms * 2, 60000));
+        else if (e.code !== "auth") $("lock-msg").textContent = e.message;
+      }
+    }, ms);
+  }
+  window.addEventListener("online", function () { if (reT && !$("lock").hidden) retryInit(500); });
 
   // ---------- 목록과 검색 ----------
   function upsertMeta(m) {
@@ -539,7 +558,7 @@
       (!open && (busy || fresh) ? '<span class="st">' + (busy ? "답 쓰는 중" : "새 답") + "</span>" : "") + "</button>" +
       '<button type="button" class="cw-fb" data-act="f-add" data-fid="' + id + '" title="이 폴더에 새 질문" aria-label="' + name + ' 폴더에 새 질문">+</button>' +
       '<button type="button" class="cw-fb" data-act="f-menu" data-fid="' + id + '" title="폴더 관리" aria-label="' + name + ' 폴더 관리" aria-haspopup="menu" aria-expanded="' + (S.fmenu === f.id) + '">⋯</button></div>' +
-      (open ? '<div class="cw-fl">' + (inner || '<p class="cw-empty">비어 있어요. 대화를 끌어다 놓거나 +를 눌러요</p>') + "</div>" : "") +
+      (open ? '<div class="cw-fl">' + (inner || '<p class="cw-empty">비어 있어요</p>') + "</div>" : "") +
       "</div>";
   }
   function snippet(text, i, len) {
@@ -1693,7 +1712,6 @@
     if (location.hash !== "#settings") return;
     var st = S.settings || {};
     main.innerHTML = '<div class="cv">' + tabHead("지침·설정", "settings") + '<div class="cv-scroll"><form class="de" id="st">' +
-      '<p class="de-msg">저장하면 다음 질문부터 바로 반영돼요</p>' +
       '<textarea class="de-text tall" id="st-g" aria-label="지침">' + esc(st.guidelines || def) + "</textarea>" +
       '<div class="de-row"><label class="de-lab">기본 모델<select id="st-m">' + options(MODELS, st.model || "opus") + "</select></label>" +
       '<label class="de-lab">기본 사고 강도<select id="st-e">' + options(EFFORTS, st.effort || "xhigh") + "</select></label></div>" +
