@@ -880,7 +880,7 @@
         '<header class="tile parchment"><div class="wrap"><p class="eyebrow">' + esc(c.group) + (c.type ? ", " + esc(c.type) : "") + "</p><h1>" + esc(c.name) + "</h1>" +
         '<p class="lead">' + esc(c.business) + "</p>" + (i.desc ? '<p class="desc">' + esc(i.desc) + "</p>" : "") + '<div class="cta">' + cta + "</div></div>" +
         (facts ? '<dl class="facts">' + facts + "</dl>" : "") + "</header>" +
-        '<div class="wrap wide co-wrap"><div class="co-lay"><nav class="co-side" aria-label="이 회사 목차">' + groups.map(function (g) {
+        '<div class="wrap co-wrap"><div class="co-lay"><nav class="co-side" aria-label="이 회사 목차">' + groups.map(function (g) {
           return '<a href="#' + g[0] + '" data-g="' + g[0] + '">' + g[1] + (g[2] ? '<b class="n">' + g[2] + "</b>" : "") + "</a>";
         }).join("") + '</nav><div class="co-main">' + groups.map(function (g) {
           return '<section class="co-sec" id="g-' + g[0] + '" data-g="' + g[0] + '" aria-label="' + g[1] + '">' + g[3] + "</section>";
