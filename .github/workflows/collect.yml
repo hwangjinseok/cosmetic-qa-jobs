@@ -114,6 +114,11 @@ jobs:
         run: python -u collector/holidays.py
         continue-on-error: true
         timeout-minutes: 2
+      - name: 토익 시험 일정 받기(하루 한 번)
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/exams.py
+        continue-on-error: true
+        timeout-minutes: 2
       - name: 수집 결과 저장
         if: steps.gate.outputs.go == 'true'
         run: |
