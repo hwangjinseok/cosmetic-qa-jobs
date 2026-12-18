@@ -12215,8 +12215,8 @@
   "home_checked": "2026-12-10",
   "homepage": "https://kumo-group.com",
   "industry": "화장품·뷰티",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Y1NlS1Y3ZlFUN3pXQUJSL2tOZmlHdz09",
-  "pay_tried": "2026-12-19"
+  "pay_tried": "2026-12-19",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Y1NlS1Y3ZlFUN3pXQUJSL2tOZmlHdz09"
  },
  "w-cf2a0cfdb6": {
   "address": "인천 미추홀구 염전로 290, 3층",
@@ -12232,15 +12232,15 @@
   "home_checked": "2026-12-09",
   "homepage": "http://www.myungkwang.com",
   "industry": "도장 및 기타 피막처리업",
-  "revenue": "63억 4,184만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=QStRRnAvT08wK291d2ZUU0xuRVNFdz09",
   "pay": {
-   "year": 2025,
    "avg": "5,060",
+   "max": "6,356",
    "min": "3,104",
-   "max": "6,356"
+   "year": 2025
   },
-  "pay_checked": "2026-12-19"
+  "pay_checked": "2026-12-19",
+  "revenue": "63억 4,184만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=QStRRnAvT08wK291d2ZUU0xuRVNFdz09"
  },
  "w-d0ba5cbd53": {
   "address": "인천 남동구 남동서로53번길 38, 비동 3층 305호,306호",
@@ -12251,9 +12251,9 @@
   "employees": "9명",
   "founded": "2015년 1월 30일",
   "industry": "화장품 제조업",
+  "pay_tried": "2026-12-19",
   "revenue": "5억 5,086만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WklMWE96MGVSNUYxa2g3Z0JlS01EZz09",
-  "pay_tried": "2026-12-19"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WklMWE96MGVSNUYxa2g3Z0JlS01EZz09"
  },
  "w-dbeca8e3e0": {
   "address": "서울 금천구 범안로 1130, 비206호 801호-806호 904호-912호 1010호 1011호 (가산동,디지털엠파이어)",
@@ -12268,9 +12268,9 @@
   "home_checked": "2026-12-10",
   "homepage": "http://www.oatc.co.kr",
   "industry": "물질성분 검사 및 분석업",
+  "pay_tried": "2026-12-19",
   "revenue": "178억 1,278만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Z055N2tDbjI1Yy9GTGZsZXJ0cGNCQT09",
-  "pay_tried": "2026-12-19"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Z055N2tDbjI1Yy9GTGZsZXJ0cGNCQT09"
  },
  "w-de7780a380": {
   "checked": "2026-12-09"
@@ -12286,14 +12286,14 @@
   "founded": "2015년 11월 24일",
   "group": "중소기업",
   "industry": "화장품·뷰티",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MlV2NUE1eDd5RWVYWEs2NmducFJ2QT09",
   "pay": {
-   "year": 2025,
    "avg": "4,418",
+   "max": "5,810",
    "min": "2,873",
-   "max": "5,810"
+   "year": 2025
   },
-  "pay_checked": "2026-12-19"
+  "pay_checked": "2026-12-19",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MlV2NUE1eDd5RWVYWEs2NmducFJ2QT09"
  },
  "yonwoo": {
   "address": "인천 서해구 가좌로84번길 13",
