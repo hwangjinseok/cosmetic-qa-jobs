@@ -12016,15 +12016,15 @@
   "founded": "2020년 5월 14일",
   "group": "중소기업",
   "industry": "화장품 제조업",
-  "revenue": "28억 9,341만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eC9mZ3BLcmVEcjlLZ1M3RlJyOHd2UT09",
   "pay": {
-   "year": 2025,
    "avg": "4,944",
+   "max": "6,514",
    "min": "3,023",
-   "max": "6,514"
+   "year": 2025
   },
-  "pay_checked": "2026-12-19"
+  "pay_checked": "2026-12-19",
+  "revenue": "28억 9,341만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eC9mZ3BLcmVEcjlLZ1M3RlJyOHd2UT09"
  },
  "w-857fe0dfc9": {
   "address": "경기 화성시 만세구 마도면 마도공단로2길 19",
@@ -12035,15 +12035,15 @@
   "employees": "39명",
   "founded": "2015년 3월 3일",
   "industry": "주형 및 금형 제조업",
-  "revenue": "65억 8,559만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eGx2R3ZRZkV1MHRiOHh1TmdPb3dIZz09",
   "pay": {
-   "year": 2025,
    "avg": "6,351",
+   "max": "7,105",
    "min": "3,550",
-   "max": "7,105"
+   "year": 2025
   },
-  "pay_checked": "2026-12-19"
+  "pay_checked": "2026-12-19",
+  "revenue": "65억 8,559만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eGx2R3ZRZkV1MHRiOHh1TmdPb3dIZz09"
  },
  "w-8ebf5bc7b7": {
   "address": "서울 강남구 봉은사로84길 9, 2층",
@@ -12058,8 +12058,8 @@
   "home_checked": "2026-12-10",
   "homepage": "http://www.prohanzkorea.com",
   "industry": "경영 컨설팅업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bGMrbnZwV2x1T09JR2FLUkpWYnowdz09",
-  "pay_tried": "2026-12-19"
+  "pay_tried": "2026-12-19",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bGMrbnZwV2x1T09JR2FLUkpWYnowdz09"
  },
  "w-92bf821da4": {
   "address": "경기 평택시 서탄면 마두길 104-8, 104-9",
@@ -12074,15 +12074,15 @@
   "home_checked": "2026-12-09",
   "homepage": "http://kugilglass.com",
   "industry": "포장용 유리용기 제조업",
-  "revenue": "194억 6,781만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dEFvZlQ2b1VNVjVFZ3p6bG93SnF2Zz09",
   "pay": {
-   "year": 2025,
    "avg": "5,095",
+   "max": "7,264",
    "min": "3,201",
-   "max": "7,264"
+   "year": 2025
   },
-  "pay_checked": "2026-12-19"
+  "pay_checked": "2026-12-19",
+  "revenue": "194억 6,781만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dEFvZlQ2b1VNVjVFZ3p6bG93SnF2Zz09"
  },
  "w-949c8559d8": {
   "address": "경기 김포시 양촌읍 황금로323번길 3",
@@ -12096,15 +12096,15 @@
   "home_checked": "2026-12-09",
   "homepage": "http://www.fscos.com/",
   "industry": "화장품 제조업",
-  "revenue": "314억 3,133만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WHhwV3RsYzlVS0ZxRmZnTmNBQjZPUT09",
   "pay": {
-   "year": 2025,
    "avg": "5,483",
+   "max": "6,915",
    "min": "3,435",
-   "max": "6,915"
+   "year": 2025
   },
-  "pay_checked": "2026-12-19"
+  "pay_checked": "2026-12-19",
+  "revenue": "314억 3,133만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WHhwV3RsYzlVS0ZxRmZnTmNBQjZPUT09"
  },
  "w-9f4bc3328c": {
   "checked": "2026-12-10"
@@ -12126,14 +12126,14 @@
   "home_checked": "2026-12-18",
   "homepage": "http://www.esonchem.co.kr",
   "industry": "화장품 제조업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WEhVZTQ4d3RwcldOQmVicGhTT1ZzZz09",
   "pay": {
-   "year": 2025,
    "avg": "3,856",
+   "max": "5,833",
    "min": "2,710",
-   "max": "5,833"
+   "year": 2025
   },
-  "pay_checked": "2026-12-19"
+  "pay_checked": "2026-12-19",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WEhVZTQ4d3RwcldOQmVicGhTT1ZzZz09"
  },
  "w-b910df6aa6": {
   "address": "경기 김포시 월곶면 비석동로 18-9",
@@ -12144,15 +12144,15 @@
   "employees": "5명",
   "founded": "2014년 3월 28일",
   "industry": "기타 물품 취급장비 제조업",
-  "revenue": "14억 4,146만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=R0FZR3dub0dIRGRrbXpSV1ZCYVVQUT09",
   "pay": {
-   "year": 2025,
    "avg": "9,381",
+   "max": "9,656",
    "min": "4,867",
-   "max": "9,656"
+   "year": 2025
   },
-  "pay_checked": "2026-12-19"
+  "pay_checked": "2026-12-19",
+  "revenue": "14억 4,146만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=R0FZR3dub0dIRGRrbXpSV1ZCYVVQUT09"
  },
  "w-c0d68b4a7a": {
   "checked": "2026-12-16"
@@ -12166,8 +12166,8 @@
   "employees": "41명",
   "founded": "2020년 6월 9일",
   "industry": "화장품 제조업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bi9TOTlKNEtyTVliSXFMN0hBMGptZz09",
-  "pay_tried": "2026-12-19"
+  "pay_tried": "2026-12-19",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bi9TOTlKNEtyTVliSXFMN0hBMGptZz09"
  },
  "w-c218cafc4c": {
   "address": "경기 평택시 서탄면 용소금각로 390-16",
@@ -12176,8 +12176,8 @@
   "csn": "THZnR3huTlhnQXFBVHN6eHhRVDAzQT09",
   "employees": "20명",
   "industry": "화장품·뷰티",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=THZnR3huTlhnQXFBVHN6eHhRVDAzQT09",
-  "pay_tried": "2026-12-19"
+  "pay_tried": "2026-12-19",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=THZnR3huTlhnQXFBVHN6eHhRVDAzQT09"
  },
  "w-c2d2c74d8d": {
   "checked": "2026-12-09"
@@ -12196,15 +12196,15 @@
   "home_checked": "2026-12-17",
   "homepage": "http://www.nextplayer.com/",
   "industry": "기타 가공식품 도매업",
-  "revenue": "506억 9,579만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=empFTE1xQzhGcitncHBiUDE3Y0g5Zz09",
   "pay": {
-   "year": 2025,
    "avg": "5,851",
+   "max": "7,340",
    "min": "3,682",
-   "max": "7,340"
+   "year": 2025
   },
-  "pay_checked": "2026-12-19"
+  "pay_checked": "2026-12-19",
+  "revenue": "506억 9,579만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=empFTE1xQzhGcitncHBiUDE3Y0g5Zz09"
  },
  "w-cdcda2575e": {
   "address": "경기 용인시 처인구 이동읍 이원로80번길 20-9 금조공업",
@@ -12215,7 +12215,8 @@
   "home_checked": "2026-12-10",
   "homepage": "https://kumo-group.com",
   "industry": "화장품·뷰티",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Y1NlS1Y3ZlFUN3pXQUJSL2tOZmlHdz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Y1NlS1Y3ZlFUN3pXQUJSL2tOZmlHdz09",
+  "pay_tried": "2026-12-19"
  },
  "w-cf2a0cfdb6": {
   "address": "인천 미추홀구 염전로 290, 3층",
@@ -12232,7 +12233,14 @@
   "homepage": "http://www.myungkwang.com",
   "industry": "도장 및 기타 피막처리업",
   "revenue": "63억 4,184만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=QStRRnAvT08wK291d2ZUU0xuRVNFdz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=QStRRnAvT08wK291d2ZUU0xuRVNFdz09",
+  "pay": {
+   "year": 2025,
+   "avg": "5,060",
+   "min": "3,104",
+   "max": "6,356"
+  },
+  "pay_checked": "2026-12-19"
  },
  "w-d0ba5cbd53": {
   "address": "인천 남동구 남동서로53번길 38, 비동 3층 305호,306호",
@@ -12244,7 +12252,8 @@
   "founded": "2015년 1월 30일",
   "industry": "화장품 제조업",
   "revenue": "5억 5,086만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WklMWE96MGVSNUYxa2g3Z0JlS01EZz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WklMWE96MGVSNUYxa2g3Z0JlS01EZz09",
+  "pay_tried": "2026-12-19"
  },
  "w-dbeca8e3e0": {
   "address": "서울 금천구 범안로 1130, 비206호 801호-806호 904호-912호 1010호 1011호 (가산동,디지털엠파이어)",
@@ -12260,7 +12269,8 @@
   "homepage": "http://www.oatc.co.kr",
   "industry": "물질성분 검사 및 분석업",
   "revenue": "178억 1,278만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Z055N2tDbjI1Yy9GTGZsZXJ0cGNCQT09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Z055N2tDbjI1Yy9GTGZsZXJ0cGNCQT09",
+  "pay_tried": "2026-12-19"
  },
  "w-de7780a380": {
   "checked": "2026-12-09"
@@ -12276,7 +12286,14 @@
   "founded": "2015년 11월 24일",
   "group": "중소기업",
   "industry": "화장품·뷰티",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MlV2NUE1eDd5RWVYWEs2NmducFJ2QT09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MlV2NUE1eDd5RWVYWEs2NmducFJ2QT09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,418",
+   "min": "2,873",
+   "max": "5,810"
+  },
+  "pay_checked": "2026-12-19"
  },
  "yonwoo": {
   "address": "인천 서해구 가좌로84번길 13",
