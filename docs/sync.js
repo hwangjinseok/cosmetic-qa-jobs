@@ -72,7 +72,13 @@
     var d = {};
     try { d = await r.json(); } catch (e) {}
     if (!r.ok) {
-      if (r.status === 401 && d.code === "auth") { ls(TOKEN, null); emit("auth"); }
+      if (r.status === 401 && d.code === "auth") {
+        // 보내는 사이에 열쇠가 새로 바뀌었으면(비밀번호 바꾸기, 다른 창에서 다시 잠금 풀기) 지우지 않고 새 열쇠로 한 번 더 보낸다
+        var now = token();
+        if (t && now && now !== t && !(opt && opt.again)) return api(method, path, body, Object.assign({}, opt, { again: true }));
+        ls(TOKEN, null);
+        emit("auth");
+      }
       throw Object.assign(new Error(d.error || "문제가 생겼어요"), { code: d.code || "http", status: r.status });
     }
     return d;
