@@ -25,6 +25,8 @@
 - `chat/office_setup.sh`, `chat/hwp_text.py` 문서 파일(Word, Excel, PowerPoint, PDF, 한글)을 읽고 만들 때 Claude가 쓰는 도구
 - `docs/data/chat_guidelines.md` 기본 지침. 탭의 "지침"에서 고친 내용은 비공개 저장소 `settings.json`에 저장
 - 저장소 비밀값: `CLAUDE_CODE_OAUTH_TOKEN`(claude setup-token), `CHAT_GH_TOKEN`(cosmetic-qa-chat 내용 읽기쓰기 + 이 저장소 Actions 쓰기), `CHAT_PASSWORD`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
+- `CLAUDE_CODE_OAUTH_TOKEN` 은 만든 날부터 1년 뒤 끝남. 끝나면 탭에 "Claude 연결이 끊겼어요. 토큰을 다시 넣어야 해요"가 뜸. `claude setup-token` 으로 새로 받아 비밀값만 바꾸면 됨
+- `CHAT_GH_TOKEN` 을 바꿀 때: 저장소 비밀값을 바꾼 뒤 "첨삭 서버 배포"(chat-worker.yml)를 한 번 돌려 중간 서버에도 넣음. 이 값으로 비밀번호 확인값과 접속 열쇠를 만들기 때문에, 사이트에서 바꿔 둔 비밀번호는 맞지 않게 되고 모든 기기가 다시 잠김. "첨삭 비밀번호 되돌리기"(chat-reset.yml)로 처음 비밀번호(`CHAT_PASSWORD`)로 되돌린 뒤 사이트에서 다시 바꿈
 
 ## 이 컴퓨터에서 실행
 
