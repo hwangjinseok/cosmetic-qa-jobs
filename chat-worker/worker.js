@@ -16,6 +16,7 @@ const MAX_QUEUE = 10;
 const MAX_FILE = 20 * 1024 * 1024;
 const MAX_FILES = 10;
 const MAX_FOLDERS = 60;
+const MAX_CONV = 500 * 1024; // 대화 파일이 이보다 크면 새 질문을 받지 않는다(읽고 쓰는 데 무료 플랜 CPU 한도를 넘는다)
 const DIR = /^(uploads|files)\/[a-z0-9]{6,24}$/;
 const FILE_PATH = /^(uploads|outputs|files)\/[a-z0-9]{6,24}\/[^\/]{1,200}$/;
 const MODELS = ["fable", "opus", "sonnet", "haiku"];
@@ -96,14 +97,19 @@ async function route(req, env) {
 
   if (p === "/state" && m === "GET") {
     const [convs, settings] = await Promise.all([listDir(env, "meta"), readJSON(env, "settings.json")]);
-    convs.sort((a, b) => String(b.updated || "").localeCompare(String(a.updated || "")));
+    convs.sort(byUpdated);
     const s = settings ? settings.data : {};
     return json({ convs, settings: s, folders: Array.isArray(s.folders) ? s.folders : [] });
+  }
+  // 위와 같은 내용을 GitHub 응답 그대로 넘긴다(대화가 많아져도 무료 플랜 CPU 한도에 걸리지 않게). 화면이 풀어서 목록을 만든다.
+  // 예전 화면은 계속 /state 를 쓴다.
+  if (p === "/state2" && m === "GET") {
+    return passGql(env, "query($o:String!,$r:String!){repository(owner:$o,name:$r){meta:object(expression:\"HEAD:meta\"){... on Tree{entries{name object{... on Blob{text isTruncated}}}}} settings:object(expression:\"HEAD:settings.json\"){... on Blob{text isTruncated}}}}", {});
   }
   if (p === "/settings" && m === "PUT") {
     const b = await body(req);
     const s = {
-      guidelines: typeof b.guidelines === "string" && b.guidelines.trim() ? b.guidelines.slice(0, 20000) : null,
+      guidelines: typeof b.guidelines === "string" && b.guidelines.trim() ? clip(b.guidelines, 20000) : null,
       model: MODELS.includes(b.model) ? b.model : "opus",
       effort: EFFORTS.includes(b.effort) ? b.effort : "xhigh",
     };
@@ -118,10 +124,10 @@ async function route(req, env) {
     const folders = [];
     for (const f of Array.isArray(b.folders) ? b.folders : []) {
       const id = String((f && f.id) || "");
-      const name = String((f && f.name) || "").replace(/\s+/g, " ").trim().slice(0, 30);
+      const name = clip(String((f && f.name) || "").replace(/\s+/g, " ").trim(), 30);
       if (!ID.test(id) || !name || seen.has(id)) continue;
       seen.add(id);
-      const guide = typeof f.guide === "string" ? f.guide.replace(/\r\n/g, "\n").trim().slice(0, 4000) : "";
+      const guide = typeof f.guide === "string" ? clip(f.guide.replace(/\r\n/g, "\n").trim(), 4000) : "";
       const parent = typeof f.parent === "string" && ID.test(f.parent) && f.parent !== id ? f.parent : "";
       const o = { id, name };
       if (parent) o.parent = parent;
@@ -129,11 +135,19 @@ async function route(req, env) {
       folders.push(o);
       if (folders.length >= MAX_FOLDERS) break;
     }
-    // 폴더 안에는 폴더를 한 단계만 둔다. 상위 폴더가 없거나 그 자신이 하위 폴더면 맨 위로 올린다.
-    const top = new Set(folders.filter((f) => !f.parent).map((f) => f.id));
-    for (const f of folders) if (f.parent && !top.has(f.parent)) delete f.parent;
-    await update(env, "settings.json", (cur) => ({ ...(cur || {}), folders }), "폴더 수정");
-    return json({ folders });
+    // known: 이 화면이 알고 있던 폴더 번호들. 거기에 없는데 서버에 있는 폴더는 그 사이 다른 기기나 예약이 만든 것이라 지우지 않고 뒤에 붙인다.
+    // (known 을 보내지 않는 예전 화면은 전처럼 보낸 목록으로 바꾼다)
+    const known = Array.isArray(b.known) ? new Set(b.known.map(String)) : null;
+    const saved = await update(env, "settings.json", (cur) => {
+      const c = cur || {};
+      const extra = known ? (Array.isArray(c.folders) ? c.folders : []).filter((f) => f && ID.test(String(f.id || "")) && !known.has(f.id) && !seen.has(f.id)) : [];
+      const list = folders.concat(extra).slice(0, MAX_FOLDERS).map((f) => ({ ...f }));
+      // 폴더 안에는 폴더를 한 단계만 둔다. 상위 폴더가 없거나 그 자신이 하위 폴더면 맨 위로 올린다.
+      const top = new Set(list.filter((f) => !f.parent).map((f) => f.id));
+      for (const f of list) if (f.parent && !top.has(f.parent)) delete f.parent;
+      return { ...c, folders: list };
+    }, "폴더 수정");
+    return json({ folders: saved.folders });
   }
 
   if (p === "/ask" && m === "POST") return ask(req, env);
@@ -147,6 +161,11 @@ async function route(req, env) {
       const [meta, conv] = await Promise.all([readJSON(env, `meta/${id}.json`), readJSON(env, `convs/${id}.json`)]);
       if (!meta) throw fail(404, "대화를 찾지 못했어요");
       const c = conv ? conv.data : { id, messages: [] };
+      // 실행기가 끝내 소식을 주지 않은 질문은 실패로 적어 둔다(목록과 다른 기기에도 그렇게 보이게)
+      if (meta.data.status === "pending" && !isPending(meta.data) && !(c.queue || []).length) {
+        const fixed = await update(env, `meta/${id}.json`, (m) => (m && m.status === "pending" && !isPending(m) ? { ...m, status: "error", error: "답을 받지 못했어요" } : undefined), "응답 없음").catch(() => null);
+        if (fixed) meta.data = fixed;
+      }
       // 답은 끝났는데 대기 중인 질문이 남아 있으면 이어서 시작한다
       if (!isPending(meta.data) && meta.data.status !== "error" && (c.queue || []).length) {
         const started = await next(env, id).catch(() => null);
@@ -158,7 +177,7 @@ async function route(req, env) {
       const b = await body(req);
       const patch = {};
       if (b.title !== undefined) {
-        const title = String(b.title || "").trim().slice(0, 60);
+        const title = clip(String(b.title || "").trim(), 60);
         if (!title) throw fail(400, "제목을 입력해 주세요");
         patch.title = title;
       }
@@ -175,7 +194,8 @@ async function route(req, env) {
       return json({ meta });
     }
     if (m === "DELETE") {
-      const found = await existing(env, [`convs/${id}.json`, `meta/${id}.json`], [`uploads/${id}`, `outputs/${id}`]);
+      const dirs = await freeFileDirs(env, id);
+      const found = await existing(env, [`convs/${id}.json`, `meta/${id}.json`], dirs.flatMap((x) => [`uploads/${x}`, `outputs/${x}`]));
       await deletePaths(env, found, "대화 삭제");
       return json({ ok: true });
     }
@@ -209,10 +229,17 @@ async function route(req, env) {
     const id = checkId(g[1]);
     return json(await live(env, id).read(String(url.searchParams.get("run") || ""), Number(url.searchParams.get("m")) || 0, Number(url.searchParams.get("n")) || 0));
   }
+  // 위와 같은 읽기. 읽은 자리(m, n)를 본문으로 받아 주소가 늘 같다(주소가 바뀌면 브라우저가 읽을 때마다 사전 확인 요청을 한 번씩 더 보낸다).
+  // POST /live/<번호> 는 답변 실행기가 쓰는 주소라 /read 를 붙였다.
+  if ((g = p.match(/^\/live\/([a-z0-9]+)\/read$/)) && m === "POST") {
+    const id = checkId(g[1]);
+    const b = await bodyOpt(req);
+    return json(await live(env, id).read(String(b.run || ""), Number(b.m) || 0, Number(b.n) || 0));
+  }
 
   if (p === "/docs" && m === "GET") {
     const docs = await listDir(env, "docs");
-    docs.sort((a, b) => String(b.updated || "").localeCompare(String(a.updated || "")));
+    docs.sort(byUpdated);
     return json({ docs });
   }
   if ((g = p.match(/^\/docs\/([a-z0-9]+)$/))) {
@@ -304,7 +331,8 @@ async function changePassword(req, env) {
     await st.failed();
     throw fail(401, "지금 비밀번호가 맞지 않아요", "wrong");
   }
-  if (next.length < 4 || next.length > 64 || !next.trim()) throw fail(400, "새 비밀번호는 4~64자로 넣어 주세요");
+  if (!/^[0-9]+$/.test(next)) throw fail(400, "숫자만 쓸 수 있어요");  // 잠금 화면이 숫자 자판이라 글자가 섞이면 휴대폰에서 못 넣는다
+  if (next.length < 4 || next.length > 64) throw fail(400, "새 비밀번호는 4~64자로 넣어 주세요");
   if (next === cur) throw fail(400, "지금과 다른 비밀번호를 넣어 주세요");
   const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
   const nauth = { salt, hash: await hmacHex(String(env.GH_TOKEN), "pw-v2:" + salt + ":" + next), at: new Date().toISOString() };
@@ -325,7 +353,7 @@ function attachments(list, id) {
   return (Array.isArray(list) ? list : []).slice(0, MAX_FILES).map((f) => {
     const path = String((f && f.path) || "");
     if (!FILE_PATH.test(path) || !path.startsWith(`uploads/${id}/`) || path.includes("..")) throw fail(400, "첨부 파일 경로가 잘못됐어요");
-    return { name: String(f.name || path.split("/").pop()).slice(0, 200), path, size: Number(f.size) || 0, type: String(f.type || "").slice(0, 100) };
+    return { name: clip(f.name || path.split("/").pop(), 200), path, size: Number(f.size) || 0, type: clip(f.type || "", 100) };
   });
 }
 
@@ -341,9 +369,9 @@ function extras(b) {
   if (b.plan === true) x.plan = true;
   const t = b.task;
   if (t && typeof t === "object" && TASKS.includes(t.kind)) {
-    const task = { kind: t.kind, text: String(t.text || "").slice(0, 20000) };
-    if (t.question) task.question = String(t.question).slice(0, 1000);
-    if (t.company) task.company = String(t.company).slice(0, 60);
+    const task = { kind: t.kind, text: clip(t.text || "", 20000) };
+    if (t.question) task.question = clip(t.question, 1000);
+    if (t.company) task.company = clip(t.company, 60);
     const lim = Math.round(Number(t.limit));
     if (lim >= 10 && lim <= 20000) task.limit = lim;
     if (UNITS.includes(t.unit)) task.unit = t.unit;
@@ -354,7 +382,7 @@ function extras(b) {
   const iv = b.iv;
   if (iv && typeof iv === "object") {
     x.iv = {};
-    for (const k of ["type", "question", "source"]) if (iv[k]) x.iv[k] = String(iv[k]).slice(0, k === "question" ? 500 : 30);
+    for (const k of ["type", "question", "source"]) if (iv[k]) x.iv[k] = clip(iv[k], k === "question" ? 500 : 30);
   }
   return x;
 }
@@ -370,7 +398,7 @@ async function ask(req, env) {
 
 // 질문을 넣고 답변 실행을 시작한다(화면의 질문과 예약 작업이 같이 쓴다)
 async function startAsk(env, b, sched) {
-  const text = String(b.text || "").replace(/\r\n/g, "\n").trim();
+  const text = String(b.text || "").replace(LONE, "").replace(/\r\n/g, "\n").trim();
   if (text.length > 60000) throw fail(400, "한 번에 6만 자까지 보낼 수 있어요");
   const model = pick(MODELS, b.model, "opus");
   const effort = pick(EFFORTS, b.effort, "xhigh");
@@ -385,6 +413,9 @@ async function startAsk(env, b, sched) {
   if (sched) msg.sched = sched;
   const folder = typeof b.folder === "string" && ID.test(b.folder) ? b.folder : "";  // 새 대화를 폴더 안에서 시작할 때
 
+  // 대화 파일이 너무 커졌으면 새 질문은 받지 않는다(다시 시도, 고치기, 멈추기는 그대로 된다)
+  const tooLong = (e) => { throw e && e.code === "big" ? fail(413, "대화가 너무 길어졌어요. 새 탭에서 이어 가 주세요", "long") : e; };
+
   // 앞 질문의 답을 쓰는 중이면 대기열에 넣는다. 답이 끝나면 이어서 시작한다.
   if (cur0 && isPending(cur0.data)) {
     const item = { ...msg, id: newId() };
@@ -393,7 +424,7 @@ async function startAsk(env, b, sched) {
       const cc = c || { id, created: now, messages: [] };
       if ((cc.queue || []).length >= MAX_QUEUE) throw fail(400, `대기 중인 질문은 ${MAX_QUEUE}개까지예요`);
       return { ...cc, queue: (cc.queue || []).concat(item) };
-    }, "대기 질문");
+    }, "대기 질문", MAX_CONV).catch(tooLong);
     // 그 사이에 답이 끝났으면 바로 시작한다
     const started = await next(env, id).catch(() => null);
     if (started) return { id, ...started };
@@ -406,9 +437,9 @@ async function startAsk(env, b, sched) {
     const cc = c || { id, created: now, messages: [] };
     cc.messages.push(msg);
     return cc;
-  }, "질문");
+  }, "질문", MAX_CONV).catch(tooLong);
   const meta = await update(env, `meta/${id}.json`, (cur) => ({
-    ...(cur || { id, title: sched ? ("예약 · " + sched.title).slice(0, 60) : makeTitle(text || attached.map((f) => f.name).join(", ")), created: now, ...(folder ? { folder } : {}) }),
+    ...(cur || { id, title: sched ? clip("예약 · " + sched.title, 60) : makeTitle(text || attached.map((f) => f.name).join(", ")), created: now, ...(folder ? { folder } : {}) }),
     updated: now,
     status: "pending",
     pendingSince: now,
@@ -496,9 +527,19 @@ async function fork(req, env, id) {
   const conv = { id: nid, created: now, messages: msgs.slice(0, i + 1), forked: { from: id, at: msgs[i].at } };
   const sum = conv0.data.summary;
   if (sum && typeof sum.upto === "number" && sum.upto <= i) conv.summary = sum;
-  const title = ("갈래 · " + String(meta0.data.title || "새 질문")).slice(0, 60);
+  const title = clip("갈래 · " + String(meta0.data.title || "새 질문"), 60);
   const meta = { id: nid, title, created: now, updated: now, status: "idle", count: conv.messages.filter((x) => x.role === "user").length, forked: id };
   if (meta0.data.folder) meta.folder = meta0.data.folder;
+  // 복사한 메시지의 첨부 파일이 들어 있는 대화 번호들. 그 대화를 지울 때 이 갈래가 쓰는 파일까지 지우지 않게 적어 둔다
+  const from = new Set();
+  for (const x of conv.messages) {
+    const lists = [x && x.files].concat(Array.isArray(x && x.prev) ? x.prev.map((a) => a && a.files) : []);
+    for (const list of lists) for (const fl of Array.isArray(list) ? list : []) {
+      const hit = /^(?:uploads|outputs)\/([a-z0-9]{6,24})\//.exec(String((fl && fl.path) || ""));
+      if (hit) from.add(hit[1]);
+    }
+  }
+  if (from.size) meta.files_from = [...from].slice(0, 20);
   await writeFile(env, `convs/${nid}.json`, new TextEncoder().encode(JSON.stringify(conv, null, 1) + "\n"), null, "대화 가르기");
   await writeFile(env, `meta/${nid}.json`, new TextEncoder().encode(JSON.stringify(meta, null, 1) + "\n"), null, "대화 가르기");
   return json({ id: nid, meta, conv });
@@ -507,7 +548,7 @@ async function fork(req, env, id) {
 // 보낸 질문을 고쳐서 다시 묻는다. 그 질문 뒤의 대화는 지운다.
 async function edit(req, env, id) {
   const b = await body(req);
-  const text = String(b.text || "").replace(/\r\n/g, "\n").trim();
+  const text = String(b.text || "").replace(LONE, "").replace(/\r\n/g, "\n").trim();
   if (text.length > 60000) throw fail(400, "한 번에 6만 자까지 보낼 수 있어요");
   const cur = await readJSON(env, `meta/${id}.json`);
   if (!cur) throw fail(404, "대화를 찾지 못했어요");
@@ -521,7 +562,10 @@ async function edit(req, env, id) {
     const msgs = c.messages.slice(0, i);
     const { prev, ...rest } = old;  // 질문이 바뀌면 예전 질문의 이전 답은 두지 않는다
     msgs.push({ ...rest, text, at: now, model: pick(MODELS, b.model, old.model), effort: pick(EFFORTS, b.effort, old.effort), edited: true });
-    return { ...c, messages: msgs };
+    const out = { ...c, messages: msgs };
+    // 지워진 대화를 줄인 요약은 같이 지운다(남겨 두면 대화가 다시 길어졌을 때 엉뚱한 요약이 쓰인다)
+    if (out.summary && !(typeof out.summary.upto === "number" && out.summary.upto < i)) delete out.summary;
+    return out;
   }, "질문 수정");
   // 쓰고 있던 답은 멈춘다(실행 번호가 달라져 저장되지 않는다)
   if (isPending(cur.data) && cur.data.run) await live(env, id).stop(cur.data.run).catch(() => {});
@@ -535,10 +579,10 @@ async function stop(env, id) {
   const cur = await readJSON(env, `meta/${id}.json`);
   if (!cur) throw fail(404, "대화를 찾지 못했어요");
   const st = cur.data;
-  if (!isPending(st)) return json({ meta: st, stopping: false });
+  if (st.status !== "pending") return json({ meta: st, stopping: false });
   const run = st.run || "";
   await live(env, id).stop(run);
-  if (await live(env, id).alive(run, Date.parse(st.pendingSince || 0))) return json({ meta: st, stopping: true });
+  if (isPending(st) && (await live(env, id).alive(run, Date.parse(st.pendingSince || 0)))) return json({ meta: st, stopping: true });
   const meta = await update(env, `meta/${id}.json`, (m) => (m && m.run === st.run && m.status === "pending" ? { ...m, status: "idle", error: null } : undefined), "멈춤");
   const started = await next(env, id).catch(() => null);
   return json(started || { meta: meta || st, stopping: false });
@@ -560,20 +604,22 @@ async function dispatchOrFail(env, id) {
     });
   } catch (e) {
     await update(env, `meta/${id}.json`, (c) => ({ ...(c || { id }), status: "error", error: "답변 실행을 시작하지 못했어요" }), "실행 실패").catch(() => {});
-    throw fail(502, "답변 실행을 시작하지 못했어요", "dispatch");
+    const err = fail(502, "답변 실행을 시작하지 못했어요", "dispatch");
+    err.conv = id;
+    throw err;
   }
 }
 
 function makeTitle(text) {
   const line = text.split("\n").map((s) => s.trim()).find(Boolean) || "새 질문";
-  return line.length > 40 ? line.slice(0, 40) + "…" : line;
+  return line.length > 40 ? clip(line, 40) + "…" : clip(line, 40);
 }
 
 // ---------- 서류 ----------
 async function saveDoc(req, env, id) {
   const b = await body(req);
-  const title = String(b.title || "").trim().slice(0, 80);
-  const text = String(b.text || "").replace(/\r\n/g, "\n");
+  const title = clip(String(b.title || "").trim(), 80);
+  const text = String(b.text || "").replace(LONE, "").replace(/\r\n/g, "\n");
   if (!title) throw fail(400, "제목을 입력해 주세요");
   if (text.length > 200000) throw fail(400, "내용이 너무 길어요");
   const kind = KINDS.includes(b.kind) ? b.kind : "기타";
@@ -582,7 +628,7 @@ async function saveDoc(req, env, id) {
   if (b.file && b.file.path) {
     const path = String(b.file.path);
     if (!FILE_PATH.test(path) || !path.startsWith(`files/${id}/`) || path.includes("..")) throw fail(400, "원본 파일 경로가 잘못됐어요");
-    file = { name: String(b.file.name || path.split("/").pop()).slice(0, 200), path, type: String(b.file.type || "").slice(0, 100), size: Number(b.file.size) || 0 };
+    file = { name: clip(b.file.name || path.split("/").pop(), 200), path, type: clip(b.file.type || "", 100), size: Number(b.file.size) || 0 };
   }
   const doc = await update(env, `docs/${id}.json`, (cur) => {
     const prevFile = cur && cur.file;
@@ -652,14 +698,17 @@ async function dataPatch(req, env, name) {
   await update(env, `user/${name}.json`, (cur) => {
     changed = 0;
     const d = cur && typeof cur === "object" && !Array.isArray(cur) ? { ...cur } : {};
+    const before = Object.keys(d).length;
     for (const [kind, id, v] of ops) {
       if (kind === "del") { if (id in d) { delete d[id]; changed++; } }
       else if (kind === "add") { if (!(id in d)) { d[id] = v; changed++; } }
       else { d[id] = v; changed++; }
     }
     if (!changed) return undefined;
-    if (Object.keys(d).length > DATA[name]) throw fail(400, "항목이 너무 많아요");
-    if (JSON.stringify(d).length > MAX_DATA) throw fail(413, "자료가 너무 커요");
+    // 한도는 늘어날 때만 본다(이미 한도를 넘은 자료도 고치거나 지울 수는 있게)
+    const after = Object.keys(d).length;
+    if (after > DATA[name] && after > before) throw fail(400, "항목이 너무 많아요");
+    if (ops.some((o) => o[0] !== "del") && JSON.stringify(d).length > MAX_DATA) throw fail(413, "자료가 너무 커요");
     return d;
   }, "내 자료: " + name);
   return json({ ok: true, changed });
@@ -681,11 +730,11 @@ function normSched(v, id) {
     if (!days.length) throw fail(400, "요일을 골라 주세요");
     rule = { type: "weekly", days, time };
   } else rule = { type: "daily", time };
-  const prompt = String(v.prompt || "").trim().slice(0, 4000);
+  const prompt = clip(String(v.prompt || "").trim(), 4000);
   if (!prompt) throw fail(400, "예약할 내용을 넣어 주세요");
   const out = {
     ...v,
-    title: String(v.title || prompt.split("\n")[0]).trim().slice(0, 60),
+    title: clip(String(v.title || prompt.split("\n")[0]).trim(), 60),
     prompt,
     rule,
     enabled: v.enabled !== false,
@@ -716,43 +765,87 @@ function nextRun(rule, from, last) {
   return null;
 }
 
+// 한 번에 시작하는 예약은 4개까지, 잠깐의 오류로 시작하지 못하면 5분 뒤에 다시(모두 3번까지)
+const SCHED_STARTS = 4;
+const SCHED_TRIES = 3;
 async function runSchedules(env) {
   if (!env.GH_TOKEN) return;
   const f = await readJSON(env, "user/sched.json");
   if (!f || !f.data) return;
   const now = Date.now();
   const patch = {};
+  let started = 0;
+  let folderOk = false;
+  // GitHub 요청 수 어림. 무료 플랜은 한 번 실행에 50개까지라, 넘칠 것 같으면 남은 일은 5분 뒤 실행에 맡긴다.
+  // 예약 하나 시작에 7개(자리 잡기 2, 질문 넣기 5), 처음 한 번 예약 폴더 확인에 1~2개, 실행 시작이 실패하면 2개 더.
+  let used = 1;
+  const room = (n) => used + n <= 44;
   for (const [id, it] of Object.entries(f.data)) {
     if (!it || typeof it !== "object") continue;
     const p = {};
     // 사용 한도에 걸렸던 예약 작업은 한도가 풀린 뒤 다시 시작한다
-    if (it.watch) {
+    if (it.watch && room(1)) {
+      used++;
       const m = await readJSON(env, `meta/${it.watch}.json`).catch(() => null);
       const md = m && m.data;
       if (!md || (md.status !== "pending" && !(md.status === "error" && md.limit))) p.watch = null;
       else if (md.status === "error" && md.limit) {
         const at = Date.parse(md.retry_at || "") || Date.parse(md.updated || 0) + 60 * 60 * 1000;
-        if (at <= now) await retryCore(env, it.watch, {}).catch((e) => console.log("cron retry", e && e.message));
+        if (at <= now && room(7)) {
+          used += 7;
+          await retryCore(env, it.watch, {}).catch((e) => console.log("cron retry", e && e.message));
+        }
       }
     }
     if (it.enabled !== false && it.rule) {
       const due = it.next ? Date.parse(it.next) : Date.parse(nextRun(it.rule, now - 6 * 60 * 1000, it.last) || "");
       if (!it.next && !isNaN(due) && due > now) p.next = new Date(due).toISOString();
-      if (!isNaN(due) && due <= now) {
+      if (!isNaN(due) && due <= now && started < SCHED_STARTS && room(9)) {
+        started++;
+        used += folderOk ? 7 : 9;
+        // 먼저 지난 실행 시각과 다음 시각을 적어 자리를 잡는다. 그 뒤에 무엇이 실패해도 5분마다 같은 질문이 또 시작되지 않는다
+        const stamp = new Date(now).toISOString();
+        let mine = false;
         try {
-          await ensureSchedFolder(env);
-          const text = String(it.prompt || "") + "\n\n(예약 작업: " + String(it.title || "") + ")";
-          const r = await startAsk(env, { text, model: it.model, effort: it.effort, folder: SCHED_FOLDER.id }, { id, title: String(it.title || "").slice(0, 60) });
-          p.last = new Date(now).toISOString();
-          p.conv_last = r.id;
-          p.watch = r.id;
+          mine = (await update(env, "user/sched.json", (cur) => {
+            const c = cur && cur[id];
+            if (!c || (c.next || null) !== (it.next || null) || (c.last || null) !== (it.last || null)) return undefined;
+            const n = { ...c, last: stamp };
+            const nx = nextRun(it.rule, now, stamp);
+            if (nx) n.next = nx; else delete n.next;
+            delete n.error;
+            if (it.rule.type === "once") n.enabled = false;
+            return { ...cur, [id]: n };
+          }, "예약 작업 시작")) !== undefined;
         } catch (e) {
-          console.log("cron start", e && e.message);
-          p.last = new Date(now).toISOString();
-          p.error = "시작하지 못했어요";
+          console.log("cron claim", e && e.message);
         }
-        p.next = nextRun(it.rule, now, p.last);
-        if (it.rule.type === "once") p.enabled = false;
+        if (mine) {
+          try {
+            if (!folderOk) { await ensureSchedFolder(env); folderOk = true; }
+            const text = String(it.prompt || "") + "\n\n(예약 작업: " + String(it.title || "") + ")";
+            const r = await startAsk(env, { text, model: it.model, effort: it.effort, folder: SCHED_FOLDER.id }, { id, title: clip(it.title || "", 60) });
+            p.conv_last = r.id;
+            p.watch = r.id;
+            p.tries = null;
+          } catch (e) {
+            console.log("cron start", e && e.message);
+            const tries = (Number(it.tries) || 0) + 1;
+            if (e && e.code === "dispatch") {
+              used += 2;
+              // 질문은 대화에 들어갔고 실행만 시작하지 못했다. 그 대화를 열면 '다시 시도'가 보인다
+              if (e.conv) p.conv_last = e.conv;
+              p.error = "시작하지 못했어요";
+              p.tries = null;
+            } else if (tries < SCHED_TRIES) {
+              // 잠깐의 오류일 수 있으니 자리를 되돌려 5분 뒤 실행에서 다시 해 본다
+              p.redo = { next: new Date(due).toISOString(), last: it.last || null, tries };
+            } else {
+              p.error = "시작하지 못했어요";
+              p.tries = null;
+            }
+          }
+        }
       }
     }
     if (Object.keys(p).length) patch[id] = p;
@@ -764,7 +857,14 @@ async function runSchedules(env) {
     for (const [id, p] of Object.entries(patch)) {
       if (!d[id]) continue;
       const n = { ...d[id] };
-      for (const [k, v] of Object.entries(p)) { if (v === null) delete n[k]; else n[k] = v; }
+      const { redo, ...rest } = p;
+      for (const [k, v] of Object.entries(rest)) { if (v === null) delete n[k]; else n[k] = v; }
+      if (redo) {
+        n.next = redo.next;
+        if (redo.last) n.last = redo.last; else delete n.last;
+        n.tries = redo.tries;
+        if (n.rule && n.rule.type === "once") n.enabled = true;
+      }
       d[id] = n;
     }
     return d;
@@ -775,8 +875,9 @@ async function ensureSchedFolder(env) {
   await update(env, "settings.json", (cur) => {
     const c = cur || {};
     const fs = Array.isArray(c.folders) ? c.folders : [];
-    if (fs.some((x) => x.id === SCHED_FOLDER.id)) return undefined;
-    return { ...c, folders: fs.concat(SCHED_FOLDER).slice(-MAX_FOLDERS) };
+    // 폴더가 이미 꽉 찼으면 만들지 않는다(예약 결과는 폴더 밖 대화로 보인다)
+    if (fs.some((x) => x.id === SCHED_FOLDER.id) || fs.length >= MAX_FOLDERS) return undefined;
+    return { ...c, folders: fs.concat(SCHED_FOLDER) };
   }, "예약 폴더");
 }
 
@@ -789,7 +890,7 @@ async function upload(req, env, dir) {
   try {
     raw = decodeURIComponent(req.headers.get("X-Name") || "") || "file";
   } catch (_) {}
-  const name = raw.replace(/[\\/:*?"<>|#%\u0000-\u001f]/g, "_").replace(/^\.+/, "_").slice(-150) || "file";
+  const name = fileName(raw);
   const len = Number(req.headers.get("Content-Length") || 0);
   if (!len || !req.body) throw fail(411, "파일 크기를 알 수 없어요");
   if (len > Math.ceil(MAX_FILE / 3) * 4 + 8) throw fail(413, "파일은 20MB까지 올릴 수 있어요");
@@ -815,7 +916,26 @@ async function upload(req, env, dir) {
     console.log("upload", r.status, (await r.text()).slice(0, 200));
     throw fail(502, "파일을 저장하지 못했어요", "upload");
   }
-  return json({ path, name: raw.slice(0, 200), size: Math.floor((len * 3) / 4) });
+  return json({ path, name: clip(raw, 200), size: Math.floor((len * 3) / 4) });
+}
+
+// 저장소에 넣을 파일 이름. 못 쓰는 글자는 _ 로 바꾸고, 길면 확장자는 남기고 앞 이름을 글자 단위로 줄인다.
+// UTF-8 로 200바이트, 150자까지: 리눅스는 경로 한 마디가 255바이트를 넘으면 저장소를 내려받지 못한다(한글 이름은 한 자가 3바이트).
+function fileName(raw) {
+  const name = String(raw || "").replace(LONE, "").replace(/[\\/:*?"<>|#%\u0000-\u001f]/g, "_").replace(/^\.+/, "_") || "file";
+  const enc = new TextEncoder();
+  const size = (s) => enc.encode(s).length;
+  if (name.length <= 150 && size(name) <= 200) return name;
+  const dot = name.lastIndexOf(".");
+  const ext = dot > 0 && name.length - dot <= 12 ? name.slice(dot) : "";
+  const stem = Array.from(ext ? name.slice(0, dot) : name);
+  let bytes = size(name), units = name.length;
+  while (stem.length > 1 && (bytes > 200 || units > 150)) {
+    const ch = stem.pop();
+    bytes -= size(ch);
+    units -= ch.length;
+  }
+  return stem.join("") + ext;
 }
 
 async function download(env, path) {
@@ -921,9 +1041,11 @@ async function gh(env, path, opt = {}) {
   return ct.includes("json") ? r.json() : r.text();
 }
 
-async function readFile(env, path, ref) {
+// max 를 주면 그보다 큰 파일은 풀기 전에 거절한다(code "big")
+async function readFile(env, path, ref, max) {
   const d = await gh(env, `${dataRepo(env)}/contents/${encPath(path)}${ref ? "?ref=" + ref : ""}`, { allow404: true });
   if (!d || Array.isArray(d)) return null;
+  if (max && (typeof d.size === "number" ? d.size : String(d.content || "").length * 0.75) > max) throw fail(413, "파일이 너무 커요", "big");
   let b64 = d.content;
   if (!b64) {
     const blob = await gh(env, `${dataRepo(env)}/git/blobs/${d.sha}`);
@@ -932,8 +1054,8 @@ async function readFile(env, path, ref) {
   return { sha: d.sha, bytes: b64ToBytes(b64) };
 }
 
-async function readJSON(env, path, ref) {
-  const f = await readFile(env, path, ref);
+async function readJSON(env, path, ref, max) {
+  const f = await readFile(env, path, ref, max);
   if (!f) return null;
   return { sha: f.sha, data: JSON.parse(new TextDecoder().decode(f.bytes)) };
 }
@@ -945,9 +1067,9 @@ async function writeFile(env, path, bytes, sha, message) {
   return d && d.content && d.content.sha;
 }
 
-async function update(env, path, fn, message) {
+async function update(env, path, fn, message, max) {
   for (let i = 0; i < 4; i++) {
-    const cur = await readJSON(env, path);
+    const cur = await readJSON(env, path, null, max);
     const next = fn(cur ? cur.data : null);
     if (next === undefined) return undefined;
     try {
@@ -960,21 +1082,79 @@ async function update(env, path, fn, message) {
   }
 }
 
-// 폴더 안 JSON 파일들을 한 번에 읽는다(GraphQL)
+// 폴더 안 JSON 파일들을 한 번에 읽는다(GraphQL). 파일이 커서 잘려 온 것은 하나씩 다시 읽는다(한 번에 5개까지).
+const DIR_QUERY = "query($o:String!,$r:String!,$e:String!){repository(owner:$o,name:$r){object(expression:$e){... on Tree{entries{name object{... on Blob{text isTruncated}}}}}}}";
 async function listDir(env, dir) {
-  const d = await gql(env, "query($o:String!,$r:String!,$e:String!){repository(owner:$o,name:$r){object(expression:$e){... on Tree{entries{name object{... on Blob{text}}}}}}}", { e: "HEAD:" + dir });
+  const d = await gql(env, DIR_QUERY, { e: "HEAD:" + dir });
   const obj = d && d.repository && d.repository.object;
   const out = [];
+  const cut = [];
   for (const e of (obj && obj.entries) || []) {
-    if (!e.name.endsWith(".json") || !e.object || typeof e.object.text !== "string") continue;
+    if (!e.name.endsWith(".json") || !e.object) continue;
+    if (e.object.isTruncated) { cut.push(e.name); continue; }
+    if (typeof e.object.text !== "string") continue;
     try {
       out.push(JSON.parse(e.object.text));
     } catch (_) {}
+  }
+  for (const name of cut.slice(0, 5)) {
+    const f = await readJSON(env, `${dir}/${name}`).catch(() => null);
+    if (f && f.data && typeof f.data === "object") out.push(f.data);
+  }
+  return out;
+}
+
+// 대화를 지울 때 같이 지워도 되는 첨부 폴더(대화 번호)들을 고른다.
+// 갈래는 원래 대화의 첨부 파일을 그대로 가리키므로, 다른 대화가 가리키고 있는 폴더는 남긴다.
+// 이 대화가 가리키던 폴더 가운데 주인 대화가 이미 지워졌고 더 가리키는 대화가 없는 것은 같이 지운다.
+// 대화 정보 전체를 받아 풀지 않고 글자로만 찾는다(무료 플랜 CPU 한도 때문). 헷갈리면 남기는 쪽으로 판단한다.
+async function freeFileDirs(env, id) {
+  const r = await fetch(GH + "/graphql", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + env.GH_TOKEN, "User-Agent": "cosmetic-qa-chat", "Content-Type": "application/json" },
+    body: JSON.stringify({ query: DIR_QUERY, variables: { o: env.OWNER, r: env.DATA_REPO, e: "HEAD:meta" } }),
+    cache: "no-store",
+  });
+  if (!r.ok) throw new Error("GitHub GraphQL " + r.status);
+  const raw = await r.text();
+  if (!raw.includes('"entries"')) throw new Error("GitHub GraphQL: 대화 목록 없음");
+  // 응답 안에서 파일 내용은 따옴표가 \" 로 적혀 있다. 대화 번호는 그 대화의 id 와, 갈래의 forked, files_from 에만 나온다
+  const tok = (x) => '\\"' + x + '\\"';
+  const entry = (x) => new RegExp('"name"\\s*:\\s*"' + x + '\\.json"').exec(raw);
+  const mine = entry(id);
+  let rest = raw;
+  if (mine) {
+    const end = raw.indexOf('"name"', mine.index + 6);
+    rest = raw.slice(0, mine.index) + (end < 0 ? "" : raw.slice(end));
+  }
+  const out = [];
+  if (!rest.includes(tok(id))) out.push(id);
+  const meta = await readJSON(env, `meta/${id}.json`).catch(() => null);
+  const md = (meta && meta.data) || {};
+  const from = [md.forked].concat(Array.isArray(md.files_from) ? md.files_from : []);
+  for (const a of new Set(from)) {
+    if (typeof a !== "string" || !ID.test(a) || a === id) continue;
+    if (entry(a) || rest.includes(tok(a))) continue;
+    out.push(a);
   }
   return out;
 }
 
 // ---------- 도구 ----------
+// 글자 수 n 에서 자른다. 이모지 같은 글자가 반으로 잘려 짝 없는 반쪽 글자가 남으면, 저장한 JSON 을 답변 실행기(파이썬)가 다시 쓰지 못한다.
+// 자르지 않을 때도 이미 반쪽으로 들어온 글자는 뺀다(화면에서 먼저 잘라 보낸 제목 등).
+const LONE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
+function clip(s, n) {
+  s = String(s == null ? "" : s);
+  return (s.length > n ? s.slice(0, n) : s).replace(LONE, "");
+}
+
+// 고친 시각이 늦은 것부터. ISO 시각은 글자 순서가 곧 시간 순서라 그냥 비교한다(localeCompare 는 목록이 길면 느리다)
+function byUpdated(a, b) {
+  const x = String((a && a.updated) || ""), y = String((b && b.updated) || "");
+  return x < y ? 1 : x > y ? -1 : 0;
+}
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 }

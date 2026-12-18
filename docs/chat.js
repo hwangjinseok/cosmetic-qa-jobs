@@ -133,8 +133,19 @@
     store("chat-token", null);
     showLock("비밀번호를 다시 입력해 주세요");
   }
-  async function api(method, path, body) {
-    var opt = { method: method, headers: {} };
+  // 비밀번호를 바꾸는 사이에 예전 열쇠로 나간 요청이 거절되면 잠그지 않고 새 열쇠로 이어 간다.
+  // used: 거절된 요청이 쓴 열쇠. 그것과 다른 새 열쇠가 있으면 true.
+  var pwP = null, pwTok = "", pwAt = 0;
+  async function newerKey(used) {
+    if (pwP) { try { await pwP; } catch (e) {} }
+    if (pwTok && Date.now() - pwAt < 20000 && store("chat-token") !== pwTok) store("chat-token", pwTok);
+    var t = store("chat-token") || "";
+    if (!t || t === used) return false;
+    token = t;
+    return true;
+  }
+  async function api(method, path, body, again) {
+    var opt = { method: method, headers: {} }, used = token;
     if (token) opt.headers.Authorization = "Bearer " + token;
     if (body !== undefined) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
     var r;
@@ -143,7 +154,10 @@
     try { d = await r.json(); } catch (e) {}
     if (!r.ok) {
       var err = Object.assign(new Error(d.error || "문제가 생겼어요"), { code: d.code || "http", status: r.status });
-      if (r.status === 401 && d.code === "auth") authFail();
+      if (r.status === 401 && d.code === "auth") {
+        if (!again && used && (await newerKey(used))) return api(method, path, body, true);
+        authFail();
+      }
       throw err;
     }
     return d;
@@ -163,12 +177,16 @@
     if (!file.size) throw new Error(file.name + ": 빈 파일은 올릴 수 없어요");
     if (file.size > MAX_FILE) throw new Error(file.name + ": 20MB까지 올릴 수 있어요");
     var b64 = await dataUrl(file);
-    var r;
-    try {
-      r = await fetch(API + "/upload/" + dir, { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "text/plain", "X-Name": encodeURIComponent(file.name) }, body: b64 });
-    } catch (e) { throw new Error("파일을 올리지 못했어요. 연결을 확인해 주세요"); }
-    var d = {};
-    try { d = await r.json(); } catch (e) {}
+    var r, d;
+    for (var k = 0; k < 2; k++) {
+      try {
+        r = await fetch(API + "/upload/" + dir, { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "text/plain", "X-Name": encodeURIComponent(file.name) }, body: b64 });
+      } catch (e) { throw new Error("파일을 올리지 못했어요. 연결을 확인해 주세요"); }
+      d = {};
+      try { d = await r.json(); } catch (e) {}
+      if (r.status !== 502 || k) break;  // 저장소가 잠깐 바빠서 실패한 것이면 한 번 더 올려 본다
+      await new Promise(function (ok) { setTimeout(ok, 1200); });
+    }
     if (!r.ok) {
       if (r.status === 401 && d.code === "auth") authFail();
       throw new Error(d.error || "파일을 올리지 못했어요");
@@ -448,24 +466,54 @@
     }
   });
 
+  // 대화 목록, 설정, 폴더. 서버는 GitHub 응답을 그대로 넘기고(/state2) 여기서 풀어 목록을 만든다.
+  // 예전 서버(404)거나 응답이 온전하지 않으면(잘려 온 파일 등) 서버가 풀어 주는 /state 로 받는다.
+  function newest(a, b) { var x = String(a.updated || ""), y = String(b.updated || ""); return x < y ? 1 : x > y ? -1 : 0; }
+  async function getState() {
+    if (!S.stateOld) {
+      var d = null;
+      try { d = await api("GET", "/state2"); } catch (e) { if (e.status === 404) S.stateOld = true; else throw e; }
+      var repo = d && !d.errors && d.data && d.data.repository, ok = !!repo, convs = [], st = {};
+      if (ok) {
+        ((repo.meta && repo.meta.entries) || []).forEach(function (e) {
+          var o = e && e.object;
+          if (!o || !/\.json$/.test(e.name || "")) return;
+          if (o.isTruncated) { ok = false; return; }
+          if (typeof o.text !== "string") return;
+          try { var c = JSON.parse(o.text); if (c && typeof c === "object" && c.id) convs.push(c); } catch (x) {}
+        });
+        var sf = repo.settings;
+        if (sf && (sf.isTruncated || typeof sf.text !== "string")) ok = false;
+        else if (sf) { try { st = JSON.parse(sf.text) || {}; } catch (x) { ok = false; } }
+      }
+      if (ok) {
+        convs.sort(newest);
+        return { convs: convs, settings: st, folders: Array.isArray(st.folders) ? st.folders : [] };
+      }
+    }
+    return api("GET", "/state");
+  }
+  function fids(list) { return (list || []).map(function (f) { return f.id; }); }
   async function loadState() {
-    var r = await api("GET", "/state");
+    var r = await getState();
     S.convs = r.convs || [];
     S.settings = r.settings || {};
     S.folders = r.folders || [];
+    S.fknown = fids(S.folders);
   }
 
   // 다른 대화에서 쓰고 있는 답이 끝났는지 본다(여러 대화를 동시에 물어볼 수 있다)
-  async function refreshState() {
+  async function refreshState(force) {
     if ($("cw").hidden || document.hidden) return;
-    if (!S.convs.some(function (c) { return c.status === "pending"; }) && Date.now() > (S.linger || 0)) return;
-    var before = {}, old = {}, stamp = S.fstamp;
+    if (!(force === true && Date.now() - (S.stateAt || 0) > 15000) && !S.convs.some(alivePending) && Date.now() > (S.linger || 0)) return;
+    S.stateAt = Date.now();
+    var before = {}, old = {}, stamp = S.fstamp, fsig = JSON.stringify(S.folders);
     S.convs.forEach(function (c) { before[c.id] = c.status; old[c.id] = c; });
     try {
-      var r = await api("GET", "/state");
+      var r = await getState();
       S.convs = r.convs || [];
       // 받아 오는 사이에 폴더를 바꿨으면 화면 쪽 값을 믿는다
-      if (stamp === S.fstamp) S.folders = r.folders || [];
+      if (stamp === S.fstamp) { S.folders = r.folders || []; S.fknown = fids(S.folders); }
       else S.convs.forEach(function (c) { if (old[c.id]) c.folder = old[c.id].folder; });
       S.convs.forEach(function (c) {
         // 답이 끝난 대화에 대기 질문이 있으면 곧 이어서 시작되므로 30초쯤 더 지켜본다
@@ -477,6 +525,11 @@
         }
       });
       renderList();
+      if (fsig !== JSON.stringify(S.folders)) headState();  // 다른 기기에서 폴더가 바뀌었으면 폴더 고르기 칸도 맞춘다
+      // 열어 둔 대화가 다른 기기나 예약으로 바뀌었으면 다시 받는다(답을 지켜보는 중이면 그쪽에서 받는다)
+      var cm = S.view === "conv" && S.cur && S.meta ? S.convs.find(function (c) { return c.id === S.cur; }) : null;
+      if (cm && !pending() && !queued() && !S.editing && !S.outbox.some(function (j) { return j.id === S.cur; }) &&
+        (cm.updated !== S.meta.updated || cm.status !== S.meta.status || cm.run !== S.meta.run)) pollConv();
     } catch (e) {}
   }
 
@@ -538,7 +591,7 @@
   function listItem(c, snip, showFolder) {
     var f = showFolder && folderOf(c);
     var pre = f ? esc(fpath(f)) + " · " : "";
-    var st = c.status === "pending" ? '<span class="s ing">' + pre + "답 쓰는 중</span>" : c.status === "error" ? '<span class="s bad">' + pre + (c.limit ? "사용량 한도" : "실패") + "</span>" :
+    var st = alivePending(c) ? '<span class="s ing">' + pre + "답 쓰는 중</span>" : c.status === "error" || c.status === "pending" ? '<span class="s bad">' + pre + (c.limit ? "사용량 한도" : "실패") + "</span>" :
       '<span class="s">' + pre + (S.unread[c.id] ? '<b class="new">새 답</b> · ' : "") + esc(when(c.updated)) + "</span>";
     return '<a class="cw-item' + (c.id === S.cur ? " on" : "") + '" href="#c-' + esc(c.id) + '" data-id="' + esc(c.id) + '" draggable="true"><span class="t">' + esc(c.title || "새 질문") + "</span>" +
       (snip ? '<span class="sn">' + snip + "</span>" : "") + st + "</a>";
@@ -548,7 +601,7 @@
     var own = by[f.id] || [];
     var kids = sub ? [] : kidsOf(f.id);
     var all = own.concat.apply(own, kids.map(function (k) { return by[k.id] || []; }));
-    var busy = all.some(function (c) { return c.status === "pending"; });
+    var busy = all.some(alivePending);
     var fresh = all.some(function (c) { return S.unread[c.id]; });
     var id = esc(f.id), name = esc(f.name);
     var inner = kids.map(function (k) { return folderBlock(k, by, true); }).join("") + own.map(function (c) { return listItem(c, ""); }).join("");
@@ -595,7 +648,10 @@
     var html;
     if (q) {
       var rows = searchConvs(q).map(function (r) { return listItem(r.c, r.snip, true); });
-      html = rows.length ? rows.join("") : '<p class="cw-none">' + (S.indexing ? "찾는 중" : "찾은 대화가 없어요") + "</p>";
+      // 내용 검색 자료를 못 받았으면 제목으로만 찾은 것이라 그렇게 알린다
+      html = S.indexing ? rows.join("") || '<p class="cw-none">찾는 중</p>' :
+        S.indexFail ? rows.join("") + '<p class="cw-none">검색 자료를 불러오지 못했어요</p>' :
+        rows.join("") || '<p class="cw-none">찾은 대화가 없어요</p>';
     } else {
       var by = {}, loose = [];
       S.convs.forEach(function (c) {
@@ -625,10 +681,12 @@
     var sig = S.convs.map(function (c) { return c.id + (c.updated || ""); }).join("|");
     if (S.index && S.indexSig === sig) return Promise.resolve();
     if (S.indexing) return S.indexing;
+    if (S.indexFail && Date.now() - S.indexFail < 30000) return Promise.resolve();  // 방금 실패했으면 글자를 칠 때마다 다시 받지 않는다
     S.indexing = (async function () {
       try {
         var r = await api("GET", "/dump");
-        var entries = ((((r.data || {}).repository || {}).object || {}).entries) || [];
+        if (!r || r.errors || !r.data || !r.data.repository) throw new Error("dump");
+        var entries = ((r.data.repository.object || {}).entries) || [];
         var out = [];
         entries.forEach(function (e) {
           var t = e.object && e.object.text;
@@ -641,23 +699,27 @@
         });
         S.index = out;
         S.indexSig = sig;
-      } catch (e) {} finally { S.indexing = null; }
+        S.indexFail = 0;
+      } catch (e) { S.indexFail = Date.now(); } finally { S.indexing = null; }
     })();
     return S.indexing;
   }
   // ---------- 폴더 ----------
+  // known: 이 화면이 알고 있던 폴더 번호들(서버에서 받은 것과 여기서 보낸 것). 서버는 거기에 없는 폴더(다른 기기나 예약이 그 사이 만든 것)를 지우지 않는다.
   function saveFolders(list) {
+    var known = (S.fknown || []).slice();
+    S.fknown = known.concat(fids(list).filter(function (id) { return known.indexOf(id) < 0; }));
     S.folders = list;
     S.fstamp++;
     renderList();
     headState();
     S.fchain = S.fchain.then(async function () {
       try {
-        var r = await api("PUT", "/folders", { folders: list });
-        if (S.folders === list) S.folders = r.folders || [];
+        var r = await api("PUT", "/folders", { folders: list, known: known });
+        if (S.folders === list) { S.folders = r.folders || []; S.fknown = fids(S.folders); }
       } catch (e) {
         toast(e.message);
-        try { S.folders = (await api("GET", "/state")).folders || []; } catch (x) {}
+        try { S.folders = (await getState()).folders || []; S.fknown = fids(S.folders); } catch (x) {}
       }
       S.fstamp++;
       renderList();
@@ -834,7 +896,8 @@
   }
 
   // ---------- 대화 ----------
-  function pending() { return !!S.meta && S.meta.status === "pending"; }
+  function alivePending(m) { return !!m && m.status === "pending" && Date.now() - Date.parse(m.pendingSince || 0) < STALE_MS; }
+  function pending() { return alivePending(S.meta); }
   // 답은 끝났는데 기다리는 질문이 남아 있는 상태(서버가 곧 이어서 시작한다)
   function queued() { return !!S.meta && S.meta.status !== "error" && !!S.conv && (S.conv.queue || []).length > 0; }
   function watchQueue() {
@@ -1162,13 +1225,13 @@
       return '<div class="msg ai' + (i === lastAi ? " last" : "") + '" data-i="' + i + '"><div class="ai-body">' + body + "</div>" + aiExtras(m) + fileChips(m.files) + aiMeta(m, i, i === lastAi) + "</div>" + after;
     }).join("");
     var mt = S.meta || {};
-    if (mt.status === "pending") {
+    if (pending()) {
       html += '<div class="msg ai wait" id="pending"><div class="live-st"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="live-st">준비하는 중</span>' +
         '<span class="d" id="live-d"></span><b class="el" id="elapsed"></b><span class="sp"></span>' +
         '<button type="button" class="chip sm" data-act="retry" id="stale-retry" hidden>다시 시도</button></div>' +
         '<div class="ai-body live" id="live-body" hidden></div></div>';
-    } else if (mt.status === "error") {
-      html += '<div class="msg ai err' + (mt.limit ? " lim" : "") + '"><div class="ai-body"><span>' + esc(mt.limit ? limitText(mt) : mt.error || "답을 쓰지 못했어요") + '</span><button type="button" class="chip sm" data-act="retry">다시 시도</button></div></div>';
+    } else if (mt.status === "error" || mt.status === "pending") {
+      html += '<div class="msg ai err' + (mt.limit ? " lim" : "") + '"><div class="ai-body"><span>' + esc(mt.status === "pending" ? "답을 받지 못했어요" : mt.limit ? limitText(mt) : mt.error || "답을 쓰지 못했어요") + '</span><button type="button" class="chip sm" data-act="retry">다시 시도</button></div></div>';
     } else if (S.meta && msgs.length && msgs[msgs.length - 1].role === "user" && !S.editing && !queued() && !S.outbox.some(function (j) { return j.id === S.cur; })) {
       // 글을 쓰기 전에 멈췄거나, 답 없는 질문에서 갈래를 만들면 마지막 질문에 답이 없다. 다시 받을 수 있게 한다
       html += '<div class="msg ai err none"><div class="ai-body"><span>답이 없어요</span><button type="button" class="chip sm" data-act="retry">다시 시도</button></div></div>';
@@ -1251,7 +1314,7 @@
       for (var i = 0; i < job.att.length; i++) {
         if (!job.att[i].up) {
           note("파일 올리는 중 " + (i + 1) + "/" + job.att.length);
-          job.att[i] = { up: await upload("uploads/" + job.id, job.att[i].file), url: job.att[i].url };
+          job.att[i] = { up: await upload("uploads/" + job.id, job.att[i].file), url: job.att[i].url, file: job.att[i].file };
         }
         files.push(job.att[i].up);
       }
@@ -1280,8 +1343,28 @@
     } catch (e) {
       done();
       toast(e.message);
-      if (S.cur !== job.id) return;
+      // 서버에 질문이 이미 들어갔으면(실행 시작 실패 등) 입력칸에 되돌리지 않고 서버 상태를 보여 준다
+      if (e.code === "dispatch" || e.status >= 500) {
+        try {
+          var rc = await api("GET", "/conv/" + job.id), lm = rc.conv.messages[rc.conv.messages.length - 1];
+          if (lm && lm.role === "user" && lm.text === job.text) {
+            upsertMeta(rc.meta);
+            renderList();
+            if (S.cur === job.id) { S.conv = rc.conv; S.meta = rc.meta; headState(); renderMsgs(true); hint(); }
+            return;
+          }
+        } catch (x) {}
+      }
       var q = $("q");
+      if (S.cur !== job.id) {
+        // 다른 화면으로 간 뒤에 실패했으면 못 보낸 글을 그 대화(만들어지지 못한 새 대화면 새 질문)의 입력칸에 남겨 둔다
+        if (job.text && !job.task) {
+          var made = S.convs.some(function (c) { return c.id === job.id; }), dk = "chat-draft-" + (made ? job.id : "new");
+          if (q && S.view === "conv" && dkey() === dk) { q.value = job.text + (q.value ? "\n" + q.value : ""); q.dispatchEvent(new Event("input")); }
+          else store(dk, job.text + (store(dk) ? "\n" + store(dk) : ""));
+        }
+        return;
+      }
       if (q && !job.task) {  // 못 보낸 글과 파일을 입력칸에 되돌린다
         q.value = job.text + (q.value ? "\n" + q.value : "");
         q.dispatchEvent(new Event("input"));
@@ -1293,6 +1376,9 @@
       if (!S.meta && !S.outbox.some(function (j) { return j.id === job.id; })) {  // 만들어지지 못한 새 대화
         S.cur = "";
         S.conv = null;
+        // 올려 둔 파일은 그 대화 번호 아래에 있어서 새 번호로는 못 쓴다. 다시 올리게 한다
+        S.att = S.att.map(function (a) { return a.file ? { file: a.file, url: a.url } : a; });
+        renderAtt();
         history.replaceState(null, "", location.pathname + location.search);
         if (q) q.dispatchEvent(new Event("input"));
       }
@@ -1305,8 +1391,10 @@
     var text = S.editText.trim();
     if (!m) return;
     if (!text && !(m.files || []).length) { toast("내용을 입력해 주세요"); return; }
+    var eid = S.cur;
     try {
-      var r = await api("POST", "/conv/" + S.cur + "/edit", { at: m.at, text: text, model: curModel(), effort: curEffort() });
+      var r = await api("POST", "/conv/" + eid + "/edit", { at: m.at, text: text, model: curModel(), effort: curEffort() });
+      if (S.cur !== eid) { upsertMeta(r.meta); renderList(); return; }
       S.editing = "";
       apply(r, true);
     } catch (e) { toast(e.message); }
@@ -1343,12 +1431,27 @@
     clearTimeout(S.liveT); clearTimeout(S.convT); clearInterval(S.tickT); clearInterval(S.typeT); clearTimeout(S.stopT);
     S.liveT = S.convT = S.tickT = S.typeT = S.stopT = 0;
   }
+  // 실행기 소식이 끊겼는지: 오던 소식이 멎었거나, 시작한 지 한참인데 소식이 한 번도 없거나
+  function runDead() {
+    if (!S.meta || !S.meta.pendingSince) return false;
+    var ms = Date.now() - Date.parse(S.meta.pendingSince), lv = S.live;
+    return ms > STALE_MS || (lv && lv.beat ? Date.now() - lv.beat > DEAD_MS : ms > DEAD_MS + 30000);
+  }
+  // 쓰고 있는 글 읽기. 읽은 자리를 본문에 실어 주소를 늘 같게 한다(주소가 바뀌면 브라우저가 읽을 때마다 사전 확인 요청을 한 번씩 더 보낸다).
+  // 예전 서버(404, 405)면 이 창에서는 주소에 싣는 예전 방식으로 읽는다.
+  async function readLive(id, lv) {
+    if (!S.liveOld) {
+      try { return await api("POST", "/live/" + id + "/read", { run: lv.run, m: lv.m, n: lv.text.length }); }
+      catch (e) { if (e.status !== 404 && e.status !== 405) throw e; S.liveOld = true; }
+    }
+    return api("GET", "/live/" + id + "?run=" + encodeURIComponent(lv.run) + "&m=" + lv.m + "&n=" + lv.text.length);
+  }
   async function pollLive() {
     var id = S.cur, lv = S.live;
     if (!id || !lv || !pending()) return;
     var wait = 1100;
     try {
-      var r = await api("GET", "/live/" + id + "?run=" + encodeURIComponent(lv.run) + "&m=" + lv.m + "&n=" + lv.text.length);
+      var r = await readLive(id, lv);
       if (S.cur !== id || S.live !== lv) return;
       if (!r.wait) {
         if (r.m !== lv.m) { lv.m = r.m; lv.text = r.text || ""; S.shown = 0; }
@@ -1367,7 +1470,8 @@
       if (e.code === "auth") return;
       wait = 4000;
     }
-    if (S.cur === id && S.live === lv && !lv.done) S.liveT = setTimeout(pollLive, wait);
+    if (runDead()) wait = Math.max(wait, 6000);  // 소식이 끊긴 실행은 천천히 본다
+    if (S.cur === id && S.live === lv && !lv.done) { clearTimeout(S.liveT); S.liveT = setTimeout(pollLive, wait); }
   }
   async function pollConv() {
     var id = S.cur;
@@ -1383,10 +1487,19 @@
       S.meta = r.meta;
       upsertMeta(r.meta);
       if (queueChanged) { S.conv = r.conv; renderMsgs(); }
-      if (pending()) S.convT = setTimeout(pollConv, S.live && S.live.done ? 1500 : 5000);
-      else if (queued()) watchQueue();
+      if (pending()) {
+        var w = runDead() ? 10000 : 5000;
+        // 답은 다 썼는데 저장이 늦으면 간격을 늘려 가며 본다
+        if (S.live && S.live.done) { S.live.tries = (S.live.tries || 0) + 1; w = Math.min(15000, 1000 + 500 * S.live.tries); }
+        clearTimeout(S.convT);
+        S.convT = setTimeout(pollConv, w);
+      } else if (queued()) watchQueue();
+      else { stopPoll(); renderMsgs(); renderList(); }
     } catch (e) {
-      if (e.code !== "auth") S.convT = setTimeout(pollConv, 8000);
+      if (S.cur !== id || e.code === "auth") return;
+      if (e.status === 404) { stopPoll(); S.convs = S.convs.filter(function (c) { return c.id !== id; }); S.meta = null; renderList(); if ($("msgs")) $("msgs").innerHTML = '<p class="cv-wait">' + esc(e.message) + "</p>"; return; }
+      clearTimeout(S.convT);
+      S.convT = setTimeout(pollConv, 8000);
     }
   }
   // 받은 글자를 조금씩 풀어서 보여 준다(1초마다 뭉텅이로 튀지 않게)
@@ -1418,21 +1531,23 @@
     var s = Math.floor(ms / 1000);
     el.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
     // 실행기 소식이 끊겼으면 다시 시도할 수 있게 한다
-    var lv = S.live;
-    var dead = ms > STALE_MS || (lv && lv.beat ? Date.now() - lv.beat > DEAD_MS : ms > DEAD_MS + 30000);
     var rb = $("stale-retry");
-    if (rb) rb.hidden = !dead;
+    if (rb) rb.hidden = !runDead();
   }
   async function stopAnswer() {
     if (!pending() || S.stopping) return;
     S.stopping = true;
     paintLive();
+    var sid = S.cur;
     async function call() {
-      if (!pending() || !S.stopping) return;
+      if (S.cur !== sid || !pending() || !S.stopping) return;
       try {
-        var r = await api("POST", "/conv/" + S.cur + "/stop");
+        var r = await api("POST", "/conv/" + sid + "/stop");
+        if (S.cur !== sid) { upsertMeta(r.meta); renderList(); return; }
         if (!r.stopping) { apply(r, true); return; }
       } catch (e) {}
+      if (S.cur !== sid) return;
+      clearTimeout(S.stopT);
       S.stopT = setTimeout(call, 15000);
     }
     await call();
@@ -1744,8 +1859,8 @@
       '<details class="cq-pw" id="pw-box"><summary>비밀번호 바꾸기</summary><form class="de" id="pw" autocomplete="on">' +
       '<input class="sr" type="text" name="username" autocomplete="username" value="첨삭" tabindex="-1" aria-hidden="true">' +
       '<input class="de-in" type="password" id="pw-cur" autocomplete="current-password" placeholder="현재 비밀번호" aria-label="현재 비밀번호" required>' +
-      '<input class="de-in" type="password" id="pw-new" autocomplete="new-password" placeholder="새 비밀번호" aria-label="새 비밀번호" minlength="4" maxlength="64" required>' +
-      '<input class="de-in" type="password" id="pw-new2" autocomplete="new-password" placeholder="새 비밀번호 확인" aria-label="새 비밀번호 확인" required>' +
+      '<input class="de-in" type="password" id="pw-new" autocomplete="new-password" inputmode="numeric" placeholder="새 비밀번호(숫자)" aria-label="새 비밀번호(숫자)" minlength="4" maxlength="64" required>' +
+      '<input class="de-in" type="password" id="pw-new2" autocomplete="new-password" inputmode="numeric" placeholder="새 비밀번호 확인" aria-label="새 비밀번호 확인" required>' +
       '<div class="de-bar"><span class="de-msg" id="pw-msg" role="alert"></span><span class="sp"></span><button class="btn sm" type="submit" id="pw-go">바꾸기</button></div></form></details></div></div>';
     $("pw-box").addEventListener("toggle", function () { if (this.open) $("pw-cur").focus(); });
     $("pw").addEventListener("submit", async function (ev) {
@@ -1753,18 +1868,21 @@
       var cur = $("pw-cur").value, nx = $("pw-new").value, nx2 = $("pw-new2").value, msg = $("pw-msg");
       msg.textContent = "";
       if (nx !== nx2) { msg.textContent = "새 비밀번호가 서로 달라요"; $("pw-new2").focus(); return; }
+      if (!/^[0-9]+$/.test(nx)) { msg.textContent = "숫자만 쓸 수 있어요"; $("pw-new").focus(); return; }  // 잠금 화면이 숫자 자판이라서
       if (nx.length < 4) { msg.textContent = "4자 이상 넣어 주세요"; $("pw-new").focus(); return; }
       if (!window.CQ) { msg.textContent = "지금은 바꿀 수 없어요"; return; }
       $("pw-go").disabled = true;
       try {
-        await CQ.changePassword(cur, nx);
+        pwP = CQ.changePassword(cur, nx);
+        await pwP;
         token = store("chat-token") || token;  // 새 열쇠로 이어서 쓴다
+        pwTok = token; pwAt = Date.now();
         ["pw-cur", "pw-new", "pw-new2"].forEach(function (k) { $(k).value = ""; });
         if ($("pw-box")) $("pw-box").open = false;
         toast("비밀번호를 바꿨어요");
       } catch (e) {
         msg.textContent = e.message;
-      } finally { if ($("pw-go")) $("pw-go").disabled = false; }
+      } finally { pwP = null; if ($("pw-go")) $("pw-go").disabled = false; }
     });
     $("st").addEventListener("submit", async function (ev) {
       ev.preventDefault();
@@ -1844,7 +1962,12 @@
     }
     return null;
   }
-  function firstLine(t, n) { var l = String(t || "").split("\n").map(function (x) { return x.trim(); }).find(Boolean) || ""; return l.length > n ? l.slice(0, n) : l; }
+  // 첫 줄을 n자까지. 이모지 같은 글자가 반으로 잘리지 않게 한다(반쪽 글자가 제목에 남으면 저장한 자료가 깨진다)
+  function firstLine(t, n) {
+    var l = String(t || "").split("\n").map(function (x) { return x.trim(); }).find(Boolean) || "";
+    if (l.length > n) l = l.slice(0, n).replace(/[\ud800-\udbff]$/, "");
+    return l;
+  }
   // 바이트: 채용 사이트 방식(한글 등 2, 영문·숫자·띄어쓰기 1, 줄바꿈 2)
   function bytes(t) { var n = 0; Array.from(String(t || "").replace(/\r/g, "")).forEach(function (c) { n += c === "\n" ? 2 : c.charCodeAt(0) < 128 ? 1 : 2; }); return n; }
   function nowIso() { return new Date().toISOString(); }
@@ -1857,13 +1980,36 @@
   }
   function cqId() { return window.CQ ? window.CQ.id() : newId(); }
   function cqFresh() { return window.CQ ? window.CQ.load(true).catch(function () {}) : Promise.resolve(); }
+  // 예약이 새 결과를 냈는지 알아보는 표시(예약들의 마지막 결과 대화 번호)
+  function schedSig() {
+    var all = cqGet("sched");
+    return Object.keys(all).map(function (id) { return (all[id] && all[id].conv_last) || ""; }).filter(Boolean).sort().join("|");
+  }
+  var cqErr = { text: "", at: 0 };
   if (window.CQ) window.CQ.on(function (type, name) {
     if (type === "load") { S.cqLoaded = true; S.cqLoadedAt = Date.now(); }
     if (type === "login") { token = store("chat-token") || token; return; }
-    if (type === "auth") { if (!$("cw").hidden) authFail(); return; }
+    if (type === "auth") {
+      // 비밀번호를 바꾸는 사이에 예전 열쇠로 나간 요청 때문이면 잠그지 않는다
+      newerKey("").then(function (ok) { if (!ok && !$("cw").hidden) authFail(); });
+      return;
+    }
+    if (type === "error") {  // 내 자료를 저장하지 못했을 때. 같은 말은 1분에 한 번만 알린다
+      var text = String(name || "");
+      if (!text || $("cw").hidden || (text === cqErr.text && Date.now() - cqErr.at < 60000)) return;
+      cqErr = { text: text, at: Date.now() };
+      toast(text);
+      return;
+    }
     if (type !== "change" && type !== "load") return;
-    if ($("cw").hidden) return;
     var all = type === "load";
+    // 예약이 새 대화를 만들었으면 목록을 새로 받는다(열어 둔 창에도 결과가 보이게)
+    if (all || name === "sched") {
+      var sig = schedSig();
+      if (S.schedSig != null && sig !== S.schedSig) { S.stateAt = 0; refreshState(true); }
+      S.schedSig = sig;
+    }
+    if ($("cw").hidden) return;
     if ((all || name === "mem") && S.view === "memory" && !S.edit.memory) drawMemory();
     if ((all || name === "bank") && S.view === "bank") drawBank();
     if ((all || name === "sched") && S.view === "sched" && !S.edit.sched) drawSched();
@@ -3244,7 +3390,9 @@
       b.disabled = true;
       try {
         var body = act === "regen" ? { regen: true, model: curModel(), effort: curEffort() } : {};
-        apply(await api("POST", "/conv/" + S.cur + "/retry", body), true);
+        var rid = S.cur, rr2 = await api("POST", "/conv/" + rid + "/retry", body);
+        if (S.cur !== rid) { upsertMeta(rr2.meta); renderList(); return; }
+        apply(rr2, true);
       } catch (e) { toast(e.message); b.disabled = false; }
       return;
     }
@@ -3252,7 +3400,8 @@
       var item = ((S.conv && S.conv.queue) || []).find(function (x) { return x.id === b.dataset.id; });
       b.disabled = true;
       try {
-        var rq = await api("DELETE", "/conv/" + S.cur + "/queue/" + b.dataset.id);
+        var qid = S.cur, rq = await api("DELETE", "/conv/" + qid + "/queue/" + b.dataset.id);
+        if (S.cur !== qid) return;
         S.conv = rq.conv;
         if (rq.removed === false) {  // 그 사이에 이미 시작된 질문
           toast("이미 답을 쓰기 시작한 질문이에요");
@@ -3361,7 +3510,7 @@
   // 다른 창에 있다 돌아오면 바로 최신 상태를 본다
   document.addEventListener("visibilitychange", function () {
     if (document.hidden || $("cw").hidden) return;
-    refreshState();
+    refreshState(true);
     if (S.cur && pending()) { clearTimeout(S.convT); S.convT = setTimeout(pollConv, 200); }
   });
 
