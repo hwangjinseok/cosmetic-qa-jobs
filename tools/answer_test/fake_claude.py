@@ -4,7 +4,8 @@ answer.py 를 CLAUDE_BIN=이 파일 로 돌린다. 이번 질문에 든 표시�
   [[MEM]] ops/memory.json   [[SCHED]] ops/schedule.json   [[EVAL]] 면접평가 블록   [[FILE]] out/결과.txt
   [[CHOICE]] 선택 블록   [[SLOW]] 천천히 쓰기(멈춤 시험)   [[BIGOPS]] 너무 큰 ops 파일
   [[LIMIT1]] "…|epoch"   [[LIMIT2]] "resets 3pm (Asia/Seoul)"   [[LIMIT3]] rate_limit_event   [[LIMIT4]] 한도 문구가 답처럼 옴
-  [[FAIL]] 오류
+  [[FAIL]] 오류   [[AUTH]] 로그인 만료   [[TOKENS]] 토큰이라는 낱말이 든 다른 오류
+  [[TOOLONG]] 글이 너무 길다는 오류(줄여서 다시 부르면 답함)   [[TAIL]] 긴 답을 쓴 뒤 도구를 쓰고 한마디로 끝냄
 FAKE_LOG 가 있으면 부를 때마다 모델, 도구, 폴더, 시스템 프롬프트, 프롬프트를 한 줄(JSON)씩 적는다.
 """
 import json
@@ -97,6 +98,22 @@ def main():
     if "[[FAIL]]" in q:
         result("뭔가 잘못됨", model, error=True)
         return 1
+    if "[[AUTH]]" in q:
+        result("Failed to authenticate: OAuth token revoked", model, error=True)
+        return 1
+    if "[[TOKENS]]" in q:
+        result("API Error: 400 max_tokens must be at least 1", model, error=True)
+        return 1
+    if "[[TOOLONG]]" in q and "글이 길어 자료와 지난 대화를 줄여 넣었다" not in prompt:
+        result("Prompt is too long", model, error=True)
+        return 1
+    if "[[TAIL]]" in q:
+        long_text = "## 평가\n\n" + "앞서 쓴 긴 답의 문장입니다. " * 60
+        stream_text(long_text)
+        tool("Bash", {"command": "python3 tools/count.py x"})
+        stream_text("글자 수를 확인했어요.")
+        result("글자 수를 확인했어요.", model)
+        return 0
 
     out({"type": "stream_event", "event": {"type": "message_start"}})
     out({"type": "stream_event", "event": {"type": "content_block_start", "content_block": {"type": "thinking"}}})

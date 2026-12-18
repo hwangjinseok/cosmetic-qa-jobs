@@ -53,6 +53,11 @@ TASKS = ("review", "check", "fit")
 UNITS = charcount.UNITS
 MAX_IV = 3000
 MAX_SCHED = 200
+ERR_LONG = "대화가 너무 길어요. 새 탭에서 이어 가 주세요"
+ERR_AUTH = "Claude 연결이 끊겼어요. 토큰을 다시 넣어야 해요"
+TOO_LONG = re.compile(r"prompt is too long|input is too long|context (?:window|length|limit)|maximum context|exceeds? the (?:model'?s? )?(?:context|maximum)", re.I)
+AUTH_FAIL = re.compile(r"login expired|/login|not logged in|oauth|authenticat|unauthori[sz]ed|credential|invalid (?:api[ _-]?key|bearer|x-api-key)|\b401\b"
+                       r"|(?:token|session) (?:has |is )?(?:expired|revoked|invalid)|(?:expired|revoked|invalid) (?:oauth |access )?token", re.I)
 
 BASE_PROMPT = """너는 화장품 QA(품질보증), QC 직무 신입 지원자 한 사람을 돕는다.
 질문은 이 사람이 만든 채용 정보 사이트의 "자기소개서 첨삭 및 면접 준비" 탭에서 온다.
@@ -373,7 +378,7 @@ def research_page(cid):
     return None
 
 
-def company_context(cid):
+def company_context(cid, research=12000):
     cid = company_list()[1].get(cid, cid)
     essays = (load(DATA / "essays.json", {}) or {}).get("companies", {}).get(cid) or {}
     tips = (load(DATA / "essay_tips.json", {}) or {}).get("companies", {}).get(cid) or []
@@ -383,7 +388,7 @@ def company_context(cid):
         out.append("회사 정보\n" + "\n".join(rows))
     page = research_page(cid)
     if page:
-        out.append("기업조사\n" + html_text(page.read_text(encoding="utf-8"))[:12000])
+        out.append("기업조사\n" + html_text(page.read_text(encoding="utf-8"))[:research])
     items = sorted(essays.get("items") or [], key=lambda x: (x.get("year") or 0, x.get("half") or ""), reverse=True)[:12]
     if items:
         lines = []
@@ -514,7 +519,7 @@ def write_extras(P, conv_id):
     ])
 
 
-def docs_context(docs, paths):
+def docs_context(docs, paths, cap=40000):
     if not docs:
         return "저장된 서류 없음"
     inline, listed = [], []
@@ -524,7 +529,7 @@ def docs_context(docs, paths):
         orig = paths.get(str(d.get("id")) + ":file")
         if orig and not text.strip():  # 글자를 자동으로 못 뽑은 파일(한글, PPT, 엑셀 등)
             text = "(내용 칸이 비어 있다. 이 서류가 필요하면 원본 파일을 읽는다)"
-        if d.get("kind") in ("이력서", "경험 정리") and total + len(text) < 40000:
+        if d.get("kind") in ("이력서", "경험 정리") and total + len(text) < cap:
             inline.append("### %s (%s)%s\n%s" % (d.get("title", ""), d.get("kind", ""), (" [원본 파일: %s]" % orig) if orig else "", text))
             total += len(text)
         else:
@@ -804,6 +809,7 @@ def run_claude(system, prompt, model, effort, live, has_files=False, cwd=None, t
     think_t0, think = None, 0.0
     result = None
     said = []           # 마지막 몇 개의 짧은 글(사용 한도 문구를 찾을 때만 쓴다)
+    blocks = []         # Claude가 쓴 글 덩이(도구를 쓰기 전에 쓴 글도). 답이 마지막 한마디로 줄었을 때만 쓴다
     resets, rejected = [], False
     for raw in proc.stdout:
         try:
@@ -851,6 +857,8 @@ def run_claude(system, prompt, model, effort, live, has_files=False, cwd=None, t
                     continue
                 if b.get("type") == "text" and len(str(b.get("text") or "")) < 400:
                     said = (said + [str(b.get("text"))])[-3:]
+                if b.get("type") == "text" and str(b.get("text") or "").strip():
+                    blocks.append(str(b.get("text")))
                 if b.get("type") == "tool_use" and b.get("id") not in seen:
                     seen.add(b.get("id"))
                     kind, detail = classify(b.get("name"), b.get("input"))
@@ -883,7 +891,7 @@ def run_claude(system, prompt, model, effort, live, has_files=False, cwd=None, t
     # 한도 문구가 답처럼 오는 경우가 있어 짧은 답은 한 번 더 본다
     limit_like = len(out) < 400 and L.is_limit_text(out) and re.search(r"reset|\|\s*\d{10}|limit reached|hit your", out, re.I)
     if result and not result.get("is_error") and out and not live.stopped and not limit_like:
-        return {"text": out, "model": model_id(), "stats": stats}, None, False, None
+        return {"text": L.whole_answer(out, blocks), "model": model_id(), "stats": stats}, None, False, None
     if live.stopped:
         text = live.text or ""
         return ({"text": text, "model": model_id(), "stats": stats} if text.strip() and not quiet else None), None, True, None
@@ -894,9 +902,11 @@ def run_claude(system, prompt, model, effort, live, has_files=False, cwd=None, t
     if hit:
         print("사용 한도" + (" (풀리는 시각 있음)" if retry_at else ""))
         return None, "Claude 사용 한도에 걸렸어요", False, {"retry_at": retry_at}
-    low = msg.lower()
-    if "auth" in low or "token" in low or "login" in low or "401" in low:
-        return None, "Claude 연결이 끊겼어요. 토큰을 다시 넣어야 해요", False, None
+    seen_text = " ".join([msg] + said + err_tail)
+    if TOO_LONG.search(seen_text):
+        return None, ERR_LONG, False, None
+    if AUTH_FAIL.search(seen_text):
+        return None, ERR_AUTH, False, None
     return None, "답을 쓰지 못했어요" + (" (" + msg[:200] + ")" if msg else ""), False, None
 
 
@@ -1128,27 +1138,37 @@ def answer_run(conv_id, conv, meta, settings, model, effort, guide, live):
         live.set("start", "")
     history, clipped = L.history_text(hist, summary) if hist else ("", False)
     out["suggest_new"] = bool(clipped or len(history) > L.COMPACT_AT)
-
-    sections = [
-        "# 지금\n%s (한국 시간)" % L.now_text(now_dt),
-        "# 참고 자료",
-        "## 지원자가 저장한 서류\n" + docs_context(docs, paths),
-        "## 대화에 나온 회사의 사이트 자료\n" + comp,
-        "## 기억(지원자가 전에 말한 사실. [기억 번호] 주제: 내용)\n" + (mem_text or "없음"),
-        "## 그 밖의 내 자료(필요할 때만 읽기)\n" + extras,
-        "## 파일\n" + files_context(msgs, local),
-    ]
-    if ref_text:
-        sections.append("## 참고 대화(지원자가 이번 질문에 붙인 다른 대화)\n" + ref_text)
-    sections.append("# 지금까지 대화\n" + (history or "없음(첫 질문)"))
-    sections.append("# 이번 질문\n" + (last.get("text", "") or "(첨부 파일만 보냄. 파일을 읽고 무엇을 도와줄지 판단해서 답한다)"))
     notes = question_notes(last, msgs, sched_ok, task)
-    if notes:
-        sections.append("## 이번 질문 정보\n" + "\n".join("- " + n for n in notes))
-    if task:
-        sections.append(task_section(task, user_texts, names, cids))
+
+    def prompt(slim=False):
+        """slim: 글이 너무 길다는 오류가 났을 때 자료와 지난 대화를 줄여서 다시 만든다(줄인 자료는 폴더에서 읽을 수 있다)"""
+        hist_text = (L.history_text(hist, summary, 30000)[0] if hist else "") if slim else history
+        sections = [
+            "# 지금\n%s (한국 시간)" % L.now_text(now_dt),
+            "# 참고 자료" + ("\n(글이 길어 자료와 지난 대화를 줄여 넣었다. 더 필요하면 docs/, site/company/, chats/ 에서 읽는다)" if slim else ""),
+            "## 지원자가 저장한 서류\n" + docs_context(docs, paths, 12000 if slim else 40000),
+            "## 대화에 나온 회사의 사이트 자료\n" + (("\n\n".join(company_context(c, 3000) for c in cids[:2]) if cids else comp) if slim else comp),
+            "## 기억(지원자가 전에 말한 사실. [기억 번호] 주제: 내용)\n" + ((L.memory_list(P["mem"], 6000) if slim else mem_text) or "없음"),
+            "## 그 밖의 내 자료(필요할 때만 읽기)\n" + extras,
+            "## 파일\n" + files_context(msgs, local),
+        ]
+        if ref_text:
+            sections.append("## 참고 대화(지원자가 이번 질문에 붙인 다른 대화)\n" + (L.clip(ref_text, 10000) if slim else ref_text))
+        sections.append("# 지금까지 대화\n" + (hist_text or "없음(첫 질문)"))
+        sections.append("# 이번 질문\n" + (last.get("text", "") or "(첨부 파일만 보냄. 파일을 읽고 무엇을 도와줄지 판단해서 답한다)"))
+        if notes:
+            sections.append("## 이번 질문 정보\n" + "\n".join("- " + n for n in notes))
+        if task:
+            sections.append(task_section(task, user_texts, names, cids))
+        return "\n\n".join(sections)
+
     system = system_prompt(guide, folders, meta.get("folder"))
-    answer, error, stopped, lim = run_claude(system, "\n\n".join(sections), model, effort, live, bool(local))
+    answer, error, stopped, lim = run_claude(system, prompt(), model, effort, live, bool(local))
+    if error == ERR_LONG and not stopped and not live.stopped:
+        print("글이 길어 줄여서 다시 씀")
+        live.set("start", "")
+        out["suggest_new"] = True
+        answer, error, stopped, lim = run_claude(system, prompt(True), model, effort, live, bool(local))
     out.update({"answer": answer, "error": error, "stopped": stopped})
     if lim:
         out.update({"limit": True, "retry_at": lim.get("retry_at")})

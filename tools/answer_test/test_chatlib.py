@@ -332,6 +332,17 @@ class Guess(unittest.TestCase):
         self.assertEqual(L.other_companies("코스맥스에서", names, {"cosmax"}, ["코스맥스"]), [])
 
 
+class Whole(unittest.TestCase):
+    def test_whole_answer(self):
+        big = "긴 답 " * 300
+        self.assertEqual(L.whole_answer("확인했어요.", [big, "확인했어요."]), big.rstrip() + "\n\n확인했어요.")
+        self.assertEqual(L.whole_answer("확인했어요.", ["짧은 글", "확인했어요."]), "확인했어요.")       # 앞 글이 짧으면 그대로
+        final = "마지막 답 " * 100
+        self.assertEqual(L.whole_answer(final, [big, final]), final)                                # 마지막 답이 길면 그대로(초안이 겹쳐 붙지 않게)
+        self.assertEqual(L.whole_answer("짧은 답", []), "짧은 답")
+        self.assertEqual(L.whole_answer("", [big]), "")                                             # 빈 결과에는 붙이지 않는다(오류 처리로 간다)
+
+
 class Misc(unittest.TestCase):
     def test_time(self):
         self.assertEqual(L.iso_z(kst(2026, 12, 17, 9)), "2026-12-17T00:00:00.000Z")

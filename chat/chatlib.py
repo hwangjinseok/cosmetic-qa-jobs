@@ -574,6 +574,17 @@ def transcript(messages, clip_n=0, with_time=False):
     return "\n\n".join(msg_block(m, clip_n, with_time) for m in messages)
 
 
+# ---------- 답 글 ----------
+def whole_answer(final, blocks, short=200, long=600):
+    """Claude Code 는 마지막 메시지의 글만 결과로 준다. 긴 답을 쓴 뒤 도구를 한 번 더 쓰고 한마디로 끝내면 그 한마디만 남으므로,
+    결과가 아주 짧은데 앞서 쓴 긴 글이 있으면 그 글을 앞에 붙인다."""
+    final = str(final or "")
+    if not final.strip() or len(final.strip()) >= short:
+        return final
+    big = max((str(b) for b in blocks or [] if len(str(b)) >= long and str(b).strip() not in final), key=len, default="")
+    return (big.rstrip() + "\n\n" + final.strip()) if big else final
+
+
 # ---------- 긴 대화 요약 ----------
 COMPACT_AT = 60000   # 대화 글이 이보다 길면 앞부분을 요약한다
 KEEP_LAST = 6        # 요약하지 않고 그대로 둘 마지막 메시지 수

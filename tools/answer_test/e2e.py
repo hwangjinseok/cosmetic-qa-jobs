@@ -357,6 +357,27 @@ def t_limits():
     r = case("cfail00001", [{"role": "user", "text": "질문 [[FAIL]]", "at": at(1)}])
     rs = r["result"]
     check("fail: 결과", rs["answer"] is None and rs["error"].startswith("답을 쓰지 못했어요") and not rs.get("limit"), rs)
+    # 로그인 만료는 따로 알리고, '토큰'이라는 낱말만 든 다른 오류를 로그인 문제로 잘못 알리지 않는다
+    rs = case("cauth00001", [{"role": "user", "text": "질문 [[AUTH]]", "at": at(1)}])["result"]
+    check("auth: 결과", rs["answer"] is None and rs["error"] == "Claude 연결이 끊겼어요. 토큰을 다시 넣어야 해요", rs)
+    rs = case("ctokens001", [{"role": "user", "text": "질문 [[TOKENS]]", "at": at(1)}])["result"]
+    check("tokens: 결과", rs["answer"] is None and rs["error"].startswith("답을 쓰지 못했어요"), rs)
+
+
+def t_long_tail():
+    # 글이 너무 길다는 오류가 나면 자료와 지난 대화를 줄여서 한 번 더 부른다
+    hist = []
+    for i in range(8):
+        hist.append({"role": "user" if i % 2 == 0 else "assistant", "text": ("지난 대화 %d번 " % i) * 900, "at": at(i + 1)})
+    r = case("clong00001", hist + [{"role": "user", "text": "질문 [[TOOLONG]]", "at": at(20)}])
+    rs, calls = r["result"], [c for c in r["calls"] if "요약한다" not in c["system"]]
+    check("long: 다시 불러 답함", rs.get("answer") and not rs.get("error") and len(calls) == 2, (rs.get("error"), len(calls)))
+    check("long: 줄여 넣음", len(calls) == 2 and len(calls[1]["prompt"]) < len(calls[0]["prompt"]) and "줄여 넣었다" in calls[1]["prompt"], [len(c["prompt"]) for c in calls])
+    check("long: 새 탭 권함", rs.get("suggest_new") is True, rs.get("suggest_new"))
+    # 긴 답을 쓴 뒤 도구를 쓰고 한마디로 끝내도 긴 답이 남는다
+    rs = case("ctail00001", [{"role": "user", "text": "질문 [[TAIL]]", "at": at(1)}])["result"]
+    text = (rs.get("answer") or {}).get("text") or ""
+    check("tail: 긴 답이 남음", "앞서 쓴 긴 답의 문장입니다." in text and text.rstrip().endswith("글자 수를 확인했어요."), text[:80])
 
 
 def t_review():
@@ -521,7 +542,7 @@ def main():
     print("시험 폴더:", T)
     setup()
     live = start_live()
-    tests = [("기본", lambda: t_main(live)), ("예약 문지기와 잊기", t_gate_forget), ("사용 한도", t_limits), ("따로 검토", t_review), ("점검과 글자 수", t_check_fit),
+    tests = [("기본", lambda: t_main(live)), ("예약 문지기와 잊기", t_gate_forget), ("사용 한도", t_limits), ("긴 글과 끝말", t_long_tail), ("따로 검토", t_review), ("점검과 글자 수", t_check_fit),
              ("긴 대화 요약", t_compact), ("갈래, 예약 실행, 계획", t_fork_sched_plan), ("멈춤", lambda: t_stop(live)), ("동시 저장", t_conflict), ("건너뛰기와 죽음", t_skip_crash)]
     only = [x for x in os.environ.get("E2E_ONLY", "").split(",") if x]
     for name, fn in tests:
