@@ -74,7 +74,12 @@ def search(page, fetch, keyword, pageno=1):
     html = page.content()
     if 'id="list1"' not in html and "검색결과가 없습니다" not in html and "srcKeyword" not in html:
         raise RuntimeError("검색 결과 화면이 아님")
-    return parse(html)
+    items = parse(html)
+    # 검색어마다 수십 건씩 나오는 검색이다. 첫 쪽에서 공고를 한 건도 못 읽으면 화면 구성이 바뀌었거나 점검 중인 것이므로
+    # '공고가 없다'로 받아들이지 않는다
+    if pageno == 1 and not items:
+        raise RuntimeError("검색 결과에서 공고를 한 건도 읽지 못함")
+    return items
 
 
 def record(item, owner, classify):

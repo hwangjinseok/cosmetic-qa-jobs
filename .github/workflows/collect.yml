@@ -24,6 +24,8 @@ permissions:
 jobs:
   collect-and-deploy:
     runs-on: ubuntu-latest
+    # 단계마다 둔 시간 상한을 다 더해도 이 안에 든다. 어느 단계가 멈춰 서도 다음 실행들을 여섯 시간씩 막지 않게 둔다
+    timeout-minutes: 120
     # 수집과 배포는 한 번에 하나만 돈다
     concurrency:
       group: pages
@@ -50,11 +52,16 @@ jobs:
           python - <<'EOF' >> "$GITHUB_OUTPUT"
           import json, os, time
           from datetime import datetime
-          last = json.load(open("docs/data/status.json", encoding="utf-8")).get("ci_run")
-          age = time.time() - datetime.fromisoformat(last).timestamp() if last else 1e9
-          # 이어달리기로 불린 실행은 앞 실행이 시작하고 30분 뒤에 온다. 앞 실행의 준비가 10분 넘게 걸린 날에도 건너뛰지 않게 10분만 본다.
+          # status.json 이 없거나 깨져 있으면 여기서 멈추지 않고 바로 수집한다(수집이 그 파일을 새로 쓴다)
+          try:
+              last = json.load(open("docs/data/status.json", encoding="utf-8")).get("ci_run")
+              age = time.time() - datetime.fromisoformat(last).timestamp() if last else 1e9
+          except Exception:
+              age = 1e9
+          # ci_run 은 앞 실행이 이 단계를 지난 시각이다(아래 started 를 수집기가 그대로 적는다).
+          # 이어달리기로 불린 실행은 그 30분 뒤에 오므로 25분을 본다. 두 갈래가 30분 안에 번갈아 돌면 뒤에 온 쪽이 여기서 멈추므로 한 갈래만 남는다.
           # 예약과 올리기는 이어달리기가 살아 있는 동안(수집 간격 30분)에는 끼어들지 않게 45분을 본다.
-          limit = (10 if os.environ.get("EVENT") == "workflow_dispatch" else 45) * 60
+          limit = (25 if os.environ.get("EVENT") == "workflow_dispatch" else 45) * 60
           go = os.environ.get("FORCE") == "true" or age >= limit
           print("go=" + ("true" if go else "false"))
           print("started=%d" % time.time())
@@ -64,66 +71,104 @@ jobs:
         run: |
           pip install -r collector/requirements.txt
           for i in 1 2 3; do python -m playwright install --with-deps chromium && break; [ $i = 3 ] && exit 1; sleep $((i * 30)); done
-      - name: 자사 채용 사이트 공고 받기(3시간에 한 번)
+      - id: careers
+        name: 자사 채용 사이트 공고 받기(3시간에 한 번)
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/careers.py
         continue-on-error: true
         timeout-minutes: 20
-      - name: 공고 수집
+      - id: collect
+        name: 공고 수집
         if: steps.gate.outputs.go == 'true'
+        env:
+          # 이 실행을 시작한 시각. 수집기가 status.json 의 ci_run 으로 적는다
+          CI_STARTED: ${{ steps.gate.outputs.started }}
         run: python -u collector/collect.py --batch 10
         continue-on-error: true
         timeout-minutes: 25
-      - name: 새로 들어온 회사의 정보 채우기
+      - id: enrich
+        name: 새로 들어온 회사의 정보 채우기
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/enrich.py --limit 10
         continue-on-error: true
         timeout-minutes: 15
-      - name: 회사 평균연봉 채우기
+      - id: pay
+        name: 회사 평균연봉 채우기
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/pay.py --limit 10
         continue-on-error: true
         timeout-minutes: 5
-      - name: 화장품 회사가 아닌 곳 빼기
+      - id: scope
+        name: 화장품 회사가 아닌 곳 빼기
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/scope.py
         continue-on-error: true
         timeout-minutes: 2
-      - name: 회사별 자기소개서 문항 받기
+      - id: essays
+        name: 회사별 자기소개서 문항 받기
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/essays.py --limit 3
         continue-on-error: true
         timeout-minutes: 8
-      - name: 식약처 화장품 소식 받기(하루 두 번)
+      - id: news
+        name: 식약처 화장품 소식 받기(하루 두 번)
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/news.py
         continue-on-error: true
         timeout-minutes: 5
-      - name: 회수와 판매중지 공표 받기(하루 두 번)
+      - id: recalls
+        name: 회수와 판매중지 공표 받기(하루 두 번)
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/recalls.py
         continue-on-error: true
         timeout-minutes: 5
-      - name: 회사별 소식 받기(업계지 하루 두 번, DART 공시는 새 공시만)
+      - id: company_news
+        name: 회사별 소식 받기(업계지 하루 두 번, DART 공시는 새 공시만)
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/company_news.py
         continue-on-error: true
         timeout-minutes: 5
-      - name: 공휴일 받기(하루 한 번)
+      - id: holidays
+        name: 공휴일 받기(하루 한 번)
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/holidays.py
         continue-on-error: true
         timeout-minutes: 2
-      - name: 토익 시험 일정 받기(하루 한 번)
+      - id: exams
+        name: 토익 시험 일정 받기(하루 한 번)
         if: steps.gate.outputs.go == 'true'
         run: python -u collector/exams.py
         continue-on-error: true
         timeout-minutes: 2
+      # 위 단계들은 실패해도 다음으로 넘어가므로, 어느 단계가 실패했는지를 status.json 의 steps 에 남긴다
+      - name: 단계별 결과 적기
+        if: steps.gate.outputs.go == 'true'
+        env:
+          STEP_careers: ${{ steps.careers.outcome }}
+          STEP_collect: ${{ steps.collect.outcome }}
+          STEP_enrich: ${{ steps.enrich.outcome }}
+          STEP_pay: ${{ steps.pay.outcome }}
+          STEP_scope: ${{ steps.scope.outcome }}
+          STEP_essays: ${{ steps.essays.outcome }}
+          STEP_news: ${{ steps.news.outcome }}
+          STEP_recalls: ${{ steps.recalls.outcome }}
+          STEP_company_news: ${{ steps.company_news.outcome }}
+          STEP_holidays: ${{ steps.holidays.outcome }}
+          STEP_exams: ${{ steps.exams.outcome }}
+        run: python -u collector/steps.py
+        continue-on-error: true
+        timeout-minutes: 1
       - name: 수집 결과 저장
         if: steps.gate.outputs.go == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 쓰다가 끊겨 깨진 JSON 파일은 올리지 않는다. 지난 것으로 되돌리고, 새로 생긴 파일이면 지운다
+          for f in docs/data/*.json; do
+            python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$f" 2>/dev/null && continue
+            echo "깨진 파일을 되돌림: $f"
+            git checkout -- "$f" 2>/dev/null || rm -f "$f"
+          done
           git add docs/data
           git diff --cached --quiet || git commit -m "공고 데이터 갱신"
           # 같은 때에 다른 변경이 올라오면 push 가 밀린다. 받아서 다시 올리기를 세 번까지 한다

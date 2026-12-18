@@ -11,6 +11,8 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import store
+
 DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
 KST = timezone(timedelta(hours=9))
 
@@ -129,7 +131,7 @@ def main():
             if is_dropped(c, info, titles, keep_names):
                 drop[c["id"]] = clean(c["name"])
     out = {"checked": datetime.now(KST).date().isoformat(), "drop": dict(sorted(drop.items()))}
-    (DATA / "scope.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    store.write_text(DATA / "scope.json", json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     print("화장품 주업이 아닌 회사", len(drop))
 
 

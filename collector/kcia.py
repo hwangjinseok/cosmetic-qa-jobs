@@ -9,10 +9,13 @@ import hashlib
 import html
 import json
 import re
+import sys
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import store
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "data" / "companies_kcia.json"
@@ -22,6 +25,7 @@ USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmeti
 LIST_URL = "https://kcia.or.kr/home/inst/inst_company_list.php?page={page}"
 MAX_PAGES = 80
 DELAY_SEC = 1.0
+MIN_ROWS = 100   # 읽은 회원사가 이보다 적으면 목록 화면이 바뀐 것으로 본다
 
 SIDO = {"서울특별시": "서울", "서울시": "서울", "부산광역시": "부산", "부산시": "부산", "대구광역시": "대구", "대구시": "대구",
         "인천광역시": "인천", "인천시": "인천", "광주광역시": "광주", "광주시": "광주", "대전광역시": "대전", "대전시": "대전",
@@ -101,7 +105,15 @@ def main():
         "homepage": r["homepage"], "kcia": r["member"], "kcia_base": today,
     } for r in rows]
     out.sort(key=lambda c: c["name"])
-    OUT.write_text("[\n" + ",\n".join("  " + json.dumps(c, ensure_ascii=False) for c in out) + "\n]\n", encoding="utf-8")
+    # 목록을 제대로 읽지 못했으면(화면 구성이 바뀜, 접속이 끊김) 있던 파일을 덮어쓰지 않는다
+    try:
+        had = len(json.loads(OUT.read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        had = 0
+    if len(out) < max(MIN_ROWS, had // 2):
+        print(f"읽은 회원사가 {len(out)}곳뿐이라(지난 목록 {had}곳) 그대로 둠")
+        sys.exit(1)
+    store.write_text(OUT, "[\n" + ",\n".join("  " + json.dumps(c, ensure_ascii=False) for c in out) + "\n]\n")
     print(f"회원사 {len(out)}곳, 홈페이지 주소 {sum(1 for c in out if c['homepage'])}곳")
 
 

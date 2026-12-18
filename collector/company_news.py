@@ -14,9 +14,11 @@ import time
 import urllib.parse
 import urllib.request
 import urllib.robotparser
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+
+import store
 
 KST = timezone(timedelta(hours=9))
 USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmetic-qa-jobs)"
@@ -158,6 +160,13 @@ def rss_items(src, url):
             day = parsedate_to_datetime(raw).astimezone(KST).date().isoformat() if "," in raw else raw[:10]
         except Exception:
             day = raw[:10]
+        # 날짜가 YYYY-MM-DD 꼴이 아닌 글은 받지 않는다(뒤에서 날짜로 견주므로 한 건이 전체를 멈춘다)
+        try:
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+                raise ValueError(day)
+            date.fromisoformat(day)
+        except ValueError:
+            continue
         out.append({"t": text(t.group(1)), "u": text(link.group(1)).replace("http://", "https://"), "d": day, "s": src})
     return out
 
@@ -304,8 +313,8 @@ def main():
     items.sort(key=lambda x: x["d"], reverse=True)
     per = {}
     items = [x for x in items if per.setdefault(x["id"], 0) < PER_COMPANY and not per.__setitem__(x["id"], per[x["id"]] + 1)]
-    OUT.write_text(json.dumps({"checked": datetime.now(KST).isoformat(timespec="minutes") if full else old.get("checked", ""), "slot": slot if full else old.get("slot", ""), "fail": fails if full else old.get("fail", []), "items": items},
-                              ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+    store.write_text(OUT, json.dumps({"checked": datetime.now(KST).isoformat(timespec="minutes") if full else old.get("checked", ""), "slot": slot if full else old.get("slot", ""), "fail": fails if full else old.get("fail", []), "items": items},
+                                     ensure_ascii=False, indent=0) + "\n")
     print("회사 소식", len(items), "건, 회사", len(per), "곳, 새로", len([x for x in new if x["d"] >= cut]), "건 확인", ("실패 " + ", ".join(fails)) if fails else "")
 
 

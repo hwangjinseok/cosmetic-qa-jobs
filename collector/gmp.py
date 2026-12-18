@@ -11,6 +11,8 @@ import json
 import re
 from pathlib import Path
 
+import store
+
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = Path(__file__).resolve().parent / "sources"
 OUT = ROOT / "docs" / "data" / "companies_gmp.json"
@@ -72,7 +74,7 @@ def main():
         c["site"] = ", ".join(seen)
         c["cgmp_base"] = "-".join(base.groups()) if base else ""
     items.sort(key=lambda c: c["name"])
-    OUT.write_text("[\n" + ",\n".join("  " + json.dumps(c, ensure_ascii=False) for c in items) + "\n]\n", encoding="utf-8")
+    store.write_text(OUT, "[\n" + ",\n".join("  " + json.dumps(c, ensure_ascii=False) for c in items) + "\n]\n")
     print(f"{src.name}: {len(rows)}행 가운데 유효 {sum(len(c['cgmp']) for c in items)}행, 회사 {len(items)}곳")
 
 
