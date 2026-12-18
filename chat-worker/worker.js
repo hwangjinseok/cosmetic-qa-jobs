@@ -452,7 +452,9 @@ async function next(env, id) {
   return { meta, conv };
 }
 
-// 실패했거나 끊긴 질문을 다시 보낸다. regen 이면 마지막 답을 지우고 다시 받는다.
+// 실패했거나 끊긴 질문을 다시 보낸다. regen 이면 마지막 답을 다시 받는다.
+// 앞의 답은 지우지 않고 그 질문의 prev 에 옮겨 둔다(최근 PREV_MAX 개). 화면의 '이전 답'에서 볼 수 있다.
+const PREV_MAX = 3;
 async function retry(req, env, id) {
   return json(await retryCore(env, id, await bodyOpt(req)));
 }
@@ -466,10 +468,14 @@ async function retryCore(env, id, b) {
   const conv = await update(env, `convs/${id}.json`, (c) => {
     if (!c) throw fail(404, "대화를 찾지 못했어요");
     const msgs = c.messages.slice();
-    if (b.regen) while (msgs.length && msgs[msgs.length - 1].role !== "user") msgs.pop();
+    const olds = [];
+    if (b.regen) while (msgs.length && msgs[msgs.length - 1].role !== "user") olds.unshift(msgs.pop());
     const last = msgs[msgs.length - 1];
     if (!last || last.role !== "user") throw fail(400, "다시 받을 질문이 없어요");
-    msgs[msgs.length - 1] = { ...last, model: pick(MODELS, b.model, last.model), effort: pick(EFFORTS, b.effort, last.effort) };
+    const kept = olds.filter((m) => m && String(m.text || "").trim())
+      .map((m) => ({ text: m.text, at: m.at, model: m.model, effort: m.effort, files: m.files, stopped: m.stopped }));
+    const prev = [...(Array.isArray(last.prev) ? last.prev : []), ...kept].slice(-PREV_MAX);
+    msgs[msgs.length - 1] = { ...last, model: pick(MODELS, b.model, last.model), effort: pick(EFFORTS, b.effort, last.effort), ...(prev.length ? { prev } : {}) };
     return { ...c, messages: msgs };
   }, "다시 질문");
   const meta = await update(env, `meta/${id}.json`, (c) => ({ ...c, status: "pending", pendingSince: now, run, error: null, limit: null, retry_at: null, updated: now }), "다시 질문");
@@ -513,7 +519,8 @@ async function edit(req, env, id) {
     const old = c.messages[i];
     if (!text && !(old.files || []).length) throw fail(400, "내용을 입력해 주세요");
     const msgs = c.messages.slice(0, i);
-    msgs.push({ ...old, text, at: now, model: pick(MODELS, b.model, old.model), effort: pick(EFFORTS, b.effort, old.effort), edited: true });
+    const { prev, ...rest } = old;  // 질문이 바뀌면 예전 질문의 이전 답은 두지 않는다
+    msgs.push({ ...rest, text, at: now, model: pick(MODELS, b.model, old.model), effort: pick(EFFORTS, b.effort, old.effort), edited: true });
     return { ...c, messages: msgs };
   }, "질문 수정");
   // 쓰고 있던 답은 멈춘다(실행 번호가 달라져 저장되지 않는다)

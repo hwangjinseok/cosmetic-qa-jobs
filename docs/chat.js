@@ -1036,6 +1036,25 @@
     setTimeout(function () { el.classList.remove("hit"); }, 2600);
   }
 
+  // 다시 받기 전의 답(질문의 prev 에 남아 있다): 그 질문 바로 다음 답 아래에 '이전 답 n개'로 보여 준다
+  function prevCount(i) {
+    var msgs = (S.conv && S.conv.messages) || [], u = msgs[i - 1];
+    return u && u.role === "user" && Array.isArray(u.prev) ? u.prev.length : 0;
+  }
+  function showPrev(ui) {
+    var u = ((S.conv && S.conv.messages) || [])[ui], list = u && Array.isArray(u.prev) ? u.prev : [];
+    if (!list.length) return;
+    var html = list.map(function (a, k) {
+      var parts = [modelName(a.model)];
+      if (effortName(a.effort)) parts.push(effortName(a.effort));
+      if (a.at) parts.push(when(a.at));
+      return '<section class="pv"><div class="msg-meta">' + (a.stopped ? '<span class="tag">멈춤</span>' : "") + "<span>" + esc(parts.filter(Boolean).join(" · ")) + "</span>" +
+        '<button type="button" class="link" data-act="prev-copy" data-i="' + ui + '" data-k="' + k + '">전체 복사</button></div>' +
+        '<div class="ai-body">' + md(a.text, false, true) + "</div>" + fileChips(a.files) + "</section>";
+    }).reverse().join("");
+    var m = openModal("이전 답", html, null, "wide");
+    watchImgs(m.el);
+  }
   function aiMeta(m, i, last) {
     var parts = [modelName(m.model)];
     if (effortName(m.effort)) parts.push(effortName(m.effort));
@@ -1047,7 +1066,8 @@
     return '<div class="msg-meta hv">' + (m.stopped ? '<span class="tag">멈춤</span>' : "") + "<span>" + esc(parts.filter(Boolean).join(" · ")) + "</span>" +
       '<button type="button" class="link" data-act="copy-all" data-i="' + i + '">전체 복사</button>' +
       (m.at ? '<button type="button" class="link" data-act="fork" data-i="' + i + '">여기서 갈래</button>' : "") +
-      (last && !pending() ? '<button type="button" class="link" data-act="regen">다시 받기</button>' : "") + "</div>";
+      (last && !pending() ? '<button type="button" class="link" data-act="regen">다시 받기</button>' : "") +
+      (prevCount(i) ? '<button type="button" class="link" data-act="prev" data-i="' + (i - 1) + '">이전 답 ' + prevCount(i) + "개</button>" : "") + "</div>";
   }
   // 보낸 질문에 붙은 부가 정보: 불러온 대화(위), 계획 먼저, 점검 종류, 말로 입력, 모의 면접, 예약(아래 작은 표시)
   function refChips(ids) {
@@ -1421,13 +1441,17 @@
   }
 
   // ---------- 마크다운(제한된 형식만, 먼저 이스케이프) ----------
+  // `코드` 안의 기호는 그대로 두고, 나머지에서 굵게, 기울임, 취소선, 링크를 바꾼다
   function inline(s) {
-    var out = esc(s);
-    out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
-    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-    out = out.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-    out = out.replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
-    return out;
+    return esc(s).split(/(`[^`]+`)/).map(function (seg, k) {
+      if (k % 2) return "<code>" + seg.slice(1, -1) + "</code>";
+      var out = seg.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      out = out.replace(/(^|[^*\\])\*([^\s*](?:[^*]*[^\s*])?)\*(?!\*)/g, "$1<em>$2</em>");
+      out = out.replace(/~~([^~\s](?:[^~]*[^~\s])?)~~/g, "<del>$1</del>");
+      out = out.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      out = out.replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+      return out;
+    }).join("");
   }
   function isStart(l) {
     return /^\s*```/.test(l) || /^#{1,6}\s/.test(l) || /^\s*([-*•]|\d+[.)])\s+/.test(l) || /^\s*>/.test(l) || /^\s*\|.*\|\s*$/.test(l) || /^\s*(-{3,}|\*{3,})\s*$/.test(l);
@@ -1504,7 +1528,7 @@
         while (i < lines.length) {
           var x = lines[i];
           var mm = x.match(/^(\s*)([-*•]|\d+[.)])\s+(.*)$/);
-          if (mm) { items.push({ ind: mm[1].replace(/\t/g, "  ").length, ol: /\d/.test(mm[2]), text: mm[3] }); i++; continue; }
+          if (mm) { items.push({ ind: mm[1].replace(/\t/g, "  ").length, ol: /\d/.test(mm[2]), no: parseInt(mm[2], 10) || 1, text: mm[3] }); i++; continue; }
           if (x.trim() && /^\s{2,}/.test(x) && items.length) { items[items.length - 1].text += "\n" + x.trim(); i++; continue; }
           break;
         }
@@ -1525,7 +1549,8 @@
       var top = stack[stack.length - 1];
       if (!top || it.ind > top.ind) {
         var tag = it.ol ? "ol" : "ul";
-        html += "<" + tag + ">";
+        // 설명 문단 뒤에 이어지는 번호 목록(3. …)이 다시 1번부터 시작하지 않게 한다
+        html += "<" + tag + (it.ol && it.no > 1 ? ' start="' + it.no + '"' : "") + ">";
         stack.push({ ind: it.ind, tag: tag });
       } else {
         html += "</li>";
@@ -3198,6 +3223,8 @@
     if (act === "df-save") { var dk2 = S.blocks[+b.dataset.k]; saveMenu(b, { title: dk2.title, text: diffMerged(dk2) }); return; }
     if (act === "pick") { if (!b.disabled) { b.classList.add("on"); sendJob({ text: b.dataset.t }); } return; }
     if (act === "fork") { forkAt(msgs[+b.dataset.i]); return; }
+    if (act === "prev") { showPrev(+b.dataset.i); return; }
+    if (act === "prev-copy") { var pu = msgs[+b.dataset.i], pa = pu && Array.isArray(pu.prev) ? pu.prev[+b.dataset.k] : null; if (pa) copy(pa.text || ""); return; }
     if (act === "to-prompt") { var pm = msgs[+b.dataset.i]; promptForm({ label: firstLine(pm.text, 20), text: pm.text || "" }); return; }
     if (act === "mem-forget") { forgetMem(b.dataset.id); return; }
     if (act === "cont-new") { continueNew(); return; }

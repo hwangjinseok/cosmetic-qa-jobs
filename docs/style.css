@@ -1431,6 +1431,11 @@ html.cq-lock, html.cq-lock body { overflow: hidden; }
 .cq-ov { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0, 12, 30, .45); }
 .cq-box { display: flex; flex-direction: column; width: min(440px, 100%); max-height: calc(100dvh - 48px); overflow: hidden; border-radius: var(--r-card); background: var(--white); box-shadow: var(--lift); }
 .cq-box.wide { width: min(620px, 100%); }
+/* 이전 답(다시 받기 전의 답) 보기 */
+.cq-mb .pv { display: flex; flex-direction: column; gap: 8px; }
+.cq-mb .pv + .pv { border-top: 1px solid var(--g200); padding-top: 14px; }
+.cq-mb .pv .ai-body { padding: 0; background: none; border-radius: 0; }
+.cq-mb .pv .msg-meta { margin-top: 0; }
 .cq-mhd { display: flex; align-items: center; gap: 12px; padding: 16px 14px 8px 22px; }
 .cq-mhd strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 800; }
 .cq-x { flex: none; width: 38px; height: 38px; border: 0; border-radius: 12px; background: var(--g100); color: var(--g700); font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
