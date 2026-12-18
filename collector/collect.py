@@ -22,6 +22,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+import store
 import work24
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,7 +45,12 @@ AGENCY_BUSINESS = re.compile(r"헤드헌팅|채용대행|인사컨설팅")
 # 회사 탭에 넣을 화장품 회사인지 볼 때 쓰는 낱말(화장비누는 화장품이다)
 COSMETIC_COMPANY = re.compile(r"화장품|코스메틱|뷰티|cosmetic|비누", re.I)
 DELAY_SEC = 2.5
-BUDGET_SEC = 60 * 60   # 회사별 검색에 쓰는 시간 상한. 넘으면 남은 회사는 다음 실행으로 넘긴다
+BUDGET_SEC = 8 * 60    # 회사별 검색에 쓰는 시간 상한. 넘으면 남은 회사는 다음 실행으로 넘긴다
+# 실행 하나에 쓰는 시간 상한. 워크플로가 이 단계를 25분에 끊는데, 끊기면 이번 결과가 통째로 버려진다.
+# 그래서 이 시간이 지나면 남은 검색과 확인은 다음 실행으로 넘기고 지금까지의 결과부터 저장한다
+TOTAL_SEC = 18 * 60
+KEEP_CLOSED_DAYS = 365   # 마감한 지 이만큼 지난 공고는 목록에서 지운다
+CAREERS_STALE_HOURS = 12   # careers.py(3시간에 한 번)가 이만큼 못 돌았으면 실패로 알린다
 
 RETRY_WAIT = 6        # 접속이 끊기거나 늦으면 이만큼 쉬고 한 번만 더 받아 본다
 RETRY_MAX = 5         # 지난번에 실패한 회사를 한 번에 몇 곳까지 먼저 다시 확인할지
@@ -271,13 +277,16 @@ def parse_deadline(text, today):
     if not m:
         return None  # 채용시, 상시
     month, day = int(m.group(1)), int(m.group(2))
-    try:
-        d = date(today.year, month, day)
-    except ValueError:
-        return None
-    if d < today - timedelta(days=60):
-        d = date(today.year + 1, month, day)
-    return d
+    # 연도가 없으므로 오늘에서 60일 전 ~ 305일 뒤 사이에 드는 해로 읽는다.
+    # 1월 1일에 본 "12/31" 은 어제이고, 12월에 본 "02/29" 는 다음 해(윤년)다
+    for year in (today.year - 1, today.year, today.year + 1):
+        try:
+            d = date(year, month, day)
+        except ValueError:
+            continue
+        if today - timedelta(days=60) <= d <= today + timedelta(days=305):
+            return d
+    return None
 
 
 def parse_posted(sector):
@@ -290,7 +299,8 @@ def parse_posted(sector):
 def to_record(item, company, today):
     cond = item["cond"] + ["", "", "", ""]
     region, career, education, employment = cond[0], cond[1], cond[2], cond[3]
-    deadline = parse_deadline(item["date"], today)
+    # "오늘마감", "내일마감" 은 그 화면을 읽은 날을 기준으로 읽는다(자정을 넘겨 도는 실행에서 하루 앞당겨지지 않게)
+    deadline = parse_deadline(item["date"], item.get("read_on") or today)
     return {
         "id": "saramin-" + item["idx"],
         "source": "사람인",
@@ -340,6 +350,11 @@ def jk_search(page, keyword, pageno):
             continue
         i["posted"], i["end"] = dates.get(i["idx"], (None, None))
         out.append(i)
+    # 화면은 받았는데 공고가 한 건도 없으면 화면 구성이 바뀌었거나 막힌 것이다. '공고가 없다'로 받아들이지 않는다
+    if pageno == 1 and not out:
+        raise RuntimeError("검색 결과에서 공고를 한 건도 읽지 못함")
+    if out and not any(i["posted"] or i["end"] for i in out):
+        raise RuntimeError("검색 결과에서 등록일과 마감일을 읽지 못함")
     return out
 
 
@@ -404,8 +419,12 @@ def same_company(a, b):
     x, y = company_key(a), company_key(b)
     if not x or not y:
         return False
-    # 잡코리아는 긴 회사 이름을 잘라서 보여 준다
-    return x == y or (min(len(x), len(y)) >= 4 and (x.startswith(y) or y.startswith(x)))
+    if x == y:
+        return True
+    # 잡코리아는 긴 회사 이름을 잘라서 보여 준다. 짧은 쪽이 잡코리아 공고일 때만 앞부분이 같으면 같은 회사로 본다
+    # (코스맥스와 코스맥스네오처럼 이름이 이어지는 다른 회사를 한 회사로 보지 않게)
+    cut, full, short = (x, y, a) if len(x) < len(y) else (y, x, b)
+    return short.get("source") == "잡코리아" and len(cut) >= 4 and full.startswith(cut)
 
 
 # 묶음 공고 후보: 제목에서 회사 이름과 "2026년 하반기 신입 및 경력사원 채용" 같은 말을 빼면 남는 것이 없는 공고.
@@ -441,7 +460,11 @@ def search(page, keyword, pageno=1):
     if "사람인" not in title:
         raise RuntimeError(f"예상과 다른 페이지: {title[:40]}")
     items = page.eval_on_selector_all(".item_recruit", EXTRACT_JS)
-    return [i for i in items if i["idx"] and i["title"]]
+    day = datetime.now(KST).date()
+    items = [i for i in items if i["idx"] and i["title"] and i["corp"]]
+    for i in items:
+        i["read_on"] = day   # 이 화면을 읽은 날
+    return items
 
 
 def plain(html):
@@ -546,7 +569,7 @@ def load(name, default):
 
 
 def save(name, obj):
-    (DATA / name).write_text(json.dumps(obj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    store.write_text(DATA / name, json.dumps(obj, ensure_ascii=False, indent=1) + "\n")
 
 
 SITE_URL = "https://hwangjinseok.github.io/cosmetic-qa-jobs/"
@@ -568,10 +591,21 @@ def write_feed(postings):
     head = ('<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0"><channel><title>화장품 품질 채용 새 공고</title>'
             "<link>%s</link><description>화장품 QA, QC 공고</description><language>ko</language><lastBuildDate>%s</lastBuildDate>" % (SITE_URL, built))
     lines = list(head) + items + ["</channel></rss>", ""]
-    (DATA / "feed.xml").write_text(chr(10).join(lines), encoding="utf-8")
+    store.write_text(DATA / "feed.xml", chr(10).join(lines))
 
 
 WATCHED = ["title", "deadline", "career", "education", "employment", "region"]
+
+
+def last_alive(rec):
+    """검색에서 마지막으로 본 때와 공고 상세에서 접수 중임을 확인한 때 가운데 나중 것."""
+    return datetime.fromisoformat(max(rec["last_seen"], rec.get("alive_at") or ""))
+
+
+def title_in(rec, text):
+    """상세 화면 글자에 이 공고의 제목이 들어 있는지. 로그인 화면이나 안내 화면을 공고 화면으로 잘못 보지 않으려고 본다."""
+    key = re.sub(r"[\W_]", "", rec["title"]).lower()
+    return bool(key) and key in re.sub(r"[\W_]", "", text).lower()
 
 
 def main():
@@ -589,10 +623,19 @@ def main():
     now = datetime.now(KST)
     today = now.date()
     stamp = now.strftime("%Y-%m-%dT%H:%M:%S+09:00")
+    began = time.time()
+
+    def late():
+        return time.time() - began > TOTAL_SEC
 
     companies = load("companies.json", [])
     everyone = list(companies)
-    prev_status = load("status.json", {})
+    try:
+        prev_status = load("status.json", {})
+    except ValueError:   # 깨진 파일이면 처음부터 다시 돈다. 잃는 것은 돌던 순서와 실패 횟수뿐이다
+        prev_status = {}
+    if not isinstance(prev_status, dict):
+        prev_status = {}
     cursor = int(prev_status.get("cursor", 0)) % max(len(everyone), 1)
     prev_src = {s["company_id"]: s for s in prev_status.get("sources", []) if s.get("company_id")}
 
@@ -643,6 +686,10 @@ def main():
     checked_ok = set()    # 이번에 확인에 성공한 company_id
     discovery_ok = False
     sources = []
+    down = set()          # 이번에 검색을 읽지 못한 곳
+    sr_pages, sr_cards = 0, 0       # 이번에 받은 사람인 검색 화면 수와 거기서 읽은 공고 수
+    first_pages, first_cards = 0, 0   # 그 가운데 새 회사 찾기 검색어의 첫 쪽
+    sr_silent = False     # 사람인 검색 화면은 받았는데 공고를 한 건도 읽지 못했는지
 
     with sync_playwright() as p:
         browser = launch(p)
@@ -657,7 +704,10 @@ def main():
             for tmpl in COMPANY_KEYWORDS:
                 kw = tmpl.format(name=c["name"])
                 try:
-                    for item in search(page, kw):
+                    items = search(page, kw)
+                    sr_pages += 1
+                    sr_cards += len(items)
+                    for item in items:
                         if (by_alias.get(norm(item["corp"])) or {}).get("id") != c["id"]:
                             continue
                         # 이름만 같은 다른 회사의 공고는 받지 않는다
@@ -686,15 +736,25 @@ def main():
                 print("연속 실패로 수집 중단", flush=True)
                 break
 
+        if blocked:
+            down.add("사람인")
         if not args.no_discovery and not blocked:
             discovery_ok = True
-            dcount = 0
+            dcount, derr = 0, ""
             short = set()
             for kw, pageno in [(k, n) for k in DISCOVERY_KEYWORDS for n in range(1, DISCOVERY_PAGES + 1)]:
                 if (kw, pageno - 1) in short:
                     continue   # 앞 쪽이 다 차지 않았으면 다음 쪽은 없다
+                if late():
+                    discovery_ok, derr = False, derr or "시간이 모자라 다 읽지 못함"
+                    break
                 try:
                     items = search(page, kw, pageno)
+                    sr_pages += 1
+                    sr_cards += len(items)
+                    if pageno == 1:
+                        first_pages += 1
+                        first_cards += len(items)
                     if len(items) < 40:
                         short.add((kw, pageno))
                         short.update((kw, n) for n in range(pageno, DISCOVERY_PAGES + 1))
@@ -715,15 +775,23 @@ def main():
                             found[rec["id"]] = rec
                 except Exception as e:
                     discovery_ok = False
+                    derr = derr or str(e).splitlines()[0][:120]
                     print("FAIL 새 회사 찾기", kw, str(e).splitlines()[0][:120])
                 time.sleep(DELAY_SEC)
+            # 검색어마다 수십 건씩 나오는 검색이다. 첫 쪽들을 받았는데 공고가 한 건도 없으면 화면 구성이 바뀌었거나 막힌 것이므로
+            # '공고가 없다'로 받아들이지 않고 실패로 적는다. 건수가 줄어든 것만으로는 실패로 보지 않는다
+            if first_pages and not first_cards:
+                discovery_ok, derr, sr_silent = False, "검색 결과에서 공고를 한 건도 읽지 못함", True
+                print("FAIL 새 회사 찾기", derr, flush=True)
+            if not discovery_ok:
+                down.add("사람인")
 
             # 묶음 공고: 본문을 한 번만 열어 모집 직무에 품질이 있는지 본다
             opened = 0
             for pid, (item, c) in bundles.items():
                 if pid in found:
                     continue
-                if pid not in bundle_seen and opened < UMBRELLA_MAX:
+                if pid not in bundle_seen and opened < UMBRELLA_MAX and not late():
                     opened += 1
                     try:
                         resp = fetch(page, DETAIL_URL.format(idx=item["idx"]))
@@ -740,8 +808,14 @@ def main():
                     rec = to_record(item, c, today)
                     rec["bundle"] = True
                     found[pid] = rec
-            sources.append({"company_id": None, "name": "사람인 검색(" + ", ".join(DISCOVERY_KEYWORDS) + ")", "ok": discovery_ok, "found": dcount, "error": "", "at": stamp})
+            sources.append({"company_id": None, "name": "사람인 검색(" + ", ".join(DISCOVERY_KEYWORDS) + ")", "ok": discovery_ok, "found": dcount, "error": derr, "at": stamp})
             print(("OK  " if discovery_ok else "FAIL"), "새 회사 찾기", dcount, flush=True)
+        # 사람인 검색에서 공고를 한 건도 읽지 못한 실행에서는, 회사별 검색에 공고가 안 보인 것도 '내렸다'는 근거로 쓰지 않는다
+        if sr_pages and not sr_cards:
+            sr_silent = True
+        if sr_silent:
+            checked_ok.clear()
+            print("사람인 검색에서 공고를 한 건도 읽지 못해, 이번에는 안 보인 공고를 마감으로 세지 않음", flush=True)
 
         # 잡코리아: 같은 검색어로 찾는다. 사람인에 이미 있는 같은 회사, 같은 제목의 공고는 넣지 않는다
         if not args.no_discovery and not args.no_jobkorea and not args.retry_only:
@@ -751,6 +825,9 @@ def main():
             for kw in DISCOVERY_KEYWORDS:
                 seen_ids = set()
                 for pageno in range(1, JK_PAGES + 1):
+                    if late():
+                        jk_ok, jerr = False, "시간이 모자라 다 읽지 못함"
+                        break
                     try:
                         items = jk_search(page, kw, pageno)
                     except Exception as e:
@@ -786,6 +863,8 @@ def main():
                         jcount += 1
                 if not jk_ok:
                     break
+            if not jk_ok:
+                down.add("잡코리아")
             sources.append({"company_id": None, "name": "잡코리아 검색(" + ", ".join(DISCOVERY_KEYWORDS) + ")", "ok": jk_ok, "found": jcount, "error": jerr, "at": stamp})
             print(("OK  " if jk_ok else "FAIL"), "잡코리아", jcount, flush=True)
 
@@ -796,6 +875,9 @@ def main():
             have |= {same_job_key(r) for r in old.values() if r.get("source") in ("사람인", "잡코리아") and r["status"] == "open"}
             for kw in W24_KEYWORDS:
                 for pageno in range(1, work24.PAGES + 1):
+                    if late():
+                        w_ok, werr = False, "시간이 모자라 다 읽지 못함"
+                        break
                     try:
                         items = work24.search(page, fetch, kw, pageno)
                     except Exception as e:
@@ -830,12 +912,17 @@ def main():
                         break
                 if not w_ok:
                     break
+            if not w_ok:
+                down.add("고용24")
             sources.append({"company_id": None, "name": "고용24 검색(" + ", ".join(W24_KEYWORDS) + ")", "ok": w_ok, "found": wcount, "error": werr, "at": stamp})
             print(("OK  " if w_ok else "FAIL"), "고용24", wcount, flush=True)
 
         # 새로 본 회사의 기업 규모와 업종을 한 번만 확인해 둔다
-        added = 0
+        added, perr = 0, ""
         for cid, (csn, name) in list(pending.items())[:MAX_NEW_COMPANIES]:
+            if late():
+                perr = perr or "시간이 모자라 다 확인하지 못함"
+                break
             try:
                 auto.append(fetch_company(page, csn, name))
                 auto_ids.add(cid)
@@ -849,10 +936,12 @@ def main():
                     auto_ids.add(cid)
                     added += 1
                 else:
+                    perr = perr or msg
                     print("FAIL 회사 정보", name, msg)
             time.sleep(DELAY_SEC)
         if pending:
-            sources.append({"company_id": None, "name": "새 회사 정보 확인", "ok": added == min(len(pending), MAX_NEW_COMPANIES), "found": added, "error": ""})
+            want = min(len(pending), MAX_NEW_COMPANIES)
+            sources.append({"company_id": None, "name": "새 회사 정보 확인", "ok": added == want, "found": added, "error": "" if added == want else perr})
             print("새 회사", added, "/", len(pending))
         browser.close()
 
@@ -866,6 +955,11 @@ def main():
     for site in careers.get("sites", []):
         sources.append({"company_id": None, "name": "자사 채용 사이트 · " + site["name"], "ok": site["ok"], "found": site["found"],
                         "error": site["error"], "at": site["at"]})
+    # careers.py 가 오래 돌지 못했으면 위 목록은 낡은 것이다. 조용히 넘어가지 않게 실패로 적는다
+    if careers.get("at") and now - datetime.fromisoformat(careers["at"]) > timedelta(hours=CAREERS_STALE_HOURS):
+        idle = int((now - datetime.fromisoformat(careers["at"])).total_seconds() // 3600)
+        sources.append({"company_id": None, "name": "자사 채용 사이트 수집", "ok": False, "found": 0,
+                        "error": "마지막으로 읽은 지 %d시간 지남" % idle, "at": careers["at"]})
 
     listed = {norm(c["name"]) for c in load("companies_kcia.json", []) + load("companies_gmp.json", [])} | set(by_alias)
     off_topic = mark_companies(auto, info, list(old.values()) + list(found.values()), listed)
@@ -902,7 +996,8 @@ def main():
                 rec["company_id"], rec["company"], rec["registered"] = prev["company_id"], prev["company"], True
             if rec["deadline"] and prev.get("deadline_time_for") == rec["deadline"]:
                 rec["deadline_time"], rec["deadline_time_for"] = prev.get("deadline_time"), prev["deadline_time_for"]
-            for f in ("salary", "tags", "tags_work", "tags_must", "tags_plus", "cond", "detail_v", "bundle", "live_at", "gone"):   # 상세에서 읽어 둔 값
+            # 상세에서 읽어 둔 값. 접수 확인에서 센 gone(화면이 없던 횟수)은 검색에 다시 보였으므로 이어받지 않는다
+            for f in ("salary", "tags", "tags_work", "tags_must", "tags_plus", "cond", "detail_v", "bundle", "live_at", "alive_at"):
                 if f in prev:
                     rec[f] = prev[f]
             rec.update({"status": "open", "first_seen": prev["first_seen"], "last_seen": stamp, "closed_at": None,
@@ -920,8 +1015,9 @@ def main():
                 if careers.get("at"):
                     rec["status"], rec["closed_at"] = "closed", stamp
             elif rec.get("source") in ("잡코리아", "고용24"):
-                # 마감일이 없는 공고는 그 검색에 일주일 넘게 안 보이면 마감으로 본다
-                last = datetime.fromisoformat(rec["last_seen"])
+                # 마감일이 없는 공고는 그 검색에 일주일 넘게 안 보이면 마감으로 본다.
+                # 그 사이 공고 상세에서 접수 중임을 확인했으면 그때부터 센다
+                last = last_alive(rec)
                 if (jk_ok if rec["source"] == "잡코리아" else w_ok) and not rec.get("deadline") and now - last > timedelta(days=7):
                     rec["status"], rec["closed_at"] = "closed", stamp
             elif rec["registered"]:
@@ -931,7 +1027,7 @@ def main():
                     if rec["miss"] >= 2:
                         rec["status"], rec["closed_at"] = "closed", stamp
             else:
-                last = datetime.fromisoformat(rec["last_seen"])
+                last = last_alive(rec)
                 if discovery_ok and not rec.get("deadline") and now - last > timedelta(days=7):
                     rec["status"], rec["closed_at"] = "closed", stamp
         result[pid] = rec
@@ -988,11 +1084,13 @@ def main():
         same.sort(key=lambda r: rank.get(r.get("source"), 3))
         kept = []
         for rec in same:
-            twin = next((k for k in kept if same_company(k, rec) and same_tags(k, rec)), None)
-            # 같은 곳에 근무지만 달리해 나눠 올린 공고는 따로 둔다
-            if twin is None or (twin.get("source") == rec.get("source") and twin.get("region") != rec.get("region")):
+            # 같은 곳에 근무지만 달리해 나눠 올린 공고는 따로 둔다. 그래서 같은 곳의 공고와는 근무지까지 같을 때만 겹친 것으로 본다
+            twins = [k for k in kept if same_company(k, rec) and same_tags(k, rec)
+                     and (k.get("source") != rec.get("source") or k.get("region") == rec.get("region"))]
+            if not twins:
                 kept.append(rec)
                 continue
+            twin = next((k for k in twins if k.get("source") == rec.get("source")), twins[0])
             was = old.get(rec["id"], {})
             rec["status"], rec["closed_at"], rec["dup"] = "closed", was.get("closed_at") if was.get("dup") else stamp, twin["id"]
             merged += 1
@@ -1004,10 +1102,10 @@ def main():
     quiet = [r for r in result.values() if r["status"] == "open" and r.get("source") in ("사람인", "잡코리아", "고용24")
              and not (r["source"] == "사람인" and r["registered"])
              and now - datetime.fromisoformat(r["last_seen"]) > timedelta(hours=LIVE_AFTER_HOURS)]
-    if blocked:
-        quiet = [r for r in quiet if r["source"] != "사람인"]
+    # 이번에 검색을 읽지 못한 곳의 공고는 뺀다. 검색이 조용했던 것일 뿐일 수 있고, 그런 날 상세 화면도 믿기 어렵다
+    quiet = [r for r in quiet if r["source"] not in down]
     quiet.sort(key=lambda r: r.get("live_at") or "")
-    if quiet and args.live:
+    if quiet and args.live and not late():
         shut, done, fails, first_err = 0, 0, 0, ""
         refused = set()   # 접근을 거절했거나 연달아 응답이 없는 곳은 이번에는 더 두드리지 않는다
         streak = {}
@@ -1015,6 +1113,8 @@ def main():
             browser = launch(p)
             page = open_page(browser)
             for rec in quiet[: args.live]:
+                if late():
+                    break
                 if rec["source"] in refused:
                     continue
                 rec["live_at"] = stamp   # 실패한 공고도 다음에는 뒤로 보내 다른 공고부터 확인한다
@@ -1032,6 +1132,8 @@ def main():
                     # 마감 안내가 뜨면 바로 닫는다. 화면이 없어졌거나(404) 고용24가 빈 화면을 주면 잠깐의 오류일 수 있으니 두 번 이어질 때 닫는다
                     gone = marked or status != 200 or (rec["source"] == "고용24" and len(text) < 200)
                     rec["gone"] = rec.get("gone", 0) + 1 if gone else 0
+                    if not gone and title_in(rec, text):
+                        rec["alive_at"] = stamp   # 접수 중인 공고 화면임을 확인한 때. 일주일 규칙이 이때부터 센다
                     done += 1
                     streak[rec["source"]] = 0
                     if marked or rec["gone"] >= 2:
@@ -1053,7 +1155,7 @@ def main():
     need = [r for r in result.values() if r["status"] == "open" and r.get("source") in ("사람인", "잡코리아")
             and ((r.get("deadline") and r.get("deadline_time_for") != r["deadline"]) or r.get("detail_v") != DETAIL_VER)]
     need.sort(key=lambda r: r.get("deadline") or "9999")
-    if need and args.times and (not blocked or any(r["source"] == "잡코리아" for r in need)):
+    if need and args.times and not late() and (not blocked or any(r["source"] == "잡코리아" for r in need)):
         if blocked:
             need = [r for r in need if r["source"] == "잡코리아"]
         got = 0
@@ -1061,6 +1163,8 @@ def main():
             browser = launch(p)
             page = open_page(browser)
             for rec in need[: args.times]:
+                if late():
+                    break
                 try:
                     day, clock = closing_time(page, rec)
                     if rec.get("deadline"):
@@ -1093,6 +1197,35 @@ def main():
             if count:
                 rec["repost"] = count
 
+    # 마감한 지 오래된 공고는 지운다(파일이 끝없이 커지지 않게). 마감한 날과 마지막으로 본 날 가운데 나중 것부터 센다.
+    # 다른 공고와 겹쳐 닫아 둔 공고(dup)는 남긴 쪽이 접수 중인 동안에는 둔다(사이트가 즐겨찾기를 남긴 쪽으로 이어 준다)
+    cut = (today - timedelta(days=KEEP_CLOSED_DAYS)).isoformat()
+
+    def lives_on(rec):
+        """겹쳐 닫아 둔 공고가 가리키는 쪽을 따라가면 접수 중인 공고가 나오는지(남긴 쪽이 또 다른 공고와 겹쳐 닫힌 경우까지 본다)."""
+        seen = set()
+        while rec.get("dup") and rec["id"] not in seen:
+            seen.add(rec["id"])
+            rec = result.get(rec["dup"])
+            if rec is None:
+                return False
+            if rec["status"] == "open":
+                return True
+        return False
+
+    def expired(rec):
+        if rec["status"] == "open" or rec["id"].startswith("manual-"):
+            return False
+        if max((rec.get("closed_at") or "")[:10], rec["last_seen"][:10]) >= cut:
+            return False
+        return not lives_on(rec)
+
+    drop = [pid for pid, rec in result.items() if expired(rec)]
+    for pid in drop:
+        del result[pid]
+    if drop:
+        print("오래된 마감 공고 정리", len(drop), flush=True)
+
     postings = sorted(result.values(), key=lambda r: r["id"])
     if any_ok or not old:
         save("postings.json", postings)
@@ -1103,13 +1236,16 @@ def main():
     seen_before = {s["company_id"]: s for s in prev_status.get("sources", []) if s.get("company_id")}
     merged = [seen_now.get(c["id"]) or seen_before.get(c["id"]) for c in everyone]
     sources = [s for s in merged if s] + [s for s in sources if not s.get("company_id")]
-    if args.batch and not blocked and not args.discovery_only and not args.retry_only:
+    if args.batch and not blocked and not sr_silent and not args.discovery_only and not args.retry_only:
         cursor = (cursor + sum(1 for i in seen_now if i in batch_ids)) % max(len(everyone), 1)
     failures = [s for s in sources if not s["ok"]]
+    # 워크플로가 이 실행을 시작한 시각(collect.yml 의 gate 단계가 넘겨준다). 앞 단계 준비가 길었던 날에도 간격을 같게 재려고 쓴다
+    ci_started = os.environ.get("CI_STARTED", "")
+    ci_stamp = datetime.fromtimestamp(int(ci_started), KST).strftime("%Y-%m-%dT%H:%M:%S+09:00") if ci_started.isdigit() else stamp
     save("status.json", {
         "last_run": stamp,
         # GitHub 에서 돈 수집 시각. 워크플로가 다음 수집을 할지 정할 때 이것만 본다(다른 곳에서 돌린 수집은 세지 않는다)
-        "ci_run": stamp if os.environ.get("GITHUB_ACTIONS") else prev_status.get("ci_run"),
+        "ci_run": ci_stamp if os.environ.get("GITHUB_ACTIONS") else prev_status.get("ci_run"),
         "cursor": cursor,
         "checked_now": [s["name"] for s in seen_now.values()],
         "ok": any_ok,

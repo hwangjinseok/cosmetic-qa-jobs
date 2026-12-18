@@ -4,6 +4,7 @@
 1) 사람인 기업정보(설립일, 기업형태, 사원수, 매출액, 업종, 대표자, 홈페이지, 주소)를 읽고
 2) 회사 홈페이지 첫 화면에서 소개 문구와 인증 표기를 읽어
 docs/data/company_info.json 에 회사 id 별로 저장한다. 한 번 채운 회사는 다시 읽지 않는다.
+읽다가 실패한 회사는 날짜만 적어 두고(tried) 며칠 뒤에 다시 읽는다. 그동안 뒤의 회사부터 읽는다.
 
   python collector/enrich.py              # 아직 안 채운 회사 전부
   python collector/enrich.py --limit 40   # 40곳만
@@ -24,6 +25,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+import store
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
 KST = timezone(timedelta(hours=9))
@@ -32,6 +35,7 @@ USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmeti
 SEARCH_URL = "https://www.saramin.co.kr/zf_user/search/company?searchword={kw}"
 COMPANY_URL = "https://www.saramin.co.kr/zf_user/company-info/view?csn={csn}"
 DELAY_SEC = 2.0
+RETRY_DAYS = 3   # 읽다가 실패한 회사를 다시 읽어 보기까지 두는 날 수
 AGENCY = re.compile(r"헤드헌팅|인재|파견|아웃소싱|인력|서치펌|채용대행")
 COSMETIC = re.compile(r"화장품|코스메틱|뷰티|미용|향수|cosmetic", re.I)
 RELATED = re.compile(r"용기|포장|플라스틱|화학|원료|의약|제약|바이오|도매|유통|전자상거래|지주|생활용품|건강기능", re.I)
@@ -82,7 +86,7 @@ def load(name, default):
 
 
 def save(name, obj):
-    (DATA / name).write_text(json.dumps(obj, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    store.write_text(DATA / name, json.dumps(obj, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
 
 
 def targets():
@@ -299,13 +303,23 @@ def main():
     args = ap.parse_args()
 
     info = load("company_info.json", {})
-    todo = [t for t in targets() if t["id"] not in info or (args.retry and not info[t["id"]].get("csn"))]
+    today = datetime.now(KST).date().isoformat()
+    wait = (datetime.now(KST).date() - timedelta(days=RETRY_DAYS)).isoformat()
+
+    def waiting(t):
+        i = info.get(t["id"])
+        if i is None:
+            return True
+        if not i.get("checked"):   # 지난번에 읽다가 실패해 날짜만 적어 둔 회사
+            return i.get("tried", "") <= wait
+        return args.retry and not i.get("csn")
+
+    todo = [t for t in targets() if waiting(t)]
     if args.limit:
         todo = todo[: args.limit]
-    today = datetime.now(KST).date().isoformat()
     print(f"사람인 기업정보: {len(todo)}곳", flush=True)
 
-    fails = 0
+    fails, stopped = 0, False
     if todo:
         with sync_playwright() as p:
             try:
@@ -324,8 +338,11 @@ def main():
                     fails = 0
                 except Exception as e:
                     fails += 1
+                    # 이 회사는 며칠 뒤에 다시 본다. 적어 두지 않으면 실패하는 회사들이 매번 앞자리를 차지한다
+                    info.setdefault(t["id"], {})["tried"] = today
                     print(f"[{i}/{len(todo)}] {t['names'][0]}: 실패 {e}", flush=True)
                     if fails >= 5:
+                        stopped = True
                         print("연속 실패로 중단", flush=True)
                         break
                 if i % 10 == 0:
@@ -342,7 +359,7 @@ def main():
         save("company_info.json", info)
     got = sum(1 for v in info.values() if v.get("csn"))
     print(f"끝: 기업정보 {got}곳, 소개 문구 {sum(1 for v in info.values() if v.get('desc'))}곳, 인증 표기 {sum(1 for v in info.values() if v.get('certs'))}곳")
-    return 0
+    return 1 if stopped else 0   # 연속 실패로 멈췄으면 워크플로에서 이 단계가 실패로 보이게 한다
 
 
 if __name__ == "__main__":

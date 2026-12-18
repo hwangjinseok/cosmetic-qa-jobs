@@ -5,3 +5,5 @@ __pycache__/
 /work/
 /outbox/
 /result.json
+# 수집기가 자료 파일을 바꿔 끼우기 전에 쓰는 임시 파일
+docs/data/*.tmp

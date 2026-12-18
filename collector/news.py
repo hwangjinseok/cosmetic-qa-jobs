@@ -6,6 +6,7 @@
 import argparse
 import json
 import re
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -13,6 +14,8 @@ import urllib.robotparser
 from datetime import datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
+
+import store
 
 DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
 KST = timezone(timedelta(hours=9))
@@ -63,7 +66,7 @@ def main():
     rp = urllib.robotparser.RobotFileParser()
     rp.parse(get(HOST + "/robots.txt").splitlines())
     items = {(x["board"], x["seq"]): x for x in old["items"]}
-    new = 0
+    new, read = 0, 0
     for word, board, kind in [(w, b, k) for w, boards in WORDS for b, k in BOARDS if b in boards]:
         for page in range(1, PAGES + 1):
             url = LIST_URL.format(board=board, word=urllib.parse.quote(word), page=page)
@@ -90,13 +93,19 @@ def main():
                 dept = DEPT.search(block)
                 items[key] = {"board": board, "kind": kind, "seq": link.group(1), "title": title, "date": day.group(1),
                               "dept": text(dept.group(1)) if dept else "", "url": VIEW_URL.format(board=board, seq=link.group(1))}
+            read += got
             if got < 10:
                 break
+    # 게시판에서 글을 한 줄도 읽지 못했으면(접속 실패, 화면 구성이 바뀜) 확인한 날짜를 고쳐 적지 않는다.
+    # 고쳐 적으면 소식이 멈춘 것이 '오늘 확인했는데 새 글이 없다'로 보인다. 다음 수집 때 다시 받는다
+    if not read:
+        print("게시판에서 글을 한 건도 읽지 못함")
+        sys.exit(1)
     rows = sorted(items.values(), key=lambda x: (x["date"], x["seq"]), reverse=True)[:KEEP]
     if not rows:
         print("받은 글이 없음")
         return
-    path.write_text(json.dumps({"checked": today, "slot": half_day(datetime.now(KST)), "items": rows}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    store.write_text(path, json.dumps({"checked": today, "slot": half_day(datetime.now(KST)), "items": rows}, ensure_ascii=False, indent=1) + "\n")
     print(f"식약처 소식 {len(rows)}건, 새 글 {new}건")
 
 

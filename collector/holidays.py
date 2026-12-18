@@ -17,6 +17,8 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import store
+
 OUT = Path(__file__).resolve().parent.parent / "docs" / "data" / "holidays.json"
 KST = timezone(timedelta(hours=9))
 USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmetic-qa-jobs)"
@@ -115,7 +117,7 @@ def main():
     if OUT.exists() and OUT.read_text(encoding="utf-8") == body:
         print("공휴일: 바뀐 것 없음", len(out))
         return
-    OUT.write_text(body, encoding="utf-8")
+    store.write_text(OUT, body)
     print("공휴일:", len(out), "일")
 
 

@@ -18,6 +18,8 @@ from datetime import datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
 
+import store
+
 DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
 KST = timezone(timedelta(hours=9))
 USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmetic-qa-jobs)"
@@ -155,7 +157,7 @@ def main():
             rows.append(prev)
     rows.sort(key=lambda r: (r["start"], r["sn"]), reverse=True)
     abroad = overseas(old.get("overseas") or [], args.backfill)
-    path.write_text(json.dumps({"checked": today, "slot": half_day(datetime.now(KST)), "source": "소비자24 리콜-화장품(식품의약품안전처 공표)", "items": rows, "overseas": abroad}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    store.write_text(path, json.dumps({"checked": today, "slot": half_day(datetime.now(KST)), "source": "소비자24 리콜-화장품(식품의약품안전처 공표)", "items": rows, "overseas": abroad}, ensure_ascii=False, indent=1) + "\n")
     print(f"회수 공표 {len(rows)}건, 새로 읽은 상세 {new}건, 해외 판매차단 {len(abroad)}건")
 
 

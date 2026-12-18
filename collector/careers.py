@@ -45,6 +45,7 @@ BUNDLE_MAX = 10      # 한 번에 본문을 열어 보는 묶음 공고 수 상�
 EXTRA_MAX = 15       # 목록 첫 쪽에 없는 공고를 한 사이트에서 한 번에 열어 보는 수 상한
 SOFT_SEC = 8 * 60    # 이 시간이 지나면 목록만 읽고, 공고를 하나씩 여는 일은 다음 번으로 미룬다
 HARD_SEC = 14 * 60   # 이 시간이 지나면 남은 사이트는 지난 결과를 그대로 둔다
+GIVE_UP = 8          # 연속으로 이만큼(하루쯤) 못 읽은 사이트의 공고는 더 붙잡아 두지 않는다
 START = time.time()
 
 
@@ -652,9 +653,11 @@ def main():
                     return company, True
                 return None
 
-            ok, err, found, total, got, empty = True, "", [], 0, 0, False
+            ok, err, found, total, got, empty, skipped = True, "", [], 0, 0, False, False
+            before = prev_sites.get(site["key"], {})
             try:
                 if late(HARD_SEC):
+                    skipped = True
                     raise RuntimeError("시간이 모자라 다음 번에 읽음")
                 if not robots.allowed(site["base"] + site.get("list", "/")):
                     raise RuntimeError("robots.txt 가 막은 주소")
@@ -695,17 +698,23 @@ def main():
                         kept.append(rec)
                 found = kept
                 # 지난번에 공고가 있던 곳이 갑자기 한 건도 안 읽히면 화면이 덜 그려진 것일 수 있다. 한 번은 지난 결과를 두고 다음 번에 다시 본다
-                before = prev_sites.get(site["key"], {})
                 if got == 0 and before.get("read") and not before.get("empty"):
                     empty = True
                     raise RuntimeError("공고가 한 건도 읽히지 않음")
             except Exception as e:
                 ok, err = False, str(e).splitlines()[0][:120]
                 found = prev_posts.get(site["key"], [])   # 이번에 못 읽은 곳은 지난 결과를 그대로 둔다
+            # 연속으로 못 읽은 횟수. 시간이 모자라 건너뛴 것은 세지 않는다
+            fails = 0 if ok else before.get("fails", 0) + (0 if skipped else 1)
+            if fails >= GIVE_UP and found:
+                # 사이트가 없어졌거나 주소가 바뀐 채 오래 가면, 지난 공고를 접수 중으로 계속 보여 주게 된다. 내려 둔다(다시 읽히면 되살아난다)
+                print("오래 읽지 못해 지난 공고를 내림", home["name"], len(found), flush=True)
+                found = []
             postings += found
+            # 못 읽은 때에는 읽은 공고 수(read, total)를 지난 값 그대로 둔다. 0 으로 적으면 다음 번의 '한 건도 안 읽힘' 확인이 꺼진다
             sites.append({"key": site["key"], "company_id": home["id"], "name": home["name"], "url": site["base"],
-                          "ok": ok, "found": len(found), "total": total, "read": got if not empty else prev_sites[site["key"]]["read"],
-                          "empty": empty, "error": err, "at": stamp})
+                          "ok": ok, "found": len(found), "total": total if ok else before.get("total", 0), "read": got if ok else before.get("read", 0),
+                          "empty": empty, "error": err, "at": stamp, "fails": fails})
             print(("OK  " if ok else "FAIL"), home["name"], f"받은 공고 {len(found)}건 / 읽은 공고 {got}건 / 전체 {total}건", err, flush=True)
             time.sleep(DELAY_SEC)
         browser.close()

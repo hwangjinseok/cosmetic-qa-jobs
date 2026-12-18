@@ -4,19 +4,24 @@
 - robots.txt 가 허용하는 주소만, 로그인 없이 받는다. 허용되지 않으면 아무것도 받지 않고 끝낸다.
 - 대상은 회사 목록의 모든 화장품 회사(scope.json 에 적힌, 화장품이 주업이 아닌 회사는 뺀다). 회사마다 30일에 한 번 다시 확인한다.
 - 2020년 이후 자기소개서만 받는다(--since).
-- 요청이 한 번이라도 막히면(403, 429 등) 다시 시도하지 않고 그 자리에서 멈춘다.
+- 요청이 한 번이라도 막히면(403, 429) 다시 시도하지 않고 그 자리에서 멈춘다.
+- 그 밖의 까닭으로 한 회사를 받지 못하면 그 회사는 며칠 뒤로 미루고 다음 회사로 넘어간다(한 회사 때문에 뒤의 회사가 계속 밀리지 않게).
+  연달아 두 곳을 받지 못하면 멈춘다.
 """
 import argparse
 import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
 from datetime import date, datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
+
+import store
 
 DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
 KST = timezone(timedelta(hours=9))
@@ -26,6 +31,8 @@ LIST_URL = HOST + "/starter/PassAssay?schTxt={q}&Page={page}"
 VIEW_URL = HOST + "/starter/PassAssay/View/{id}"
 DELAY_SEC = 2.5
 RECHECK_DAYS = 30
+RETRY_DAYS = 3     # 받다가 실패한 회사를 다시 받아 보기까지 두는 날 수
+STOP_AFTER = 2     # 연달아 이만큼 실패하면 멈춘다
 MAX_PAGES = 2
 MAX_NEW = 14
 LK_HOST = "https://linkareer.com"
@@ -209,10 +216,15 @@ def main():
     for cid in [k for k, v in data["companies"].items() if k in drop_ids or norm(v.get("name")) in drop_names]:
         del data["companies"][cid]
 
+    # 받다가 실패한 회사: id -> 실패한 날. 며칠 지나면 다시 받아 본다
+    tried = {k: v for k, v in (data.get("tried") or {}).items() if (today - date.fromisoformat(v)).days < RETRY_DAYS}
+    data["tried"] = tried
     todo = []
     for cid, name, aliases in targets(data):
         prev = data["companies"].get(cid)
         if prev and not args.force and (today - date.fromisoformat(prev["checked"])).days < RECHECK_DAYS:
+            continue
+        if cid in tried and not args.force:
             continue
         todo.append((cid, name, aliases))
     todo = todo[:args.limit]
@@ -238,8 +250,9 @@ def main():
                 for q in item["qs"]:
                     if not q[1]:
                         q[0], q[1] = split_limit(q[0])
-        path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        store.write_text(path, json.dumps(data, ensure_ascii=False, indent=1) + "\n")
 
+    streak = 0
     for cid, name, aliases in todo:
         prev = data["companies"].get(cid) or {"items": []}
         known = {x["id"]: x for x in prev["items"]}
@@ -274,8 +287,17 @@ def main():
                                   "kind": r["kind"], "job": r["job"], "qs": qs}
         except Exception as e:
             print("FAIL", cid, str(e)[:100])
+            refused = isinstance(e, urllib.error.HTTPError) and e.code in (403, 429)
+            if not refused:
+                # 이 회사는 며칠 뒤에 다시 본다. 적어 두지 않으면 매번 맨 앞에서 같은 회사에 막힌다
+                tried[cid] = today.isoformat()
+                streak += 1
             save()
-            sys.exit(1)
+            if refused or streak >= STOP_AFTER:
+                sys.exit(1)
+            continue
+        streak = 0
+        tried.pop(cid, None)
         items = sorted(known.values(), key=lambda x: (x["year"], x["half"] == "하반기", x["id"]), reverse=True)
         data["companies"][cid] = {"name": name, "checked": today.isoformat(), "items": items}
         print(cid, name, "목록", found, "저장", len(items), "문항 있음", sum(1 for x in items if x["qs"]), flush=True)
