@@ -11893,8 +11893,8 @@
   "checked": "2026-12-10",
   "csn": "S0JGS1FYeHdmUzBMNTNIbkdPaCszZz09",
   "industry": "화장품·뷰티",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=S0JGS1FYeHdmUzBMNTNIbkdPaCszZz09",
-  "pay_tried": "2026-12-19"
+  "pay_tried": "2026-12-19",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=S0JGS1FYeHdmUzBMNTNIbkdPaCszZz09"
  },
  "w-2f5a41299b": {
   "checked": "2026-12-10"
@@ -11913,14 +11913,14 @@
   "home_checked": "2026-12-16",
   "homepage": "http://www.biosolutions.co.kr",
   "industry": "생물학적 제제 제조업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Q3ZiQituR3RNUlV2MkpvMW5la3pSQT09",
   "pay": {
-   "year": 2025,
    "avg": "5,703",
+   "max": "7,445",
    "min": "3,404",
-   "max": "7,445"
+   "year": 2025
   },
-  "pay_checked": "2026-12-19"
+  "pay_checked": "2026-12-19",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Q3ZiQituR3RNUlV2MkpvMW5la3pSQT09"
  },
  "w-46828a0b5c": {
   "address": "충북 음성군 삼성면 대양로 52",
@@ -11930,14 +11930,14 @@
   "employees": "15명",
   "founded": "2016년 7월 12일",
   "industry": "그 외 기타 플라스틱 제품 제조업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=OVQ2MEZTenNGTURQd0N3Z1hYQmNJdz09",
   "pay": {
-   "year": 2025,
    "avg": "4,912",
+   "max": "6,245",
    "min": "2,942",
-   "max": "6,245"
+   "year": 2025
   },
-  "pay_checked": "2026-12-19"
+  "pay_checked": "2026-12-19",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=OVQ2MEZTenNGTURQd0N3Z1hYQmNJdz09"
  },
  "w-499ef8c0cb": {
   "checked": "2026-12-10"
@@ -11964,15 +11964,15 @@
   "home_checked": "2026-12-09",
   "homepage": "http://www.saeromcosmetic.co.kr",
   "industry": "화장품 제조업",
-  "revenue": "140억 9,485만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=amFxM3ZVSnRLTjdjc24zWGwvRUhHQT09",
   "pay": {
-   "year": 2025,
    "avg": "4,364",
+   "max": "6,059",
    "min": "2,899",
-   "max": "6,059"
+   "year": 2025
   },
-  "pay_checked": "2026-12-19"
+  "pay_checked": "2026-12-19",
+  "revenue": "140억 9,485만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=amFxM3ZVSnRLTjdjc24zWGwvRUhHQT09"
  },
  "w-620a27c88c": {
   "address": "세종특별자치시 전의면 산단길 21-55 (주)에스제이파워세종지점",
@@ -11982,16 +11982,16 @@
   "csn": "NG5Hc1FtSjcyN0o0TGpaMC9ZMnhsZz09",
   "employees": "26명",
   "industry": "섬유·의류·패션",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NG5Hc1FtSjcyN0o0TGpaMC9ZMnhsZz09",
-  "pay_tried": "2026-12-19"
+  "pay_tried": "2026-12-19",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NG5Hc1FtSjcyN0o0TGpaMC9ZMnhsZz09"
  },
  "w-668a45f7d5": {
   "address": "경기 수원시 권선구 입북로 35-6",
   "checked": "2026-12-09",
   "csn": "RUt4NlRaZWZqVC9UWE4weGxmNm9Ydz09",
   "employees": "17명",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RUt4NlRaZWZqVC9UWE4weGxmNm9Ydz09",
-  "pay_tried": "2026-12-19"
+  "pay_tried": "2026-12-19",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RUt4NlRaZWZqVC9UWE4weGxmNm9Ydz09"
  },
  "w-6961e874d4": {
   "address": "경기 화성시 만세구 향남읍 만년로151번길 44-22",
@@ -12001,9 +12001,9 @@
   "csn": "UVlGWUordjBnSVdoMUxXRk56VWZHQT09",
   "employees": "42명",
   "industry": "화장품 제조업",
+  "pay_tried": "2026-12-19",
   "revenue": "193억 6,795만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UVlGWUordjBnSVdoMUxXRk56VWZHQT09",
-  "pay_tried": "2026-12-19"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UVlGWUordjBnSVdoMUxXRk56VWZHQT09"
  },
  "w-7876eb39e4": {
   "address": "인천 남동구 남동대로 383, 2층",
@@ -12017,7 +12017,14 @@
   "group": "중소기업",
   "industry": "화장품 제조업",
   "revenue": "28억 9,341만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eC9mZ3BLcmVEcjlLZ1M3RlJyOHd2UT09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eC9mZ3BLcmVEcjlLZ1M3RlJyOHd2UT09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,944",
+   "min": "3,023",
+   "max": "6,514"
+  },
+  "pay_checked": "2026-12-19"
  },
  "w-857fe0dfc9": {
   "address": "경기 화성시 만세구 마도면 마도공단로2길 19",
@@ -12029,7 +12036,14 @@
   "founded": "2015년 3월 3일",
   "industry": "주형 및 금형 제조업",
   "revenue": "65억 8,559만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eGx2R3ZRZkV1MHRiOHh1TmdPb3dIZz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eGx2R3ZRZkV1MHRiOHh1TmdPb3dIZz09",
+  "pay": {
+   "year": 2025,
+   "avg": "6,351",
+   "min": "3,550",
+   "max": "7,105"
+  },
+  "pay_checked": "2026-12-19"
  },
  "w-8ebf5bc7b7": {
   "address": "서울 강남구 봉은사로84길 9, 2층",
@@ -12044,7 +12058,8 @@
   "home_checked": "2026-12-10",
   "homepage": "http://www.prohanzkorea.com",
   "industry": "경영 컨설팅업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bGMrbnZwV2x1T09JR2FLUkpWYnowdz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bGMrbnZwV2x1T09JR2FLUkpWYnowdz09",
+  "pay_tried": "2026-12-19"
  },
  "w-92bf821da4": {
   "address": "경기 평택시 서탄면 마두길 104-8, 104-9",
@@ -12060,7 +12075,14 @@
   "homepage": "http://kugilglass.com",
   "industry": "포장용 유리용기 제조업",
   "revenue": "194억 6,781만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dEFvZlQ2b1VNVjVFZ3p6bG93SnF2Zz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dEFvZlQ2b1VNVjVFZ3p6bG93SnF2Zz09",
+  "pay": {
+   "year": 2025,
+   "avg": "5,095",
+   "min": "3,201",
+   "max": "7,264"
+  },
+  "pay_checked": "2026-12-19"
  },
  "w-949c8559d8": {
   "address": "경기 김포시 양촌읍 황금로323번길 3",
@@ -12075,7 +12097,14 @@
   "homepage": "http://www.fscos.com/",
   "industry": "화장품 제조업",
   "revenue": "314억 3,133만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WHhwV3RsYzlVS0ZxRmZnTmNBQjZPUT09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WHhwV3RsYzlVS0ZxRmZnTmNBQjZPUT09",
+  "pay": {
+   "year": 2025,
+   "avg": "5,483",
+   "min": "3,435",
+   "max": "6,915"
+  },
+  "pay_checked": "2026-12-19"
  },
  "w-9f4bc3328c": {
   "checked": "2026-12-10"
@@ -12097,7 +12126,14 @@
   "home_checked": "2026-12-18",
   "homepage": "http://www.esonchem.co.kr",
   "industry": "화장품 제조업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WEhVZTQ4d3RwcldOQmVicGhTT1ZzZz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WEhVZTQ4d3RwcldOQmVicGhTT1ZzZz09",
+  "pay": {
+   "year": 2025,
+   "avg": "3,856",
+   "min": "2,710",
+   "max": "5,833"
+  },
+  "pay_checked": "2026-12-19"
  },
  "w-b910df6aa6": {
   "address": "경기 김포시 월곶면 비석동로 18-9",
@@ -12109,7 +12145,14 @@
   "founded": "2014년 3월 28일",
   "industry": "기타 물품 취급장비 제조업",
   "revenue": "14억 4,146만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=R0FZR3dub0dIRGRrbXpSV1ZCYVVQUT09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=R0FZR3dub0dIRGRrbXpSV1ZCYVVQUT09",
+  "pay": {
+   "year": 2025,
+   "avg": "9,381",
+   "min": "4,867",
+   "max": "9,656"
+  },
+  "pay_checked": "2026-12-19"
  },
  "w-c0d68b4a7a": {
   "checked": "2026-12-16"
@@ -12123,7 +12166,8 @@
   "employees": "41명",
   "founded": "2020년 6월 9일",
   "industry": "화장품 제조업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bi9TOTlKNEtyTVliSXFMN0hBMGptZz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bi9TOTlKNEtyTVliSXFMN0hBMGptZz09",
+  "pay_tried": "2026-12-19"
  },
  "w-c218cafc4c": {
   "address": "경기 평택시 서탄면 용소금각로 390-16",
@@ -12132,7 +12176,8 @@
   "csn": "THZnR3huTlhnQXFBVHN6eHhRVDAzQT09",
   "employees": "20명",
   "industry": "화장품·뷰티",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=THZnR3huTlhnQXFBVHN6eHhRVDAzQT09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=THZnR3huTlhnQXFBVHN6eHhRVDAzQT09",
+  "pay_tried": "2026-12-19"
  },
  "w-c2d2c74d8d": {
   "checked": "2026-12-09"
@@ -12152,7 +12197,14 @@
   "homepage": "http://www.nextplayer.com/",
   "industry": "기타 가공식품 도매업",
   "revenue": "506억 9,579만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=empFTE1xQzhGcitncHBiUDE3Y0g5Zz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=empFTE1xQzhGcitncHBiUDE3Y0g5Zz09",
+  "pay": {
+   "year": 2025,
+   "avg": "5,851",
+   "min": "3,682",
+   "max": "7,340"
+  },
+  "pay_checked": "2026-12-19"
  },
  "w-cdcda2575e": {
   "address": "경기 용인시 처인구 이동읍 이원로80번길 20-9 금조공업",
