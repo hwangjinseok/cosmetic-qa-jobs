@@ -398,8 +398,11 @@
     return '<button type="button" class="fav' + (label ? " wide" : "") + (on ? " on" : "") + '" data-fav="' + kind + '" data-id="' + esc(id) + '" aria-pressed="' + on + '"' +
       (label ? "" : ' aria-label="즐겨찾기" title="즐겨찾기"') + ">" + STAR + (label ? "<span>" + label + "</span>" : "") + "</button>";
   }
-  var armFav = "", armFavT = 0;
-  function tip(msg) {
+  var armFav = "", armFavT = 0, lastTip = { m: "", at: 0 };
+  function tip(msg, once) {
+    if (!msg) return;
+    if (once && msg === lastTip.m && Date.now() - lastTip.at < 60000) return;
+    lastTip = { m: msg, at: Date.now() };
     var t = document.getElementById("toast");
     if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
     t.textContent = msg;
@@ -443,10 +446,15 @@
     if (old.length) { old.forEach(function (k) { CQ.set(name, k, null); }); return; }
     var now = new Date().toISOString(), it = { at: now, u: now }, p = isPost && shown[id];
     if (p) it.snap = { id: p.id, company: p.company, company_id: p.company_id, title: p.title, url: p.url, job: p.job, source: p.source, deadline: p.deadline || "", first_seen: p.first_seen, status: p.status };
+    // 회사는 이름을 같이 적어 둔다(나중에 목록에서 빠져도 무엇이었는지 보이게)
+    var h3 = !isPost && b.closest(".card") && b.closest(".card").querySelector("h3");
+    if (h3) it.name = h3.textContent.trim().slice(0, 60);
     CQ.set(name, id, it);
   });
   if (CQ) CQ.on(function (type, name) {
     if (type === "load" || (type === "change" && (name === "fav" || name === "favco"))) paintStars();
+    // 저장하지 못한 것은 알린다(캘린더와 첨삭 화면은 자기 알림을 쓴다)
+    if (type === "error" && !window.CQCal && document.body.dataset.page !== "chat") tip(name, true);
   });
   // 고른 필터를 이 브라우저에 기억해 두었다가 다음에 그대로 편다
   function memory(page, state, skip) {
@@ -601,10 +609,16 @@
     keep("cqj.visit", v);
     return v.prev;
   }
-  function showChecked() {
+  // 공고 수집이 이틀 넘게 멈춰 있으면 목록 위에 알린다
+  function showStale(box) {
     getJSON("status.json").then(function (s) {
-      var el = document.getElementById("checked");
-      if (el) el.textContent = "마지막 확인 " + fmtStamp(s.last_run).slice(5);
+      var days = Math.floor((todayKST() - dayOf(s.last_run)) / DAY);
+      if (!(days >= 2) || document.getElementById("stale")) return;
+      var el = document.createElement("p");
+      el.id = "stale";
+      el.className = "stale";
+      el.textContent = "공고 수집이 " + days + "일째 멈춰 있어요 · 마지막 수집 " + fmtStamp(s.last_run).slice(0, 10);
+      box.parentNode.insertBefore(el, box);
     }).catch(function () {});
   }
 
@@ -645,9 +659,11 @@
         return '<div class="' + r[0] + '"' + (/pick/.test(r[0]) ? ' role="button" tabindex="0" aria-pressed="false"' : "") + "><dt>" + r[1] + "</dt><dd>" + r[2] + "<small>건</small></dd></div>";
       }).join("");
       var pick = document.querySelector("#stats .pick");
+      var PAGE = 200, limit = PAGE, sig = "";   // 한 번에 그리는 수(공고가 쌓여도 화면이 느려지지 않게)
 
       function render() {
-        var q = state.q.trim().toLowerCase();
+        var q = state.q.trim().toLowerCase(), now = JSON.stringify(state);
+        if (now !== sig) { sig = now; limit = PAGE; }
         var items = posts.filter(function (p) {
           if (!state.closed && p.status !== "open") return false;
           if (state.job === "QA" && p.job !== "QA" && p.job !== "QA/QC") return false;
@@ -674,8 +690,12 @@
         more.classList.toggle("set", n > 0);
         if (pick) { pick.classList.toggle("on", state.fresh); pick.setAttribute("aria-pressed", state.fresh); }
         count.textContent = items.length + "건";
-        box.innerHTML = items.length ? postList(items, true) : '<p class="empty">조건에 맞는 공고가 없어요</p>';
+        box.innerHTML = items.length ? postList(items.slice(0, limit), true) +
+          (items.length > limit ? '<button type="button" class="chip more-btn" data-more>더 보기 ' + (items.length - limit) + "건</button>" : "")
+          : '<p class="empty">조건에 맞는 공고가 없어요</p>';
       }
+      box.addEventListener("click", function (e) { if (e.target.closest("[data-more]")) { limit += PAGE; render(); } });
+      showStale(box);
 
       function redraw() { paint(state, SELECTS); render(); }
       document.querySelectorAll("[data-job]").forEach(function (b) {
@@ -734,8 +754,10 @@
         }).join("");
 
       function card(c) { return companyCard(c, open); }
+      var PAGE = 150, limit = PAGE, sig = "";
       function render() {
-        var q = state.q.trim().toLowerCase();
+        var q = state.q.trim().toLowerCase(), now = JSON.stringify(state);
+        if (now !== sig) { sig = now; limit = PAGE; }
         var items = all.filter(function (c) {
           if (state.group && c.group !== state.group) return false;
           if (state.kind && c.kind !== state.kind) return false;
@@ -754,8 +776,11 @@
         });
         mem.save();
         count.textContent = items.length + "곳";
-        box.innerHTML = items.length ? '<div class="cards">' + items.map(card).join("") + "</div>" : '<p class="empty">조건에 맞는 회사가 없어요</p>';
+        box.innerHTML = items.length ? '<div class="cards">' + items.slice(0, limit).map(card).join("") + "</div>" +
+          (items.length > limit ? '<button type="button" class="chip more-btn" data-more>더 보기 ' + (items.length - limit) + "곳</button>" : "")
+          : '<p class="empty">조건에 맞는 회사가 없어요</p>';
       }
+      box.addEventListener("click", function (e) { if (e.target.closest("[data-more]")) { limit += PAGE; render(); } });
       function redraw() {
         paint(state, SELECTS);
         tabs.querySelectorAll("[data-group]").forEach(function (x) { var on = x.dataset.group === state.group; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
@@ -1189,7 +1214,8 @@
         return p;
       }).filter(Boolean).sort(byDeadline);
       var seenCo = {};
-      var companies = Object.keys(c).map(function (id) { return cos[idmap[id] || id]; })
+      // 회사 목록에서 빠진 회사(범위 밖으로 정리된 곳 등)도 별표를 풀 수 있게 이름만으로 보여 준다
+      var companies = Object.keys(c).map(function (id) { return cos[idmap[id] || id] || (listOk ? { id: id, name: c[id].name || "목록에서 빠진 회사", group: "", info: {}, gone: true } : null); })
         .filter(function (x) { if (!x || seenCo[x.id]) return false; seenCo[x.id] = 1; return true; })
         .sort(function (a, b) { return (open[b.id] || 0) - (open[a.id] || 0) || a.name.localeCompare(b.name, "ko"); });
       return [posts, companies];
@@ -1225,10 +1251,13 @@
           return true;
         });
         var none = '<p class="empty">즐겨찾기한 회사가 없어요</p>';
-        if (state.view === "cmp") { box.innerHTML = "<h2>회사 비교</h2>" + (companies.length ? compare(companies) : none); return; }
+        var real = companies.filter(function (c) { return !c.gone; });
+        if (state.view === "cmp") { box.innerHTML = "<h2>회사 비교</h2>" + (real.length ? compare(real) : none); return; }
         box.innerHTML = (state.view === "co" ? "" : "<h2>공고</h2>" + (list.length ? postList(list, true, note) : '<p class="empty">즐겨찾기한 공고가 없어요</p>')) +
           (state.view && state.view !== "co" ? "" : '<h2' + (state.view === "co" ? "" : ' class="next"') + ">회사</h2>" +
-            (companies.length ? '<div class="cards">' + companies.map(function (c) { return companyCard(c, open); }).join("") + "</div>" : none));
+            (companies.length ? '<div class="cards">' + companies.map(function (c) {
+              return c.gone ? '<div class="card">' + favBtn("co", c.id) + "<h3>" + esc(c.name) + "</h3></div>" : companyCard(c, open);
+            }).join("") + "</div>" : none));
       });
     }
     function later() { clearTimeout(redrawT); redrawT = setTimeout(render, 30); }
@@ -1611,7 +1640,7 @@
             (x.note ? '<p class="caption">' + esc(x.note) + "</p>" : "") +
             (x.info ? '<dl class="xinfo">' + x.info.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl>" : "") +
             (rows ? '<div class="tbl"><table class="plain ex"><thead><tr><th>회차</th>' + x.columns.map(function (c) { return "<th>" + esc(c.label) + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div>"
-              : '<p class="empty">남은 일정이 없어요</p>') + "</section>";
+              : '<p class="empty">남은 일정이 없어요 · <a href="' + esc(x.url) + '" target="_blank" rel="noopener">새 일정 확인</a></p>') + "</section>";
         }).join("");
         var st = document.getElementById("stats");
         st.className = "stats n" + tiles.length;

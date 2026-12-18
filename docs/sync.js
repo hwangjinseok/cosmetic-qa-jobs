@@ -134,10 +134,48 @@
     ls("cq.migrated", "1");
   })();
 
+  // base: 이 창에서 항목을 처음 고치기 직전의 모습. 그사이 다른 기기가 같은 항목을 고쳤으면, 내가 바꾼 칸만 서버 것 위에 얹는다
+  // (통째로 덮어쓰면 다른 기기에서 바꾼 지원 현황이나 메모가 사라진다). 창을 새로 열면 base 는 없고 예전처럼 통째로 보낸다
+  var base = {}, seenAt = 0;
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function mix(name, id, mine, sv) {
+    var b = base[name] && base[name][id];
+    if (!b || !mine || !sv || same(sv, b)) return mine;
+    var out = clone(sv);
+    Object.keys(Object.assign({}, b, mine)).forEach(function (k) {
+      if (same(mine[k], b[k])) return;
+      if (mine[k] === undefined) delete out[k]; else out[k] = mine[k];
+    });
+    base[name][id] = clone(sv);
+    return out;
+  }
+  // 보내기 전에 서버 것을 한 번 보고 합친다(방금 본 지 5초가 안 됐으면 건너뛴다)
+  async function freshen() {
+    var need = NAMES.some(function (n) {
+      var p = (pend[n] || {}).set || {}, b = base[n] || {};
+      return Object.keys(p).some(function (id) { return p[id] && b[id]; });
+    });
+    if (!need || Date.now() - seenAt < 5000) return;
+    var got = (await fetchAll()).got;
+    seenAt = Date.now();
+    NAMES.forEach(function (name) {
+      var p = (pend[name] || {}).set || {}, sv = got[name], hit = false;
+      if (!sv) return;
+      Object.keys(p).forEach(function (id) {
+        var m = mix(name, id, p[id], sv[id]);
+        if (m !== p[id]) { p[id] = m; mem[name][id] = clone(m); hit = true; }
+      });
+      if (hit) { saveLocal(name); emit("change", name); }
+    });
+    savePend();
+  }
+
   function get(name) { check(name); return mem[name]; }
   function set(name, id, value) {
     check(name);
     id = String(id);
+    var p0 = pend[name] || {}, b0 = base[name] || (base[name] = {});
+    if (!(id in b0) && !(p0.set && id in p0.set) && !(p0.add && id in p0.add)) b0[id] = clone(mem[name][id]) || null;
     if (value == null) delete mem[name][id];
     else { value = clone(value); if (!value.u) value.u = new Date().toISOString(); mem[name][id] = value; }
     var p = pend[name] || (pend[name] = {});
@@ -165,6 +203,7 @@
     flushing = (async function () {
       await null;  // flushing 에 먼저 담긴 뒤에 끝나게(바로 끝나면 finally 가 먼저 돌아 flushing 이 남는다)
       try {
+        if (!keepalive) await freshen().catch(function () {});
         var refused = null;
         for (var i = 0; i < NAMES.length; i++) {
           var name = NAMES[i];
@@ -186,7 +225,8 @@
           var sentObj = JSON.parse(sent);
           ["set", "add"].forEach(function (k) {
             Object.keys(sentObj[k] || {}).forEach(function (id) {
-              if (p[k] && id in p[k] && JSON.stringify(p[k][id]) === JSON.stringify(sentObj[k][id])) delete p[k][id];
+              if (p[k] && id in p[k] && JSON.stringify(p[k][id]) === JSON.stringify(sentObj[k][id])) { delete p[k][id]; if (base[name]) delete base[name][id]; }
+              else if (k === "set" && base[name] && id in base[name]) base[name][id] = sentObj[k][id];   // 보내는 사이 또 고친 항목: 서버에는 방금 보낸 것이 있다
             });
           });
           savePend();
@@ -239,11 +279,16 @@
           // 아직 못 보낸 변경은 그 위에 얹는다
           var p = pend[name] || {};
           Object.keys(p.add || {}).forEach(function (id) { if (!(id in server)) server[id] = p.add[id]; });
-          Object.keys(p.set || {}).forEach(function (id) { if (p.set[id] == null) delete server[id]; else server[id] = p.set[id]; });
+          Object.keys(p.set || {}).forEach(function (id) {
+            if (p.set[id] == null) { delete server[id]; return; }
+            p.set[id] = mix(name, id, p.set[id], server[id]);
+            server[id] = p.set[id];
+          });
           mem[name] = server;
           saveLocal(name);
         });
-        loadedAt = Date.now();
+        savePend();
+        loadedAt = seenAt = Date.now();
         emit("load");
         if (NAMES.some(pending)) later(50);
         return mem;

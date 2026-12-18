@@ -333,6 +333,7 @@ footer p { margin: 0 0 2px; }
 .tip summary::-webkit-details-marker { display: none; }
 .tip ul { margin: 8px 0 0; padding: 12px 16px 12px 34px; background: var(--g50); border-radius: 12px; font-size: 14.5px; line-height: 1.6; color: var(--g700); }
 .more-btn { display: block; margin: 14px auto 0; }
+.stale { margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; background: var(--orange-soft); color: var(--orange); font-size: 14px; font-weight: 600; }
 a.chip { text-decoration: none; }
 .bars.static .bar { cursor: default; }
 .guide h2.next { margin-top: 36px; }
