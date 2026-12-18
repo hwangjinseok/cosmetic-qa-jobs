@@ -1249,6 +1249,8 @@ def main():
         "cursor": cursor,
         "checked_now": [s["name"] for s in seen_now.values()],
         "ok": any_ok,
+        # 공고를 한 곳에서라도 받은 마지막 시각. 모든 곳이 며칠째 실패하면 사이트가 이것으로 '수집이 멈춤'을 알린다
+        "ok_at": stamp if any_ok else prev_status.get("ok_at") or prev_status.get("last_run") or stamp,
         "open": sum(1 for r in postings if r["status"] == "open"),
         "closed": sum(1 for r in postings if r["status"] == "closed"),
         "new": sum(1 for r in postings if r["id"] not in old),

@@ -612,12 +612,13 @@
   // 공고 수집이 이틀 넘게 멈춰 있으면 목록 위에 알린다
   function showStale(box) {
     getJSON("status.json").then(function (s) {
-      var days = Math.floor((todayKST() - dayOf(s.last_run)) / DAY);
+      var last = s.ok_at || s.last_run;   // ok_at: 공고를 한 곳에서라도 받은 마지막 시각(수집은 도는데 모두 실패하는 날에도 알리게)
+      var days = Math.floor((todayKST() - dayOf(last)) / DAY);
       if (!(days >= 2) || document.getElementById("stale")) return;
       var el = document.createElement("p");
       el.id = "stale";
       el.className = "stale";
-      el.textContent = "공고 수집이 " + days + "일째 멈춰 있어요 · 마지막 수집 " + fmtStamp(s.last_run).slice(0, 10);
+      el.textContent = "공고 수집이 " + days + "일째 멈춰 있어요 · 마지막 수집 " + fmtStamp(last).slice(0, 10);
       box.parentNode.insertBefore(el, box);
     }).catch(function () {});
   }
