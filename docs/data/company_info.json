@@ -4019,8 +4019,8 @@
   "csn": "THU5cWZueW55UzkvNkdzajJIVTk5Zz09",
   "founded": "2026년 9월 1일",
   "industry": "포장 및 충전업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=THU5cWZueW55UzkvNkdzajJIVTk5Zz09",
-  "pay_tried": "2026-12-18"
+  "pay_tried": "2026-12-18",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=THU5cWZueW55UzkvNkdzajJIVTk5Zz09"
  },
  "j-748b4e5551": {
   "address": "서울 영등포구 영등포로 150, 씨동 14층 1401-1409호 (당산동1가,생각공장 당산)",
@@ -4059,15 +4059,15 @@
   "home_checked": "2026-12-10",
   "homepage": "http://hanscos.com/",
   "industry": "화장품 제조업",
-  "revenue": "102억 221만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NkhNTVVSNG4yeHlaRlRxQlZiSXRhQT09",
   "pay": {
-   "year": 2025,
    "avg": "4,358",
+   "max": "6,042",
    "min": "2,823",
-   "max": "6,042"
+   "year": 2025
   },
-  "pay_checked": "2026-12-18"
+  "pay_checked": "2026-12-18",
+  "revenue": "102억 221만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NkhNTVVSNG4yeHlaRlRxQlZiSXRhQT09"
  },
  "j-8cb3021300": {
   "address": "인천 남동구 남동동로198번길 53",
@@ -4127,15 +4127,15 @@
   "home_checked": "2026-12-12",
   "homepage": "http://www.skinfarm.co.kr",
   "industry": "화장품 제조업",
-  "revenue": "46억 7,633만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bHlQMHBFRVVIRHU1T2J0QnNwZ1h5Zz09",
   "pay": {
-   "year": 2025,
    "avg": "3,796",
+   "max": "5,606",
    "min": "2,646",
-   "max": "5,606"
+   "year": 2025
   },
-  "pay_checked": "2026-12-18"
+  "pay_checked": "2026-12-18",
+  "revenue": "46억 7,633만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bHlQMHBFRVVIRHU1T2J0QnNwZ1h5Zz09"
  },
  "j-96b26b33b1": {
   "checked": "2026-12-09"
@@ -4213,9 +4213,9 @@
   "employees": "14명",
   "founded": "2025년 3월 24일",
   "industry": "화장품 제조업",
+  "pay_tried": "2026-12-18",
   "revenue": "8,522만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cHVmajIzdTBPdkZHL2JlUUV2R3RJUT09",
-  "pay_tried": "2026-12-18"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cHVmajIzdTBPdkZHL2JlUUV2R3RJUT09"
  },
  "j-b080910b06": {
   "address": "경기 화성시 동탄구 동탄대로23길 121, 508,509,510,511,512,513,514,515,516,517호, 1401,1402,1403,140",
@@ -4259,9 +4259,9 @@
   "csn": "WUdhbHdXZnE2cCtMSndtaG5QSFRwZz09",
   "founded": "2000년 7월 4일",
   "industry": "화장품, 비누 및 방향제 소매업",
+  "pay_tried": "2026-12-18",
   "revenue": "6억 741만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WUdhbHdXZnE2cCtMSndtaG5QSFRwZz09",
-  "pay_tried": "2026-12-18"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WUdhbHdXZnE2cCtMSndtaG5QSFRwZz09"
  },
  "j-b929a5b7b9": {
   "checked": "2026-12-10"
@@ -4293,8 +4293,8 @@
   "csn": "dEFKWTNGUHpvNGZReGdNeGJWRDBiZz09",
   "employees": "22명",
   "industry": "화장품 제조업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dEFKWTNGUHpvNGZReGdNeGJWRDBiZz09",
-  "pay_tried": "2026-12-18"
+  "pay_tried": "2026-12-18",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dEFKWTNGUHpvNGZReGdNeGJWRDBiZz09"
  },
  "j-cde3fad4e3": {
   "address": "인천 남동구 남동서로 267",
@@ -4306,7 +4306,14 @@
   "founded": "1997년 5월 24일",
   "industry": "그 외 기타 전자부품 제조업",
   "revenue": "38억 3,288만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ck1xbUt5N0lWWVlMMkFOT2crY1Fqdz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ck1xbUt5N0lWWVlMMkFOT2crY1Fqdz09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,212",
+   "min": "2,916",
+   "max": "5,877"
+  },
+  "pay_checked": "2026-12-18"
  },
  "j-d223fcd36c": {
   "address": "인천 남동구 능허대로625번길 152",
@@ -4336,7 +4343,8 @@
   "employees": "9명",
   "founded": "2026년 4월 9일",
   "industry": "화장품 제조업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MzkyNWxMd256ZC9DbXFpUStRR1NQQT09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MzkyNWxMd256ZC9DbXFpUStRR1NQQT09",
+  "pay_tried": "2026-12-18"
  },
  "j-e8b3fd4581": {
   "checked": "2026-12-09"
@@ -8201,7 +8209,8 @@
   "group": "중소기업",
   "industry": "그 외 기타 플라스틱 제품 제조업",
   "revenue": "12억 906만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SW1kU0JxRkdmdys1cWZnVVUrTWM5QT09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SW1kU0JxRkdmdys1cWZnVVUrTWM5QT09",
+  "pay_tried": "2026-12-18"
  },
  "s-038089b9e1": {
   "address": "서울 서초구 반포대로24길 42-18, 6층",
@@ -8213,7 +8222,8 @@
   "founded": "2017년 12월 26일",
   "industry": "상품 종합 도매업",
   "revenue": "35억 9,291만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VEN4bWxvMXk4VWVON3RDSVBuTlFvZz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VEN4bWxvMXk4VWVON3RDSVBuTlFvZz09",
+  "pay_tried": "2026-12-18"
  },
  "s-03969c8436": {
   "address": "서울 강서구 마곡중앙8로5길 19, 3층 301호",
