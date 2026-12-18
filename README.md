@@ -15,7 +15,7 @@
 - `collector/kcia.py` 대한화장품협회 회원사 소개에서 회원사 이름, 주소, 홈페이지를 받아 `companies_kcia.json` 으로 만듦
 - `collector/enrich.py` 사람인 기업정보와 회사 홈페이지에서 회사 정보를 채움. 한 번 채운 회사는 건너뜀
 - `collector/gmp.py` `collector/sources/gmp_날짜.json`(식약처 현황 표)을 회사 목록으로 바꿈. 새 현황이 나오면 표 파일만 바꿔 넣고 실행
-- `.github/workflows/collect.yml` 한국 시간 09시, 18시에 수집하고 배포
+- `.github/workflows/collect.yml` 30분마다 수집하고 배포(끝날 때 다음 실행을 스스로 부르고, 정해진 시각 실행은 그 고리가 끊겼을 때의 대비)
 
 ## 자기소개서 첨삭 및 면접 준비 (클로드)
 
