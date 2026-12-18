@@ -581,7 +581,7 @@ def whole_answer(final, blocks, short=200, long=600):
     final = str(final or "")
     if not final.strip() or len(final.strip()) >= short:
         return final
-    big = max((str(b) for b in blocks or [] if len(str(b)) >= long and str(b).strip() not in final), key=len, default="")
+    big = next((str(b) for b in reversed(list(blocks or [])) if len(str(b)) >= long and str(b).strip() not in final), "")  # 가장 나중에 쓴 긴 글
     return (big.rstrip() + "\n\n" + final.strip()) if big else final
 
 

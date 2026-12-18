@@ -36,7 +36,11 @@ jobs:
           path: private
           persist-credentials: false
       - name: Claude Code 설치
-        run: npm install -g @anthropic-ai/claude-code --no-audit --no-fund --loglevel=error > /dev/null
+        id: install
+        timeout-minutes: 5
+        run: |
+          npm install -g @anthropic-ai/claude-code --no-audit --no-fund --loglevel=error > /dev/null
+          claude --version
       - name: 실행 준비
         id: prep
         env:
@@ -67,6 +71,7 @@ jobs:
           sudo chmod 440 /etc/sudoers.d/chat-office
           echo "준비 끝"
       - name: 답변 쓰기
+        timeout-minutes: 30   # 이 단계가 멈춰 있어도 아래 저장 단계가 돌 시간을 남긴다(answer.py BUDGET 28분)
         env:
           CONV: ${{ inputs.conv }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -85,6 +90,7 @@ jobs:
         env:
           CONV: ${{ inputs.conv }}
           LIVE_KEY: ${{ steps.prep.outputs.key }}
+          INSTALL: ${{ steps.install.outcome }}
           T: ${{ secrets.CHAT_GH_TOKEN }}
           PATH: /usr/bin:/bin
           GIT_CONFIG_GLOBAL: /dev/null

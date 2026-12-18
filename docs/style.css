@@ -657,7 +657,11 @@ a.chip { text-decoration: none; }
 .ai-body li { margin: 2px 0; }
 .ai-body blockquote { margin: 0 0 10px; padding: 4px 14px; border-left: 3px solid var(--g300); color: var(--g700); }
 .ai-body code { background: var(--g100); border-radius: 6px; padding: 1px 6px; font-size: 14px; }
-.ai-body pre { background: var(--g100); border-radius: 12px; padding: 12px 14px; overflow-x: auto; }
+.ai-body pre { background: var(--g100); border-radius: 12px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+.ai-body .pre { margin: 14px 0; border-radius: 12px; background: var(--g100); }
+.ai-body .pre pre { margin: 0; background: none; }
+.pre-a { display: flex; padding: 0 14px 12px; }
+.pre-a .chip { background: var(--white); box-shadow: inset 0 0 0 1px var(--g200); }
 .ai-body pre code { background: none; padding: 0; }
 .ai-body hr { border: 0; border-top: 1px solid var(--g200); margin: 16px 0; }
 .ai-body .tbl { overflow-x: auto; margin: 0 0 10px; }

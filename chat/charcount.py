@@ -72,6 +72,7 @@ def main(argv):
     else:
         with open(path, "rb") as f:
             text = f.read().decode("utf-8-sig", "replace")
+    text = clean(text).strip("\n")  # 화면처럼 앞뒤 빈 줄은 세지 않는다
     if unit and unit not in UNITS:
         print("단위는 %s 중 하나" % ", ".join(UNITS))
         return 1

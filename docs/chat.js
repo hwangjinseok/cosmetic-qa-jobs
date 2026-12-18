@@ -1496,7 +1496,9 @@
         } else if (/^면접평가/.test(info)) {
           // 모의 면접 평가 원본(JSON)은 저장할 때 평가 카드로 바뀐다. 쓰는 중에도 보이지 않게 한다.
         } else {
-          out.push("<pre><code>" + esc(body) + "</code></pre>");
+          // 답 안의 상자: 그 상자만 복사하는 단추를 붙인다(쓰는 중에는 아직 다 안 쓴 글이라 붙이지 않는다)
+          out.push('<div class="pre"><pre><code>' + esc(body) + "</code></pre>" +
+            (live ? "" : '<div class="pre-a"><button type="button" class="chip sm" data-act="copy-pre">복사</button></div>') + "</div>");
         }
         continue;
       }
@@ -3200,6 +3202,7 @@
     if (act === "menu") { document.body.classList.toggle("side-open"); return; }
     if (act === "copy-blk") { copy(S.blocks[+b.dataset.k].text); return; }
     if (act === "copy-all") { copy((msgs[+b.dataset.i] || {}).text || ""); return; }
+    if (act === "copy-pre") { var pre = b.closest(".pre"); pre = pre && pre.querySelector("pre"); if (pre) copy(pre.textContent); return; }
     if (act === "dl") { download(b.dataset.path, b.dataset.name); return; }
     if (act === "att-x") { var ax = S.att.splice(+b.dataset.i, 1)[0]; if (ax && ax.url) URL.revokeObjectURL(ax.url); renderAtt(); return; }
     if (act === "img") { var il = convImages(), ii = il.findIndex(function (x) { return x.path === b.dataset.path; }); lightbox(ii >= 0 ? il : [{ path: b.dataset.path, name: b.getAttribute("aria-label") }], Math.max(0, ii), b); return; }

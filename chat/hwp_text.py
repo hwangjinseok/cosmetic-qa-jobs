@@ -13,16 +13,31 @@ import zlib
 from xml.etree import ElementTree
 
 
+def own_text(p):
+    """문단 자신의 글자만(표나 글상자 안 문단은 따로 나온다). 줄바꿈, 탭 뒤에 이어지는 글자도 잇는다."""
+    out = []
+    for run in p:
+        if not run.tag.endswith("}run"):
+            continue
+        for t in run:
+            if not t.tag.endswith("}t"):
+                continue
+            out.append(t.text or "")
+            for c in t:
+                out.append("\n" if c.tag.endswith("}lineBreak") else "\t" if c.tag.endswith("}tab") else " " if c.tag.endswith(("}nbSpace", "}fwSpace")) else "")
+                out.append(c.tail or "")
+    return "".join(out)
+
+
 def hwpx_text(path):
     out = []
     with zipfile.ZipFile(path) as z:
-        names = sorted(n for n in z.namelist() if re.match(r"Contents/section\d+\.xml$", n))
+        names = sorted((n for n in z.namelist() if re.match(r"Contents/section\d+\.xml$", n)), key=lambda n: int(re.search(r"\d+", n).group()))
         for n in names:
             root = ElementTree.fromstring(z.read(n))
             for p in root.iter():
                 if p.tag.endswith("}p"):
-                    line = "".join(t.text or "" for t in p.iter() if t.tag.endswith("}t"))
-                    out.append(line)
+                    out.append(own_text(p))
     return "\n".join(out)
 
 
