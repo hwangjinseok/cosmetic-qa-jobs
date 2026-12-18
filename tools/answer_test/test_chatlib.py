@@ -1,6 +1,7 @@
 """chat/chatlib.py, chat/charcount.py 단위 시험.  python tools/answer_test/test_chatlib.py"""
 import os
 import sys
+import json
 import unittest
 from datetime import datetime, timedelta, timezone
 
@@ -359,6 +360,38 @@ class Misc(unittest.TestCase):
         self.assertTrue(c.startswith("가" * 35) and c.endswith("가" * 15))
         self.assertIn("50자 줄임", c)
         self.assertEqual(L.clip("짧음", 50), "짧음")
+
+
+class Steps(unittest.TestCase):
+    def test_add_step(self):
+        st = []
+        L.add_step(st, "web", "코스맥스  품질관리\n신입", 3.9)
+        L.add_step(st, "web", "코스맥스 품질관리 신입", 5)
+        L.add_step(st, "file", "이력서.docx", 9)
+        L.add_step(st, "이상한 종류", "", 10)
+        self.assertEqual(st, [["web", "코스맥스 품질관리 신입", 3, 2], ["file", "이력서.docx", 9, 1], ["work", "", 10, 1]])
+
+    def test_long_and_many(self):
+        st = []
+        L.add_step(st, "web", "가" * 200 + "\ud83d", 1)   # 길고, 끝에 짝 잃은 반쪽 글자
+        self.assertEqual(len(st[0][1]), L.STEP_TEXT)
+        self.assertTrue(st[0][1].endswith("…"))
+        json.dumps(st, ensure_ascii=False).encode("utf-8")
+        L.add_step(st, "web", "\ud83d", 1)
+        self.assertEqual(st[1][1], "")
+        st = []
+        for i in range(L.STEP_MAX + 25):
+            L.add_step(st, "file", "f%d" % i, i)
+        self.assertEqual(len(st), L.STEP_MAX + 1)
+        self.assertEqual(st[-1], ["more", "", L.STEP_MAX, 25])
+
+    def test_clean_steps(self):
+        raw = [["web", "q", 3, 2], ["bad", "x", 1, 1], ["file", 5, 1, 1], ["file", "a", "x", 1], "글", ["site", "s", -4, 0], ["sum", "", 0, 1, 9]]
+        self.assertEqual(L.clean_steps(raw), [["web", "q", 3, 2], ["site", "s", 0, 1]])
+        self.assertEqual(L.clean_steps(None), [])
+        self.assertEqual(L.clean_steps({"a": 1}), [])
+        many = [["file", "f%d" % i, i, 1] for i in range(200)]
+        self.assertEqual(len(L.clean_steps(many)), L.STEP_MAX + 1)
 
 
 if __name__ == "__main__":

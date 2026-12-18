@@ -1437,6 +1437,15 @@ html.cq-lock, html.cq-lock body { overflow: hidden; }
 .cq-box { display: flex; flex-direction: column; width: min(440px, 100%); max-height: calc(100dvh - 48px); overflow: hidden; border-radius: var(--r-card); background: var(--white); box-shadow: var(--lift); }
 .cq-box.wide { width: min(620px, 100%); }
 /* 이전 답(다시 받기 전의 답) 보기 */
+/* 과정 보기: 답을 쓰는 동안 한 일의 차례 */
+.cq-mb .stp-sum { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--g600); }
+.cq-mb .stp { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.cq-mb .stp li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 0; font-size: 14px; line-height: 1.5; }
+.cq-mb .stp li + li { border-top: 1px solid var(--g200); }
+.cq-mb .stp-t { flex: none; min-width: 38px; font-size: 12px; font-weight: 600; color: var(--g600); font-variant-numeric: tabular-nums; }
+.cq-mb .stp-k { flex: none; font-weight: 700; color: var(--g900); }
+.cq-mb .stp-d { flex: 1 1 140px; min-width: 0; color: var(--g700); overflow-wrap: anywhere; }
+.cq-mb .stp-n { flex: none; font-size: 12px; font-weight: 600; color: var(--g600); }
 .cq-mb .pv { display: flex; flex-direction: column; gap: 8px; }
 .cq-mb .pv + .pv { border-top: 1px solid var(--g200); padding-top: 14px; }
 .cq-mb .pv .ai-body { padding: 0; background: none; border-radius: 0; }

@@ -12,6 +12,11 @@
     file: "파일 읽는 중", web: "웹에서 찾는 중", work: "파일 작업 중", make: "파일 만드는 중", setup: "문서 도구 준비하는 중",
     save: "저장하는 중", stop: "멈추는 중", error: "마무리하는 중"
   };
+  // 과정 보기에 쓰는 이름(답과 함께 저장된 steps 의 종류). sum: 긴 대화 요약, more: 줄 수 상한을 넘은 나머지
+  var STEPS = {
+    site: "사이트 자료 보기", docs: "내 서류 보기", file: "파일 읽기", web: "웹에서 찾기", work: "파일 작업", make: "파일 만들기",
+    setup: "문서 도구 준비", sum: "긴 대화 요약", more: "그 밖의 작업"
+  };
   var STALE_MS = 32 * 60 * 1000;
   var DEAD_MS = 150 * 1000;
   var MAX_FILE = 20 * 1024 * 1024;
@@ -116,6 +121,26 @@
     clearTimeout(t._h);
     t._h = setTimeout(function () { t.classList.remove("on"); }, 2600);
   }
+  // ---------- 답 도착 표시 ----------
+  // 이 창을 보고 있지 않을 때(다른 탭, 다른 프로그램) 답이 오면 탭 제목 앞에 알린다. 돌아오면 지운다.
+  var TITLE0 = document.title, ARR = { ok: 0, bad: 0 };
+  function away() { return document.hidden || !(document.hasFocus && document.hasFocus()); }
+  function paintTitle() {
+    document.title = (ARR.ok ? "(" + ARR.ok + ") 답이 왔어요 · " : ARR.bad ? "(!) 답을 쓰지 못했어요 · " : "") + TITLE0;
+  }
+  function arrived(bad) {
+    if (!away()) return;
+    if (bad) ARR.bad++; else ARR.ok++;
+    paintTitle();
+  }
+  function seenTitle() {
+    if (!ARR.ok && !ARR.bad) return;
+    ARR.ok = ARR.bad = 0;
+    paintTitle();
+  }
+  window.addEventListener("focus", seenTitle);
+  document.addEventListener("visibilitychange", function () { if (!away()) seenTitle(); });
+
   function copy(text) {
     function fallback() {
       var ta = document.createElement("textarea");
@@ -504,7 +529,9 @@
 
   // 다른 대화에서 쓰고 있는 답이 끝났는지 본다(여러 대화를 동시에 물어볼 수 있다)
   async function refreshState(force) {
-    if ($("cw").hidden || document.hidden) return;
+    if ($("cw").hidden) return;
+    // 창이 가려져 있을 때는 쓰는 중인 답이 있을 때만 30초에 한 번 본다(답이 오면 탭 제목에 알리려고)
+    if (document.hidden && (force === true || Date.now() - (S.stateAt || 0) < 30000)) return;
     if (!(force === true && Date.now() - (S.stateAt || 0) > 15000) && !S.convs.some(alivePending) && Date.now() > (S.linger || 0)) return;
     S.stateAt = Date.now();
     var before = {}, old = {}, stamp = S.fstamp, fsig = JSON.stringify(S.folders);
@@ -522,6 +549,7 @@
           S.unread[c.id] = 1;
           store("chat-unread", JSON.stringify(S.unread));
           toast((c.status === "error" ? (c.limit ? "사용량 한도에 걸렸어요: " : "답을 쓰지 못했어요: ") : "답이 왔어요: ") + (c.title || "새 질문"));
+          arrived(c.status === "error");
         }
       });
       renderList();
@@ -1118,6 +1146,25 @@
     var m = openModal("이전 답", html, null, "wide");
     watchImgs(m.el);
   }
+  // 과정 보기: 답을 쓰는 동안 Claude 가 한 일의 차례(답과 함께 저장된 steps: [종류, 내용, 시작한 지 몇 초, 횟수])
+  function stepList(m) {
+    return (m && Array.isArray(m.steps) ? m.steps : []).filter(function (x) { return Array.isArray(x) && STEPS[x[0]]; });
+  }
+  function clock(sec) { sec = Math.max(0, Math.round(Number(sec) || 0)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+  function showSteps(i) {
+    var m = ((S.conv && S.conv.messages) || [])[i], list = stepList(m);
+    if (!list.length) return;
+    var st = m.stats || {}, total = list.reduce(function (n, x) { return n + (Number(x[3]) || 1); }, 0);
+    var head = [total + "단계"];
+    if (st.secs) head.push(dur(st.secs));
+    if (st.think) head.push("생각 " + dur(st.think));
+    var html = '<p class="stp-sum">' + esc(head.join(" · ")) + '</p><ol class="stp">' + list.map(function (x) {
+      var n = Number(x[3]) || 1;
+      return '<li><span class="stp-t">' + clock(x[2]) + '</span><span class="stp-k">' + esc(STEPS[x[0]]) + "</span>" +
+        (x[1] ? '<span class="stp-d">' + esc(x[1]) + "</span>" : "") + (n > 1 ? '<span class="stp-n">' + n + "번</span>" : "") + "</li>";
+    }).join("") + "</ol>";
+    openModal("과정", html);
+  }
   function aiMeta(m, i, last) {
     var parts = [modelName(m.model)];
     if (effortName(m.effort)) parts.push(effortName(m.effort));
@@ -1130,6 +1177,7 @@
       '<button type="button" class="link" data-act="copy-all" data-i="' + i + '">전체 복사</button>' +
       (m.at ? '<button type="button" class="link" data-act="fork" data-i="' + i + '">여기서 갈래</button>' : "") +
       (last && !pending() ? '<button type="button" class="link" data-act="regen">다시 받기</button>' : "") +
+      (stepList(m).length ? '<button type="button" class="link" data-act="steps" data-i="' + i + '">과정 보기</button>' : "") +
       (prevCount(i) ? '<button type="button" class="link" data-act="prev" data-i="' + (i - 1) + '">이전 답 ' + prevCount(i) + "개</button>" : "") + "</div>";
   }
   // 보낸 질문에 붙은 부가 정보: 불러온 대화(위), 계획 먼저, 점검 종류, 말로 입력, 모의 면접, 예약(아래 작은 표시)
@@ -1483,7 +1531,11 @@
       var queueChanged = JSON.stringify(r.conv.queue || []) !== JSON.stringify((S.conv && S.conv.queue) || []);
       var changed = pending() ? r.meta.status !== "pending" || r.meta.run !== was.run
         : r.meta.status !== was.status || r.meta.run !== was.run || r.meta.updated !== was.updated || queueChanged;
-      if (changed) { apply(r, true); return; }
+      if (changed) {
+        if (pending() && !S.stopping) arrived(r.meta.status === "error");   // 쓰던 답이 끝났다(다음 대기 질문이 이어서 시작된 때도)
+        apply(r, true);
+        return;
+      }
       S.meta = r.meta;
       upsertMeta(r.meta);
       if (queueChanged) { S.conv = r.conv; renderMsgs(); }
@@ -3373,6 +3425,7 @@
     if (act === "pick") { if (!b.disabled) { b.classList.add("on"); sendJob({ text: b.dataset.t }); } return; }
     if (act === "fork") { forkAt(msgs[+b.dataset.i]); return; }
     if (act === "prev") { showPrev(+b.dataset.i); return; }
+    if (act === "steps") { showSteps(+b.dataset.i); return; }
     if (act === "prev-copy") { var pu = msgs[+b.dataset.i], pa = pu && Array.isArray(pu.prev) ? pu.prev[+b.dataset.k] : null; if (pa) copy(pa.text || ""); return; }
     if (act === "to-prompt") { var pm = msgs[+b.dataset.i]; promptForm({ label: firstLine(pm.text, 20), text: pm.text || "" }); return; }
     if (act === "mem-forget") { forgetMem(b.dataset.id); return; }

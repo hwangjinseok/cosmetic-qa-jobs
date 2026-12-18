@@ -186,6 +186,7 @@
     const send = async () => { if ((await runnerCall(conv, "", st)).stop) stop = true; };
     await send();
     const steps = [["think", "", 2500]];
+    if (/평가|첨삭/.test(last.text)) steps.push(["docs", "이력서.md", 900]);
     if (/자료|회사/.test(last.text)) steps.push(["site", "코스맥스.txt", 1300]);
     if (/웹|검색/.test(last.text)) steps.push(["web", "화장품 QA 신입 채용", 1300]);
     for (const [code, detail, ms] of steps) { if (stop) break; st.st = code; st.detail = detail; await send(); await sleep(ms); }
@@ -216,6 +217,9 @@
     if (st.text.trim()) {
       const msg = { role: "assistant", text: st.text, at: now, model: "claude-opus-5-5", effort: last.effort,
         stats: { secs: Math.round((Date.now() - t0) / 1000), think: 2, site: steps.some((s) => s[0] === "site") ? 1 : 0, web: steps.some((s) => s[0] === "web") ? 1 : 0, turns: 1 } };
+      // answer.py 처럼 도구를 쓴 차례를 답에 남긴다(과정 보기)
+      const did = steps.filter((s) => s[0] !== "think").map((s, i) => [s[0], s[1], 3 + i * 2, 1]);
+      if (did.length) msg.steps = did;
       if (stop) msg.stopped = true;
       const q = last.text || "";
       if (!stop && /기억/.test(q)) {  // answer.py 처럼 기억을 user/mem.json 에 넣고 답에 표시

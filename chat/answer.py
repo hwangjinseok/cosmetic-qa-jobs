@@ -846,6 +846,7 @@ def run_claude(system, prompt, model, effort, live, has_files=False, cwd=None, t
         pass
 
     counts = {"site": 0, "docs": 0, "file": 0, "web": 0, "work": 0, "make": 0, "setup": 0}
+    steps = []          # 과정 보기: 도구를 쓴 차례(무엇을, 시작한 지 몇 초에). 답과 함께 저장한다
     seen = set()
     think_t0, think = None, 0.0
     result = None
@@ -907,6 +908,7 @@ def run_claude(system, prompt, model, effort, live, has_files=False, cwd=None, t
                     kind, detail = classify(b.get("name"), b.get("input"))
                     counts[kind] = counts.get(kind, 0) + 1
                     if not quiet:
+                        L.add_step(steps, kind, detail, time.time() - t0)
                         with live.lock:
                             live.stats = dict(counts)
                         live.set(kind, detail)
@@ -930,18 +932,24 @@ def run_claude(system, prompt, model, effort, live, has_files=False, cwd=None, t
         used = list(((result or {}).get("modelUsage") or {}).keys())
         return next((u for u in used if model in u), used[0] if used else model)
 
+    def made(text):
+        a = {"text": text, "model": model_id(), "stats": stats}
+        if steps:
+            a["steps"] = steps
+        return a
+
     out = str((result or {}).get("result") or "")
     # 한도 문구가 답처럼 오는 경우가 있어 짧은 답은 한 번 더 본다
     limit_like = len(out) < 400 and L.is_limit_text(out) and re.search(r"reset|\|\s*\d{10}|limit reached|hit your", out, re.I)
     if result and not result.get("is_error") and out and not live.stopped and not limit_like:
-        return {"text": L.whole_answer(out, blocks), "model": model_id(), "stats": stats}, None, False, None
+        return made(L.whole_answer(out, blocks)), None, False, None
     if live.stopped:
         text = live.text or ""
-        return ({"text": text, "model": model_id(), "stats": stats} if text.strip() and not quiet else None), None, True, None
+        return (made(text) if text.strip() and not quiet else None), None, True, None
     if state["timeout"]:
         text = (live.text or "").strip()
         if len(text) >= 200 and not quiet:
-            return {"text": text + "\n\n(시간이 너무 오래 걸려 여기서 멈췄어요)", "model": model_id(), "stats": stats}, None, True, None
+            return made(text + "\n\n(시간이 너무 오래 걸려 여기서 멈췄어요)"), None, True, None
         return None, "답을 쓰는 데 시간이 너무 오래 걸렸어요", False, None
     sub = str((result or {}).get("subtype") or "")
     msg = out or " ".join(str(x) for x in (result or {}).get("errors") or []) or (sub if sub and sub != "success" else "") or (err_tail[-1] if err_tail else "")
@@ -1221,6 +1229,8 @@ def answer_run(conv_id, conv, meta, settings, model, effort, guide, live):
         out.update({"limit": True, "retry_at": lim.get("retry_at")})
     if not answer:
         return out
+    if out["summary"]:  # 과정 보기: 답을 쓰기 전에 긴 대화를 요약했다
+        answer["steps"] = [["sum", "", 0, 1]] + (answer.get("steps") or [])
     text, ev = L.extract_eval(answer["text"])
     answer["text"] = text
     if ev:
@@ -1393,6 +1403,9 @@ def store(conv_id):
             if skipped:
                 text += "\n\n(너무 크거나 많아서 저장하지 못한 파일: %s)" % ", ".join(skipped)
             msg = {"role": "assistant", "text": text, "at": t, "model": answer.get("model"), "effort": result.get("effort"), "stats": answer.get("stats")}
+            steps = L.clean_steps(answer.get("steps"))
+            if steps:
+                msg["steps"] = steps
             if stopped:
                 msg["stopped"] = True
             if files:

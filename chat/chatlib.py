@@ -586,6 +586,53 @@ def whole_answer(final, blocks, short=200, long=600):
 
 
 # ---------- 긴 대화 요약 ----------
+# ---------- 과정 보기 ----------
+# 답을 쓰는 동안 Claude 가 한 일의 차례. 한 줄은 [종류, 내용, 시작한 지 몇 초, 횟수].
+# 종류는 화면의 진행 상태와 같다(site, docs, file, web, work, make, setup). sum 은 긴 대화 요약, more 는 줄 수 상한을 넘은 나머지.
+STEP_KINDS = ("site", "docs", "file", "web", "work", "make", "setup", "sum", "more")
+STEP_MAX = 30
+STEP_TEXT = 60
+
+
+def _step_text(s):
+    """한 줄로 펴고 길면 끝을 줄인다. 짝 잃은 반쪽 글자는 뺀다(저장할 때 죽지 않게)."""
+    s = " ".join(str(s or "").split()).encode("utf-8", "ignore").decode("utf-8")
+    return s if len(s) <= STEP_TEXT else s[:STEP_TEXT - 1] + "…"
+
+
+def add_step(steps, kind, detail, sec):
+    """과정에 한 줄을 넣는다. 바로 앞 줄과 같은 일이면 횟수만 올리고, 줄이 너무 많으면 나머지는 한 줄(more)에 센다."""
+    if kind not in STEP_KINDS:
+        kind = "work"
+    detail = _step_text(detail)
+    sec = max(0, int(sec or 0))
+    if steps and steps[-1][0] == kind and steps[-1][1] == detail:
+        steps[-1][3] += 1
+    elif steps and steps[-1][0] == "more":
+        steps[-1][3] += 1
+    elif len(steps) >= STEP_MAX:
+        steps.append(["more", "", sec, 1])
+    else:
+        steps.append([kind, detail, sec, 1])
+    return steps
+
+
+def clean_steps(raw):
+    """저장하기 전에 과정의 모양을 다시 확인한다. 모양이 다른 줄은 버린다."""
+    out = []
+    for x in raw if isinstance(raw, list) else []:
+        if not (isinstance(x, (list, tuple)) and len(x) == 4 and x[0] in STEP_KINDS and isinstance(x[1], str)):
+            continue
+        try:
+            sec, n = max(0, int(x[2])), max(1, int(x[3]))
+        except (TypeError, ValueError):
+            continue
+        out.append([x[0], _step_text(x[1]), sec, n])
+        if len(out) > STEP_MAX:   # 상한까지의 줄과 나머지를 센 한 줄
+            break
+    return out
+
+
 COMPACT_AT = 60000   # 대화 글이 이보다 길면 앞부분을 요약한다
 KEEP_LAST = 6        # 요약하지 않고 그대로 둘 마지막 메시지 수
 HARD_MAX = 120000    # 요약한 뒤에도 이보다 길면 메시지를 줄여 넣는다

@@ -313,6 +313,9 @@ def t_main(live):
     check("main: meta", (r["meta"]["status"], r["meta"]["error"], r["meta"].get("limit"), r["meta"].get("retry_at")) == ("idle", None, None, None), r["meta"])
     check("main: suggest_new 없음", "suggest_new" not in m)
     check("main: stats", m["stats"]["file"] >= 1 and m["model"] == "claude-opus-test")
+    st = m.get("steps") or []
+    check("main: 과정 보기", len(st) >= 3 and all(len(x) == 4 and isinstance(x[1], str) and x[2] >= 0 and x[3] >= 1 for x in st)
+          and ["file", "지난 대화"] in [x[:2] for x in st] and ["work", "기억 정리"] in [x[:2] for x in st] and ["make", "결과.txt"] in [x[:2] for x in st], st)
     # 화면 전송
     lp = [b for path, key, b in r["posts"] if path == "/live/cmain00001"]
     check("main: 화면 열쇠", all(key == "test-key" for _, key, _ in r["posts"]))
