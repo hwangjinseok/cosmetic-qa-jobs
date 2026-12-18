@@ -52,4 +52,6 @@ class H(http.server.SimpleHTTPRequestHandler):
         return super().do_GET()
 
 
+# 브라우저 여러 개가 한꺼번에 붙어도 연결이 거절되지 않게 대기 줄을 넉넉히 둔다(기본값 5)
+http.server.ThreadingHTTPServer.request_queue_size = 64
 http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

@@ -18,12 +18,15 @@
   function put(path, bytes) { const s = sha(); files.set(path, { sha: s, bytes }); commits.unshift({ sha: s, date: new Date().toISOString(), path, bytes }); return s; }
   function readJ(path) { const f = files.get(path); return f ? JSON.parse(dec.decode(f.bytes)) : null; }
   function writeJ(path, data) { put(path, enc.encode(JSON.stringify(data, null, 1) + "\n")); }
+  // trunc 에 넣은 경로는 GraphQL 로 읽을 때 잘려 온 것처럼 준다(큰 파일 시험용)
+  const trunc = new Set();
+  const blob = (path, f) => (trunc.has(path) ? { text: dec.decode(f.bytes).slice(0, 40), isTruncated: true } : { text: dec.decode(f.bytes), isTruncated: false });
   function dirEntries(dir, withText) {
     const pre = dir + "/", out = [];
     for (const [path, f] of files) {
       if (!path.startsWith(pre) || path.slice(pre.length).includes("/")) continue;
       const name = path.slice(pre.length);
-      out.push(withText ? { name, object: { text: dec.decode(f.bytes), isTruncated: false } } : { name, type: "blob" });
+      out.push(withText ? { name, object: blob(path, f) } : { name, type: "blob" });
     }
     return out;
   }
@@ -40,9 +43,13 @@
     if (p === "/graphql") {
       const b = JSON.parse(body), q = b.query, v = b.variables || {};
       if (q.includes('HEAD:user\\"') || q.includes('HEAD:user"')) { const es = dirEntries("user", true); return J({ data: { repository: { object: es.length ? { entries: es } : null } } }); }
-      if (v.e && files.has(v.e.replace(/^HEAD:/, ""))) return J({ data: { repository: { object: { text: dec.decode(files.get(v.e.replace(/^HEAD:/, "")).bytes), isTruncated: false } } } });
+      if (q.includes("meta:object")) {  // /state2: 대화 목록과 설정을 한 번에
+        const es = dirEntries("meta", true), sf = files.get("settings.json");
+        return J({ data: { repository: { meta: es.length ? { entries: es } : null, settings: sf ? blob("settings.json", sf) : null } } });
+      }
+      if (v.e && files.has(v.e.replace(/^HEAD:/, ""))) return J({ data: { repository: { object: blob(v.e.replace(/^HEAD:/, ""), files.get(v.e.replace(/^HEAD:/, ""))) } } });
       if (v.e && /\.json$/.test(v.e)) return J({ data: { repository: { object: null } } });
-      if (q.includes("isTruncated")) return J({ data: { repository: { object: { entries: dirEntries("convs", true) } } } });
+      if (q.includes('HEAD:convs\\"') || q.includes('HEAD:convs"')) return J({ data: { repository: { object: { entries: dirEntries("convs", true) } } } });
       if (v.e) { const es = dirEntries(v.e.replace(/^HEAD:/, ""), true); return J({ data: { repository: { object: es.length ? { entries: es } : null } } }); }
       const repo = {}, re = /(\w+): object\(expression: "HEAD:([^"]+)"\) \{ \.\.\. on (Blob|Tree)/g;
       let mm;
@@ -61,7 +68,7 @@
         if (ref) { const c = commits.find((x) => x.sha === ref && x.path === path); f = c ? { sha: c.sha, bytes: c.bytes } : null; }
         if (!f) return J({ message: "Not Found" }, 404);
         if ((headers.get("Accept") || "").includes("raw")) return new Response(f.bytes, { status: 200 });
-        return J({ sha: f.sha, content: b64e(f.bytes) });
+        return J({ sha: f.sha, size: f.bytes.length, content: b64e(f.bytes) });
       }
       if (m === "PUT") {
         const b = JSON.parse(body), cur = files.get(path);
@@ -99,7 +106,7 @@
     return mod.default;
   });
   // 사이트 자료(/data/*.json)는 그대로 두고, 서버의 /data 와 /data/<이름> 만 가짜 서버로 보낸다
-  const API = /^\/((login|password|admin|state|settings|folders|ask|upload|file|dump|conv|live|docs)(\/|$)|data(\/[a-z]+)?$)/;
+  const API = /^\/((login|password|admin|state|state2|settings|folders|ask|upload|file|dump|conv|live|docs)(\/|$)|data(\/[a-z]+)?$)/;
   async function callWorker(url, init) {
     const worker = await workerP;
     init = init || {};
@@ -257,5 +264,5 @@
     await worker.scheduled({}, env, { waitUntil: (p) => { job = p; } });
     await job;
   }
-  window.__t = { files, readJ, writeJ, lives, log, env, cron, storeMap };
+  window.__t = { files, readJ, writeJ, lives, log, env, cron, storeMap, trunc };
 })();
