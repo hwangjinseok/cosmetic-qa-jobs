@@ -4019,7 +4019,8 @@
   "csn": "THU5cWZueW55UzkvNkdzajJIVTk5Zz09",
   "founded": "2026년 9월 1일",
   "industry": "포장 및 충전업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=THU5cWZueW55UzkvNkdzajJIVTk5Zz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=THU5cWZueW55UzkvNkdzajJIVTk5Zz09",
+  "pay_tried": "2026-12-18"
  },
  "j-748b4e5551": {
   "address": "서울 영등포구 영등포로 150, 씨동 14층 1401-1409호 (당산동1가,생각공장 당산)",
@@ -4059,7 +4060,14 @@
   "homepage": "http://hanscos.com/",
   "industry": "화장품 제조업",
   "revenue": "102억 221만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NkhNTVVSNG4yeHlaRlRxQlZiSXRhQT09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NkhNTVVSNG4yeHlaRlRxQlZiSXRhQT09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,358",
+   "min": "2,823",
+   "max": "6,042"
+  },
+  "pay_checked": "2026-12-18"
  },
  "j-8cb3021300": {
   "address": "인천 남동구 남동동로198번길 53",
@@ -4120,7 +4128,14 @@
   "homepage": "http://www.skinfarm.co.kr",
   "industry": "화장품 제조업",
   "revenue": "46억 7,633만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bHlQMHBFRVVIRHU1T2J0QnNwZ1h5Zz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bHlQMHBFRVVIRHU1T2J0QnNwZ1h5Zz09",
+  "pay": {
+   "year": 2025,
+   "avg": "3,796",
+   "min": "2,646",
+   "max": "5,606"
+  },
+  "pay_checked": "2026-12-18"
  },
  "j-96b26b33b1": {
   "checked": "2026-12-09"
@@ -4199,7 +4214,8 @@
   "founded": "2025년 3월 24일",
   "industry": "화장품 제조업",
   "revenue": "8,522만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cHVmajIzdTBPdkZHL2JlUUV2R3RJUT09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cHVmajIzdTBPdkZHL2JlUUV2R3RJUT09",
+  "pay_tried": "2026-12-18"
  },
  "j-b080910b06": {
   "address": "경기 화성시 동탄구 동탄대로23길 121, 508,509,510,511,512,513,514,515,516,517호, 1401,1402,1403,140",
@@ -4244,7 +4260,8 @@
   "founded": "2000년 7월 4일",
   "industry": "화장품, 비누 및 방향제 소매업",
   "revenue": "6억 741만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WUdhbHdXZnE2cCtMSndtaG5QSFRwZz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WUdhbHdXZnE2cCtMSndtaG5QSFRwZz09",
+  "pay_tried": "2026-12-18"
  },
  "j-b929a5b7b9": {
   "checked": "2026-12-10"
@@ -4276,7 +4293,8 @@
   "csn": "dEFKWTNGUHpvNGZReGdNeGJWRDBiZz09",
   "employees": "22명",
   "industry": "화장품 제조업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dEFKWTNGUHpvNGZReGdNeGJWRDBiZz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dEFKWTNGUHpvNGZReGdNeGJWRDBiZz09",
+  "pay_tried": "2026-12-18"
  },
  "j-cde3fad4e3": {
   "address": "인천 남동구 남동서로 267",
