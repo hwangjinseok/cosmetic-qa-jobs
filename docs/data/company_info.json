@@ -3983,6 +3983,8 @@
   "home_checked": "2026-12-10",
   "homepage": "http://coscreator.co.kr/",
   "industry": "기타제조업",
+  "pay": null,
+  "pay_checked": "2026-12-18",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=YWd5MS9jNS9qTENNQ3BWbE1JUmJodz09"
  },
  "j-5f1a300af8": {
@@ -9153,6 +9155,20 @@
   "industry": "화장품 제조업",
   "revenue": "107억 4,966만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SUtmZDNCNjBLZHFMS1o4S3hmeEprdz09"
+ },
+ "s-56deb53edd": {
+  "business": "의료용기기 제조,도소매/화학제품,접착제,젤라틴,화약,불꽃제품,사진용화학제품,감광재료,화장품 제조",
+  "ceo": "이우성",
+  "checked": "2026-12-18",
+  "csn": "c29qREVJWitHMERLVHBUMnRrNlFXUT09",
+  "form": "중소기업, 주식회사, 연구소",
+  "founded": "2016년 5월 3일",
+  "group": "중소기업",
+  "home_checked": "2026-12-18",
+  "home_error": "URLError",
+  "homepage": "http://www.roeselab.co.kr",
+  "industry": "그 외 기타 의료용 기기 제조업",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=c29qREVJWitHMERLVHBUMnRrNlFXUT09"
  },
  "s-57053bb6c9": {
   "address": "경기 포천시 군내면 용정경제로1길 28",

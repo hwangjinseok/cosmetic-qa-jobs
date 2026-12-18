@@ -780,6 +780,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-56deb53edd",
+  "name": "로즈랩",
+  "group": "중소기업",
+  "type": "",
+  "business": "그 외 기타 의료용 기기 제조업",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=c29qREVJWitHMERLVHBUMnRrNlFXUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-b6a1ae9068",
   "name": "리니어코스메틱",
   "group": "중소기업",
