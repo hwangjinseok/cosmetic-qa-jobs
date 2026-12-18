@@ -99,7 +99,7 @@ def main():
         result("뭔가 잘못됨", model, error=True)
         return 1
     if "[[AUTH]]" in q:
-        result("Failed to authenticate: OAuth token revoked", model, error=True)
+        result("Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again", model, error=True)
         return 1
     if "[[TOKENS]]" in q:
         result("API Error: 400 max_tokens must be at least 1", model, error=True)

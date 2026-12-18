@@ -605,8 +605,15 @@ async function dataAll(env) {
   return passGql(env, "query($o:String!,$r:String!){repository(owner:$o,name:$r){object(expression:\"HEAD:user\"){... on Tree{entries{name object{... on Blob{text isTruncated}}}}}}}", {});
 }
 
+// 자료 하나. 한꺼번에 받을 때(GraphQL) 파일이 커서 잘려 오면 화면이 이 길로 다시 받는다. 내용을 풀지 않고 { file: 내용 } 으로 감싸 넘긴다
 async function dataOne(env, name) {
-  return passGql(env, "query($o:String!,$r:String!,$e:String!){repository(owner:$o,name:$r){object(expression:$e){... on Blob{text isTruncated}}}}", { e: `HEAD:user/${name}.json` });
+  const r = await fetch(`${GH}${dataRepo(env)}/contents/user/${name}.json`, {
+    headers: { Authorization: "Bearer " + env.GH_TOKEN, Accept: "application/vnd.github.raw+json", "User-Agent": "cosmetic-qa-chat", "X-GitHub-Api-Version": "2022-11-28" },
+    cache: "no-store",
+  });
+  if (r.status === 404) return json({ file: {} });
+  if (!r.ok) throw fail(502, "자료를 불러오지 못했어요");
+  return new Response('{"file":' + (await r.text()) + "}", { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } });
 }
 
 async function passGql(env, query, variables) {

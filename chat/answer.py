@@ -810,6 +810,7 @@ def run_claude(system, prompt, model, effort, live, has_files=False, cwd=None, t
     result = None
     said = []           # 마지막 몇 개의 짧은 글(사용 한도 문구를 찾을 때만 쓴다)
     blocks = []         # Claude가 쓴 글 덩이(도구를 쓰기 전에 쓴 글도). 답이 마지막 한마디로 줄었을 때만 쓴다
+    api_errs = []       # 실행기가 알려 준 오류 이름(authentication_failed 등)
     resets, rejected = [], False
     for raw in proc.stdout:
         try:
@@ -852,6 +853,7 @@ def run_claude(system, prompt, model, effort, live, has_files=False, cwd=None, t
         elif t == "assistant":
             if d.get("error"):
                 said.append(str(d.get("error"))[:300])
+                api_errs.append(str(d.get("error"))[:300])
             for b in (d.get("message") or {}).get("content") or []:
                 if not isinstance(b, dict):
                     continue
@@ -902,7 +904,7 @@ def run_claude(system, prompt, model, effort, live, has_files=False, cwd=None, t
     if hit:
         print("사용 한도" + (" (풀리는 시각 있음)" if retry_at else ""))
         return None, "Claude 사용 한도에 걸렸어요", False, {"retry_at": retry_at}
-    seen_text = " ".join([msg] + said + err_tail)
+    seen_text = " ".join([msg] + api_errs + err_tail)  # Claude가 쓴 글은 보지 않는다(답에 나온 낱말로 잘못 가리지 않게)
     if TOO_LONG.search(seen_text):
         return None, ERR_LONG, False, None
     if AUTH_FAIL.search(seen_text):

@@ -308,8 +308,10 @@
     }));
   }
   // 다른 곳에도 같이 올라와 한 건으로 합친 공고는 뺀다. 같은 곳에 다시 올린 앞 공고는 지난 공고로 남긴다
+  var dupTo = {};
   function getPostings() {
     return Promise.all([getJSON("postings.json"), getScope()]).then(function (r) {
+      r[0].forEach(function (p) { if (p.dup) dupTo[p.id] = p.dup; });
       return r[0].filter(function (p) { return (!p.dup || p.dup.split("-")[0] === p.id.split("-")[0]) && !r[1](p.company_id, p.company); });
     });
   }
@@ -396,6 +398,15 @@
     return '<button type="button" class="fav' + (label ? " wide" : "") + (on ? " on" : "") + '" data-fav="' + kind + '" data-id="' + esc(id) + '" aria-pressed="' + on + '"' +
       (label ? "" : ' aria-label="즐겨찾기" title="즐겨찾기"') + ">" + STAR + (label ? "<span>" + label + "</span>" : "") + "</button>";
   }
+  var armFav = "", armFavT = 0;
+  function tip(msg) {
+    var t = document.getElementById("toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.classList.remove("on"); }, 2600);
+  }
   function favCount() {
     var el = document.getElementById("fav-n"), n = Object.keys(favs()).length + Object.keys(favCos()).length;
     if (el) el.textContent = n || "";
@@ -414,7 +425,20 @@
     if (!b || !CQ) return;
     e.preventDefault();
     var isPost = b.dataset.fav === "post", id = b.dataset.id, name = isPost ? "fav" : "favco";
-    if (isPost && CQ.get(name)[id]) { CQ.set(name, id, null); return; }
+    if (isPost && CQ.get(name)[id]) {
+      // 지원 현황, 일정, 메모를 적어 둔 공고는 한 번 더 눌러야 지운다(잘못 눌러 한꺼번에 사라지지 않게)
+      var cur = CQ.get(name)[id];
+      if ((cur.state || cur.memo || (cur.dates && cur.dates.length)) && armFav !== id) {
+        armFav = id;
+        clearTimeout(armFavT);
+        armFavT = setTimeout(function () { armFav = ""; }, 4000);
+        tip("적어 둔 지원 현황과 메모도 지워져요. 한 번 더 누르면 지워요");
+        return;
+      }
+      armFav = "";
+      CQ.set(name, id, null);
+      return;
+    }
     var old = isPost ? [] : favCoKeys(id);
     if (old.length) { old.forEach(function (k) { CQ.set(name, k, null); }); return; }
     var now = new Date().toISOString(), it = { at: now, u: now }, p = isPost && shown[id];
@@ -565,6 +589,8 @@
       var k = new Date(Date.now() + 9 * 3600000), t = p.deadline_time.split(":");
       if (k.getUTCHours() * 60 + k.getUTCMinutes() > +t[0] * 60 + +t[1]) p.status = "closed";
     }
+    // 마감일이 없는 공고(채용 시 마감 등)는 수집에서 2주 넘게 안 보이면 지난 공고로 본다(수집이 멈춘 뒤에도 접수 중으로 남지 않게)
+    if (p.status === "open" && !p.deadline && p.last_seen && todayKST() - dayOf(p.last_seen) > 14 * DAY) p.status = "closed";
     return p;
   }
   // 지난 방문 시각. 3시간 넘게 지나서 다시 오면 새 방문으로 친다
@@ -1078,7 +1104,7 @@
   function initSaved(calOnly) {
     if (!calOnly && location.hash === "#my") { location.replace("calendar.html"); return; }  // 예전 주소(즐겨찾기 안 내 지원)
     var box = document.getElementById("saved"), count = document.getElementById("count"), statsEl = document.getElementById("stats");
-    var state = { view: calOnly ? "my" : "" }, byId = {}, cos = {}, open = {}, loaded = false;
+    var state = { view: calOnly ? "my" : "" }, byId = {}, cos = {}, open = {}, loaded = false, listOk = false;
     var muted = 0, drafts = {}, redrawT = 0, waitIme = false;
     var editing = {}, memoOpen = {};   // 고치는 중인 일정 줄, 비어 있어도 펼친 메모 칸
     var views = document.querySelectorAll("[data-view]"), unlock = document.getElementById("unlock");
@@ -1153,8 +1179,13 @@
     function gather() {
       var f = favs(), c = favCos();
       var posts = Object.keys(f).map(function (id) {
-        var p = byId[id] || (f[id].snap && Object.assign({}, f[id].snap));
-        if (p && !byId[id]) { p = expire(p); if (p.status === "open") p.status = "closed"; }   // 목록에서 사라진 공고는 마감으로 본다
+        // 다른 곳에 올라온 같은 공고와 합쳐진 것은 남은 쪽의 상태와 마감일로 보여 준다(즐겨찾기 번호는 그대로)
+        var p = byId[id], t = id;
+        for (var n = 0; dupTo[t] && n < 5; n++) t = dupTo[t];
+        if (t !== id && byId[t] && byId[t].status === "open") return Object.assign({}, byId[t], { id: id });
+        if (p) return p;
+        p = f[id].snap && Object.assign({}, f[id].snap);
+        if (p) { p = expire(p); if (listOk && p.status === "open") p.status = "closed"; }   // 목록에서 사라진 공고는 마감으로 본다(목록을 못 받았을 때는 저장해 둔 대로)
         return p;
       }).filter(Boolean).sort(byDeadline);
       var seenCo = {};
@@ -1175,7 +1206,9 @@
     };
     function render() {
       if (!loaded) return;
-      if (box.dataset.ime) { waitIme = true; return; }
+      // 한글을 조합하는 중이거나 날짜, 시간 칸을 키보드로 치는 중에는 다시 그리지 않는다(칸이 새로 그려지면 치던 자리가 처음으로 돌아가 엉뚱한 값이 저장된다)
+      var act = document.activeElement;
+      if (box.dataset.ime || (act && box.contains(act) && (act.type === "date" || act.type === "time"))) { waitIme = true; return; }
       keepFocus(box, function () {
         var g = gather(), posts = g[0], companies = g[1];
         stats(posts, companies);
@@ -1214,6 +1247,7 @@
     box.addEventListener("focusout", function (e) {
       var id = e.target.dataset && e.target.dataset.memo;
       if (id && memoOpen[id] && !e.target.value) { delete memoOpen[id]; setTimeout(later, 0); }
+      if (waitIme && (e.target.type === "date" || e.target.type === "time")) { waitIme = false; setTimeout(later, 0); }
     });
     box.addEventListener("compositionstart", function () { box.dataset.ime = "1"; });
     box.addEventListener("compositionend", function () {
@@ -1323,7 +1357,7 @@
         byId[p.id] = p;
         if (p.status === "open" && p.company_id) open[p.company_id] = (open[p.company_id] || 0) + 1;
       });
-      loaded = true;
+      loaded = listOk = true;
       render();
     }).catch(function () { loaded = true; render(); });   // 목록을 못 받아도 저장해 둔 공고(snap)로 그린다
   }
@@ -1688,7 +1722,7 @@
       co.innerHTML = '<option value="">전체 회사 ' + d.items.length + "건</option>" + Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a] || a.localeCompare(b); }).map(function (c) {
         return '<option value="' + esc(c) + '">' + esc(c) + " " + cnt[c] + "건</option>";
       }).join("");
-      function whyOf(x) { for (var k = 0; k < WHY.length; k++) if (WHY[k].re.test(x.reason)) return WHY[k]; }
+      function whyOf(x) { for (var k = 0; k < WHY.length; k++) if (WHY[k].re.test(x.reason || "")) return WHY[k]; return WHY[WHY.length - 1]; }
       function draw() {
         var items = d.items.filter(function (x) { return !co.value || cleanName(x.company) === co.value; }), by = {};
         items.forEach(function (x) { var w = whyOf(x); (by[w.k] = by[w.k] || []).push(x); });

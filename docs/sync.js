@@ -29,7 +29,8 @@
       if (v === undefined) return localStorage.getItem(k);
       if (v === null) localStorage.removeItem(k);
       else localStorage.setItem(k, v);
-    } catch (e) { return null; }
+      return true;
+    } catch (e) { return v === undefined ? null : false; }
   }
   function parse(s) { try { var v = JSON.parse(s); return v && typeof v === "object" && !Array.isArray(v) ? v : null; } catch (e) { return null; } }
   function clone(v) { return v == null ? v : JSON.parse(JSON.stringify(v)); }
@@ -80,6 +81,15 @@
     var r = await api("POST", "/login", { password: pw });
     ls(TOKEN, r.token);
     emit("login");
+    // 잠금을 풀기 전에 이 기기에서 바꾼 항목은 서버에 있던 내용(지원 현황, 일정, 메모) 위에 얹어 보낸다
+    try {
+      var got = (await fetchAll()).got;
+      NAMES.forEach(function (name) {
+        var p = (pend[name] || {}).set || {}, sv = got[name] || {};
+        Object.keys(p).forEach(function (id) { if (p[id] && sv[id]) p[id] = Object.assign({}, sv[id], p[id]); });
+      });
+      savePend();
+    } catch (e) {}
     await flush().catch(function () {});
     await load(true).catch(function () {});
     return true;
@@ -94,8 +104,14 @@
   // ---------- 자료 ----------
   var mem = {}, pend = parse(ls(PEND)) || {};
   NAMES.forEach(function (n) { mem[n] = parse(ls(CACHE + n)) || {}; });
-  function saveLocal(name) { ls(CACHE + name, JSON.stringify(mem[name])); }
-  function savePend() { ls(PEND, JSON.stringify(pend)); }
+  var warned = false;
+  function put(k, v) {
+    if (ls(k, v) !== false || warned) return;
+    warned = true;   // 저장 공간이 꽉 찼거나 막혀 있을 때. 한 번만 알린다
+    setTimeout(function () { emit("error", "이 기기에 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요"); }, 0);
+  }
+  function saveLocal(name) { put(CACHE + name, JSON.stringify(mem[name])); }
+  function savePend() { put(PEND, JSON.stringify(pend)); }
   function check(name) { if (NAMES.indexOf(name) < 0) throw new Error("모르는 자료: " + name); }
 
   // 예전에 이 기기에만 저장하던 즐겨찾기를 한 번 옮긴다. 서버에 이미 있는 항목은 건드리지 않는다(add).
@@ -149,6 +165,7 @@
     flushing = (async function () {
       await null;  // flushing 에 먼저 담긴 뒤에 끝나게(바로 끝나면 finally 가 먼저 돌아 flushing 이 남는다)
       try {
+        var refused = null;
         for (var i = 0; i < NAMES.length; i++) {
           var name = NAMES[i];
           if (!pending(name)) continue;
@@ -156,7 +173,15 @@
           if (p.set && Object.keys(p.set).length) body.set = p.set;
           if (p.add && Object.keys(p.add).length) body.add = p.add;
           var sent = JSON.stringify(body);
-          await api("PATCH", "/data/" + name, body, { keepalive: !!keepalive && sent.length < 60000 });
+          try {
+            await api("PATCH", "/data/" + name, body, { keepalive: !!keepalive && sent.length < 60000 });
+          } catch (e) {
+            // 서버가 이 자료만 받지 않은 것(너무 큼 등)이면 나머지 자료는 계속 보낸다
+            if (e.code === "net" || e.code === "setup" || e.code === "auth" || !(e.status >= 400 && e.status < 500) || e.status === 401 || e.status === 429) throw e;
+            refused = refused || e;
+            continue;
+          }
+          gen++;
           // 보내는 사이에 또 바뀐 항목은 남긴다
           var sentObj = JSON.parse(sent);
           ["set", "add"].forEach(function (k) {
@@ -167,6 +192,7 @@
           savePend();
         }
         backoff = 0;
+        if (refused) throw refused;
       } catch (e) {
         if (e.code === "net" || e.status >= 500) { backoff = Math.min(60000, (backoff || 2500) * 2); later(backoff); }
         emit("error", e.message);
@@ -176,23 +202,39 @@
     return flushing;
   }
 
-  var loadedAt = 0, loading = null;
+  // 서버 자료를 받는다. got: 받은 자료, bad: 받지 못한 자료 이름(이 기기에 있던 것을 그대로 둔다)
+  async function fetchAll() {
+    var d = await api("GET", "/data");
+    // 응답이 온전하지 않으면(GitHub 오류 등) 서버가 비어 있다고 보지 않는다
+    if (!d || d.errors || !d.data || !d.data.repository) throw Object.assign(new Error("자료를 받지 못했어요"), { code: "data" });
+    var obj = d.data.repository.object, got = {}, bad = [];
+    ((obj && obj.entries) || []).forEach(function (e) {
+      var name = String(e.name || "").replace(/\.json$/, "");
+      if (NAMES.indexOf(name) < 0) return;
+      var v = e.object && !e.object.isTruncated && typeof e.object.text === "string" ? parse(e.object.text) : null;
+      if (v) got[name] = v; else bad.push(name);
+    });
+    // 파일이 커서 잘려 온 자료는 하나씩 따로 받는다
+    for (var i = 0; i < bad.length; i++) {
+      try {
+        var one = await api("GET", "/data/" + bad[i]);
+        if (one && one.file && typeof one.file === "object" && !Array.isArray(one.file)) got[bad[i]] = one.file;
+      } catch (e) {}
+    }
+    return { got: got, bad: bad.filter(function (n) { return !got[n]; }) };
+  }
+  var loadedAt = 0, loading = null, gen = 0;
   function load(force) {
     if (!signedIn()) return Promise.resolve(mem);
     if (loading) return loading;
     if (!force && Date.now() - loadedAt < 30000) return Promise.resolve(mem);
     loading = (async function () {
       try {
-        var d = await api("GET", "/data");
-        var obj = d && d.data && d.data.repository && d.data.repository.object;
-        var got = {};
-        ((obj && obj.entries) || []).forEach(function (e) {
-          var name = String(e.name || "").replace(/\.json$/, "");
-          if (NAMES.indexOf(name) < 0 || !e.object || e.object.isTruncated || typeof e.object.text !== "string") return;
-          var v = parse(e.object.text);
-          if (v) got[name] = v;
-        });
+        var g = gen, res = await fetchAll(), got = res.got;
+        // 받는 사이에 이 기기에서 보낸 변경이 있으면 방금 받은 것은 그 전 내용이라 버리고 다시 받는다
+        if (g !== gen) { setTimeout(function () { load(true).catch(function () {}); }, 0); return mem; }
         NAMES.forEach(function (name) {
+          if (res.bad.indexOf(name) >= 0) return;
           var server = got[name] || {};
           // 아직 못 보낸 변경은 그 위에 얹는다
           var p = pend[name] || {};
@@ -221,10 +263,17 @@
     } else if (e.key === PEND) pend = parse(e.newValue) || {};
     else if (e.key === TOKEN) emit(e.newValue ? "login" : "auth");
   });
+  // 열어 둔 창이 다른 기기에서 바꾼 것을 모른 채 덮어쓰지 않게, 창으로 돌아올 때와 3분마다(보이는 동안) 새로 받는다
+  function refresh(age) {
+    if (signedIn() && document.visibilityState === "visible" && Date.now() - loadedAt > (age || 60000)) load(true).catch(function () {});
+  }
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden") { if (NAMES.some(pending)) flush(true).catch(function () {}); }
-    else if (signedIn() && Date.now() - loadedAt > 60000) load(true).catch(function () {});
+    else refresh();
   });
+  window.addEventListener("focus", function () { refresh(); });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) refresh(); });
+  setInterval(function () { refresh(180000); }, 60000);
   window.addEventListener("pagehide", function () { if (NAMES.some(pending)) flush(true).catch(function () {}); });
 
   function id() {
