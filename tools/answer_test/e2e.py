@@ -399,6 +399,7 @@ def t_review():
     for k in ["# 문항\n지원 동기를 기술하시오(500자)", "코스맥스", "REVIEW_TEXT_MARK", "지난 검토 1회차", "FIRST_ROUND", "REV1_MARK", "(2회차)", "제한: 공백 포함 500자 (짐작한 값)",
               "공백 포함 %d자" % len("REVIEW_TEXT_MARK 품질은 기록에서 시작합니다.")]:
         check("review: 프롬프트에 " + k, k in p)
+    check("review: AI 티 후보", "# 코드로 찾은 AI 티 후보\n걸린 곳 없음" in p)
     for k in ["HIST_REVIEW", "[m1]", "OTHER_MARK", "DOC_MARK", "지금까지 대화", "Claude가", "지원자"]:
         check("review: 프롬프트에 없어야 함 " + k, k not in p)
     check("review: 답", "제출해도 돼요" in r["result"]["answer"]["text"] and r["result"].get("kind") == "review")
@@ -411,6 +412,7 @@ def t_check_fit():
     p = r["calls"][0]["prompt"]
     for k in ["# 이번 부탁: 제출 전 점검", "다른 회사 이름 후보: 아모레퍼시픽", "제한: 공백 포함 500자", "공백 포함 %d자" % len(text), "## 점검할 글\n" + text, "지원하는 회사: 코스맥스"]:
         check("check: 프롬프트에 " + k, k in p, p[-900:])
+    check("check: AI 티 후보", "코드로 찾은 AI 티 후보: 걸린 곳 없음" in p)
     check("check: 예약 안내 없음", "예약 부탁이 없어서" not in p)
     r = case("cfit000001", [{"role": "user", "text": "바이트 120으로 맞춰 줘", "at": at(1), "task": {"kind": "fit", "text": "가나다 " * 50, "limit": 120, "unit": "바이트"}}])
     p = r["calls"][0]["prompt"]
@@ -458,6 +460,13 @@ def t_fork_sched_plan():
     check("sched: 안내 문구 안 붙음", "예약은 만들지 못했어요" not in r["result"]["answer"]["text"])
     r = case("cplan00001", [{"role": "user", "text": "자소서 써 줘", "at": at(1), "plan": True}])
     check("plan: 안내", "계획 먼저: 글 전체는 아직 쓰지 않는다" in r["calls"][0]["prompt"])
+    r = case("cgrill0001", [{"role": "user", "text": "지원동기 소재 찾기", "at": at(1), "grill": True}])
+    c = r["calls"][0]
+    check("grill: 시작 안내", "그릴미: 바로 쓰지 말고" in c["prompt"] and "캐묻기(그릴미)" in c["system"])
+    check("style: 규칙과 도구", "AI가 쓴 티 빼기" in c["system"] and (WORK / "tools" / "ai_check.py").exists())
+    r = case("cgrill0002", [{"role": "user", "text": "소재", "at": at(1), "grill": True}, {"role": "assistant", "text": "```질문\n1. 무엇을 했나요?\n```", "at": at(2)},
+                            {"role": "user", "text": "1. 무엇을 했나요?\n입고 기록", "at": at(3)}])
+    check("grill: 이어 가기", "그릴미를 이어 가는 중(지금까지 1차례 물음)" in r["calls"][0]["prompt"])
     r = case("cbigops001", [{"role": "user", "text": "기억해 [[BIGOPS]]", "at": at(1)}])
     check("bigops: 무시", "memory_ops" not in r["result"])
 

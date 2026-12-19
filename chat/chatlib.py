@@ -501,6 +501,24 @@ def choice_blocks(text):
     return out
 
 
+ASK_RE = re.compile(r"```질문[^\n]*\n")
+
+
+def grill_state(messages):
+    """그릴미(캐묻기) 상태. "start": 이번 질문에서 시작, 숫자: 앞 답이 질문 묶음으로 끝나서 이어 가는 중(물은 횟수), None: 아님"""
+    if not messages:
+        return None
+    if messages[-1].get("grill"):
+        return "start"
+    n = 0
+    for m in reversed(messages[:-1]):
+        if m.get("role") == "assistant":
+            if not ASK_RE.search(str(m.get("text") or "")):
+                break
+            n += 1
+    return n or None
+
+
 def interview_type_state(messages):
     """이 대화에서 면접 유형을 이미 물었는지와 고른 답. (물었는지, 고른 유형 또는 None)"""
     asked, chosen = False, None
@@ -534,6 +552,8 @@ def msg_notes(m):
     if m.get("role") == "user":
         if m.get("plan"):
             notes.append("계획 먼저 보기")
+        if m.get("grill"):
+            notes.append("그릴미")
         t = m.get("task") if isinstance(m.get("task"), dict) else None
         if t:
             head = re.sub(r"\s+", " ", str(t.get("text") or "")).strip()

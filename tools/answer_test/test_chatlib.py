@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "chat"))
 import charcount  # noqa: E402
+import aicheck  # noqa: E402
 import chatlib as L  # noqa: E402
 
 KST = L.KST
@@ -213,6 +214,42 @@ class Choice(unittest.TestCase):
         other = [{"role": "assistant", "text": "```선택\n어느 쪽?\n- 경험\n- 역량\n```"}, {"role": "user", "text": "경험"}]
         self.assertEqual(L.interview_type_state(other), (False, None))
         self.assertEqual(L.choice_blocks(q)[0][0], "어떤 면접을 준비할까요?")
+
+
+class Grill(unittest.TestCase):
+    ASK = "좋아요\n```질문\n1. 무엇을 했나요?\n```"
+
+    def test_state(self):
+        u, a = (lambda t, **k: dict({"role": "user", "text": t}, **k)), (lambda t: {"role": "assistant", "text": t})
+        self.assertIsNone(L.grill_state([]))
+        self.assertIsNone(L.grill_state([u("첨삭해 줘")]))
+        self.assertEqual(L.grill_state([u("소재 찾기", grill=True)]), "start")
+        self.assertEqual(L.grill_state([u("소재", grill=True), a(self.ASK), u("답")]), 1)
+        self.assertEqual(L.grill_state([u("소재"), a(self.ASK), u("답"), a(self.ASK), u("답2")]), 2)
+        self.assertIsNone(L.grill_state([u("소재", grill=True), a(self.ASK), u("답"), a("정리했어요"), u("이대로 써 줘")]))
+
+
+class AiCheck(unittest.TestCase):
+    def names(self, t):
+        return [f["name"] for f in aicheck.check(t)]
+
+    def test_hits(self):
+        t = ("저는 품질의 중요성을 깨달았습니다. 학부 활동을 통해 꼼꼼함을 기를 수 있었습니다. 또한 동아리 활동을 통해 협업을 배울 수 있었습니다. "
+             "이러한 경험을 바탕으로 품질 향상에 기여하는 인재가 되겠습니다. 단순히 검사하는 사람을 넘어 품질을 설계하겠습니다.")
+        got = " ".join(self.names(t))
+        for k in ["통해", "수 있었습니다", "배웠다는 말로", "정리하는 말", "뻔한 포부", "단순히"]:
+            self.assertIn(k, got)
+
+    def test_plain(self):
+        t = ("원료 입고 기록을 맡은 첫 주에 로트 번호가 빈 칸을 11건 찾았습니다. 적는 칸이 뒷장에 있어서 다들 건너뛰고 있었습니다. 칸을 앞장 맨 위로 옮기고, 비어 있으면 "
+             "시료를 넘기지 않기로 조원들과 정했습니다. 다음 달에는 2건으로 줄었습니다. 점도 3.5 기준처럼 수치가 걸린 항목부터 확인하겠습니다.")
+        self.assertEqual(self.names(t), [])
+        self.assertEqual(aicheck.describe(aicheck.check("")), "걸린 곳 없음")
+
+    def test_rhythm(self):
+        t = "원료를 확인했습니다. 시료를 나누어 여러 병에 보관했습니다. 기록했습니다. 다음 날 조교에게 결과를 들고 가서 보고했습니다."
+        self.assertTrue(any("같은 문장 끝" in n for n in self.names(t)))
+        self.assertTrue(any("같은 첫말" in n for n in self.names("저는 갑니다. 저는 긴 문장을 씁니다. 저는 봤어요.")))
 
 
 class History(unittest.TestCase):

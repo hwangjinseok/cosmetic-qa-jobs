@@ -642,6 +642,22 @@ def prep_chat_plus(pg):
     wait(pg, ".cq-menu")
 
 
+def prep_chat_grill(pg):
+    chat_seed(pg)
+    pg.keyboard.press("Escape")
+    pg.click("#new")
+    pg.wait_for_timeout(400)
+    pg.click("#q-plus")
+    wait(pg, ".cq-menu")
+    pg.locator(".cq-menu .cq-mi", has_text="그릴미").click()
+    chat_ask(pg, "코스맥스 지원동기에 쓸 소재를 찾고 싶어")
+    pg.locator('#msgs [data-act="gq-o"]', has_text="추천대로").click()
+    pg.locator("#msgs .gq-t").nth(1).fill("첫 주에 로트 번호 칸이 비어 있는 기록을 11건 찾았어")
+    pg.evaluate("() => document.activeElement.blur()")
+    msgs_scroll(pg, "bottom")
+    pg.wait_for_timeout(400)
+
+
 def prep_chat_live(pg):
     chat_seed(pg)
     fmenu(pg, "코스맥스 QA", False)
@@ -984,11 +1000,20 @@ PAGES = [
                  M(".cq-menu .cq-mi", "파일 첨부", "PDF, Word, 엑셀, 한글, 사진 등을 한 번에 10개, 하나에 20MB까지 붙여. 입력칸에 끌어다 놓거나 붙여 넣어도 돼.", has="파일 첨부", at="r"),
                  M(".cq-menu .cq-mi", "대화 불러오기", "다른 대화를 5개까지 골라 같이 보내. 앞에서 한 이야기를 이어서 물을 때 좋아.", has="대화 불러오기", at="r"),
                  M(".cq-menu .cq-mi", "계획 먼저 보기", "켜면 Claude가 바로 쓰지 않고 어떻게 할지 계획부터 보여 줘. 켜져 있으면 입력칸 위에 표시가 붙어.", has="계획 먼저", at="r"),
+                 M(".cq-menu .cq-mi", "그릴미로 캐묻기", "켜고 주제를 보내면 Claude가 바로 쓰지 않고 먼저 캐물어. 자기소개서 소재를 찾거나 정할 게 많을 때 좋아.", has="그릴미", at="r"),
                  M(".cq-menu .cq-mi.pr", "자주 쓰는 부탁", "누르면 입력칸에 그 글이 채워져. 내 질문 아래 '자주 쓰는 부탁에 추가'로 늘려.", all=True, at="r"),
                  M(".cq-menu .cq-mi.ed", "편집", "메뉴 항목을 켜고 끄고 순서를 바꾸고, 부탁을 넣고 지워. 따로 검토, 제출 전 점검, 글자 수 맞춤, 내보내기, 말로 입력도 넣을 수 있어.", at="r"),
                  M("#q-pick", "모델, 사고 강도", "누르면 Opus, Fable 같은 모델과 생각을 얼마나 깊게 할지 한 번에 골라. 휴대폰에서는 + 메뉴 맨 위 '모델'에서 골라. 기본값은 지침·설정에서 정해.", at="b"),
                  M("#q-mic", "말로 입력", "누르고 말하면 입력칸에 글로 적혀. 다시 누르면 멈춰.", at="b"),
                  M("#q-go", "보내기", "누르거나 Enter를 쳐. Shift+Enter는 줄바꿈이야.", at="tr"),
+             ]),
+             dict(img="chat-10.webp", prep=prep_chat_grill, vh=1000, clip="#msgs .gq", pad=26, caption="그릴미로 캐묻기", marks=[
+                 M("#msgs .gq-r", "추천", "방향을 고르는 질문에는 Claude가 추천하는 답이 붙어. 너만 아는 일을 묻는 질문에는 추천이 없어.", at="r"),
+                 M("#msgs .gq .pick-o", "보기", "누르면 아래 칸에 채워져. 한 번 더 누르면 지워져.", at="r"),
+                 M("#msgs .gq-t", "답 칸", "편하게 적어. 다 안 적어도 되고, 빈칸은 건너뛴 걸로 보내져. 쓰다가 새로 고침해도 남아 있어.", at="tr"),
+                 M('#msgs [data-act="gq-rec"]', "빈칸은 추천대로", "추천이 있는 빈칸만 추천 답으로 채워.", at="b"),
+                 M('#msgs [data-act="gq-stop"]', "그만 묻고 정리", "그만 묻고, 지금까지 나온 이야기를 정리해 줘.", at="b"),
+                 M('#msgs [data-act="gq-go"]', "답 보내기", "적은 답을 한 번에 보내. 더 물을 게 있으면 다음 질문이 와.", at="tr"),
              ]),
              dict(img="chat-5.webp", prep=prep_chat_live, vh=860, caption="답을 쓰는 동안", marks=[
                  M(".live-st", "진행 상황", "생각하는 중, 자료 찾는 중, 답을 쓰는 중과 걸린 시간이 나오고 글자가 실시간으로 써져. 기다리는 동안 다른 창을 봐도 돼. 답이 오면 탭 제목 앞에 '답이 왔어요'가 붙어."),

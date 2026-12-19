@@ -1380,6 +1380,20 @@ a.fchip.ref:hover { text-decoration: none; background: var(--g200); }
 .pick-o .chip:not(:disabled):hover { color: var(--blue-text); box-shadow: inset 0 0 0 1.5px var(--blue); }
 .pick-o .chip:disabled { cursor: default; opacity: .5; transform: none; }
 .pick-o .chip.on:disabled { opacity: 1; box-shadow: none; }
+/* 질문 블록(그릴미) */
+.gq { display: grid; gap: 18px; margin: 12px 0; padding: 16px; border-radius: 14px; background: var(--g50); box-shadow: inset 0 0 0 1px var(--g200); }
+.gq-i { display: grid; gap: 8px; min-width: 0; }
+.gq .gq-q, .gq .gq-r { margin: 0; }
+.gq-q { font-weight: 700; }
+.gq-r { font-size: 14px; color: var(--g800); }
+.gq-r b { margin-right: 4px; color: var(--olive-text); }
+.gq-r span { display: block; color: var(--g600); }
+.gq .gq-t { background: var(--white); box-shadow: inset 0 0 0 1px var(--g300); resize: none; min-height: 46px; padding: 10px 14px; }
+.gq .gq-t:focus { outline: none; box-shadow: inset 0 0 0 2px var(--act); }
+.gq .pick-o .chip { max-width: 100%; white-space: normal; text-align: left; height: auto; }
+.gq-f { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gq-f .sp { flex: 1; }
+.gq-f .chip { background: var(--white); box-shadow: inset 0 0 0 1px var(--g300); }
 .mx { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; }
 .mx-c { display: inline-flex; padding: 6px 11px; border-radius: 10px; background: var(--white); box-shadow: inset 0 0 0 1px var(--g200); font-size: 13px; font-weight: 700; color: var(--g800); }
 .mx-c:hover { text-decoration: none; background: var(--g50); }
@@ -1690,6 +1704,7 @@ html.cq-lock, html.cq-lock body { overflow: hidden; }
 .chat-page .msg.err.none .ai-body { color: var(--g700); }
 /* 고른 선택지는 올리브(밝은 화면에서도) */
 .chat-page .pick-o .chip.on { background-color: var(--act); color: var(--act-ink); box-shadow: none; }
+.chat-page .gq .pick-o .chip.on:not(:disabled) { color: var(--act-ink); box-shadow: none; }
 /* 답 속 표: 한글 낱말 중간에서 줄을 바꾸지 않는다(좁으면 표가 옆으로 밀린다) */
 .chat-page .ai-body th, .chat-page .ai-body td { word-break: keep-all; overflow-wrap: break-word; }
 /* 띄어쓰기 없는 긴 제목이 서류 카드와 버전 기록 밖으로 넘치지 않게 */

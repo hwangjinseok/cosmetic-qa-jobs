@@ -140,10 +140,12 @@
     const r = await callWorker(location.origin + "/live/" + conv + path, { method: "POST", headers: { "Content-Type": "application/json", "X-Live-Key": await hmac(env.GH_TOKEN, "live-v1:" + conv) }, body: JSON.stringify(data) });
     return r.json();
   }
-  // 시험용 낱말: "선택"(되묻기 블록), "기억", "예약", "평가"(모의 면접 평가), "길게"(새 탭 권유와 요약),
+  // 시험용 낱말: "선택"(되묻기 블록), "그릴미"(질문 묶음), "기억", "예약", "평가"(모의 면접 평가), "길게"(새 탭 권유와 요약),
   // "마크다운"(넓은 표, 코드, 인용, 링크, 겹친 목록, 첨삭본 여럿, 면접평가 원본). 없으면 기본 답 그대로.
   function answerFor(q) {
     if (/선택/.test(q)) return "어떤 면접을 준비할지 먼저 알려 주세요.\n\n```선택\n어떤 면접을 준비할까요?\n- 실무 면접\n- 인사 면접\n- 임원 면접\n- 섞어서\n```\n";
+    if (/그만 묻고/.test(q)) return "### 정한 것\n\n- 지원동기는 원료 입고 기록을 맡은 일로 쓴다\n\n### 아직 빈 곳\n\n- 고친 뒤 누락이 몇 건으로 줄었는지\n\n```선택\n이대로 쓸까요?\n- 이대로 써 줘\n- 고칠 게 있어\n```\n";
+    if (/그릴미|캐물|\(건너뜀\)/.test(q)) return "원료 입고 기록을 맡은 일이 품질보증 업무와 가장 가까워요. 세 가지만 더 알면 쓸 수 있어요.\n\n```질문\n1. 지원동기를 어느 경험으로 쓸까요?\n추천: 원료 입고 기록을 맡은 일. 품질보증 업무와 바로 이어져요\n- 안정성 시험 보조\n- 화장품 동아리 제형 실험\n2. 기록이 빠지는 걸 처음 어떻게 알았나요?\n3. 양식을 고친 뒤 누락이 얼마나 줄었고, 어떻게 확인했나요?\n```\n";
     if (/마크다운/.test(q)) return richAnswer();
     let extra = "";
     if (/평가/.test(q)) extra += "\n### 면접 답변 평가\n\n결론을 먼저 말한 점이 좋아요. 수치가 하나 있으면 더 설득력 있어요.\n";
@@ -190,7 +192,7 @@
     if (/자료|회사/.test(last.text)) steps.push(["site", "코스맥스.txt", 1300]);
     if (/웹|검색/.test(last.text)) steps.push(["web", "화장품 QA 신입 채용", 1300]);
     for (const [code, detail, ms] of steps) { if (stop) break; st.st = code; st.detail = detail; await send(); await sleep(ms); }
-    const full = answerFor(last.text || "(파일만 보냄)");
+    const full = answerFor((last.grill ? "그릴미 " : "") + (last.text || "(파일만 보냄)"));
     if (!stop) {
       st.st = "write"; st.detail = ""; st.m = 1;
       let sent = 0;

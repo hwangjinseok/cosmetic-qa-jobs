@@ -23,6 +23,8 @@
 - `chat-worker/` 중간 서버(Cloudflare Workers 무료 플랜). 비밀번호 확인, 비공개 저장소 `cosmetic-qa-chat`(대화, 서류, 지침, 폴더 목록, 첨부와 결과 파일) 읽고 쓰기, 답변 실행 요청. 답을 쓰는 동안의 진행 상황은 Durable Object(`Live`)에 담아 두고 화면이 1초마다 읽어 감. `.github/workflows/chat-worker.yml`이 배포하고 주소를 `docs/data/chat_api.json`에 적음
 - `.github/workflows/answer.yml`, `chat/answer.py` 질문이 오면 Claude Code(구독 토큰)로 답을 써서 비공개 저장소에 저장. Claude는 권한 없는 사용자로 돌고, 쓰는 동안 상태와 글자를 중간 서버로 보냄. 공개 저장소라 대화 내용은 로그에 찍지 않음(횟수와 시간만)
 - `chat/office_setup.sh`, `chat/hwp_text.py` 문서 파일(Word, Excel, PowerPoint, PDF, 한글)을 읽고 만들 때 Claude가 쓰는 도구
+- AI 티 빼기: `chat/answer.py`의 BASE_PROMPT에 문장 규칙이 있고 지침을 고쳐도 늘 적용됨. 첨삭본과 면접 답변은 `chat/aicheck.py`(작업 폴더에서는 `tools/ai_check.py`)로 번역투, 되풀이, 뻔한 말을 코드로 찾아 그 문장만 고침. 따로 검토와 제출 전 점검에도 후보를 넘김. 항목은 im-not-ai(MIT)와 humanizer(MIT)의 분류를 참고해 자기소개서용으로 다시 고름
+- 그릴미(캐묻기): + 메뉴나 첨삭본 아래 점검에서 켜면 질문에 `grill: true`가 붙음. Claude가 "질문" 블록으로 3~5개씩 묻고 화면은 답 칸으로 보여 줌. 앞 답이 질문 블록으로 끝났으면 다음 질문도 이어 가는 것으로 봄(`chatlib.grill_state`). 묻는 방법은 grill-me(mattpocock/skills, MIT)를 참고
 - `docs/data/chat_guidelines.md` 기본 지침. 탭의 "지침"에서 고친 내용은 비공개 저장소 `settings.json`에 저장
 - 저장소 비밀값: `CLAUDE_CODE_OAUTH_TOKEN`(claude setup-token), `CHAT_GH_TOKEN`(cosmetic-qa-chat 내용 읽기쓰기 + 이 저장소 Actions 쓰기), `CHAT_PASSWORD`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
 - `CLAUDE_CODE_OAUTH_TOKEN` 은 만든 날부터 1년 뒤 끝남. 끝나면 탭에 "Claude 연결이 끊겼어요. 토큰을 다시 넣어야 해요"가 뜸. `claude setup-token` 으로 새로 받아 비밀값만 바꾸면 됨

@@ -25,10 +25,10 @@
   var RAW = "https://raw.githubusercontent.com/hwangjinseok/cosmetic-qa-jobs/main/docs/data/chat_api.json";
   // 기억 주제, + 메뉴에 넣을 수 있는 기능, 처음 메뉴(prefs._menu 가 없을 때)
   var TOPICS = ["경험", "강점", "약점", "면접", "취향", "회사", "기타"];
-  var FEATS = { file: "파일 첨부", refs: "대화 불러오기", prompts: "자주 쓰는 부탁", plan: "계획 먼저 보기", mic: "말로 입력", review: "따로 검토", check: "제출 전 점검", fit: "글자 수 맞춤", "export": "내보내기" };
+  var FEATS = { file: "파일 첨부", refs: "대화 불러오기", prompts: "자주 쓰는 부탁", plan: "계획 먼저 보기", grill: "그릴미로 캐묻기", mic: "말로 입력", review: "따로 검토", check: "제출 전 점검", fit: "글자 수 맞춤", "export": "내보내기" };
   var FEAT_KEYS = Object.keys(FEATS);
   var DEF_MENU = [
-    { type: "feature", key: "file" }, { type: "feature", key: "refs" }, { type: "feature", key: "plan" },
+    { type: "feature", key: "file" }, { type: "feature", key: "refs" }, { type: "feature", key: "plan" }, { type: "feature", key: "grill" },
     { type: "prompt", id: "p500", label: "500자로 첨삭", text: "아래 글을 공백 포함 500자로 첨삭해 줘\n\n" },
     { type: "prompt", id: "piv5", label: "모의 면접 5문항", text: "모의 면접 5문항 해 줘. 한 문항씩 물어봐 줘" },
     { type: "prompt", id: "pjob", label: "공고 분석", text: "이 공고 분석해 줘: " }
@@ -48,9 +48,11 @@
     att: [], live: null, shown: 0, editing: "", editText: "", stopping: false, find: "", hl: "", index: null, indexSig: "", indexing: null,
     unread: {}, liveT: 0, convT: 0, tickT: 0, typeT: 0, listT: 0, stopT: 0,
     // 입력칸에 붙은 참고 대화, 계획 먼저, 말로 넣은 양, 녹음 중 상태, 비교 열림, 지금 화면, 내 자료 편집 중인 항목
-    refs: [], plan: false, voice: null, rec: null, diff: {}, view: "", cqLoaded: false, edit: {}
+    refs: [], plan: false, grill: false, voice: null, rec: null, diff: {}, view: "", cqLoaded: false, edit: {}
   };
   try { S.unread = JSON.parse(store("chat-unread") || "{}") || {}; } catch (e) { S.unread = {}; }
+  // 그릴미 질문 칸에 쓰던 답: { key: 답 시각, a: { 질문 차례: 글 } }
+  try { S.gq = JSON.parse(store("chat-gq") || "null"); } catch (e) { S.gq = null; }
   // 폴더: 목록, 접어 둔 폴더(이 기기), 새 질문을 넣을 폴더, 저장 중인지 세는 번호
   S.folders = []; S.newFolder = ""; S.fmenu = ""; S.fstamp = 0; S.fchain = Promise.resolve();
   try { S.closed = JSON.parse(store("chat-folders-closed") || "{}") || {}; } catch (e) { S.closed = {}; }
@@ -948,7 +950,7 @@
     S.tapI = null;
     S.meta = id ? S.convs.find(function (c) { return c.id === id; }) || null : null;
     S.voice = null;
-    if (!S.keepRefs) { S.refs = []; S.plan = false; }
+    if (!S.keepRefs) { S.refs = []; S.plan = false; S.grill = false; }
     S.keepRefs = false;
     if (id && S.unread[id]) { delete S.unread[id]; store("chat-unread", JSON.stringify(S.unread)); }
     if (id) {  // 열어 본 대화가 접힌 폴더 안에 있으면 펼친다
@@ -1076,6 +1078,7 @@
     var el = $("att");
     if (!el) return;
     el.innerHTML = (S.plan ? '<span class="fchip plan"><span>계획 먼저</span><button type="button" class="x" data-act="plan-x" aria-label="계획 먼저 끄기">×</button></span>' : "") +
+      (S.grill ? '<span class="fchip plan"><span>그릴미</span><button type="button" class="x" data-act="grill-x" aria-label="그릴미 끄기">×</button></span>' : "") +
       S.refs.map(function (id, i) {
         var c = S.convs.find(function (x) { return x.id === id; });
         var t = c ? c.title || "새 질문" : "대화";
@@ -1191,6 +1194,7 @@
   function msgTags(m) {
     var t = [];
     if (m.plan) t.push("계획 먼저");
+    if (m.grill) t.push("그릴미");
     if (m.task && TASKS[m.task.kind]) t.push(TASKS[m.task.kind]);
     if (m.iv) t.push("모의 면접");
     if (m.voice && m.voice.secs) t.push("말로 입력 " + dur(m.voice.secs));
@@ -1294,7 +1298,10 @@
       return '<div class="msg me q">' + refChips(j.refs) + (names.length ? '<div class="files">' + names.map(function (n) { return '<span class="fchip"><span>' + esc(n) + "</span></span>"; }).join("") + "</div>" : "") +
         (j.text ? '<div class="bub">' + esc(j.text) + "</div>" : "") + '<div class="msg-meta">' + msgTags(j) + "<span>" + esc(j.note || "보내는 중") + "</span></div></div>";
     }).join("");
+    var gt = document.activeElement, gf = gt && gt.classList.contains("gq-t") && box.contains(gt) ? [gt.dataset.i, gt.selectionStart, gt.selectionEnd] : null;
     box.innerHTML = html;
+    box.querySelectorAll(".gq-t").forEach(grow);
+    if (gf && (gt = box.querySelector('.gq-t[data-i="' + gf[0] + '"]'))) { gt.focus({ preventScroll: true }); gt.setSelectionRange(gf[1], gf[2]); }
     if (S.tapI != null) { var tm = box.querySelector('.msg[data-i="' + S.tapI + '"]'); if (tm) tm.classList.add("tap"); else S.tapI = null; }
     watchImgs(box);
     var et = $("edit-t");
@@ -1328,10 +1335,11 @@
     q.value = "";
     grow(q);
     $("q-cnt").textContent = "";
-    var extra = { text: text, att: att, refs: S.refs.slice(), plan: S.plan, voice: voice, fromInput: true };
+    var extra = { text: text, att: att, refs: S.refs.slice(), plan: S.plan, grill: S.grill, voice: voice, fromInput: true };
     S.att = [];
     S.refs = [];
     S.plan = false;
+    S.grill = false;
     S.voice = null;
     renderAtt();
     sendJob(extra);
@@ -1341,7 +1349,7 @@
     var isNew = !S.cur;
     var job = { id: S.cur || newId(), text: o.text || "", att: o.att || [], model: curModel(),
       effort: curEffort(), note: "", isNew: isNew, folder: isNew ? S.newFolder : "",
-      refs: o.refs && o.refs.length ? o.refs : null, plan: !!o.plan, task: o.task || null, voice: o.voice || null, iv: o.iv || null, fromInput: !!o.fromInput };
+      refs: o.refs && o.refs.length ? o.refs : null, plan: !!o.plan, grill: !!o.grill, task: o.task || null, voice: o.voice || null, iv: o.iv || null, fromInput: !!o.fromInput };
     if (isNew) {  // 새 대화는 번호를 여기서 정하고 화면은 그대로 둔다
       S.cur = job.id;
       S.conv = { id: job.id, messages: [] };
@@ -1371,6 +1379,7 @@
       var body = { id: job.id, isNew: isNew, text: job.text, model: job.model, effort: job.effort, files: files, folder: isNew ? job.folder : undefined };
       ["refs", "task", "voice", "iv"].forEach(function (k) { if (job[k]) body[k] = job[k]; });
       if (job.plan) body.plan = true;
+      if (job.grill) body.grill = true;
       var r = await api("POST", "/ask", body);
       done();
       job.att.forEach(function (a) { if (a.url) { URL.revokeObjectURL(a.url); a.url = ""; } });
@@ -1419,6 +1428,7 @@
         S.att = job.att.concat(S.att).slice(0, MAX_FILES);
         (job.refs || []).forEach(function (id) { if (S.refs.indexOf(id) < 0 && S.refs.length < MAX_REFS) S.refs.push(id); });
         if (job.plan) S.plan = true;
+        if (job.grill) S.grill = true;
         renderAtt();
       }
       if (!S.meta && !S.outbox.some(function (j) { return j.id === job.id; })) {  // 만들어지지 못한 새 대화
@@ -1660,6 +1670,8 @@
           out.push('<div class="blk"><div class="blk-h"><b>' + esc(info) + "</b><span>" + esc(counts(body)) + '</span></div><div class="blk-t">' + esc(body) + "</div>" + acts + "</div>");
         } else if (/^선택(\s|$)/.test(info)) {
           out.push(pickHtml(body, live || plain));
+        } else if (/^질문(\s|$)/.test(info)) {
+          out.push(askHtml(body, live || plain));
         } else if (/^면접평가/.test(info)) {
           // 모의 면접 평가 원본(JSON)은 저장할 때 평가 카드로 바뀐다. 쓰는 중에도 보이지 않게 한다.
         } else {
@@ -2208,6 +2220,12 @@
   function menuItems() {
     var m = cqGet("prefs")._menu, seen = {};
     var src = m && Array.isArray(m.items) ? m.items : DEF_MENU;
+    // 그릴미가 생기기 전에 저장한 메뉴에는 항목이 없다. 계획 먼저 보기 다음에 넣어 준다(빼면 hidden 으로 저장되어 다시 안 나온다)
+    if (!src.some(function (it) { return it && it.key === "grill"; })) {
+      var at = src.findIndex(function (it) { return it && it.key === "plan"; });
+      src = src.slice();
+      src.splice(at < 0 ? src.length : at + 1, 0, { type: "feature", key: "grill" });
+    }
     return src.filter(function (it) {
       if (!it || typeof it !== "object") return false;
       if (it.type === "prompt") return !!it.id && typeof it.text === "string";
@@ -2264,7 +2282,8 @@
     var label = FEATS[k];
     if (k === "file") return { label: label, run: function () { var f = $("q-file"); if (f) f.click(); } };
     if (k === "refs") return { label: label, run: openRefs };
-    if (k === "plan") return { label: label, check: S.plan, run: function () { S.plan = !S.plan; renderAtt(); if ($("q")) $("q").focus(); } };
+    if (k === "plan") return { label: label, check: S.plan, run: function () { S.plan = !S.plan; if (S.plan) S.grill = false; renderAtt(); if ($("q")) $("q").focus(); } };
+    if (k === "grill") return { label: label, check: S.grill, run: function () { S.grill = !S.grill; if (S.grill) S.plan = false; renderAtt(); if ($("q")) $("q").focus(); } };
     if (k === "prompts") return { label: label, sub: function () {
       return menuItems().filter(function (x) { return x.type === "prompt"; }).map(function (p) { return { label: promptName(p), run: function () { fillPrompt(p.text); } }; })
         .concat({ sep: true }, { label: "+ 부탁 추가", run: function () { promptForm({}); } });
@@ -2540,7 +2559,10 @@
     openMenu(anchor, [
       { label: "따로 검토", run: function () { sendTask("review", blk.text); } },
       { label: "제출 전 점검", run: function () { sendTask("check", blk.text); } },
-      { label: "글자 수 맞춤", run: function () { fitAsk(anchor, blk); } }
+      { label: "글자 수 맞춤", run: function () { fitAsk(anchor, blk); } },
+      { label: "빈 내용 캐묻기 (그릴미)", run: function () {
+        sendJob({ text: "「" + blk.title + "」(" + firstLine(blk.text, 30) + "…)에서 내용이 빈 곳을 그릴미로 캐물어 줘", grill: true });
+      } }
     ], { label: "점검" });
   }
   function unitOptions(u) { return UNITS.map(function (x) { return '<option value="' + x + '"' + (x === (u || "공백 포함") ? " selected" : "") + ">" + x + "</option>"; }).join(""); }
@@ -3021,6 +3043,7 @@
     S.newFolder = S.folders.some(function (f) { return f.id === fid; }) ? fid : "";
     S.refs = [id];
     S.plan = false;
+    S.grill = false;
     S.keepRefs = true;
     if (location.hash) location.hash = ""; else route();
   }
@@ -3038,6 +3061,80 @@
       var on = chosen !== null && chosen === o;
       return '<button type="button" class="chip sm' + (on ? " on" : "") + '" data-act="pick" data-t="' + esc(o) + '"' + (dis ? " disabled" : "") + (on ? ' aria-pressed="true"' : "") + ">" + esc(o) + "</button>";
     }).join("") + "</div></div>";
+  }
+
+  // ---------- 질문 블록(그릴미): 질문마다 칸에 답을 적어 한 번에 보낸다 ----------
+  function parseAsk(body) {
+    var qs = [], c = null;
+    String(body || "").split("\n").forEach(function (l) {
+      var x = l.trim(), m;
+      if (!x) return;
+      if ((m = x.match(/^\d+[.)]\s*(.+)$/))) { c = { q: m[1], rec: "", why: "", opts: [] }; qs.push(c); return; }
+      if (!c) return;
+      if ((m = x.match(/^추천\s*:\s*(.+)$/))) {
+        var p = m[1].match(/^(.+?)\.\s+(.+)$/);  // 첫 문장은 추천 답, 나머지는 까닭
+        c.rec = p ? p[1] : m[1].replace(/\.$/, "");
+        c.why = p ? p[2] : "";
+      } else if ((m = x.match(/^[-*•]\s+(.+)$/))) { if (c.opts.length < 5) c.opts.push(m[1]); }
+      else if (!c.rec && !c.opts.length) c.q += " " + x;
+    });
+    return qs.slice(0, 8);
+  }
+  function askHtml(body, dis) {
+    var qs = parseAsk(body), ctx = S.mdCtx;
+    if (!qs.length) return "<p>" + inline(body).replace(/\n/g, "<br>") + "</p>";
+    dis = dis || !ctx || ctx.done || ctx.gq;
+    var a = {}, rec = false;
+    if (!dis) {
+      ctx.gq = true;
+      S.gqs = { key: ctx.at, qs: qs };
+      a = askSaved();
+    }
+    var h = qs.map(function (q, i) {
+      if (q.rec) rec = true;
+      var chips = (q.rec ? ["추천대로"] : []).concat(q.opts);
+      return '<div class="gq-i"><p class="gq-q">' + (i + 1) + ". " + inline(q.q) + "</p>" +
+        (q.rec ? '<p class="gq-r"><b>추천</b> ' + inline(q.rec) + (q.why ? "<span>" + inline(q.why) + "</span>" : "") + "</p>" : "") +
+        (dis ? "" : (chips.length ? '<div class="pick-o">' + chips.map(function (o, k) {
+          var v = q.rec && !k ? q.rec : o;
+          return '<button type="button" class="chip sm' + ((a[i] || "").trim() === v ? " on" : "") + '" data-act="gq-o" data-i="' + i + '" data-t="' + esc(v) + '">' + esc(o) + "</button>";
+        }).join("") + "</div>" : "") +
+        '<textarea class="cq-ta gq-t" rows="1" maxlength="4000" data-i="' + i + '" aria-label="' + esc(q.q) + '">' + esc(a[i] || "") + "</textarea>") + "</div>";
+    }).join("");
+    return '<div class="gq">' + h + (dis ? "" : '<div class="gq-f">' + (rec ? '<button type="button" class="chip sm" data-act="gq-rec">빈칸은 추천대로</button>' : "") +
+      '<button type="button" class="chip sm" data-act="gq-stop">그만 묻고 정리</button><span class="sp"></span><button type="button" class="btn sm" data-act="gq-go">답 보내기</button></div>') + "</div>";
+  }
+  function askSaved() { return S.gq && S.gqs && S.gq.key === S.gqs.key && S.gq.a ? S.gq.a : {}; }
+  // 답 하나를 적어 둔다(다시 그리거나 새로 고침해도 남게)
+  function askPut(i, v) {
+    if (!S.gqs) return;
+    var a = askSaved();
+    a[i] = v;
+    S.gq = { key: S.gqs.key, a: a };
+    store("chat-gq", JSON.stringify(S.gq));
+    var box = $("msgs");
+    if (!box) return;
+    box.querySelectorAll('[data-act="gq-o"][data-i="' + i + '"]').forEach(function (b) { b.classList.toggle("on", b.dataset.t === v.trim()); });
+  }
+  function askFill(i, v) {
+    var t = $("msgs").querySelector('.gq-t[data-i="' + i + '"]');
+    if (!t) return;
+    t.value = v;
+    grow(t);
+    askPut(i, v);
+  }
+  function askSend(stop) {
+    if (!S.gqs || pending()) return;
+    var a = askSaved(), any = false;
+    var t = S.gqs.qs.map(function (q, i) {
+      var v = String(a[i] || "").trim();
+      if (v) any = true;
+      return (i + 1) + ". " + q.q + "\n" + (v || "(건너뜀)");
+    }).join("\n\n");
+    if (!any && !stop) { toast("답을 하나 이상 적어 주세요"); return; }
+    S.gq = null;
+    store("chat-gq", null);
+    sendJob({ text: (any ? t : "") + (stop ? (any ? "\n\n" : "") + "그만 묻고 지금까지 나온 것으로 정리해 줘" : "") });
   }
 
   // ---------- 비교: 원래 글 찾기(글자 두 개씩 묶어 얼마나 겹치는지) ----------
@@ -3389,6 +3486,10 @@
 
 
   // ---------- 버튼 ----------
+  document.addEventListener("input", function (ev) {
+    var t = ev.target;
+    if (t && t.classList && t.classList.contains("gq-t")) { grow(t); askPut(+t.dataset.i, t.value); }
+  });
   document.addEventListener("click", async function (ev) {
     var b = ev.target.closest("[data-act]");
     if (!b) {
@@ -3412,6 +3513,10 @@
     }
     if (act === "ref-x") { S.refs.splice(+b.dataset.i, 1); renderAtt(); return; }
     if (act === "plan-x") { S.plan = false; renderAtt(); return; }
+    if (act === "grill-x") { S.grill = false; renderAtt(); return; }
+    if (act === "gq-o") { askFill(+b.dataset.i, b.classList.contains("on") ? "" : b.dataset.t); return; }
+    if (act === "gq-rec") { var ga = askSaved(); S.gqs.qs.forEach(function (x, i) { if (x.rec && !(ga[i] || "").trim()) askFill(i, x.rec); }); return; }
+    if (act === "gq-go" || act === "gq-stop") { askSend(act === "gq-stop"); return; }
     if (act === "plus") { plusMenu(b); return; }
     if (act === "q-pick") { openMenu(b, pickItems, { right: true, label: "모델과 사고 강도", cls: "pk" }); return; }
     if (act === "mic") { toggleVoice(); return; }
@@ -3471,6 +3576,7 @@
           S.att = (item.files || []).map(function (f) { return { up: f }; }).concat(S.att).slice(0, MAX_FILES);
           (item.refs || []).forEach(function (id) { if (S.refs.indexOf(id) < 0 && S.refs.length < MAX_REFS) S.refs.push(id); });
           if (item.plan) S.plan = true;
+          if (item.grill) S.grill = true;
           renderAtt();
           q.focus();
         }
