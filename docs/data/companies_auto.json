@@ -2805,6 +2805,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-eab2efe61f",
+  "name": "오브앤코스메틱",
+  "group": "기타",
+  "type": "",
+  "business": "화장품·뷰티",
+  "site": "경기 부천시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=M3BKdVZuY0ZKZ29ENFRwU2JVOHJaQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-4d5b7ebd82",
   "name": "오브코스",
   "group": "",
