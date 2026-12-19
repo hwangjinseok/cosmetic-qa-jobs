@@ -15,6 +15,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-80c759d9d2",
+  "name": "KB코스메틱",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-1d8e722ef4",
   "name": "갤리언컨설팅그룹",
   "group": "기타",
@@ -3715,6 +3730,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=N0tEV2laUndFVlZOMmJOdGlrZE9Bdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-200c5ad5b1",
+  "name": "지에프씨생명과학",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Wi9MNk4wRXdmcUtpMnRpYVdGRVFXdz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
