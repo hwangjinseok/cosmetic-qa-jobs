@@ -144,6 +144,8 @@ def main():
         tool("Write", {"file_path": os.path.join(os.getcwd(), "out", "결과.txt")})
         write(os.path.join("out", "결과.txt"), "시험용 결과 파일\n")
     text = "## 평가\n\n직무 연결이 분명해요. 다만 수치가 없어요.\n\n```첨삭본 ① 제시한 방향\n품질은 마지막 검사에서 만들어지지 않는다고 생각합니다.\n```\n"
+    if "[[NEXT]]" in q:
+        text += "\n```이어서\n1. 첫 번째로 이어 물을 질문?\n2. 두 번째로 이어 물을 질문?\n3. 세 번째로 이어 물을 질문?\n```\n"
     if "[[CHOICE]]" in q:
         text += "\n```선택\n어떤 면접을 준비할까요?\n- 실무 면접\n- 인사 면접\n- 임원 면접\n- 섞어서\n```\n"
     if "[[EVAL]]" in q:

@@ -4,8 +4,8 @@
 한국어 자기소개서와 면접 답변에 맞게 다시 골랐다. 사람도 쓰는 표현이라 대부분 되풀이될 때만 잡는다.
 
 작업 폴더에는 tools/ai_check.py 로 들어가 Claude가 쓴다.
-  python3 tools/ai_check.py 파일
-  파일 대신 - 를 주면 표준 입력을 본다.
+  python3 tools/ai_check.py 파일 [--unit "공백 포함"|"공백 제외"|"바이트"] [--limit 500]
+  파일 대신 - 를 주면 표준 입력을 본다. 글자 수도 같이 센다. ===== 줄로 나누면 글마다 따로 본다.
 """
 import re
 import sys
@@ -139,13 +139,34 @@ def describe(found):
 
 
 def main(argv):
-    path = argv[0] if argv else "-"
+    try:
+        import count as cc  # 작업 폴더에서는 tools/count.py
+    except ImportError:
+        import charcount as cc
+    unit, limit, path, i = None, None, "-", 0
+    while i < len(argv):
+        if argv[i] in ("--unit", "--limit") and i + 1 < len(argv):
+            if argv[i] == "--unit":
+                unit = argv[i + 1]
+            elif argv[i + 1].isdigit():
+                limit = int(argv[i + 1])
+            i += 2
+            continue
+        path = argv[i]
+        i += 1
     if path == "-":
         text = sys.stdin.buffer.read().decode("utf-8", "replace")
     else:
         with open(path, "rb") as f:
             text = f.read().decode("utf-8-sig", "replace")
-    sys.stdout.buffer.write((describe(check(text)) + "\n").encode("utf-8"))
+    parts = [p.strip("\n") for p in re.split(r"(?m)^=====+[ \t]*$", text.replace("\r", ""))]
+    parts = [p for p in parts if p.strip()] or [""]
+    out = []
+    for k, p in enumerate(parts):
+        if len(parts) > 1:
+            out.append("[%d번째 글]" % (k + 1))
+        out += [cc.describe(p, limit, unit), describe(check(p))]
+    sys.stdout.buffer.write(("\n".join(out) + "\n").encode("utf-8"))
     return 0
 
 

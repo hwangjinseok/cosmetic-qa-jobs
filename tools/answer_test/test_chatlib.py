@@ -229,6 +229,23 @@ class Grill(unittest.TestCase):
         self.assertIsNone(L.grill_state([u("소재", grill=True), a(self.ASK), u("답"), a("정리했어요"), u("이대로 써 줘")]))
 
 
+class Next(unittest.TestCase):
+    def test_extract(self):
+        t, q = L.extract_next("본문이에요.\n\n```이어서\n1. 남은 2건은 왜 안 없어졌을까?\n2) **Q2.** 익숙해져서 줄었다고 하면?\n- Q3: 공장에서는 어디서 막힐까?\n4. 넷째 질문은 버린다\n```\n")
+        self.assertEqual(t, "본문이에요.")
+        self.assertEqual(q, ["남은 2건은 왜 안 없어졌을까?", "익숙해져서 줄었다고 하면?", "공장에서는 어디서 막힐까?"])
+        self.assertEqual(L.extract_next("본문")[1], [])
+        self.assertEqual(L.extract_next("본문\n```이어서\n1. 쓰다 만 질문")[0], "본문")
+
+    def test_skip_when_asking(self):
+        t, q = L.extract_next("본문\n```선택\n고를까요?\n- 가\n- 나\n```\n```이어서\n1. 이건 버린다 정말로\n```")
+        self.assertEqual(q, [])
+        self.assertNotIn("이어서", t)
+
+    def test_note(self):
+        self.assertIn("내놓은 것: 가나다라 / 마바사아", " ".join(L.msg_notes({"role": "assistant", "text": "x", "next": ["가나다라", "마바사아"]})))
+
+
 class AiCheck(unittest.TestCase):
     def names(self, t):
         return [f["name"] for f in aicheck.check(t)]

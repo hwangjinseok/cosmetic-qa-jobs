@@ -444,6 +444,32 @@ def norm_eval(raw):
             "score": min(5, max(1, score)), "good": _str_list(d.get("good")), "fix": _str_list(d.get("fix"))}
 
 
+NEXT_RE = re.compile(r"\n?```이어서[^\n]*\n(.*?)(?:```|\Z)", re.S)
+
+
+def clean_next(items):
+    """이어서 물어볼 질문 목록을 다듬는다(번호와 Q1 을 떼고, 겹치거나 빈 것은 빼고, 3개까지)"""
+    out = []
+    for x in items if isinstance(items, list) else []:
+        t = re.sub(r"^\s*(?:[-*•]\s+|\d+[.)]\s*|Q\s*\d+\s*[.:)]?\s*)+", "", str(x or "").replace("**", ""))
+        t = re.sub(r"\s+", " ", t).strip().strip('"').strip()
+        if 4 <= len(t) <= 160 and t not in out:
+            out.append(t)
+    return out[:3]
+
+
+def extract_next(text):
+    """답에서 이어서 블록을 빼고 그 안의 질문을 돌려준다. (남은 글, 질문 목록). 답이 되묻는 블록으로 끝나면 질문은 버린다."""
+    s = str(text or "")
+    if "```이어서" not in s:
+        return s, []
+    found = NEXT_RE.findall(s)
+    clean = NEXT_RE.sub("", s).rstrip()
+    if choice_blocks(clean) or ASK_RE.search(clean):
+        return clean, []
+    return clean, clean_next(found[-1].split("\n"))
+
+
 def extract_eval(text):
     """답에서 면접평가 블록을 모두 빼고, 마지막으로 읽을 수 있는 평가를 돌려준다. (남은 글, 평가 또는 None)"""
     found = []
@@ -568,6 +594,9 @@ def msg_notes(m):
         ev = m.get("eval")
         if isinstance(ev, dict) and ev.get("score"):
             notes.append("면접 평가 %s/5점" % ev["score"])
+        nx = clean_next(m.get("next"))
+        if nx:
+            notes.append("이어서 물어볼 질문으로 내놓은 것: " + " / ".join(nx))
         for s in m.get("schedule") or []:
             if isinstance(s, dict):
                 notes.append("예약함: %s · %s" % (s.get("title", ""), s.get("when", "")))

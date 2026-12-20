@@ -463,10 +463,15 @@ def t_fork_sched_plan():
     r = case("cgrill0001", [{"role": "user", "text": "지원동기 소재 찾기", "at": at(1), "grill": True}])
     c = r["calls"][0]
     check("grill: 시작 안내", "그릴미: 바로 쓰지 말고" in c["prompt"] and "캐묻기(그릴미)" in c["system"])
+    check("grill: 안 쓸 때는 규칙 없음", "캐묻기(그릴미)" not in case("cnogrill01", [{"role": "user", "text": "첨삭해 줘", "at": at(1)}])["calls"][0]["system"])
     check("style: 규칙과 도구", "AI가 쓴 티 빼기" in c["system"] and (WORK / "tools" / "ai_check.py").exists())
     r = case("cgrill0002", [{"role": "user", "text": "소재", "at": at(1), "grill": True}, {"role": "assistant", "text": "```질문\n1. 무엇을 했나요?\n```", "at": at(2)},
                             {"role": "user", "text": "1. 무엇을 했나요?\n입고 기록", "at": at(3)}])
     check("grill: 이어 가기", "그릴미를 이어 가는 중(지금까지 1차례 물음)" in r["calls"][0]["prompt"])
+    r = case("cnext00001", [{"role": "user", "text": "첨삭 [[EVAL]] [[NEXT]]", "at": at(1)}], store=True)
+    check("next: 저장", r["msg"].get("next") == ["첫 번째로 이어 물을 질문?", "두 번째로 이어 물을 질문?", "세 번째로 이어 물을 질문?"], r["msg"].get("next"))
+    check("next: 글에서 뺌", "이어서" not in r["msg"]["text"] and "면접평가" not in r["msg"]["text"] and "첨삭본" in r["msg"]["text"], r["msg"]["text"][-200:])
+    check("next: 결과 글에도 없음", "이어서" not in r["result"]["answer"]["text"] and len(r["result"]["next"]) == 3, r["result"].get("next"))
     r = case("cbigops001", [{"role": "user", "text": "기억해 [[BIGOPS]]", "at": at(1)}])
     check("bigops: 무시", "memory_ops" not in r["result"])
 

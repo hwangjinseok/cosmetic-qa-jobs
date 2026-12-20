@@ -209,6 +209,7 @@ async function route(req, env) {
     const started = await next(env, id);
     return json(started || { started: false });
   }
+  if ((g = p.match(/^\/conv\/([a-z0-9]+)\/queue\/([a-z0-9]+)\/now$/)) && m === "POST") return sendNow(env, checkId(g[1]), checkId(g[2]));
   if ((g = p.match(/^\/conv\/([a-z0-9]+)\/queue\/([a-z0-9]+)$/)) && m === "DELETE") {
     const id = checkId(g[1]);
     const qid = checkId(g[2]);
@@ -576,17 +577,40 @@ async function edit(req, env, id) {
 }
 
 // 답 쓰기를 멈춘다. 실행기가 신호를 보고 쓰던 데까지 저장한다. 실행기가 없으면 여기서 끝낸다.
-async function stop(env, id) {
+// only 를 주면 그 실행일 때만 멈춘다.
+async function stop(env, id, only) {
   const cur = await readJSON(env, `meta/${id}.json`);
   if (!cur) throw fail(404, "대화를 찾지 못했어요");
   const st = cur.data;
-  if (st.status !== "pending") return json({ meta: st, stopping: false });
+  if (st.status !== "pending" || (only !== undefined && (st.run || "") !== only)) return json({ meta: st, stopping: false });
   const run = st.run || "";
   await live(env, id).stop(run);
   if (isPending(st) && (await live(env, id).alive(run, Date.parse(st.pendingSince || 0)))) return json({ meta: st, stopping: true });
   const meta = await update(env, `meta/${id}.json`, (m) => (m && m.run === st.run && m.status === "pending" ? { ...m, status: "idle", error: null } : undefined), "멈춤");
   const started = await next(env, id).catch(() => null);
   return json(started || { meta: meta || st, stopping: false });
+}
+
+// 대기 질문 지금 보내기: 맨 앞으로 옮기고 쓰던 답을 멈춘다. 실행기가 쓰던 데까지 저장한 뒤 이 질문부터 시작한다.
+// 그 사이에 이미 시작된 질문이면 found 가 false 다. 처음 본 실행만 멈춘다(방금 시작한 이 질문을 멈추지 않게).
+async function sendNow(env, id, qid) {
+  const m0 = await readJSON(env, `meta/${id}.json`);
+  if (!m0) throw fail(404, "대화를 찾지 못했어요");
+  let found = false;
+  let conv = await update(env, `convs/${id}.json`, (c) => {
+    const q = (c && c.queue) || [];
+    const it = q.find((x) => x.id === qid);
+    found = !!it;
+    return it && q[0] !== it ? { ...c, queue: [it, ...q.filter((x) => x !== it)] } : undefined;
+  }, "대기 질문 지금 보내기");
+  if (!conv) conv = ((await readJSON(env, `convs/${id}.json`)) || { data: { id, messages: [] } }).data;
+  if (!found) return json({ found, conv, meta: m0.data, stopping: false });
+  const r = isPending(m0.data) ? await (await stop(env, id, m0.data.run || "")).json() : {};
+  if (r.stopping || r.conv) return json({ found, conv, ...r });
+  const started = await next(env, id).catch(() => null);
+  if (started) return json({ found, ...started, stopping: false });
+  const [c1, m1] = await Promise.all([readJSON(env, `convs/${id}.json`), readJSON(env, `meta/${id}.json`)]);
+  return json({ found, conv: c1 ? c1.data : conv, meta: m1 ? m1.data : m0.data, stopping: false });
 }
 
 function live(env, id) {

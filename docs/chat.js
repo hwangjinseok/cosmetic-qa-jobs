@@ -964,7 +964,7 @@
       '<div class="cv-msgs" id="msgs">' + (id ? '<p class="cv-wait">불러오는 중</p>' : "") + "</div>" +
       '<form class="cv-form" id="ask">' +
       '<div class="cv-in" id="drop"><div class="att" id="att"></div>' +
-      '<textarea id="q" rows="3" placeholder="자기소개서나 질문을 입력하세요. 파일은 끌어다 놓아도 돼요" aria-label="질문"></textarea></div>' +
+      '<textarea id="q" rows="3" placeholder="자기소개서, 면접 등 질문을 입력하세요. 편하게 개인적인 질문도 가능해요.&#10;파일은 끌어다 놓아도 돼요." aria-label="질문"></textarea></div>' +
       '<div class="cv-bar"><button type="button" class="cv-plus" data-act="plus" id="q-plus" aria-label="파일 첨부와 더 보기" aria-haspopup="menu" aria-expanded="false">+</button>' +
       '<input type="file" id="q-file" multiple hidden aria-label="파일 첨부">' +
       '<span class="cv-cnt" id="q-cnt"></span>' +
@@ -1225,6 +1225,16 @@
     if (chips) h += '<div class="mx">' + chips + "</div>";
     return h;
   }
+  // 이어서 물어보기: 답을 읽고 더 깊이, 또는 다른 쪽으로 물어볼 질문. 누르면 그대로 보낸다. 지난 답의 것은 접어 둔다
+  function nextHtml(m, i, msgs) {
+    var qs = (Array.isArray(m.next) ? m.next : []).filter(Boolean).slice(0, 3);
+    if (!qs.length) return "";
+    var asked = msgs.slice(i + 1).concat((S.conv && S.conv.queue) || []).map(function (x) { return x.role === "assistant" ? "" : String(x.text || "").trim(); });
+    var h = qs.map(function (q, k) {
+      return '<button type="button" class="nq-b' + (asked.indexOf(q.trim()) >= 0 ? " done" : "") + '" data-act="nq" data-t="' + esc(q) + '"><b>Q' + (k + 1) + "</b><span>" + esc(q) + "</span></button>";
+    }).join("");
+    return i === msgs.length - 1 ? '<div class="nq"><p class="nq-h">이어서 물어보기</p>' + h + "</div>" : '<details class="nq"><summary class="nq-h">이어서 물어보기</summary>' + h + "</details>";
+  }
   function stars(n) { n = Math.max(0, Math.min(5, Math.round(Number(n) || 0))); return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
   function evalCard(e) {
     var info = [];
@@ -1274,7 +1284,7 @@
       S.mdCtx = { i: i, at: m.at || String(i), n: 0, chosen: nx ? nx.text : null, done: !!nx || pending() || i !== msgs.length - 1 };
       var body = md(m.text);
       S.mdCtx = null;
-      return '<div class="msg ai' + (i === lastAi ? " last" : "") + '" data-i="' + i + '"><div class="ai-body">' + body + "</div>" + aiExtras(m) + fileChips(m.files) + aiMeta(m, i, i === lastAi) + "</div>" + after;
+      return '<div class="msg ai' + (i === lastAi ? " last" : "") + '" data-i="' + i + '"><div class="ai-body">' + body + "</div>" + aiExtras(m) + fileChips(m.files) + aiMeta(m, i, i === lastAi) + nextHtml(m, i, msgs) + "</div>" + after;
     }).join("");
     var mt = S.meta || {};
     if (pending()) {
@@ -1290,7 +1300,8 @@
     }
     html += ((S.conv && S.conv.queue) || []).map(function (x) {
       return '<div class="msg me q">' + refChips(x.refs) + fileChips(x.files) + (x.text ? '<div class="bub">' + esc(x.text) + "</div>" : "") +
-        '<div class="msg-meta">' + msgTags(x) + '<span>기다리는 중</span><button type="button" class="link" data-act="q-edit" data-id="' + esc(x.id) + '">고치기</button>' +
+        '<div class="msg-meta">' + msgTags(x) + '<span>기다리는 중</span><button type="button" class="link" data-act="q-now" data-id="' + esc(x.id) + '">지금 바로 질문하기</button>' +
+        '<button type="button" class="link" data-act="q-edit" data-id="' + esc(x.id) + '">고치기</button>' +
         '<button type="button" class="link" data-act="q-x" data-id="' + esc(x.id) + '">취소</button></div></div>';
     }).join("");
     html += S.outbox.filter(function (j) { return j.id === S.cur; }).map(function (j) {
@@ -1672,7 +1683,7 @@
           out.push(pickHtml(body, live || plain));
         } else if (/^질문(\s|$)/.test(info)) {
           out.push(askHtml(body, live || plain));
-        } else if (/^면접평가/.test(info)) {
+        } else if (/^(면접평가|이어서)/.test(info)) {
           // 모의 면접 평가 원본(JSON)은 저장할 때 평가 카드로 바뀐다. 쓰는 중에도 보이지 않게 한다.
         } else {
           // 답 안의 상자: 그 상자만 복사하는 단추를 붙인다(쓰는 중에는 아직 다 안 쓴 글이라 붙이지 않는다)
@@ -3377,7 +3388,7 @@
         i++;
         while (i < lines.length && !/^\s*```+\s*$/.test(lines[i])) buf.push(lines[i++]);
         i++;
-        if (/^면접평가/.test(info)) continue;
+        if (/^(면접평가|이어서)/.test(info)) continue;
         if (info) out.push({ t: info, b: true });
         buf.forEach(function (x) { if (x.trim()) out.push({ t: x, s: "Box" }); });
         continue;
@@ -3527,6 +3538,7 @@
     if (act === "df-tg" || act === "df-all") { diffToggle(b); return; }
     if (act === "df-copy") { var dk = S.blocks[+b.dataset.k]; copy(diffMerged(dk)); return; }
     if (act === "df-save") { var dk2 = S.blocks[+b.dataset.k]; saveMenu(b, { title: dk2.title, text: diffMerged(dk2) }); return; }
+    if (act === "nq") { b.disabled = true; sendJob({ text: b.dataset.t }); return; }
     if (act === "pick") { if (!b.disabled) { b.classList.add("on"); sendJob({ text: b.dataset.t }); } return; }
     if (act === "fork") { forkAt(msgs[+b.dataset.i]); return; }
     if (act === "prev") { showPrev(+b.dataset.i); return; }
@@ -3554,6 +3566,21 @@
         var rid = S.cur, rr2 = await api("POST", "/conv/" + rid + "/retry", body);
         if (S.cur !== rid) { upsertMeta(rr2.meta); renderList(); return; }
         apply(rr2, true);
+      } catch (e) { toast(e.message); b.disabled = false; }
+      return;
+    }
+    if (act === "q-now") {  // 쓰던 답을 멈추고 이 질문부터 답한다
+      b.disabled = true;
+      try {
+        var nid = S.cur, rn = await api("POST", "/conv/" + nid + "/queue/" + b.dataset.id + "/now");
+        if (S.cur !== nid) { upsertMeta(rn.meta); renderList(); return; }
+        if (!rn.found) { toast("이미 답을 쓰기 시작한 질문이에요"); loadConv(nid); return; }
+        if (!rn.stopping) { apply(rn, true); return; }
+        S.conv = rn.conv;
+        S.stopping = true;
+        renderMsgs();
+        clearTimeout(S.convT);
+        S.convT = setTimeout(pollConv, 1500);
       } catch (e) { toast(e.message); b.disabled = false; }
       return;
     }

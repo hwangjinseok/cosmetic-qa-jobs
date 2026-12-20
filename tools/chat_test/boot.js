@@ -223,6 +223,7 @@
       const did = steps.filter((s) => s[0] !== "think").map((s, i) => [s[0], s[1], 3 + i * 2, 1]);
       if (did.length) msg.steps = did;
       if (stop) msg.stopped = true;
+      if (!stop && !/```(선택|질문)/.test(full)) msg.next = ["남은 누락 2건도 같이 쓰면 오히려 더 믿음이 갈까?", "양식을 바꿔서가 아니라 다들 익숙해져서 줄었다고 하면 뭐라고 하지?", "하루에 수백 로트를 만드는 공장이면 이 방법은 어디서 막힐까?"];
       const q = last.text || "";
       if (!stop && /기억/.test(q)) {  // answer.py 처럼 기억을 user/mem.json 에 넣고 답에 표시
         const mem = readJ("user/mem.json") || {}, id = "m" + Date.now().toString(36);
