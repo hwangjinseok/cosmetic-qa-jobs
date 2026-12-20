@@ -4590,6 +4590,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-6eb9a9bba0",
+  "name": "한국생명과학 (韓國生命科學 株式會社)",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 안성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ak55T1hSeSs2bFdqY3BxUUVNMUp4dz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-74015b032d",
   "name": "한국파메드",
   "group": "중소기업",
@@ -4781,6 +4796,21 @@
   "career_url": "",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=amtYa2hNVkQ3M2kvWWEwRG5kMUlZUT09",
   "agency": true,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-0cfb53ace0",
+  "name": "휴먼피부임상시험센터",
+  "group": "중소기업",
+  "type": "",
+  "business": "물질성분 검사 및 분석업",
+  "site": "서울 구로구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SjVqVDE0cXdIRlpydTJ4cTkvSWJwUT09",
+  "agency": false,
   "auto": true,
   "not_cosmetic": false
  },

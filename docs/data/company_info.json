@@ -8330,6 +8330,21 @@
   "revenue": "371억 5,749만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bkZpcDVKSXVqZmt3dGRIMVlCaTRuUT09"
  },
+ "s-0cfb53ace0": {
+  "address": "서울 구로구 디지털로31길 62, 1511호,1512호,1513호 (구로동,아티스포럼)",
+  "business": "기술 시험,검사,분석/무역,수출입,전자상거래/학술,연구용역,환경분석,화장품임상평가,임상,인증컨설팅",
+  "ceo": "정희정",
+  "checked": "2026-12-21",
+  "csn": "SjVqVDE0cXdIRlpydTJ4cTkvSWJwUT09",
+  "employees": "76명",
+  "founded": "2020년 2월 4일",
+  "home_checked": "2026-12-21",
+  "homepage": "http://www.humantest.co.kr",
+  "industry": "물질성분 검사 및 분석업",
+  "revenue": "74억 5,676만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SjVqVDE0cXdIRlpydTJ4cTkvSWJwUT09",
+  "pay_tried": "2026-12-21"
+ },
  "s-0f989085a0": {
   "address": "서울 성동구 광나루로 142-19",
   "business": "화장용품,화장품용기 수출입,화장품 성분 및 제형개발,광고 대행업",
@@ -9781,6 +9796,33 @@
   "industry": "연구소·컨설팅·조사",
   "pay_tried": "2026-12-18",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=K0VKOGZxZ0NQZ2JiTkZLMHBqUlB5UT09"
+ },
+ "s-6eb9a9bba0": {
+  "address": "경기 안성시 원곡면 삼봉로 762",
+  "business": "화장품 제조업,마스크,치약, 손소독제,마스크,화장품,치약, 손소독제",
+  "ceo": "조정래",
+  "certs": [
+   "CGMP",
+   "ISO 22716",
+   "ISO 9001",
+   "ISO 14001"
+  ],
+  "checked": "2026-12-21",
+  "csn": "ak55T1hSeSs2bFdqY3BxUUVNMUp4dz09",
+  "form": "중소기업, 수출입 기업",
+  "founded": "2017년 8월 9일",
+  "group": "중소기업",
+  "home_checked": "2026-12-21",
+  "homepage": "http://www.klsco.kr",
+  "industry": "화장품 제조업",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ak55T1hSeSs2bFdqY3BxUUVNMUp4dz09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,492",
+   "min": "3,122",
+   "max": "5,732"
+  },
+  "pay_checked": "2026-12-21"
  },
  "s-6fd6fa6a24": {
   "address": "인천 남동구 남동동로 289",
