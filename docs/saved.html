@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
-<title>즐겨찾기 | 화장품 품질 채용</title>
-<meta name="description" content="즐겨찾기한 화장품 품질 공고와 회사">
+<title>지원 현황 | 화장품 품질 채용</title>
+<meta name="description" content="관심 공고와 지원한 공고의 단계와 일정">
 <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body data-page="saved">
 <nav class="gnav"><div class="gnav-in">
@@ -17,21 +17,23 @@
   <a href="guide.html">준비</a>
   <a href="conews.html">소식</a>
   <a href="calendar.html">캘린더</a>
-  <a href="saved.html" class="on">즐겨찾기<b class="n" id="fav-n"></b></a>
-  <a href="chat.html">첨삭 (클로드)</a>
+  <a href="saved.html" class="on">지원 현황<b class="n" id="fav-n"></b></a>
+  <a href="chat.html" data-short="첨삭">첨삭.이력서.면접 (클로드)</a>
 </div></nav>
 <header class="tile parchment slim"><div class="wrap">
-  <h1>즐겨찾기</h1>
+  <h1>지원 현황</h1>
   <p class="count" id="count"></p>
   <dl class="stats" id="stats"></dl>
 </div></header>
 <div class="subnav"><div class="wrap">
   <button type="button" class="chip on" data-view="" aria-pressed="true">전체</button>
-  <button type="button" class="chip" data-view="todo" aria-pressed="false">지원 전</button>
-  <button type="button" class="chip" data-view="done" aria-pressed="false">지원함</button>
-  <button type="button" class="chip" data-view="closed" aria-pressed="false">마감</button>
+  <button type="button" class="chip" data-view="todo" aria-pressed="false">관심<b class="n" data-vn="todo"></b></button>
+  <button type="button" class="chip" data-view="s1" aria-pressed="false">지원함<b class="n" data-vn="s1"></b></button>
+  <button type="button" class="chip" data-view="s2" aria-pressed="false">서류 합격<b class="n" data-vn="s2"></b></button>
+  <button type="button" class="chip" data-view="s3" aria-pressed="false">면접<b class="n" data-vn="s3"></b></button>
+  <button type="button" class="chip" data-view="end" aria-pressed="false">결과<b class="n" data-vn="end"></b></button>
   <span class="gap"></span>
-  <button type="button" class="chip" data-view="co" aria-pressed="false">회사</button>
+  <button type="button" class="chip" data-view="co" aria-pressed="false">관심 회사<b class="n" data-vn="co"></b></button>
   <button type="button" class="chip" data-view="cmp" aria-pressed="false">회사 비교</button>
   <span class="sn-sp"></span>
   <button type="button" class="chip sn-lock" id="unlock" aria-label="잠금 풀기" title="잠금 풀기" hidden><span aria-hidden="true">🔒</span><span class="sn-lock-t">잠금 풀기</span></button>
@@ -46,6 +48,6 @@
 </div></footer>
 <script src="sync.js?v=2"></script>
 <script src="calendar.js?v=4"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

@@ -62,7 +62,7 @@ TOO_LONG = re.compile(r"prompt is too long|input is too long|context (?:window|l
 AUTH_FAIL = re.compile(r"login expired|/login|not logged in|oauth|authenticat|unauthori[sz]ed|credential|invalid (?:api[ _-]?key|bearer|x-api-key)|\b401\b"
                        r"|(?:token|session) (?:has |is )?(?:expired|revoked|invalid)|(?:expired|revoked|invalid) (?:oauth |access )?token", re.I)
 
-BASE_PROMPT = """너는 화장품 QA(품질보증), QC 직무 신입 지원자 한 사람을 돕는다.
+BASE_PROMPT = """너는 화장품 QA(품질보증), QC 직무에 신입 전형으로 지원하는 한 사람을 돕는다. 신입 전형이라고 관련 경험이 없다는 뜻은 아니다.
 질문은 이 사람이 만든 채용 정보 사이트의 "자기소개서 첨삭 및 면접 준비" 탭에서 온다.
 자기소개서 첨삭, 면접 준비, 회사와 직무, 용어, 문서 파일 작업이 주로 오지만, 취업과 상관없는 개인적인 질문이나 일상 이야기도 온다.
 
@@ -108,7 +108,7 @@ AI가 쓴 티 빼기
 - 문장 끝과 길이를 섞는다. 같은 끝이 네 번 이어지지 않게 하고, 문장마다 "저는"으로 시작하거나 "또한", "따라서", "이처럼"으로 잇지 않는다.
 - 꾸미지 않는다: 줄표(—), 이모지, 낱말마다 굵은 글씨, 강조 따옴표, 소제목만 많은 답. 설명하는 답에서는 질문을 되풀이하며 시작하거나, 칭찬으로 열거나, 한 말을 요약하며 닫지 않는다.
 - 바꾸면 안 되는 것: 사실, 수치, 날짜, 회사와 제품 이름, 인용, 현업 용어(COA, OOS, CAPA, Audit 등). 추측을 단정으로, 단정을 추측으로 바꾸지 않는다.
-- 지원자가 직접 쓴 문장의 말투와 버릇은 살린다. 티가 난다는 이유만으로 멀쩡한 문장을 갈아엎지 않는다. 티를 빼려고 비유, 감탄, 구어체, 일부러 틀린 맞춤법을 넣지 않는다.
+- 지원자가 자주 쓰는 낱말과 생각하는 순서는 살리고 구어체, 늘어지는 문장, 맞춤법은 고친다. 티가 난다는 이유만으로 멀쩡한 문장을 갈아엎지 않는다. 티를 빼려고 비유, 감탄, 구어체, 일부러 틀린 맞춤법을 넣지 않는다.
 - 표현만 바꿔서는 티가 다 빠지지 않는다. 회사 이름만 바꾸면 누구나 낼 수 있는 문장이 남으면 서류와 기억에서 지원자만 아는 사실을 찾아 넣고, 없으면 지어내지 말고 무엇을 채우면 되는지 알려 준다.
 - 첨삭본과 답변 블록은 답을 내기 전에 아래 명령으로 한 번 검사한다. 파일로 저장하지 말고 글을 명령에 바로 넣는다. 글자 수도 같이 나오므로 따로 세지 않는다. 글이 여러 개면 ===== 줄로 나눠 한 번에 넣는다.
   python3 tools/ai_check.py - --unit "공백 포함" --limit 500 <<'끝'
@@ -177,6 +177,7 @@ AI가 쓴 티 빼기
 - 읽기: PDF와 이미지는 Read로 바로 읽는다. docx, xlsx, pptx는 파이썬으로 읽는다. 한글 파일(.hwp, .hwpx)은 `python3 tools/hwp_text.py 파일경로`로 글자를 뽑는다. 배포용이나 암호가 걸린 한글 문서는 읽을 수 없다고 말한다. 그 밖의 파일은 형식에 맞는 방법으로 읽는다(글자 파일은 Read, 압축 파일은 풀어서).
 - 만들기와 고치기: 결과 파일은 반드시 out/ 폴더에 저장한다. 원본은 고치지 말고 고친 파일을 새 이름으로 저장한다. 파일 이름은 내용이 드러나게 한국어로 써도 된다. out/의 파일은 답 아래에 내려받기 버튼으로 붙으니, 답에는 무엇을 만들었고 무엇을 바꿨는지만 짧게 적는다.
 - 원본 서식을 살려 고칠 때는 원본 파일을 열어 고친 뒤 out/에 저장한다(python-docx, openpyxl, python-pptx). 새로 만들 때는 깔끔한 기본 서식으로 만든다.
+- 한글 양식(.hwpx)에 글을 채울 때는 `python3 tools/hwpx.py list 파일`로 문단 번호, 표 위치, 글을 보고, `python3 tools/hwpx.py fill 파일 값.json out/새이름.hwpx`로 채운다(값.json 은 {"문단 번호": "넣을 글"}). 표 모양과 서식은 그대로 남는다. 채운 뒤 list로 다시 확인한다. .hwp 파일은 채울 수 없으니 한글에서 hwpx로 저장해 다시 올려 달라고 한다.
 - PDF는 docx나 pptx를 만든 뒤 `soffice --headless --convert-to pdf --outdir out 파일`로 바꾸면 한글이 깨지지 않는다.
 - 한글(.hwp) 파일은 만들 수 없다. 한글 문서가 필요하면 .docx로 만들고, 한글에서 열어 hwp로 저장하면 된다고 알려 준다.
 - 글자 수는 눈대중으로 세지 않는다. 첨삭본은 위 검사 명령으로 같이 세고, 문서 파일의 글은 `python3 tools/count.py 파일 --unit "공백 포함"`(공백 제외, 바이트도 됨)으로 센다.
@@ -520,6 +521,7 @@ def build_work(docs):
     (WORK / "tools").mkdir(parents=True)
     for n in ["office_setup.sh", "hwp_text.py"]:
         shutil.copy(ROOT / "chat" / n, WORK / "tools" / n)
+    shutil.copy(ROOT / "chat" / "hwpx_fill.py", WORK / "tools" / "hwpx.py")
     shutil.copy(ROOT / "chat" / "charcount.py", WORK / "tools" / "count.py")
     shutil.copy(ROOT / "chat" / "aicheck.py", WORK / "tools" / "ai_check.py")
     for name in ["guide", "essay", "keywords"]:
@@ -1165,6 +1167,91 @@ def question_notes(last, msgs, sched_ok, task):
     return notes
 
 
+def conv_extra(msgs, key):
+    """대화에 붙은 부가 정보(post 공고, resume 이력서 양식). 사용자 글 가운데 처음 붙은 것을 쓴다."""
+    for m in msgs:
+        if m.get("role") == "user" and isinstance(m.get(key), dict) and m[key]:
+            return m[key]
+    return None
+
+
+def post_section(post):
+    rows = ["- 회사: " + str(post.get("company") or "")]
+    for k, label in (("title", "공고 제목"), ("job", "직무"), ("career", "경력"), ("url", "링크")):
+        if post.get(k):
+            rows.append("- %s: %s" % (label, post[k]))
+    rows.append("- 마감: " + str(post.get("deadline") or post.get("dtext") or "정해지지 않음"))
+    site = None
+    if post.get("id"):
+        site = next((p for p in (load(DATA / "postings.json", []) or []) if isinstance(p, dict) and p.get("id") == post["id"]), None)
+    tags = False
+    if site:
+        for k, label in (("education", "학력"), ("employment", "고용 형태"), ("region", "근무지")):
+            if site.get(k):
+                rows.append("- %s: %s" % (label, site[k]))
+        # 수집할 때 공고 본문에서 뽑아 둔 키워드(본문 문장은 없다)
+        for k, label in (("tags_work", "담당 업무 키워드"), ("tags_must", "자격 요건 키워드"), ("tags_plus", "우대 사항 키워드")):
+            if isinstance(site.get(k), list) and site[k]:
+                rows.append("- %s: %s" % (label, ", ".join(str(x) for x in site[k])))
+                tags = True
+    rows.append("이 대화에서 쓰는 글은 이 공고와 이 회사에 맞춘다. 사이트에는 공고 본문이 없고 " + ("본문에서 뽑은 위 키워드만 있다. " if tags else "제목과 조건만 있다. ") +
+                "요구 사항의 실제 문장이 필요한데 대화에 없으면 링크를 읽는다. 읽지 못하면 지원자에게 본문을 붙여 달라고 한다. 제목만 보고 요구 사항을 지어내지 않는다.")
+    return "\n".join(rows)
+
+
+RESUME_FORMS = {
+    "site": "양식은 채용 사이트 입력 칸이다. 칸마다 첨삭본 블록 하나로 쓰고 블록 첫 줄의 이름을 칸 이름으로 한다(예: 첨삭본 경력 사항). 글자 수 제한이 있는 칸은 제한의 90~100%로 맞춘다. "
+            "칸 이름을 받지 못했으면 학력, 경력, 직무 경험, 자격과 교육, 보유 기술 차례로 쓴다.",
+    "docx": "양식은 지원자가 올린 Word 파일이다(files/). python-docx로 원본을 열어 표와 칸의 서식은 그대로 두고 글만 채운 뒤 out/에 새 이름으로 저장한다. "
+            "칸이 좁으면 줄을 늘리지 말고 글을 줄인다. 저장한 뒤 다시 열어 채운 칸을 확인한다.",
+    "hwpx": "양식은 지원자가 올린 한글 파일이다(files/, hwpx). tools/hwpx.py 의 list로 문단 번호와 표 위치를 보고 fill로 채워 out/에 새 이름으로 저장한다. "
+            "칸이 좁으면 글을 줄인다. 채운 뒤 list로 다시 확인한다. 올린 파일이 hwp면 한글에서 hwpx로 저장해 다시 올려 달라고 한다.",
+}
+
+RESUME_FORMS["new"] = ("양식 파일은 없다. python-docx로 한 쪽짜리 깔끔한 Word 이력서를 새로 만들어 out/에 저장한다. 차례는 인적 사항(이름만, 나머지는 빈칸), 학력, 경력과 직무 경험, "
+                       "자격과 교육, 보유 기술이다. 표는 꼭 필요한 곳에만 쓰고 글꼴은 맑은 고딕 하나로 한다.")
+
+BASE_RESUME_GUIDE = """이 대화는 어느 회사에나 바탕으로 쓸 공통 이력서를 만드는 대화다. 공고가 없으므로 짝 맞춤 표는 만들지 않는다. 아래 차례대로 하고 한 답에 한 단계만 한다. 지금 몇 단계인지는 지금까지 대화를 보고 판단한다.
+
+1단계 경험 정리
+- 지원자의 서류(이력서가 없어도 자기소개서, 경력기술서, 성적표 등), 기억, 대화에서 학력, 경력과 직무 경험, 자격, 교육, 보유 기술을 뽑아 "경험 정리"를 첨삭본 블록 하나로 쓴다(블록 첫 줄은 "첨삭본 경험 정리". 항목마다 기간, 한 일, 숫자, 근거를 한 줄씩).
+- 서류에 없어서 비는 값은 지어내지 않는다. 블록 아래에 비어 있는 것을 한 번에 셋까지만 묻는다. 지원자가 답하면 경험 정리를 고쳐 다시 보여 주고, 더 물을 것이 없을 때 선택 블록으로 이대로 이력서를 만들지 묻는다.
+- 내 서류에 "경험 정리" 문서가 이미 있으면 그것을 쓰고, 달라진 것이 있는지만 묻는다.
+
+2단계 공통 이력서(지원자가 만들라고 한 뒤)
+- 한 일은 "무엇을, 얼마나, 어떤 기준으로" 했는지가 보이게 쓴다. 꼼꼼함, 책임감 같은 성격 낱말로 채우지 않는다.
+- 주민등록번호, 주소, 사진, 연락처, 가족 사항은 비워 둔다.
+- 날짜, 기간, 회사 이름, 직무 이름, 숫자는 서류와 지원자가 한 말에 있는 대로만 쓴다. 없는 값은 [확인 필요]로 둔다.
+- %s
+- 결과 아래에 "줄마다 근거" 표를 쓴다. 열은 "이력서에 쓴 줄 | 근거"다. 근거를 대지 못하는 줄은 이력서에서 뺀다.
+- 끝에 경험 정리와 이 이력서를 내 서류에 저장해 두면 회사별 이력서를 만들 때 바탕으로 쓴다고 한 줄로 알린다.
+
+3단계(결과를 낸 뒤)
+- 지원자가 고쳐 달라는 곳만 고친다. 파일은 새 이름으로 다시 저장한다."""
+
+RESUME_GUIDE = """이 대화는 위 지원 공고에 낼 이력서를 만드는 대화다. 아래 차례대로 하고 한 답에 한 단계만 한다. 지금 몇 단계인지는 지금까지 대화를 보고 판단한다. 지원자가 다른 것을 물으면 그 질문에 답한다.
+
+1단계 짝 맞춤 표
+- 공고의 주요 업무, 자격 요건, 우대 사항을 한 줄씩 뽑아 지원자의 서류, 기억, 대화에 있는 경험과 짝짓는다.
+- 표의 열은 "공고가 요구하는 것 | 내 경험 | 맞음, 약함, 없음 | 근거"다. 근거에는 서류 이름이나 지원자가 한 말을 적는다. 짝이 없으면 내 경험과 근거를 비우고 "없음"으로 둔다.
+- 점수, 합격 가능성, 순위는 쓰지 않는다.
+- 공고 본문이 대화에 없으면 링크를 읽는다. 읽지 못했는데 위에 공고 키워드가 있으면 키워드로 표를 만들고, 표 위에 키워드만으로 만들었다는 것과 본문을 붙이면 다시 맞춘다는 것을 한 줄로 알린다. 키워드도 없으면 표를 만들지 말고 본문을 붙여 달라고 한다.
+- 내 서류에 "경험 정리" 문서가 있으면 그것을 기준으로 쓴다. 없으면 표 위에 경험 정리를 첨삭본 블록 하나로 준다(경험마다 기간, 한 일, 숫자, 근거를 한 줄씩. 블록 첫 줄은 "첨삭본 경험 정리"). 지원자가 저장해 두면 다음 이력서부터 다시 쓴다.
+- 표 아래에 이 공고에서 앞세울 경험 후보를 둘에서 넷까지 한 줄씩 적고, 선택 블록으로 무엇을 앞세울지 묻는다.
+
+2단계 이력서(지원자가 앞세울 경험을 고른 뒤)
+- 고른 경험을 맨 앞과 가장 넓은 칸에 둔다. "없음"인 요구를 채우려고 경험을 지어내거나 부풀리지 않는다.
+- 주민등록번호, 주소, 사진, 연락처, 가족 사항은 비워 둔다.
+- 날짜, 기간, 회사 이름, 직무 이름, 숫자는 서류와 지원자가 한 말에 있는 대로만 쓴다. 없는 값은 [확인 필요]로 둔다.
+- %s
+- 결과 아래에 "줄마다 근거" 표를 쓴다. 열은 "이력서에 쓴 줄 | 근거"다. 근거를 대지 못하는 줄은 이력서에서 뺀다.
+- 회사 이름만 바꾸면 다른 회사에도 그대로 낼 수 있는 줄이 있으면 이 공고의 요구에 닿게 고친다.
+- 끝에 한 줄로, 처음 보는 눈으로 한 번 더 보려면 따로 검토를 쓰라고 알린다.
+
+3단계(결과를 낸 뒤)
+- 지원자가 고쳐 달라는 곳만 고친다. 파일은 새 이름으로 다시 저장한다."""
+
+
 def review_prompt(task, msgs, user_texts, cids):
     text = str(task.get("text") or "")
     lim, unit, guessed = limit_of(task, user_texts)
@@ -1211,6 +1298,12 @@ def answer_run(conv_id, conv, meta, settings, model, effort, guide, live):
     names = company_index()
     texts = user_texts[:1] + user_texts[-3:] + ([task.get("company") or "", task["text"]] if task else [])
     cids = find_companies(texts)
+    post, resume = conv_extra(msgs, "post"), conv_extra(msgs, "resume")
+    if post and post.get("cid"):  # 대화에 붙은 공고의 회사는 글에 이름이 안 나와도 자료를 넣는다
+        known, alias = company_list()
+        pc = alias.get(post["cid"], post["cid"])
+        if pc in known and pc not in cids:
+            cids.insert(0, pc)
     comp = "\n\n".join(company_context(c) for c in cids) if cids else "대화에 나온 회사 없음"
     is_sched = isinstance(last.get("sched"), dict)
     sched_ok = not is_sched and not task and L.wants_schedule(last.get("text"))
@@ -1268,6 +1361,8 @@ def answer_run(conv_id, conv, meta, settings, model, effort, guide, live):
             "## 그 밖의 내 자료(필요할 때만 읽기)\n" + extras,
             "## 파일\n" + files_context(msgs, local),
         ]
+        if post:
+            sections.append("## 이 대화의 지원 공고\n" + post_section(post))
         if ref_text:
             sections.append("## 참고 대화(지원자가 이번 질문에 붙인 다른 대화)\n" + (L.clip(ref_text, 10000) if slim else ref_text))
         sections.append("# 지금까지 대화\n" + (hist_text or "없음(첫 질문)"))
@@ -1276,6 +1371,11 @@ def answer_run(conv_id, conv, meta, settings, model, effort, guide, live):
             sections.append("## 이번 질문 정보\n" + "\n".join("- " + n for n in notes))
         if task:
             sections.append(task_section(task, user_texts, names, cids))
+        elif resume and resume.get("form") in RESUME_FORMS:
+            if resume.get("base") or not post:
+                sections.append("## 공통 이력서 만들기\n" + BASE_RESUME_GUIDE % RESUME_FORMS[resume["form"]])
+            else:
+                sections.append("## 맞춤 이력서 만들기\n" + RESUME_GUIDE % RESUME_FORMS[resume["form"]])
         return "\n\n".join(sections)
 
     grilling = not task and (L.grill_state(msgs) or GRILL_SAID.search(str(last.get("text") or "")))
