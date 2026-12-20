@@ -8341,9 +8341,9 @@
   "home_checked": "2026-12-21",
   "homepage": "http://www.humantest.co.kr",
   "industry": "물질성분 검사 및 분석업",
+  "pay_tried": "2026-12-21",
   "revenue": "74억 5,676만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SjVqVDE0cXdIRlpydTJ4cTkvSWJwUT09",
-  "pay_tried": "2026-12-21"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SjVqVDE0cXdIRlpydTJ4cTkvSWJwUT09"
  },
  "s-0f989085a0": {
   "address": "서울 성동구 광나루로 142-19",
@@ -9815,14 +9815,14 @@
   "home_checked": "2026-12-21",
   "homepage": "http://www.klsco.kr",
   "industry": "화장품 제조업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ak55T1hSeSs2bFdqY3BxUUVNMUp4dz09",
   "pay": {
-   "year": 2025,
    "avg": "4,492",
+   "max": "5,732",
    "min": "3,122",
-   "max": "5,732"
+   "year": 2025
   },
-  "pay_checked": "2026-12-21"
+  "pay_checked": "2026-12-21",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ak55T1hSeSs2bFdqY3BxUUVNMUp4dz09"
  },
  "s-6fd6fa6a24": {
   "address": "인천 남동구 남동동로 289",
