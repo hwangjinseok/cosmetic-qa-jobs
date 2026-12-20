@@ -25,6 +25,8 @@
 - `chat/office_setup.sh`, `chat/hwp_text.py` 문서 파일(Word, Excel, PowerPoint, PDF, 한글)을 읽고 만들 때 Claude가 쓰는 도구
 - AI 티 빼기: `chat/answer.py`의 BASE_PROMPT에 문장 규칙이 있고 지침을 고쳐도 늘 적용됨. 첨삭본과 면접 답변은 `chat/aicheck.py`(작업 폴더에서는 `tools/ai_check.py`)로 번역투, 되풀이, 뻔한 말을 코드로 찾아 그 문장만 고침. 따로 검토와 제출 전 점검에도 후보를 넘김. 항목은 im-not-ai(MIT)와 humanizer(MIT)의 분류를 참고해 자기소개서용으로 다시 고름
 - 그릴미(캐묻기): + 메뉴나 첨삭본 아래 점검에서 켜면 질문에 `grill: true`가 붙음. Claude가 "질문" 블록으로 3~5개씩 묻고 화면은 답 칸으로 보여 줌. 앞 답이 질문 블록으로 끝났으면 다음 질문도 이어 가는 것으로 봄(`chatlib.grill_state`). 묻는 방법은 grill-me(mattpocock/skills, MIT)를 참고
+- 이어서 물어보기(Q1~Q3): Claude가 답 끝에 쓴 "이어서" 블록을 `chatlib.extract_next`가 떼어 답의 `next`에 저장하고, 화면이 단추로 보여 줌
+- 지금 바로 질문하기: 기다리는 질문을 맨 앞으로 옮기고 쓰던 답을 멈춤(`POST /conv/:id/queue/:qid/now`)
 - `docs/data/chat_guidelines.md` 기본 지침. 탭의 "지침"에서 고친 내용은 비공개 저장소 `settings.json`에 저장
 - 저장소 비밀값: `CLAUDE_CODE_OAUTH_TOKEN`(claude setup-token), `CHAT_GH_TOKEN`(cosmetic-qa-chat 내용 읽기쓰기 + 이 저장소 Actions 쓰기), `CHAT_PASSWORD`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
 - `CLAUDE_CODE_OAUTH_TOKEN` 은 만든 날부터 1년 뒤 끝남. 끝나면 탭에 "Claude 연결이 끊겼어요. 토큰을 다시 넣어야 해요"가 뜸. `claude setup-token` 으로 새로 받아 비밀값만 바꾸면 됨

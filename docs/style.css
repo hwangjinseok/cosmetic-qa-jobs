@@ -1943,3 +1943,12 @@ html.cq-lock, html.cq-lock body { overflow: hidden; }
   .prep table.plain.ex td:first-child .badge { margin-left: -2px; }
 }
 /* ===== 준비 사이드 탭 (끝) ===== */
+
+/* 제약 GMP 비교표: 휴대폰에서도 두 기준이 나란히 보이게 */
+.gmp th:first-child, .gmp td:first-child { width: 15%; }
+.gmp th, .gmp td { width: 42.5%; }
+@media (max-width: 640px) {
+  table.plain.gmp { min-width: 0; width: 100%; table-layout: fixed; font-size: 13px; }
+  table.plain.gmp th, table.plain.gmp td { padding: 11px 8px; white-space: normal; overflow-wrap: anywhere; }
+  table.plain.gmp th:first-child, table.plain.gmp td:first-child { width: 22%; padding-left: 12px; white-space: normal; }
+}

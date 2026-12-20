@@ -658,6 +658,12 @@ def prep_chat_grill(pg):
     pg.wait_for_timeout(400)
 
 
+def prep_chat_next(pg):
+    chat_seed(pg)
+    open_conv(pg, "지원동기")
+    msgs_scroll(pg, "bottom")
+
+
 def prep_chat_live(pg):
     chat_seed(pg)
     fmenu(pg, "코스맥스 QA", False)
@@ -1014,6 +1020,9 @@ PAGES = [
                  M('#msgs [data-act="gq-rec"]', "빈칸은 추천대로", "추천이 있는 빈칸만 추천 답으로 채워.", at="b"),
                  M('#msgs [data-act="gq-stop"]', "그만 묻고 정리", "그만 묻고, 지금까지 나온 이야기를 정리해 줘.", at="b"),
                  M('#msgs [data-act="gq-go"]', "답 보내기", "적은 답을 한 번에 보내. 더 물을 게 있으면 다음 질문이 와.", at="tr"),
+             ]),
+             dict(img="chat-11.webp", prep=prep_chat_next, vh=860, clip="#msgs div.nq", pad=26, caption="이어서 물어보기", marks=[
+                 M("#msgs div.nq .nq-b", "Q1, Q2, Q3", "방금 답을 읽고 더 깊이 들어가거나 다른 쪽으로 넓혀 볼 질문이야. 누르면 그대로 물어봐. 지난 답의 질문은 접혀 있으니 '이어서 물어보기'를 눌러 펼쳐.", all=True, at="r"),
              ]),
              dict(img="chat-5.webp", prep=prep_chat_live, vh=860, caption="답을 쓰는 동안", marks=[
                  M(".live-st", "진행 상황", "생각하는 중, 자료 찾는 중, 답을 쓰는 중과 걸린 시간이 나오고 글자가 실시간으로 써져. 기다리는 동안 다른 창을 봐도 돼. 답이 오면 탭 제목 앞에 '답이 왔어요'가 붙어."),
