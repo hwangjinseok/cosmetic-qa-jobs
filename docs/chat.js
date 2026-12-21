@@ -2693,8 +2693,25 @@
   }
 
   // ---------- 답변 모음(bank) ----------
+  // Claude 답변에서 첨삭본 같은 블록을 뺀 나머지(평가, 고친 곳과 이유)
+  function feedbackOf(text) {
+    var lines = String(text || "").replace(/\r\n/g, "\n").split("\n"), out = [], i = 0, m;
+    while (i < lines.length) {
+      if ((m = lines[i].match(/^\s*```+\s*(.*)$/)) && /^(첨삭본|답변|선택|질문|면접평가|이어서)/.test(m[1].trim())) {
+        i++;
+        while (i < lines.length && !/^\s*```+\s*$/.test(lines[i])) i++;
+        i++;
+        continue;
+      }
+      out.push(lines[i]);
+      i++;
+    }
+    return out.join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, 6000);
+  }
   function bankFromBlock(blk) {
     var o = { text: blk.text, conv: S.cur || "" };
+    var src = blk.mi >= 0 && S.conv && S.conv.messages ? S.conv.messages[blk.mi] : null;
+    if (src && src.role === "assistant") o.fb = feedbackOf(src.text);
     var md = bankForm(o, "");
     guessCtx().then(function (g) {
       if (!md.el.isConnected) return;
@@ -2707,7 +2724,7 @@
   function bankCount(text, unit) { return unit === "바이트" ? num(bytes(text)) + "바이트 · " + counts(text) : counts(text); }
   function bankForm(o, id) {
     var md = openModal(id ? "답변 고치기" : "답변 모음에 저장", '<form class="cq-form" id="bk-f">' +
-      '<label class="cq-lab">회사<input class="de-in" id="bk-co" list="bk-cos" maxlength="60" autocomplete="off" value="' + esc(o.company || "") + '"></label><datalist id="bk-cos"></datalist>' +
+      '<label class="cq-lab">회사<input class="de-in" id="bk-co" list="bk-cos" maxlength="60" autocomplete="off" placeholder="비워 두면 공통" value="' + esc(o.company || "") + '"></label><datalist id="bk-cos"></datalist>' +
       '<label class="cq-lab">문항<textarea class="cq-ta sm" id="bk-q" rows="2" maxlength="1000">' + esc(o.question || "") + "</textarea></label>" +
       '<label class="cq-lab">내용<textarea class="cq-ta" id="bk-t" rows="8" maxlength="20000" required>' + esc(o.text || "") + "</textarea></label>" +
       '<div class="cq-row"><span class="cv-cnt" id="bk-n"></span><label class="cq-lab in">글자 제한<input class="de-in sm" type="number" id="bk-l" min="10" max="20000" step="10" inputmode="numeric" value="' + esc(o.limit || "") + '"></label>' +
@@ -2730,6 +2747,7 @@
         var lim = Math.round(Number(el.querySelector("#bk-l").value));
         if (lim >= 10 && lim <= 20000) { it.limit = lim; it.unit = el.querySelector("#bk-u").value; } else { delete it.limit; delete it.unit; }
         if (o.conv) it.conv = o.conv;
+        if (o.fb && !id) it.fb = o.fb;
         md.close();
         if (cqSet("bank", id || cqId(), it)) toast(id ? "고쳤어요" : "답변 모음에 저장했어요");
       });
@@ -2745,11 +2763,48 @@
     $("bk-find").addEventListener("input", function () { S.bankQ = this.value; drawBank(); });
     drawBank();
   }
+  // 제한과 견줄 글자 수: 바이트, 공백 제외, 그 밖에는 공백 포함
+  function bankNum(text, unit) {
+    var a = Array.from(String(text || "").replace(/\r/g, ""));
+    return unit === "바이트" ? bytes(text) : unit === "공백 제외" ? a.filter(function (c) { return !/\s/.test(c); }).length : a.length;
+  }
+  function bankDay(iso) {
+    var d = new Date(iso || ""), t = new Date();
+    return isNaN(d) ? "" : (d.getFullYear() !== t.getFullYear() ? d.getFullYear() + "년 " : "") + (d.getMonth() + 1) + "월 " + d.getDate() + "일";
+  }
+  // 피드백: 저장할 때 함께 넣어 둔 것(fb). 예전에 저장한 답변은 펼칠 때 그 대화에서 찾아 넣는다
+  function bankFbLoad(id, it) {
+    S.bankFb[id] = null;
+    api("GET", "/conv/" + it.conv).then(function (r) {
+      var ms = (r.conv && r.conv.messages) || [], key = String(it.text || "").replace(/\s+/g, "").slice(0, 60), fb = "";
+      for (var i = ms.length - 1; i >= 0 && !fb; i--) {
+        if (ms[i].role === "assistant" && key && String(ms[i].text || "").replace(/\s+/g, "").indexOf(key) >= 0) fb = feedbackOf(ms[i].text);
+      }
+      S.bankFb[id] = fb;
+      var cur = cqGet("bank")[id];
+      if (fb && cur && !cur.fb) cqSet("bank", id, Object.assign({}, cur, { fb: fb }));
+      else drawBank();
+    }).catch(function () { S.bankFb[id] = false; drawBank(); });   // 대화가 지워졌거나 불러오지 못함
+  }
+  function bankFbHtml(id, it) {
+    var fb = it.fb || S.bankFb[id], talk = it.conv ? '<a class="link" href="#c-' + esc(it.conv) + '">대화 열기</a>' : "";
+    if (fb) {
+      var long = fb.length > 160 || fb.split("\n").length > 5, wide = !!S.bankFbOpen[id];
+      return '<div class="bk-fb"><div class="bk-fb-h"><b>Claude 피드백</b>' + talk + '</div><div class="ai-body bk-fb-t' + (long && !wide ? " clamp" : "") + '">' + md(fb, false, true) + "</div>" +
+        (long ? '<button type="button" class="link" data-act="bk-fb-more" data-id="' + esc(id) + '" aria-expanded="' + wide + '">' + (wide ? "피드백 접기" : "피드백 더 보기") + "</button>" : "") + "</div>";
+    }
+    if (!it.conv) return "";                 // 직접 추가한 답변
+    if (S.bankFb[id] === undefined) bankFbLoad(id, it);
+    return S.bankFb[id] === null ? '<div class="bk-fb none"><span>피드백 불러오는 중</span></div>' : '<div class="bk-fb none"><span>저장된 피드백을 찾지 못했어요</span>' + (S.bankFb[id] === false ? "" : talk) + "</div>";
+  }
   function drawBank() {
     var box = $("bk");
     if (!box) return;
     var all = cqGet("bank"), ws = words(S.bankQ), groups = {}, order = [];
     S.bankOpen = S.bankOpen || {};
+    S.bankFold = S.bankFold || {};
+    S.bankFb = S.bankFb || {};
+    S.bankFbOpen = S.bankFbOpen || {};
     Object.keys(all).forEach(function (id) {
       var it = all[id];
       if (!it || typeof it !== "object") return;
@@ -2760,20 +2815,23 @@
       groups[co].push(id);
     });
     var latest = function (co) { return groups[co].reduce(function (a, id) { var u = all[id].u || all[id].at || ""; return u > a ? u : a; }, ""); };
-    order.sort(function (a, b) { return (!a) - (!b) || latest(b).localeCompare(latest(a)); });
+    // 회사를 고르지 않은 답변은 '공통' 묶음, 맨 위. 회사 묶음은 최근에 고친 순
+    order.sort(function (a, b) { return (!b) - (!a) || latest(b).localeCompare(latest(a)); });
     box.innerHTML = order.length ? order.map(function (co) {
       var ids = groups[co].sort(function (a, b) { return String(all[b].u || "").localeCompare(String(all[a].u || "")); });
-      return '<section class="cq-sec"><h3>' + esc(co || "회사 없음") + '<span class="n">' + ids.length + "</span></h3><div class=\"cq-list\">" + ids.map(function (id) {
-        var it = all[id], long = String(it.text || "").length > 180, open = !!S.bankOpen[id];
-        return '<div class="cq-item"><b class="cq-q">' + esc(it.question || "문항 없음") + "</b>" +
-          '<div class="cq-text' + (long && !open ? " clamp" : "") + '">' + esc(it.text || "") + "</div>" +
-          '<div class="cq-meta"><span>' + esc(bankCount(it.text || "", it.unit)) + (it.limit ? " · 제한 " + esc(num(it.limit)) + (it.unit === "바이트" ? "바이트" : "자") : "") + "</span>" +
-          "<span>" + esc(when(it.u || it.at)) + "</span>" + (it.conv ? '<a class="link" href="#c-' + esc(it.conv) + '">대화</a>' : "") + '<span class="sp"></span>' +
-          (long ? '<button type="button" class="link" data-act="bk-more" data-id="' + esc(id) + '" aria-expanded="' + open + '">' + (open ? "접기" : "펼치기") + "</button>" : "") +
-          '<button type="button" class="link" data-act="bk-copy" data-id="' + esc(id) + '">복사</button>' +
-          '<button type="button" class="link" data-act="bk-edit" data-id="' + esc(id) + '">고치기</button>' +
-          '<button type="button" class="link" data-act="bk-del" data-id="' + esc(id) + '">지우기</button></div></div>';
-      }).join("") + "</div></section>";
+      var fold = !!S.bankFold[co] && !ws.length;
+      return '<section class="cq-sec bk-sec' + (fold ? " fold" : "") + '"><h3><button type="button" class="bk-co" data-act="bk-fold" data-id="' + esc(co) + '" aria-expanded="' + !fold + '">' + esc(co || "공통") +
+        '<span class="n">' + ids.length + "</span></button></h3>" + (fold ? "" : '<div class="cq-list">' + ids.map(function (id) {
+        var it = all[id], open = !!S.bankOpen[id], n = bankNum(it.text, it.unit), suf = it.unit === "바이트" ? "바이트" : "자";
+        return '<div class="cq-item bk-card' + (open ? " open" : "") + '">' +
+          '<div class="bk-top" role="button" tabindex="0" data-act="bk-more" data-id="' + esc(id) + '" aria-expanded="' + open + '">' +
+          '<b class="cq-q">' + esc(it.question || "문항 없음") + '</b><div class="cq-text' + (open ? "" : " clamp2") + '">' + esc(it.text || "") + "</div></div>" +
+          (open ? bankFbHtml(id, it) : "") +
+          '<div class="bk-foot"><span class="bk-cnt' + (it.limit && n > it.limit ? " over" : "") + '">' + esc(num(n) + (it.limit ? " / " + num(it.limit) : "") + suf) + (it.unit === "공백 제외" ? " 공백 제외" : "") + "</span>" +
+          "<span>" + esc(bankDay(it.u || it.at)) + '</span><span class="sp"></span>' +
+          '<button type="button" class="chip sm" data-act="bk-copy" data-id="' + esc(id) + '">복사</button>' +
+          '<button type="button" class="chip sm" data-act="bk-menu" data-id="' + esc(id) + '" aria-haspopup="menu" aria-expanded="false">더 보기</button></div></div>';
+      }).join("") + "</div>") + "</section>";
     }).join("") : '<p class="empty">' + (ws.length ? "찾은 답변이 없어요" : "모은 답변이 없어요") + "</p>";
   }
 
@@ -2965,7 +3023,22 @@
     if (act === "bk-add") { bankForm({}, ""); return; }
     if (act === "bk-edit") { var it = cqGet("bank")[id]; if (it) bankForm(it, id); return; }
     if (act === "bk-copy") { var c = cqGet("bank")[id]; if (c) copy(c.text || ""); return; }
-    if (act === "bk-more") { S.bankOpen[id] = !S.bankOpen[id]; drawBank(); var nb = document.querySelector('[data-act="bk-more"][data-id="' + id + '"]'); if (nb) nb.focus(); return; }
+    if (act === "bk-more") {
+      var sel = window.getSelection ? window.getSelection() : null;
+      if (sel && !sel.isCollapsed && b.contains(sel.anchorNode)) return;   // 이 카드의 글을 끌어서 고르는 중이면 접지 않는다
+      S.bankOpen[id] = !S.bankOpen[id]; drawBank();
+      var nb = document.querySelector('[data-act="bk-more"][data-id="' + id + '"]'); if (nb) nb.focus({ preventScroll: true });
+      return;
+    }
+    if (act === "bk-fold") { S.bankFold[id] = !S.bankFold[id]; drawBank(); var fb = document.querySelector('[data-act="bk-fold"][data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); if (fb) fb.focus({ preventScroll: true }); return; }
+    if (act === "bk-fb-more") { S.bankFbOpen[id] = !S.bankFbOpen[id]; drawBank(); return; }
+    if (act === "bk-menu") {
+      var bi = cqGet("bank")[id];
+      if (!bi) return;
+      openMenu(b, [{ label: "고치기", run: function () { bankForm(bi, id); } }].concat(bi.conv ? [{ label: "대화 열기", run: function () { location.hash = "#c-" + bi.conv; } }] : [],
+        [{ label: "지우기", run: function () { if (window.confirm("이 답변을 지울까요?")) cqSet("bank", id, null); } }]), { label: "더 보기" });
+      return;
+    }
     if (act === "bk-del") { if (window.confirm("이 답변을 지울까요?")) cqSet("bank", id, null); return; }
     if (act === "sc-add") { S.edit.sched = "new"; drawSched(); return; }
     if (act === "sc-edit") { S.edit.sched = id; drawSched(); return; }
@@ -3962,6 +4035,13 @@
   });
   $("scrim").addEventListener("click", function () { document.body.classList.remove("side-open"); });
   // 좁은 화면에서 열린 대화 목록은 Esc 로도 닫는다(작은 메뉴, 가운데 창, 사진 크게 보기가 먼저 닫힌다)
+  // 답변 모음 카드는 글쇠로도 펼친다
+  document.addEventListener("keydown", function (ev) {
+    var t = ev.target;
+    if ((ev.key !== "Enter" && ev.key !== " ") || !t || !t.classList || !t.classList.contains("bk-top")) return;
+    ev.preventDefault();
+    t.click();
+  });
   document.addEventListener("keydown", function (ev) {
     if (ev.key !== "Escape" || ev.defaultPrevented || MENU || document.querySelector(".cq-ov, .lb") || !document.body.classList.contains("side-open")) return;
     document.body.classList.remove("side-open");

@@ -813,7 +813,7 @@ def bank_export(bank):
     items.sort(key=lambda kv: (str(kv[1].get("company") or "~"), str(kv[1].get("at") or "")))
     rows, files = [], []
     for i, (k, v) in enumerate(items, 1):
-        company = str(v.get("company") or "회사 없음").strip()
+        company = str(v.get("company") or "공통").strip()
         q = re.sub(r"\s+", " ", str(v.get("question") or "")).strip() or "문항 없음"
         text = str(v.get("text") or "")
         name = "%03d_%s.md" % (i, safe_name(company, 30))
