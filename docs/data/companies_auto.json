@@ -3375,6 +3375,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-613005c759",
+  "name": "이오랩",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-2bf2cf766e",
   "name": "인코스",
   "group": "중소기업",
