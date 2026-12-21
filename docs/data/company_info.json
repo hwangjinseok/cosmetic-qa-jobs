@@ -11200,15 +11200,15 @@
   "employees": "22명",
   "founded": "2018년 8월 30일",
   "industry": "화장품 제조업",
-  "revenue": "125억 9,192만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RTl2R0hBRWpEekFKK28vQ2JyVkROZz09",
   "pay": {
-   "year": 2025,
    "avg": "4,017",
+   "max": "5,775",
    "min": "2,715",
-   "max": "5,775"
+   "year": 2025
   },
-  "pay_checked": "2026-12-21"
+  "pay_checked": "2026-12-21",
+  "revenue": "125억 9,192만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RTl2R0hBRWpEekFKK28vQ2JyVkROZz09"
  },
  "s-d96d5912a1": {
   "address": "인천 남동구 비류대로 622, 1107호,1108호 (남촌동,남동산단케이원)",
