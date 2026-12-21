@@ -2123,4 +2123,10 @@ button.cw-tool { border: 0; font: inherit; font-size: 14px; font-weight: 700; cu
 .terms.must > div[hidden] { display: none; }
 .terms.must > div.ok dt, .terms.must > div.ok dd:not(.m-foot) { opacity: .55; }
 .m-ok[aria-pressed="true"] { background: var(--olive); color: var(--olive-ink); }
+.rf-docs, .rf-tip { margin: 0; }
+.rf-docs { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rf-docs .chip { flex: none; }
+#rf .cq-ta { font-weight: 500; }
+/* 로고 그림은 색 바탕 대신 흰 바탕(글자 로고용 색보다 뒤에 둔다) */
+.co-logo.img, [data-theme="dark"] .co-logo.img { background: #fff; }
 /* ===== 2026-12-21 (끝) ===== */
