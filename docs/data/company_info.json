@@ -9034,15 +9034,15 @@
   "employees": "29명",
   "founded": "2003년 11월 27일",
   "industry": "기타 화학물질 및 화학제품 도매업",
-  "revenue": "172억 2,886만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eFdEQzcrTzZBcEcrMnlKQnFxT2JaQT09",
   "pay": {
-   "year": 2025,
    "avg": "4,379",
+   "max": "6,044",
    "min": "2,882",
-   "max": "6,044"
+   "year": 2025
   },
-  "pay_checked": "2026-12-21"
+  "pay_checked": "2026-12-21",
+  "revenue": "172억 2,886만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eFdEQzcrTzZBcEcrMnlKQnFxT2JaQT09"
  },
  "s-436f829173": {
   "address": "대전 대덕구 대화로52번안길 35",

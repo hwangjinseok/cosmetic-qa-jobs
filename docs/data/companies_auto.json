@@ -1737,7 +1737,7 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eFdEQzcrTzZBcEcrMnlKQnFxT2JaQT09",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-6ce7ce503c",
