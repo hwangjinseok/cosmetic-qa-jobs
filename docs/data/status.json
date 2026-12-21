@@ -1,25 +1,25 @@
 {
- "last_run": "2026-12-21T14:19:27+09:00",
- "ci_run": "2026-12-21T14:18:49+09:00",
- "cursor": 83,
+ "last_run": "2026-12-21T14:49:24+09:00",
+ "ci_run": "2026-12-21T14:49:03+09:00",
+ "cursor": 8,
  "checked_now": [
   "유씨엘",
-  "파미셀",
-  "선진뷰티사이언스",
-  "삼양케이씨아이",
-  "케어젠",
-  "에이에스텍",
-  "씨큐브",
-  "피앤씨랩스",
-  "씨티케이",
-  "탭코리아",
-  "창신"
+  "신안피앤씨",
+  "실리콘투",
+  "아모레퍼시픽",
+  "LG생활건강",
+  "한국콜마",
+  "연우",
+  "코스모코스",
+  "코스비전",
+  "애경산업",
+  "CJ올리브영"
  ],
  "ok": true,
- "ok_at": "2026-12-21T14:19:27+09:00",
- "open": 339,
- "closed": 218,
- "new": 2,
+ "ok_at": "2026-12-21T14:49:24+09:00",
+ "open": 341,
+ "closed": 219,
+ "new": 3,
  "sources": [
   {
    "company_id": "amorepacific",
@@ -27,7 +27,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-21T10:16:48+09:00",
+   "at": "2026-12-21T14:49:24+09:00",
    "fails": 0
   },
   {
@@ -36,7 +36,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-21T10:16:48+09:00",
+   "at": "2026-12-21T14:49:24+09:00",
    "fails": 0
   },
   {
@@ -45,7 +45,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-21T10:16:48+09:00",
+   "at": "2026-12-21T14:49:24+09:00",
    "fails": 0
   },
   {
@@ -54,7 +54,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-21T10:47:07+09:00",
+   "at": "2026-12-21T14:49:24+09:00",
    "fails": 0
   },
   {
@@ -63,7 +63,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-21T10:47:07+09:00",
+   "at": "2026-12-21T14:49:24+09:00",
    "fails": 0
   },
   {
@@ -72,7 +72,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-21T10:47:07+09:00",
+   "at": "2026-12-21T14:49:24+09:00",
    "fails": 0
   },
   {
@@ -81,7 +81,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-21T10:47:07+09:00",
+   "at": "2026-12-21T14:49:24+09:00",
    "fails": 0
   },
   {
@@ -90,7 +90,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-21T10:47:07+09:00",
+   "at": "2026-12-21T14:49:24+09:00",
    "fails": 0
   },
   {
@@ -672,11 +672,11 @@
   {
    "company_id": "ucl",
    "name": "유씨엘",
-   "ok": false,
+   "ok": true,
    "found": 0,
-   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%9C%A0%EC%94%A8%E",
-   "at": "2026-12-21T14:19:27+09:00",
-   "fails": 2
+   "error": "",
+   "at": "2026-12-21T14:49:24+09:00",
+   "fails": 0
   },
   {
    "company_id": "pharmicell",
@@ -774,7 +774,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-21T10:16:48+09:00",
+   "at": "2026-12-21T14:49:24+09:00",
    "fails": 0
   },
   {
@@ -783,32 +783,39 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-21T10:47:07+09:00",
+   "at": "2026-12-21T14:49:24+09:00",
    "fails": 0
   },
   {
    "company_id": null,
    "name": "사람인 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
    "ok": true,
-   "found": 163,
+   "found": 176,
    "error": "",
-   "at": "2026-12-21T14:19:27+09:00"
+   "at": "2026-12-21T14:49:24+09:00"
   },
   {
    "company_id": null,
    "name": "잡코리아 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
-   "ok": true,
-   "found": 55,
-   "error": "",
-   "at": "2026-12-21T14:19:27+09:00"
+   "ok": false,
+   "found": 0,
+   "error": "Page.goto: Timeout 30000ms exceeded.",
+   "at": "2026-12-21T14:49:24+09:00"
   },
   {
    "company_id": null,
    "name": "고용24 검색(화장품 품질, 화장품 QC, 화장품 QA)",
-   "ok": false,
-   "found": 0,
-   "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-21T14:19:27+09:00"
+   "ok": true,
+   "found": 30,
+   "error": "",
+   "at": "2026-12-21T14:49:24+09:00"
+  },
+  {
+   "company_id": null,
+   "name": "새 회사 정보 확인",
+   "ok": true,
+   "found": 1,
+   "error": ""
   },
   {
    "company_id": null,
@@ -1062,19 +1069,19 @@
    "company_id": null,
    "name": "검색에서 사라진 공고 확인",
    "ok": true,
-   "found": 3,
-   "error": "saramin-55695416 Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-21T14:19:27+09:00"
+   "found": 8,
+   "error": "",
+   "at": "2026-12-21T14:49:24+09:00"
   }
  ],
- "failures": 2,
+ "failures": 1,
  "steps": {
-  "at": "2026-12-21T14:32:38+09:00",
+  "at": "2026-12-21T15:05:13+09:00",
   "careers": "success",
   "collect": "success",
   "company_news": "success",
   "enrich": "success",
-  "essays": "success",
+  "essays": "failure",
   "exams": "success",
   "holidays": "success",
   "news": "success",
