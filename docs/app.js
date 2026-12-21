@@ -58,26 +58,63 @@
         return r.json();
       }).then(function (d) { data = d; return d; });
     }
-    function draw(key) {
+    // 화면이 여러 장인 페이지는 화면 제목만 늘어놓고, 누른 화면 하나만 그림과 설명을 편다. 설명은 번호와 제목, 누르면 내용
+    var curKey = "", shotOpen = {}, stepOpen = {};
+    function stepsHtml(key, si, s) {
+      return '<ol class="help-steps fold">' + s.steps.map(function (t, i) {
+        var id = key + ":" + si + ":" + i, on = !!stepOpen[id], head = '<span class="help-n">' + (i + 1) + "</span><b>" + h(t[0]) + "</b>";
+        return "<li" + (on ? ' class="open"' : "") + ">" + (t[1]
+          ? '<button type="button" class="help-st" data-step="' + id + '" aria-expanded="' + on + '">' + head + "</button><p" + (on ? "" : " hidden") + ">" + txt(t[1]) + "</p>"
+          : '<div class="help-st">' + head + "</div>") + "</li>";
+      }).join("") + "</ol>";
+    }
+    function shotHtml(key, p, s, i) {
+      return '<a class="help-zoom" href="help/' + h(s.img) + "?v=" + h(data.v) + '" target="_blank" rel="noopener" title="크게 보기">' +
+        '<img src="help/' + h(s.img) + "?v=" + h(data.v) + '" width="' + s.w + '" height="' + s.h + '" alt="' + h(s.caption || p.title) + ' 화면"></a>' + stepsHtml(key, i, s);
+    }
+    function secHtml(v, title, on, inner) {
+      return '<section class="help-sec' + (on ? " open" : "") + '"><h3><button type="button" class="help-sh" data-shot="' + v + '" aria-expanded="' + on + '">' + h(title) + "</button></h3>" +
+        (on ? '<div class="help-sb">' + inner() + "</div>" : "") + "</section>";
+    }
+    function draw(key, keep) {
       if (!data.pages[key]) key = data.order[0];
-      var p = data.pages[key];
+      var p = data.pages[key], many = p.shots.length > 1, cur = shotOpen[key];
+      curKey = key;
       ov.querySelector(".help-tabs").innerHTML = data.order.map(function (k) {
         return '<button type="button" class="chip' + (k === key ? " on" : "") + '" data-help="' + k + '" aria-pressed="' + (k === key) + '">' + h(data.pages[k].tab) + "</button>";
       }).join("");
+      var tips = p.tips && p.tips.length ? secHtml("tips", "알아 두면 좋은 것", cur === "tips", function () {
+        return '<ul class="help-tips">' + p.tips.map(function (t) { return "<li>" + txt(t) + "</li>"; }).join("") + "</ul>";
+      }) : "";
       var body = ov.querySelector(".help-body");
       body.innerHTML = '<h2 id="help-title">' + h(p.title) + "</h2>" + (p.lead ? '<p class="help-lead">' + txt(p.lead) + "</p>" : "") +
-        p.shots.map(function (s) {
-          return '<figure class="help-shot">' + (s.caption ? "<figcaption>" + h(s.caption) + "</figcaption>" : "") +
-            '<a class="help-zoom" href="help/' + h(s.img) + "?v=" + h(data.v) + '" target="_blank" rel="noopener" title="크게 보기">' +
-            '<img src="help/' + h(s.img) + "?v=" + h(data.v) + '" width="' + s.w + '" height="' + s.h + '" alt="' + h(s.caption || p.title) + ' 화면" loading="lazy"></a>' +
-            '<ol class="help-steps">' + s.steps.map(function (t, i) {
-              return '<li><span class="help-n">' + (i + 1) + "</span><div><b>" + h(t[0]) + "</b>" + (t[1] ? "<p>" + txt(t[1]) + "</p>" : "") + "</div></li>";
-            }).join("") + "</ol></figure>";
-        }).join("") +
-        (p.tips && p.tips.length ? '<h3>알아 두면 좋은 것</h3><ul class="help-tips">' + p.tips.map(function (t) { return "<li>" + txt(t) + "</li>"; }).join("") + "</ul>" : "");
-      body.scrollTop = 0;
+        (many ? "" : p.shots.map(function (s, i) {
+          return '<figure class="help-shot">' + (s.caption ? "<figcaption>" + h(s.caption) + "</figcaption>" : "") + shotHtml(key, p, s, i) + "</figure>";
+        }).join("")) +
+        '<div class="help-acc">' + (many ? p.shots.map(function (s, i) {
+          return secHtml(i, s.caption || p.title, cur === i, function () { return shotHtml(key, p, s, i); });
+        }).join("") : "") + tips + "</div>";
+      if (!keep) body.scrollTop = 0;
       var on = ov.querySelector(".help-tabs .on");
-      if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
+      if (on && on.scrollIntoView && !keep) on.scrollIntoView({ block: "nearest", inline: "center" });
+    }
+    function toggleShot(b) {
+      var v = b.dataset.shot === "tips" ? "tips" : +b.dataset.shot, opening = shotOpen[curKey] !== v;
+      var body = ov.querySelector(".help-body"), was = b.getBoundingClientRect().top;
+      shotOpen[curKey] = opening ? v : -1;
+      draw(curKey, true);
+      var nb = ov.querySelector('.help-sh[data-shot="' + v + '"]');
+      if (!nb) return;
+      // 펼 때는 제목을 맨 위로, 접을 때는 제목이 있던 자리 그대로
+      body.scrollTop += nb.getBoundingClientRect().top - (opening ? body.getBoundingClientRect().top + 8 : was);
+      nb.focus({ preventScroll: true });
+    }
+    function toggleStep(b) {
+      var on = !stepOpen[b.dataset.step], p = b.nextElementSibling;
+      stepOpen[b.dataset.step] = on;
+      b.setAttribute("aria-expanded", on);
+      b.parentNode.classList.toggle("open", on);
+      if (p) p.hidden = !on;
     }
     function close() {
       if (!ov) return;
@@ -112,7 +149,10 @@
       ov.addEventListener("click", function (e) {
         if (e.target === ov || e.target.closest(".help-x")) { close(); return; }
         var t = e.target.closest("[data-help]");
-        if (t) draw(t.dataset.help);
+        if (t) { draw(t.dataset.help); return; }
+        var sh = e.target.closest("button[data-shot]"), sp = e.target.closest("button[data-step]");
+        if (sh) toggleShot(sh);
+        else if (sp) toggleStep(sp);
       });
       ov.querySelector(".help-x").focus();
       load().then(function () { if (ov) draw(key); }).catch(function () {

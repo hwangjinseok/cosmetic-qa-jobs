@@ -2176,6 +2176,25 @@ button.rf-ch { border: 0; font: inherit; font-size: 13px; font-weight: 700; curs
 .bk-fb-t.clamp { max-height: 132px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 .bk-fb > .link { display: inline-block; margin-top: 8px; font-size: 13px; }
 .bk-fb.none { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: var(--g600); }
+/* 사용법: 화면 제목 목록, 누른 화면 하나만 그림과 설명. 설명은 번호와 제목, 누르면 내용 */
+.help-acc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.help-shot + .help-acc { margin-top: -6px; }
+.help-sec { border-radius: 16px; background: var(--g100); }
+.help-body .help-sec h3 { margin: 0; font-size: 16px; }
+.help-sh { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 54px; padding: 8px 18px; border: 0; border-radius: 16px; background: none; color: var(--g900); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+.help-sh::after, button.help-st::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 auto; border-right: 2px solid var(--g400); border-bottom: 2px solid var(--g400); transform: rotate(45deg); transition: transform .15s; }
+.help-sec.open .help-sh::after, .help-steps.fold li.open button.help-st::after { margin-top: 4px; transform: rotate(-135deg); }
+.help-sh:focus-visible, .help-st:focus-visible { outline: 2px solid var(--olive); outline-offset: -2px; }
+.help-sb { padding: 0 18px 14px; }
+.help-sb img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--g200); background: var(--g50); }
+.help-sb .help-tips { padding-bottom: 4px; }
+.help-steps.fold { gap: 0; margin-top: 8px; }
+.help-steps.fold li { display: block; border-top: 1px solid var(--g200); }
+.help-steps.fold li:first-child { border-top: 0; }
+.help-st { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+button.help-st { cursor: pointer; }
+.help-st .help-n { margin-top: 0; }
+.help-steps.fold li p { margin: -2px 0 14px 38px; }
 /* 로고 그림은 색 바탕 대신 흰 바탕(글자 로고용 색보다 뒤에 둔다) */
 .co-logo.img, [data-theme="dark"] .co-logo.img { background: #fff; }
 /* ===== 2026-12-21 (끝) ===== */
