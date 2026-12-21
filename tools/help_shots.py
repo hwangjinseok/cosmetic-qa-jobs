@@ -10,6 +10,7 @@ python tools/help_shots.py [키 ...]   키(start, postings, chat-1 등)를 주�
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import time
@@ -221,12 +222,51 @@ def prep_company(pg):
     show_posts(pg)
 
 
+def data_json(name, default):
+    try:
+        return json.load(open(os.path.join(REPO, "docs", "data", name), encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def hand(cid):
+    """직접 넣은 회사 번호(이름이 잘 알려진 회사)인가"""
+    return not re.match(r"[a-z]-[0-9a-f]{10}$", cid)
+
+
+def show_research(pg, cid):
+    go(pg, "company.html?id=" + cid, "#company > *")
+    if not pg.locator('.co-side a[data-g="research"]').count():
+        return False
+    pg.click('.co-side a[data-g="research"]')
+    wait(pg, "#research-body .rcard")
+    pg.evaluate("() => { document.getElementById('g-research').scrollIntoView({ block: 'start' }); scrollBy(0, -70); }")
+    pg.wait_for_timeout(400)
+    return True
+
+
 def prep_company3(pg):
+    """기업조사: 새 소식 칸이 있는 회사를 실제 자료에서 골라 찍는다. 없으면 늘 찍던 회사로."""
+    fresh = data_json("fresh.json", {}).get("companies") or {}
+    for cid in sorted(fresh, key=lambda k: (not hand(k), len(fresh[k]) > 3, k))[:5]:
+        if show_research(pg, cid) and pg.locator("#g-research .fresh").count():
+            return
     open_company(pg)
     pg.click('.co-side a[data-g="research"]')
     wait(pg, "#research-body .rcard")
     pg.evaluate("() => { document.getElementById('g-research').scrollIntoView({ block: 'start' }); scrollBy(0, -70); }")
     pg.wait_for_timeout(400)
+
+
+def prep_company4(pg):
+    """기업조사 보강: 고친 내용이 붙은 회사 가운데, 고친 줄 표시가 첫 화면에 보이는 곳을 고른다."""
+    upd = data_json("research_upd.json", {})
+    cands = sorted((k for k, v in upd.items() if isinstance(v, dict) and v.get("e") and v.get("n") and hand(k)), key=lambda k: (-len(upd[k]["n"]), k))
+    for cid in cands[:8]:
+        if not show_research(pg, cid):
+            continue
+        if pg.evaluate("() => [...document.querySelectorAll('#research-body .u-new')].some((e) => { const r = e.getBoundingClientRect(); return r.top > 80 && r.bottom < innerHeight - 20; })"):
+            return
 
 
 def prep_company2(pg):
@@ -807,7 +847,7 @@ PAGES = [
              M(["#f-kind", "#f-sido", "#f-size"], "업종, 지역, 사원 수", "브랜드사, 제조·ODM, 용기, 원료, 유통과 시도, 사원 수(50명 미만, 50~299명, 300명 이상)로 걸러. 사원 수를 고르면 사원 수를 모르는 회사는 빠져.", at="t"),
              M('[data-toggle="cgmp"]', "CGMP 적합업소", "식약처 화장품 GMP 적합 판정을 받은 제조소가 있는 회사만 봐.", at="t"),
              M(['[data-toggle="research"]', '[data-toggle="open"]'], "기업조사 있음, 접수 중 공고 있음", "기업조사를 해 둔 회사나 지금 품질 공고가 열려 있는 회사만 봐.", at="b"),
-             M(".cards .card:first-child", "회사 카드", "로고(없으면 이름 첫 글자), 회사 이름, 업종과 규모, 하는 일, 위치와 설립 연도와 사원 수, 품질 근무지와 품질 채용 방식, 접수 중 공고 수, 표시(CGMP, 기업조사), 홈페이지가 있어. 이름을 누르면 상세 페이지로 가."),
+             M(".cards .card:first-child", "회사 카드", "로고(없으면 이름 첫 글자), 회사 이름, 업종과 규모, 하는 일, 위치와 설립 연도와 사원 수, 품질 근무지와 품질 채용 방식, 접수 중 공고 수, 표시(CGMP, 기업조사, 새 소식 수), 홈페이지가 있어. 이름을 누르면 상세 페이지로 가."),
              M(".cards .card:first-child .fav", "별(관심 회사)", "회사를 관심 회사에 넣어. 지원 현황 페이지에서 회사끼리 표로 비교할 수 있어.", at="tr"),
          ])],
          tips=["기업조사가 있는 회사, 품질 채용 정보가 있는 회사가 위쪽에 와. 한 번에 60곳씩 보여 주고 '더 보기'로 더 불러와.",
@@ -831,10 +871,16 @@ PAGES = [
              ]),
              dict(img="company-3.webp", prep=prep_company3, vh=860, caption="기업조사", marks=[
                  M(".co-side a[data-g=research]", "기업조사", "기업조사를 해 둔 회사에만 목차에 있어. 조사한 날짜가 제목 아래에 붙어.", at="l"),
+                 M("#g-research .fresh", "새 소식", "조사한 뒤에 새로 잡힌 소식, 회수 공표, 품질 공고, 자소서 문항이 여기 모여. 제목을 누르면 원문으로 가. 새로 잡힌 게 없으면 이 칸은 안 보여."),
                  M("#research-body .rcard:first-child", "조사 카드", "회사 개요, 생산과 품질 체계, 품질 직무와 채용, 전형, 최근 이슈, 준비 포인트가 카드로 나뉘어 있어. 지원 동기와 면접 준비에 그대로 쓸 수 있게 정리했어."),
              ]),
+             dict(img="company-4.webp", prep=prep_company4, vh=860, caption="기업조사 보강", marks=[
+                 M("#g-research .upd-n", "보강한 날과 내용", "조사한 뒤에 중요한 소식이 나와서 글을 고친 회사야. 고친 날과 고친 내용이 붙어 있고, 내용을 누르면 근거가 된 기사나 공시로 가."),
+                 M("#research-body .u-new", "보강 표시", "그때 새로 넣거나 고친 줄이야. '보강'이 붙은 줄만 봐도 뭐가 달라졌는지 알 수 있어.", at="tl"),
+             ]),
          ],
-         tips=["'공고' 칸 아래쪽 '지난 공고'는 접혀 있어. 누르면 펼쳐지고, 같은 제목으로 여러 번 올라온 공고는 '같은 공고 N건'으로 묶여.",
+         tips=["기업조사 글은 매달 첫 목요일에 그동안 나온 소식을 보고 중요한 것만 골라서 고쳐. 그 사이에 나온 건 '새 소식' 칸에 먼저 떠.",
+               "'공고' 칸 아래쪽 '지난 공고'는 접혀 있어. 누르면 펼쳐지고, 같은 제목으로 여러 번 올라온 공고는 '같은 공고 N건'으로 묶여.",
                "'회사 정보' 칸에는 사람인 회사 정보, CGMP 적합업소, 최근 6개월 소식, 회수와 판매중지 공표가 있어. 회사마다 있는 칸만 보여.",
                "회수와 판매중지 공표에 '공표된 회수가 없어요'가 나오면 소비자24에 이 회사 회수 공표가 없는 거야."]),
 

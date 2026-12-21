@@ -75,6 +75,12 @@ async function route(req, env) {
     await store(env).clearAuth();
     return json({ ok: true });
   }
+  // 식약처 「화장품 GMP 적합업소 현황」 게시판을 대신 받아 준다. 식약처가 GitHub 서버의 접속을 받지 않아서, 회사 목록 실행(lists.yml)이 여기를 거친다.
+  // 받는 주소는 그 게시판의 목록, 글, 글에 붙은 파일 세 가지뿐이고, GitHub Actions 만 아는 열쇠가 있어야 한다.
+  if (p === "/relay/gmp" && m === "GET") {
+    if (!env.GH_TOKEN || !safeEqual(req.headers.get("X-Relay-Key") || "", await hmacHex(String(env.GH_TOKEN), "gmp-relay-v1"))) throw fail(401, "열쇠가 맞지 않아요", "auth");
+    return gmpRelay(url.searchParams);
+  }
   let g;
 
   // 답변 실행기(GitHub Actions)가 부르는 주소. 대화 번호로 만든 열쇠로 확인한다.
@@ -1198,6 +1204,42 @@ function byUpdated(a, b) {
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
+}
+
+// ---------- 식약처 GMP 게시판 대신 받기 ----------
+const GMP_BOARD = "https://www.mfds.go.kr/brd/m_647/";
+
+function gmpTarget(q) {
+  const kind = q.get("p") || "list", seq = q.get("seq") || "", n = q.get("n") || "", b = q.get("b") || "";
+  if (kind === "list") return GMP_BOARD + "list.do";
+  if (kind === "view" && /^\d{1,9}$/.test(seq)) return GMP_BOARD + "view.do?seq=" + seq;
+  if (kind === "file" && /^\d{1,9}$/.test(seq) && /^[1-9]$/.test(n) && /^[a-z]{2,5}\d{2,6}$/.test(b)) {
+    return GMP_BOARD + "down.do?brd_id=" + b + "&seq=" + seq + "&data_tp=A&file_seq=" + n;
+  }
+  return "";
+}
+
+async function gmpRelay(q) {
+  const target = gmpTarget(q);
+  if (!target) throw fail(400, "받을 수 없는 주소예요");
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 25000);
+  let r, buf;
+  try {
+    r = await fetch(target, {
+      headers: { "User-Agent": "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmetic-qa-jobs)", Referer: GMP_BOARD + "list.do" },
+      redirect: "manual", signal: ctl.signal,
+    });
+    if (r.status !== 200) throw fail(502, "식약처 응답 " + r.status, "relay");
+    buf = await r.arrayBuffer();
+  } catch (e) {
+    if (e.expose) throw e;
+    throw fail(504, "식약처에 접속하지 못했어요", "relay");
+  } finally {
+    clearTimeout(timer);
+  }
+  if (buf.byteLength > 20 * 1024 * 1024) throw fail(502, "받은 것이 너무 커요", "relay");
+  return new Response(buf, { status: 200, headers: { "Content-Type": "application/octet-stream" } });
 }
 
 function fail(status, message, code) {

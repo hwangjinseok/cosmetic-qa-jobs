@@ -411,7 +411,7 @@
   }, true);
 
   function getCompanies() {
-    return Promise.all([getJSON("companies.json"), opt("companies_auto.json", []), opt("companies_gmp.json", []), opt("company_info.json", {}), opt("companies_kcia.json", []), opt("homepages.json", {}), getScope(), opt("research.json", {}), opt("logos.json", {})]).then(function (r) {
+    return Promise.all([getJSON("companies.json"), opt("companies_auto.json", []), opt("companies_gmp.json", []), opt("company_info.json", {}), opt("companies_kcia.json", []), opt("homepages.json", {}), getScope(), opt("research.json", {}), opt("logos.json", {}), opt("fresh.json", null), opt("research_upd.json", {})]).then(function (r) {
       var seen = {}, out = [], dropped = r[6];
       // 같은 회사로 합칠 때 기업조사(research.json, data/company/<id>.html)가 합쳐진 쪽 번호에만 있으면 그 번호를 남긴다
       function merge(e, c) {
@@ -462,6 +462,11 @@
         if (r[7][c.id]) c.research = r[7][c.id];
         else if (c.researchId) c.research = r[7][c.researchId];
         else if (c.research === true) c.research = "2026-12-05";
+        // fresh.json: 기업조사 뒤에 새로 잡힌 자료(소식, 회수 공표, 품질 공고, 자소서 문항). research_upd.json: 월간 보강이 살펴본 날, 고친 날, 고친 내용
+        var fr = c.research && r[9] && r[9].companies && r[9].companies[c.id];
+        c.fresh = Array.isArray(fr) ? fr.filter(function (x) { return x && x.t && FRESH_KIND[x.k]; }) : [];
+        var up = c.research && r[10] && r[10][c.researchId || c.id];
+        c.upd = up && typeof up === "object" ? up : null;
       });
       return out;
     });
@@ -739,6 +744,7 @@
     var sub = [c.kind, c.group === "기타" ? "" : c.group].filter(Boolean).join(", ");
     var foot = (open[c.id] ? '<span class="open">접수 중 ' + open[c.id] + "건</span>" : "") +
       (c.cgmp ? '<span class="mark">CGMP</span>' : "") + (c.research ? '<span class="mark">기업조사</span>' : "") +
+      (c.fresh && c.fresh.length ? '<span class="mark new">새 소식 ' + c.fresh.length + "</span>" : "") +
       (c.homepage ? '<a class="home" href="' + esc(c.homepage) + '" target="_blank" rel="noopener" title="회사 홈페이지">' + esc(domainOf(c.homepage)) + "</a>" : "");
     return '<div class="card co">' + favBtn("co", c.id) + '<div class="co-top">' + logoHtml(c) + '<div class="co-name"><h3><a class="card-link" href="company.html?id=' + encodeURIComponent(c.id) + '">' + esc(c.name) + "</a></h3>" +
       (sub ? '<p class="grp">' + esc(sub) + "</p>" : "") + "</div></div>" +
@@ -1054,6 +1060,29 @@
   }
 
   // 기업조사 본문을 절 단위 카드로 나눈다
+  // 새 소식: 기업조사 뒤에 새로 잡힌 자료 알림(collector/fresh.py 가 만든 fresh.json). 없으면 아무것도 그리지 않는다
+  var FRESH_KIND = { news: "소식", recall: "회수 공표", post: "품질 공고", essay: "자소서 문항" };
+  function httpUrl(u) { return /^https?:\/\//.test(u || "") ? u : ""; }
+  function mdText(d) { var p = String(d || "").split("-"); return p.length === 3 ? +p[1] + "월 " + +p[2] + "일" : ""; }
+  function freshHtml(c) {
+    var f = c.fresh || [];
+    if (!f.length) return "";
+    return '<section class="fresh" aria-label="새 소식"><h3>새 소식<b class="h-n">' + f.length + "</b></h3><ul>" + f.map(function (x) {
+      var u = httpUrl(x.u), t = esc(x.t);
+      return '<li><span class="fr-k ' + x.k + '">' + esc(x.k === "news" && x.c ? x.c : FRESH_KIND[x.k]) + "</span>" +
+        (u ? '<a class="fr-t" href="' + esc(u) + '" target="_blank" rel="noopener">' + t + "</a>" : '<span class="fr-t">' + t + "</span>") +
+        '<span class="fr-d">' + esc(String(x.d || "").slice(5).replace("-", ".")) + "</span></li>";
+    }).join("") + "</ul></section>";
+  }
+  // 월간 보강이 고친 내용(research_upd.json 의 n). 근거 기사로 이어진다
+  function updHtml(c) {
+    var u = c.upd, n = u && u.e && Array.isArray(u.n) ? u.n.filter(function (x) { return x && x.t; }) : [];
+    if (!n.length) return "";
+    return '<p class="upd-n"><b>' + esc(mdText(u.e)) + " 보강</b>" + n.map(function (x) {
+      var h = httpUrl(x.u);
+      return h ? '<a href="' + esc(h) + '" target="_blank" rel="noopener">' + esc(x.t) + "</a>" : "<span>" + esc(x.t) + "</span>";
+    }).join("") + "</p>";
+  }
   function researchCards(html) {
     var tmp = document.createElement("div");
     tmp.innerHTML = html;
@@ -1190,7 +1219,7 @@
       }
       // 페이지 안 목차: 기업조사 / 공고 / 자소서 문항 / 회사 정보. 한 번에 한 묶음만 보이고(PC는 왼쪽, 좁은 화면은 위쪽 칸) 기업조사가 있으면 그것부터 보인다
       var groups = [];
-      if (c.research) groups.push(["research", "기업조사", "", '<h2>기업조사</h2><p class="caption" id="research-note"></p><div class="research" id="research-body"></div>']);
+      if (c.research) groups.push(["research", "기업조사", "", '<h2>기업조사</h2><p class="caption" id="research-note"></p>' + updHtml(c) + freshHtml(c) + '<div class="research" id="research-body"></div>']);
       // 접수 중인 공고가 없으면 빈 상자 대신 한 줄만 둔다
       groups.push(["posts", "공고", open.length,
         (open.length ? "<h2>접수 중인 품질 공고</h2>" + postList(open, false) : '<p class="co-none">접수 중인 품질 공고 없음</p>') +
@@ -1233,8 +1262,12 @@
         return r.text();
       }).then(function (html) {
         var rd = String(c.research).split("-");
-        document.getElementById("research-note").textContent = rd.length === 3 ? rd[0] + "년 " + +rd[1] + "월 " + +rd[2] + "일 조사" : "";
-        document.getElementById("research-body").innerHTML = researchCards(html);
+        var ed = c.upd && c.upd.e && !updHtml(c) ? mdText(c.upd.e) : "";   // 보강한 내용 줄이 있으면 날짜는 거기에만 적는다
+        document.getElementById("research-note").textContent = (rd.length === 3 ? rd[0] + "년 " + +rd[1] + "월 " + +rd[2] + "일 조사" : "") + (ed ? ", " + ed + " 보강" : "");
+        var body = document.getElementById("research-body");
+        body.innerHTML = researchCards(html);
+        // 마지막 보강 때 새로 넣거나 고친 줄(data-u 가 고친 날과 같은 것)에 표시를 붙인다
+        if (c.upd && c.upd.e) body.querySelectorAll('[data-u="' + String(c.upd.e).replace(/[^0-9-]/g, "") + '"]').forEach(function (x) { x.classList.add("u-new"); });
       }).catch(function () {
         ["#g-research", '.co-side a[data-g="research"]', '.btn.ghost[href="#research"]'].forEach(function (q) { var n = box.querySelector(q); if (n) n.remove(); });
         showGroup(location.hash === "#research" ? "" : location.hash.slice(1), false);

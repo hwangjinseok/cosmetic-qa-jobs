@@ -2198,3 +2198,38 @@ button.help-st { cursor: pointer; }
 /* 로고 그림은 색 바탕 대신 흰 바탕(글자 로고용 색보다 뒤에 둔다) */
 .co-logo.img, [data-theme="dark"] .co-logo.img { background: #fff; }
 /* ===== 2026-12-21 (끝) ===== */
+
+/* ===== 2026-12-21: 기업조사 새 소식 알림, 보강한 내용, 회사 카드 표시 ===== */
+/* 새 소식: 기업조사 글 위에 놓는 목록(조사 뒤에 잡힌 소식, 회수 공표, 품질 공고, 자소서 문항) */
+.fresh { margin: 0 0 12px; padding: 22px 30px 14px; border-radius: 24px; background: var(--act-soft); }
+.fresh h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 17px; font-weight: 800; line-height: 1.35; color: var(--act-soft-text); }
+.fresh h3 .h-n { font-size: 15px; font-variant-numeric: tabular-nums; }
+.fresh ul { list-style: none; margin: 0; padding: 0; }
+.fresh li { display: flex; align-items: baseline; gap: 10px; padding: 10px 0; border-top: 1px solid rgba(0, 0, 0, 0.07); font-size: 15px; line-height: 1.5; }
+[data-theme="dark"] .fresh li { border-top-color: rgba(255, 255, 255, 0.09); }
+.fresh li:first-child { border-top: 0; }
+.fresh .fr-k { flex: none; padding: 3px 8px; border-radius: 7px; background: var(--white); color: var(--g700); font-size: 12px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.fresh .fr-k.recall { color: var(--orange); }
+.fresh .fr-t { flex: 1 1 0; min-width: 0; color: var(--g900); font-weight: 600; overflow-wrap: anywhere; }
+.fresh a.fr-t:hover { color: var(--act-soft-text); text-decoration: none; }
+.fresh .fr-d { flex: none; font-size: 13px; color: var(--g600); font-variant-numeric: tabular-nums; }
+/* 보강한 내용: 조사한 날 아래 한 줄. 누르면 근거 기사 */
+.upd-n { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 14px; font-size: 13px; line-height: 1.5; }
+.upd-n b { margin-right: 2px; font-weight: 700; color: var(--g600); }
+.upd-n a, .upd-n span { padding: 4px 9px; border-radius: 8px; background: var(--white); color: var(--g700); font-weight: 600; }
+.upd-n a:hover { background: var(--act-soft); color: var(--act-soft-text); text-decoration: none; }
+/* 마지막 보강 때 넣거나 고친 줄 */
+.rcard li.u-new::after, .rcard tr.u-new > td:last-child::after, .rcard .pt.u-new .pt-src::after, .rcard .iq.u-new .iq-q::after {
+  content: "보강"; display: inline-block; margin-left: 7px; padding: 1px 6px; border-radius: 6px; background: var(--act-soft); color: var(--act-soft-text);
+  font-size: 11px; font-weight: 700; line-height: 1.6; letter-spacing: 0; white-space: nowrap; vertical-align: 1px;
+}
+.rcard .iq.u-new .iq-q::after { flex: none; margin-left: auto; align-self: center; }
+/* 회사 카드: 새 소식이 있는 회사 */
+.card.co .foot .mark.new { background: var(--act-soft); color: var(--act-soft-text); }
+@media (max-width: 640px) {
+  .fresh { padding: 18px 18px 10px; border-radius: 20px; }
+  .fresh li { flex-wrap: wrap; gap: 4px 8px; }
+  .fresh .fr-t { flex: 1 1 100%; order: 3; }
+  .fresh .fr-d { margin-left: auto; }
+}
+/* ===== 2026-12-21 새 자료 (끝) ===== */

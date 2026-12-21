@@ -14,6 +14,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -21,6 +23,7 @@ from pathlib import Path
 import gmp
 import store
 
+ROOT = Path(__file__).resolve().parent.parent
 SOURCES = Path(__file__).resolve().parent / "sources"
 STATE = SOURCES / "gmp_state.json"   # {"seq": 받은 글 번호, "base": 기준일}
 
@@ -32,13 +35,41 @@ MAX_PDF = 20 * 1024 * 1024
 DAY = re.compile(r"\d{4}\.\d{1,2}\.\d{1,2}\.?")
 
 
-def get(url, limit=4 * 1024 * 1024):
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Referer": BOARD + "list.do"})
-    with urllib.request.urlopen(req, timeout=40) as r:
+def read(req, limit, timeout):
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         data = r.read(limit + 1)
     if len(data) > limit:
         raise ValueError("받은 것이 너무 큼")
     return data
+
+
+def relay_base():
+    """첨삭 서버 주소(docs/data/chat_api.json). 그 서버의 /relay/gmp 가 식약처 게시판을 대신 받아 준다."""
+    try:
+        url = str(json.loads((ROOT / "docs" / "data" / "chat_api.json").read_text(encoding="utf-8"))["url"]).rstrip("/")
+    except (OSError, ValueError, KeyError):
+        return ""
+    return url if re.fullmatch(r"https://[a-z0-9.-]+\.workers\.dev", url) else ""
+
+
+def get(url, relay="", limit=4 * 1024 * 1024):
+    """식약처에서 바로 받는다. 안 되면(식약처는 GitHub 서버의 접속을 받지 않는다) 첨삭 서버를 거쳐 받는다.
+    relay 는 그 서버에 넘길 값(p=list, p=view&seq=번호, p=file&seq=번호&n=파일 차례&b=게시판 번호). 열쇠는 GMP_RELAY_KEY 로 받는다."""
+    try:
+        return read(urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Referer": BOARD + "list.do"}), limit, 15)
+    except (OSError, ValueError):
+        key, base = os.environ.get("GMP_RELAY_KEY") or "", relay_base()
+        if not (key and base and relay):
+            raise
+    print("바로 받지 못해 첨삭 서버를 거쳐 받음", flush=True)
+    req = urllib.request.Request(base + "/relay/gmp?" + relay, headers={"User-Agent": USER_AGENT, "X-Relay-Key": key})
+    for i in range(3):
+        try:
+            return read(req, limit, 60)
+        except urllib.error.HTTPError as e:
+            if e.code != 404 or i == 2:   # 404: 서버가 아직 새 판으로 바뀌지 않은 때(같이 올린 직후). 잠시 뒤 다시 한다
+                raise
+            time.sleep(40)
 
 
 def sq(s):
@@ -173,17 +204,20 @@ def run():
         merged, added, changed = merge(rows, old)
         print(f"기준일 {base or '없음'}, {len(rows)}행, 새 행 {added}, 바뀐 행 {changed}" + (f", 문제: {why}" if why else ""))
         return 1 if why else 0
-    seq = latest_seq(get(BOARD + "list.do").decode("utf-8", "replace"))
+    seq = latest_seq(get(BOARD + "list.do", "p=list").decode("utf-8", "replace"))
     if not seq:
         return fail("게시판 목록에서 현황 글을 찾지 못함")
     state = load_state()
     if seq == state.get("seq"):
         print("새 현황 없음")
         return 0
-    view = get(BOARD + "view.do?seq=%d" % seq).decode("utf-8", "replace")
+    view = get(BOARD + "view.do?seq=%d" % seq, "p=view&seq=%d" % seq).decode("utf-8", "replace")
     pdf = b""
     for url in file_links(view, seq)[:6]:
-        data = get(url, MAX_PDF)
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        n, b = (q.get("file_seq") or [""])[0], (q.get("brd_id") or [""])[0]
+        ok = re.fullmatch(r"[1-9]", n) and re.fullmatch(r"[a-z]{2,5}\d{2,6}", b)
+        data = get(url, "p=file&seq=%d&n=%s&b=%s" % (seq, n, b) if ok else "", MAX_PDF)
         if data[:5] == b"%PDF-":
             pdf = data
             break

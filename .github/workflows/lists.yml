@@ -39,9 +39,19 @@ jobs:
         timeout-minutes: 8
       - id: gmp
         name: 식약처 화장품 GMP 적합업소 현황
-        run: python -u collector/gmp_fetch.py
+        env:
+          T: ${{ secrets.CHAT_GH_TOKEN }}
+        run: |
+          # 식약처는 GitHub 서버의 접속을 받지 않아서 첨삭 서버(/relay/gmp)가 대신 받아 준다.
+          # 그 서버가 알아보는 열쇠만 만들어 넘기고, 토큰은 수집 코드가 보기 전에 지운다
+          if [ -n "$T" ]; then
+            export GMP_RELAY_KEY="$(printf 'gmp-relay-v1' | openssl dgst -sha256 -hmac "$T" -r | cut -d' ' -f1)"
+            echo "::add-mask::$GMP_RELAY_KEY"
+          fi
+          unset T
+          python -u collector/gmp_fetch.py
         continue-on-error: true
-        timeout-minutes: 5
+        timeout-minutes: 8
       - name: 결과 적기
         env:
           STEP_kcia: ${{ steps.kcia.outcome }}

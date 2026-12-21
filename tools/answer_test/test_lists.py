@@ -2,6 +2,7 @@
 
   python tools/answer_test/test_lists.py
 """
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -65,6 +66,45 @@ class GmpFetch(unittest.TestCase):
         self.assertEqual(out[5][4], "전 공정 자진취하(2026.10.01.)")
         self.assertEqual(out[-1][1], "(주)새회사")
         self.assertEqual(G.merge(OLD, OLD), (OLD, 0, 0))
+
+
+class GmpRelay(unittest.TestCase):
+    """식약처에서 바로 받지 못하면 첨삭 서버를 거쳐 받는다(GitHub 서버에서는 식약처 접속이 안 된다)"""
+
+    def setUp(self):
+        self.calls = []
+        self.old = (G.read, G.relay_base, os.environ.get("GMP_RELAY_KEY"))
+
+        def fake(req, limit, timeout):
+            self.calls.append((req.full_url, req.get_header("X-relay-key"), timeout))
+            if "mfds.go.kr" in req.full_url:
+                raise OSError("timed out")
+            return b"ok"
+        G.read, G.relay_base = fake, lambda: "https://x.y.workers.dev"
+        os.environ["GMP_RELAY_KEY"] = "k1"
+
+    def tearDown(self):
+        G.read, G.relay_base = self.old[0], self.old[1]
+        os.environ.pop("GMP_RELAY_KEY", None)
+        if self.old[2]:
+            os.environ["GMP_RELAY_KEY"] = self.old[2]
+
+    def test_fallback(self):
+        self.assertEqual(G.get(G.BOARD + "list.do", "p=list"), b"ok")
+        self.assertEqual(self.calls, [(G.BOARD + "list.do", None, 15), ("https://x.y.workers.dev/relay/gmp?p=list", "k1", 60)])
+        with self.assertRaises(OSError):          # 넘길 값이 없으면 거치지 않는다
+            G.get(G.BOARD + "other.do", "")
+        del os.environ["GMP_RELAY_KEY"]
+        with self.assertRaises(OSError):          # 열쇠가 없으면 거치지 않는다
+            G.get(G.BOARD + "list.do", "p=list")
+
+    def test_direct_first(self):
+        G.read = lambda req, limit, timeout: b"direct"
+        self.assertEqual(G.get(G.BOARD + "list.do", "p=list"), b"direct")
+
+    def test_relay_base(self):
+        base = self.old[1]()
+        self.assertTrue(base == "" or (base.startswith("https://") and base.endswith(".workers.dev")))
 
 
 class GmpKeep(unittest.TestCase):
