@@ -6,6 +6,15 @@
 ],
 "items": [
 {
+"id": "cnc",
+"co": "씨앤씨인터내셔널",
+"c": "대표와 임원 인사",
+"t": "대표이사변경",
+"u": "https://dart.fss.or.kr/api/link.jsp?rcpNo=20261221900487",
+"d": "2026-12-21",
+"s": "DART 공시"
+},
+{
 "t": "비앤비코리아, 코스닥 상장예비심사 통과",
 "u": "https://www.cosmorning.com/news/article.html?no=54211",
 "d": "2026-12-18",
