@@ -1,0 +1,138 @@
+name: 기업조사 월간 보강
+
+# 매달 첫 목요일 오후 1시(한국 시간)에 Claude Code(구독 토큰)가 기업조사 글을 보강한다.
+#   대상: 조사한 뒤 소식이나 회수 공표가 새로 잡힌 회사와 관심 회사. 중요한 것만 반영하고, 바꿀 것이 없으면 그대로 둔다.
+#   사용 한도에 걸리거나 시간이 모자라 남은 회사는 다음 목요일 같은 시각에 이어서 한다.
+# 예약 실행은 매주 목요일에 오고, 돌 차례인지는 chat/research.py gate 가 정한다(첫 목요일, 또는 그 달에 남은 회사가 있을 때).
+# GitHub 의 예약 실행은 늦거나 빠질 수 있어서 12시 50분에 불러 1시까지 기다리고, 2시간 뒤에 한 번 더 부른다(이미 돌았으면 바로 끝난다).
+# chat/research_now.txt 에 회사 번호를 적어 올리면 그 회사만 바로 살펴본다. all 이라고 적으면 달마다 도는 것과 같은 대상을 바로 살펴본다.
+# 공개 저장소라서 회사 번호와 이름은 로그에 찍지 않는다(관심 회사가 드러나지 않게).
+# Claude 는 권한 없는 사용자(claudeuser)로 돌고, GitHub 토큰을 쓰는 단계는 Claude 가 끝난 뒤에만 있다.
+on:
+  schedule:
+    - cron: "50 3 * * 4"
+    - cron: "50 5 * * 4"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - chat/research_now.txt
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: gate
+        name: 돌 차례인지 확인
+        run: python3 chat/research.py gate
+      - name: 오후 1시까지 기다리기
+        if: steps.gate.outputs.go == 'true' && github.event_name == 'schedule'
+        run: |
+          # 12시 50분에 불려 왔을 때만 1시 정각까지 기다린다. 늦게 불려 왔으면 바로 시작한다
+          now=$(TZ=Asia/Seoul date +%s)
+          at=$(TZ=Asia/Seoul date -d "13:00" +%s)
+          if [ "$now" -lt "$at" ] && [ $((at - now)) -le 900 ]; then sleep $((at - now)); fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.go == 'true'
+        with:
+          repository: hwangjinseok/cosmetic-qa-chat
+          token: ${{ secrets.CHAT_GH_TOKEN }}
+          path: private
+          persist-credentials: false
+          sparse-checkout: |
+            user
+      - name: 대상 고르기
+        if: steps.gate.outputs.go == 'true'
+        timeout-minutes: 15
+        env:
+          RESEARCH_DIR: /srv/research/state
+          FORCE_FILE: ${{ github.event_name == 'push' && 'chat/research_now.txt' || '' }}
+        run: |
+          sudo mkdir -p /srv/research
+          sudo chown "$(id -un)" /srv/research
+          chmod 700 /srv/research
+          # 따로 돌릴 회사 번호(research_now.txt 를 고쳐 올렸을 때). # 으로 시작하는 줄은 설명이다
+          if [ -n "$FORCE_FILE" ] && [ -f "$FORCE_FILE" ]; then
+            export FORCE_IDS="$(grep -v '^#' "$FORCE_FILE" | tr '\n' ' ')"
+          fi
+          python3 chat/research.py plan
+          # 관심 회사를 읽었으니 비공개 저장소는 Claude 를 돌리기 전에 지운다
+          rm -rf private
+      - name: Claude Code 설치
+        if: steps.gate.outputs.go == 'true'
+        timeout-minutes: 5
+        run: |
+          npm install -g @anthropic-ai/claude-code --no-audit --no-fund --loglevel=error > /dev/null
+          claude --version
+      - name: 실행 준비
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          # Claude 를 돌릴 권한 없는 사용자와 작업 폴더(answer.yml 과 같은 방식)
+          echo 'claudeuser:x:2468:2468::/home/claudeuser:/bin/bash' | sudo tee -a /etc/passwd > /dev/null
+          echo 'claudeuser:x:2468:' | sudo tee -a /etc/group > /dev/null
+          echo 'claudeuser:!:20000:0:99999:7:::' | sudo tee -a /etc/shadow > /dev/null
+          sudo mkdir -p /home/claudeuser /srv/research-work
+          sudo chown 2468:2468 /home/claudeuser
+          sudo chmod 750 /home/claudeuser
+          sudo chown "$(id -un)" /srv/research-work
+          echo "준비 끝"
+      - name: 조사 글 보강
+        if: steps.gate.outputs.go == 'true'
+        timeout-minutes: 160   # research.py BUDGET 150분
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLAUDE_USER: claudeuser
+          RESEARCH_DIR: /srv/research/state
+          WORK_DIR: /srv/research-work/w
+          DISABLE_AUTOUPDATER: "1"
+        run: python3 chat/research.py run
+      - name: 정리
+        if: always() && steps.gate.outputs.go == 'true'
+        run: sudo pkill -KILL -u claudeuser || true
+      - name: 저장
+        if: always() && steps.gate.outputs.go == 'true'
+        env:
+          RESEARCH_DIR: /srv/research/state
+          T: ${{ github.token }}
+          PATH: /usr/bin:/bin
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: "1"
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          # Claude 가 돈 뒤라서 기본 경로의 프로그램만 쓰고, 토큰은 명령줄에 싣지 않는다
+          AUTH="$(printf 'x-access-token:%s' "$T" | /usr/bin/base64 -w0)"
+          unset T
+          /usr/bin/python3 -I chat/research.py store
+          git="/usr/bin/git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com"
+          # 깨진 JSON 은 올리지 않는다
+          for f in docs/data/research_upd.json docs/data/research_run.json docs/data/fresh.json; do
+            [ -f "$f" ] || continue
+            /usr/bin/python3 -I -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$f" 2>/dev/null && continue
+            echo "깨진 파일을 되돌림: $f"
+            $git checkout -- "$f" 2>/dev/null || /bin/rm -f "$f"
+          done
+          $git add docs/data/company docs/data/research_upd.json docs/data/research_run.json docs/data/fresh.json
+          if $git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          $git commit -q -m "기업조사 월간 보강"
+          # 같은 때에 수집 결과가 올라오면 push 가 밀린다. 받아서 다시 올리기를 세 번까지 한다
+          for i in 1 2 3; do
+            $git pull -q --rebase https://github.com/${GITHUB_REPOSITORY}.git main \
+              && GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH" \
+                 $git push -q https://github.com/${GITHUB_REPOSITORY}.git HEAD:main && { echo "올림"; exit 0; }
+            $git rebase --abort 2>/dev/null || true
+            /bin/sleep $((i * 10))
+          done
+          exit 1

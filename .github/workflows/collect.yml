@@ -141,6 +141,12 @@ jobs:
         continue-on-error: true
         timeout-minutes: 2
       # 위 단계들은 실패해도 다음으로 넘어가므로, 어느 단계가 실패했는지를 status.json 의 steps 에 남긴다
+      - id: fresh
+        name: 기업조사 뒤 새로 잡힌 자료 모으기
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/fresh.py
+        continue-on-error: true
+        timeout-minutes: 2
       - name: 단계별 결과 적기
         if: steps.gate.outputs.go == 'true'
         env:
@@ -155,6 +161,7 @@ jobs:
           STEP_company_news: ${{ steps.company_news.outcome }}
           STEP_holidays: ${{ steps.holidays.outcome }}
           STEP_exams: ${{ steps.exams.outcome }}
+          STEP_fresh: ${{ steps.fresh.outcome }}
         run: python -u collector/steps.py
         continue-on-error: true
         timeout-minutes: 1

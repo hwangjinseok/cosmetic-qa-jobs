@@ -1,7 +1,7 @@
 """대한화장품협회 「회원사 소개」 목록을 회사 목록으로 바꾼다.
 
 회원사 이름, 회원 구분(정회원, 준회원), 주소, 홈페이지 주소를 읽어
-docs/data/companies_kcia.json 에 넣는다. 회원사가 바뀌면 다시 돌리면 된다.
+docs/data/companies_kcia.json 에 넣는다. 매달 한 번 다시 받는다(lists.yml).
 
   python collector/kcia.py
 """
@@ -81,6 +81,21 @@ def parse(page_html):
     return out
 
 
+def merge(out, before, today):
+    """새로 읽은 회원사 목록을 지난 목록과 합친다. (합친 목록, 새로 들어온 곳 수, 이번에 빠진 곳 수)"""
+    old = {c["id"]: c for c in before}
+    for c in out:   # 바뀐 것이 없는 회사는 날짜도 그대로 둔다(달라진 것이 없으면 파일도 그대로)
+        o = old.get(c["id"])
+        if o and dict(o, kcia_base="") == dict(c, kcia_base=""):
+            c["kcia_base"] = o.get("kcia_base") or today
+    # 회원사에서 빠진 회사는 남기고 회원 표시만 뗀다(기업조사 글과 공고가 그 번호에 달려 있다)
+    ids = {c["id"] for c in out}
+    gone = [dict(c, kcia="") for c in before if c["id"] not in ids]
+    new = sum(1 for c in out if c["id"] not in old)
+    left = sum(1 for c in before if c["id"] not in ids and c.get("kcia"))
+    return sorted(out + gone, key=lambda c: c["name"]), new, left
+
+
 def main():
     rows, seen = [], set()
     for page in range(1, MAX_PAGES + 1):
@@ -107,14 +122,16 @@ def main():
     out.sort(key=lambda c: c["name"])
     # 목록을 제대로 읽지 못했으면(화면 구성이 바뀜, 접속이 끊김) 있던 파일을 덮어쓰지 않는다
     try:
-        had = len(json.loads(OUT.read_text(encoding="utf-8")))
+        before = json.loads(OUT.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        had = 0
-    if len(out) < max(MIN_ROWS, had // 2):
+        before = []
+    had = sum(1 for c in before if c.get("kcia"))
+    if len(out) < max(MIN_ROWS, had * 9 // 10):
         print(f"읽은 회원사가 {len(out)}곳뿐이라(지난 목록 {had}곳) 그대로 둠")
         sys.exit(1)
+    out, new, left = merge(out, before, today)
     store.write_text(OUT, "[\n" + ",\n".join("  " + json.dumps(c, ensure_ascii=False) for c in out) + "\n]\n")
-    print(f"회원사 {len(out)}곳, 홈페이지 주소 {sum(1 for c in out if c['homepage'])}곳")
+    print(f"회원사 {sum(1 for c in out if c['kcia'])}곳(새로 들어온 곳 {new}, 빠진 곳 {left}), 홈페이지 주소 {sum(1 for c in out if c['homepage'])}곳")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,83 @@
+name: 회사 목록 다시 받기
+
+# 대한화장품협회 회원사 목록과 식약처 화장품 GMP 적합업소 현황을 매달 한 번 다시 받는다.
+# 받은 목록은 저장만 하고, 사이트에는 다음 수집 실행(30분 안)이 올린다.
+on:
+  schedule:
+    - cron: "10 19 1 * *"   # 매달 2일 04:10 (한국 시각)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - collector/kcia.py
+      - collector/gmp.py
+      - collector/gmp_fetch.py
+      - .github/workflows/lists.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lists
+  cancel-in-progress: false
+
+jobs:
+  lists:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: PDF 읽는 도구 설치
+        run: pip install --quiet pymupdf
+      - id: kcia
+        name: 대한화장품협회 회원사 목록
+        run: python -u collector/kcia.py
+        continue-on-error: true
+        timeout-minutes: 8
+      - id: gmp
+        name: 식약처 화장품 GMP 적합업소 현황
+        run: python -u collector/gmp_fetch.py
+        continue-on-error: true
+        timeout-minutes: 5
+      - name: 결과 적기
+        env:
+          STEP_kcia: ${{ steps.kcia.outcome }}
+          STEP_gmp: ${{ steps.gmp.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from datetime import datetime, timedelta, timezone
+          def load(p, d):
+              try:
+                  return json.load(open(p, encoding="utf-8"))
+              except (OSError, ValueError):
+                  return d
+          kcia = load("docs/data/companies_kcia.json", [])
+          gmp = load("docs/data/companies_gmp.json", [])
+          out = {"at": datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds"),
+                 "kcia": {"ok": os.environ["STEP_kcia"] == "success", "n": sum(1 for c in kcia if c.get("kcia"))},
+                 "gmp": {"ok": os.environ["STEP_gmp"] == "success", "n": sum(1 for c in gmp if c.get("cgmp")),
+                         "base": max([c.get("cgmp_base", "") for c in gmp] or [""])}}
+          json.dump(out, open("docs/data/lists_run.json", "w", encoding="utf-8"), ensure_ascii=False)
+          print(out)
+          PY
+      - name: 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in docs/data/companies_kcia.json docs/data/companies_gmp.json docs/data/lists_run.json; do
+            python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$f" 2>/dev/null && continue
+            echo "깨진 파일을 되돌림: $f"
+            git checkout -- "$f" 2>/dev/null || rm -f "$f"
+          done
+          git add docs/data/companies_kcia.json docs/data/companies_gmp.json docs/data/lists_run.json collector/sources
+          git diff --cached --quiet || git commit -m "회사 목록 다시 받기"
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 10))
+          done
+          exit 1

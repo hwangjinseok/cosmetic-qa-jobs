@@ -118,13 +118,13 @@ AI가 쓴 티 빼기
 - 검사했다는 말과 결과는 답에 쓰지 않는다. 지원자가 AI 티가 나는지 물었을 때만 어느 문장이 왜 그렇게 읽히는지 알려 준다. AI 탐지 프로그램을 통과한다고 장담하지 않는다.
 
 자료
-- 메시지의 "참고 자료"에 지원자가 저장한 서류와, 대화에 나온 회사의 사이트 자료(회사 정보, 기업조사, 기출 자기소개서 문항, 문항별 작성 팁)가 이미 들어 있다. 자료를 더 찾지 않아도 대부분 이것으로 충분하다. 사이트 자료는 위 "사이트 팁은 참고만"대로 쓴다.
+- 메시지의 "참고 자료"에 지원자가 저장한 서류와, 대화에 나온 회사의 사이트 자료(회사 정보, 기업조사, 조사 뒤에 새로 잡힌 자료, 기출 자기소개서 문항, 문항별 작성 팁)가 이미 들어 있다. 자료를 더 찾지 않아도 대부분 이것으로 충분하다. 사이트 자료는 위 "사이트 팁은 참고만"대로 쓴다.
 - 사이트 자료 폴더(site/)에는 사이트의 나머지 내용이 있다. 답에 실제로 쓸 것이 분명할 때 열어 본다. 예를 들면
   1. 질문에 나온 회사의 자료가 "참고 자료"에 없을 때
   2. 공고 찾기, 회사 비교, 준비 탭의 면접 질문과 용어처럼 사이트 내용이 있어야 답할 수 있을 때
   3. 지원자가 사이트에서 찾아보라고 했을 때
   붙어 있는 자료로 답할 수 있는 첨삭, 면접 답변 다듬기, 일반 질문에서는 열지 않는다. 확인 삼아, 혹시 몰라서, 습관처럼 여는 일은 하지 않는다. 열 때는 Grep으로 좁혀서 필요한 부분만 본다.
-  site/company/ 회사별 기업조사(파일 이름과 첫 줄이 회사 이름)
+  site/company/ 회사별 기업조사(파일 이름과 첫 줄이 회사 이름, 둘째 줄이 조사한 날. 끝에 조사 뒤 새로 잡힌 소식, 회수 공표, 공고가 붙어 있으면 그것이 조사 글보다 최신이다)
   site/guide.txt 용어와 면접 질문, site/essay.txt 자기소개서 작성 팁, site/keywords.txt 우대사항
   site/data/ 원본 데이터: essays.json 기출 문항, essay_tips.json 작성 팁, postings.json 채용 공고, company_info.json 회사 정보(name 칸이 회사 이름), 회사 목록 네 개(companies.json 직접 넣은 회사, companies_auto.json 공고에서 찾은 회사, companies_gmp.json GMP 적합업소, companies_kcia.json 협회 회원사)
 - docs/ 에는 지원자가 저장한 서류 전체가 있다. "그 밖의 서류"에 적힌 서류가 이번 질문에 필요할 때만 읽는다.
@@ -455,6 +455,32 @@ def research_page(cid):
     return None
 
 
+FRESH_KIND = {"news": "소식", "recall": "회수 공표", "post": "품질 공고", "essay": "자소서 문항"}
+
+
+def fresh_lines(cid, limit=12):
+    """기업조사 뒤에 새로 잡힌 자료(collector/fresh.py 가 만든 fresh.json). 조사 글에는 아직 없는 것들이다."""
+    cid = company_list()[1].get(cid, cid)
+    items = (load_map(DATA / "fresh.json").get("companies") or {}).get(cid) or []
+    out = []
+    for x in items[:limit] if isinstance(items, list) else []:
+        if not isinstance(x, dict) or not x.get("t"):
+            continue
+        kind = x.get("c") if x.get("k") == "news" and x.get("c") else FRESH_KIND.get(x.get("k"), "자료")
+        out.append("- %s [%s] %s%s%s" % (x.get("d", ""), kind, x["t"], " (%s)" % x["s"] if x.get("s") else "", " " + x["u"] if x.get("u") else ""))
+    return out
+
+
+def research_dates(page):
+    """조사 글 파일의 (조사한 날, 보강한 날). 없으면 빈 글자."""
+    rid = Path(page).stem
+    upd = load_map(DATA / "research_upd.json").get(rid)
+    return str(load_map(DATA / "research.json").get(rid) or ""), str(upd.get("e") or "") if isinstance(upd, dict) else ""
+
+
+FRESH_HEAD = "기업조사 뒤에 새로 잡힌 자료(조사 글에는 아직 없다. 제목뿐이므로 내용이 필요하면 주소를 읽는다)"
+
+
 def company_context(cid, research=12000):
     cid = company_list()[1].get(cid, cid)
     essays = (load(DATA / "essays.json", {}) or {}).get("companies", {}).get(cid) or {}
@@ -465,7 +491,12 @@ def company_context(cid, research=12000):
         out.append("회사 정보\n" + "\n".join(rows))
     page = research_page(cid)
     if page:
-        out.append("기업조사\n" + html_text(page.read_text(encoding="utf-8"))[:research])
+        day, upd = research_dates(page)
+        when = " (%s 조사%s)" % (day, ", %s 보강" % upd if upd else "") if day else ""
+        out.append("기업조사%s\n" % when + html_text(page.read_text(encoding="utf-8"))[:research])
+        fresh = fresh_lines(cid)
+        if fresh:
+            out.append(FRESH_HEAD + "\n" + "\n".join(fresh))
     items = sorted(essays.get("items") or [], key=lambda x: (x.get("year") or 0, x.get("half") or ""), reverse=True)[:12]
     if items:
         lines = []
@@ -538,8 +569,11 @@ def build_work(docs):
         while n in taken:
             n += "_"
         taken.add(n)
-        head = ("회사: %s\n\n" % name) if name else ""
-        (WORK / "site" / "company" / (n + ".txt")).write_text(head + html_text(p.read_text(encoding="utf-8")), encoding="utf-8")
+        day, upd = research_dates(p)
+        head = ("회사: %s\n" % name if name else "") + ("조사한 날: %s%s\n" % (day, ", 보강한 날: %s" % upd if upd else "") if day else "")
+        fresh = fresh_lines(p.stem)
+        tail = "\n\n" + FRESH_HEAD + "\n" + "\n".join(fresh) if fresh else ""
+        (WORK / "site" / "company" / (n + ".txt")).write_text((head + "\n" if head else "") + html_text(p.read_text(encoding="utf-8")) + tail, encoding="utf-8")
     for n in ["essays.json", "essay_tips.json", "postings.json"] + LISTS:
         if (DATA / n).exists():
             shutil.copy(DATA / n, WORK / "site" / "data" / n)
@@ -861,7 +895,7 @@ def prepare_solo():
 
 def run_claude(system, prompt, model, effort, live, has_files=False, cwd=None, tools=TOOLS, quiet=False, timeout=TIMEOUT):
     """(answer, error, stopped, limit) 를 돌려준다. answer = {"text", "model", "stats"}, limit = {"retry_at"} 또는 None.
-    quiet 이면 화면에 글과 상태를 보내지 않는다(긴 대화 요약)."""
+    quiet 이면 화면에 글과 상태를 보내지 않는다(긴 대화 요약, 기업조사 월간 보강). 글자를 주면 로그에 그 이름으로 찍는다."""
     cwd = Path(cwd or WORK)
     cmd, env = claude_cmd(model, effort, system, tools)
     if not cmd:
@@ -997,7 +1031,7 @@ def run_claude(system, prompt, model, effort, live, has_files=False, cwd=None, t
     secs = int(time.time() - t0)
     stats = dict(counts, secs=secs, think=int(think), turns=(result or {}).get("num_turns") or 0)
     if quiet:
-        print("요약 %d초" % secs)
+        print("%s %d초" % (quiet if isinstance(quiet, str) else "요약", secs))
     else:
         print("실행 %d초, 생각 %d초, 사이트 자료 %d번, 서류 %d번, 파일 %d번, 웹 %d번, 작업 %d번, 화면 전송 %d번(실패 %d번)" % (
             secs, int(think), counts["site"], counts["docs"], counts["file"], counts["web"], counts["work"] + counts["make"] + counts["setup"], live.sent, live.failed))

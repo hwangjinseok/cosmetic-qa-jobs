@@ -254,6 +254,7 @@ def main():
 
     streak = 0
     for cid, name, aliases in todo:
+        first = cid not in data["companies"]   # 처음 받는 회사의 옛 문항은 새 자료(fresh.py)로 치지 않는다
         prev = data["companies"].get(cid) or {"items": []}
         known = {x["id"]: x for x in prev["items"]}
         names = {norm(n) for n in [name] + list(aliases)}
@@ -285,6 +286,8 @@ def main():
                     new += 1
                     known[key] = {"id": key, "src": src["name"], "url": src["view"].format(id=r["id"]), "year": r["year"], "half": r["half"],
                                   "kind": r["kind"], "job": r["job"], "qs": qs}
+                    if not first:  # 처음 본 날. 기업조사 뒤에 새로 들어온 문항을 가릴 때 쓴다
+                        known[key]["seen"] = today.isoformat()
         except Exception as e:
             print("FAIL", cid, str(e)[:100])
             refused = isinstance(e, urllib.error.HTTPError) and e.code in (403, 429)
