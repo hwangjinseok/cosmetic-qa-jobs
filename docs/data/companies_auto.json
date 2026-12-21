@@ -1725,6 +1725,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-433bd1b03c",
+  "name": "수이케이",
+  "group": "중소기업",
+  "type": "",
+  "business": "기타 화학물질 및 화학제품 도매업",
+  "site": "경기 성남시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eFdEQzcrTzZBcEcrMnlKQnFxT2JaQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-6ce7ce503c",
   "name": "스마일테크",
   "group": "기타",
@@ -3118,6 +3133,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "w-039a4a0788",
+  "name": "유니데일리홀딩스(Unidaily Holdings)",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "인천 연수구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "w-6961e874d4",

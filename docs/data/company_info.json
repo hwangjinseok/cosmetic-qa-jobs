@@ -9025,6 +9025,25 @@
   "revenue": "44억 1,424만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dDQzd1lXNkh6VkVaMm0xQ2gxN1NLZz09"
  },
+ "s-433bd1b03c": {
+  "address": "경기 성남시 중원구 갈마치로 215, A동 1101호 (상대원동,금강펜테리움아이티타워)",
+  "business": "화공약품,화장품원료 도매",
+  "ceo": "김경희/정지선",
+  "checked": "2026-12-21",
+  "csn": "eFdEQzcrTzZBcEcrMnlKQnFxT2JaQT09",
+  "employees": "29명",
+  "founded": "2003년 11월 27일",
+  "industry": "기타 화학물질 및 화학제품 도매업",
+  "revenue": "172억 2,886만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eFdEQzcrTzZBcEcrMnlKQnFxT2JaQT09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,379",
+   "min": "2,882",
+   "max": "6,044"
+  },
+  "pay_checked": "2026-12-21"
+ },
  "s-436f829173": {
   "address": "대전 대덕구 대화로52번안길 35",
   "business": "산업,가정용플라스틱성형제품 제조,도소매",
@@ -12021,6 +12040,9 @@
  },
  "vtcosmetics": {
   "checked": "2026-12-06"
+ },
+ "w-039a4a0788": {
+  "checked": "2026-12-21"
  },
  "w-0b68cb6299": {
   "address": "인천 남동구 청능대로 345",
