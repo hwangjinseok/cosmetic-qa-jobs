@@ -1455,6 +1455,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-d6b06e8dbf",
+  "name": "비에스코스텍",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 연천군",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RTl2R0hBRWpEekFKK28vQ2JyVkROZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-ac26082ea1",
   "name": "비티지",
   "group": "중소기업",

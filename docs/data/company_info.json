@@ -11191,6 +11191,25 @@
   "pay_checked": "2026-12-07",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dmQ3RVplYUlycmswMEF0dVlIcGtvUT09"
  },
+ "s-d6b06e8dbf": {
+  "address": "경기 연천군 연천읍 은통산단2길 33",
+  "business": "화장품",
+  "ceo": "김휘",
+  "checked": "2026-12-21",
+  "csn": "RTl2R0hBRWpEekFKK28vQ2JyVkROZz09",
+  "employees": "22명",
+  "founded": "2018년 8월 30일",
+  "industry": "화장품 제조업",
+  "revenue": "125억 9,192만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RTl2R0hBRWpEekFKK28vQ2JyVkROZz09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,017",
+   "min": "2,715",
+   "max": "5,775"
+  },
+  "pay_checked": "2026-12-21"
+ },
  "s-d96d5912a1": {
   "address": "인천 남동구 비류대로 622, 1107호,1108호 (남촌동,남동산단케이원)",
   "ceo": "조성현",
