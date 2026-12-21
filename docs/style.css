@@ -2138,6 +2138,11 @@ button.cw-tool { border: 0; font: inherit; font-size: 14px; font-weight: 700; cu
 .rf-chips .rf-f input:checked + span::before { content: "\2713"; margin-right: 6px; font-weight: 800; }
 .rf-chips .chip { flex: none; }
 .rf-n { margin-left: 8px; font-size: 12px; font-weight: 700; color: var(--g600); }
+.rf-lh { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+button.rf-ch { border: 0; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.rf-kinds { display: flex; flex-direction: column; gap: 8px; }
+.rf-kind { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 8px; align-items: start; }
+.rf-k { padding-top: 9px; font-size: 13px; font-weight: 700; color: var(--g600); }
 .rf-more { font-size: 13px; font-weight: 700; color: var(--g700); }
 .rf-more > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; list-style: none; cursor: pointer; }
 .rf-more > summary::-webkit-details-marker { display: none; }

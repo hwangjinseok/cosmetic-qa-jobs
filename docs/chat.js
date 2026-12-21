@@ -3635,7 +3635,8 @@
         (list.length ? "" : '<p class="cq-sub rf-tip">공고에 맞추려면 공고 화면의 지원 준비에서 이력서를 눌러요</p>') + "</div>" +
       rfFold("rf-body-l", "공고 내용 붙여 넣기", "열기", "접기", '<span class="rf-sum">안 넣어도 돼요. 비워 두면 공고 링크에서 읽어요</span>',
         '<textarea class="cq-ta" id="rf-body" rows="4" maxlength="20000" placeholder="주요 업무, 자격 요건, 우대 사항" aria-label="공고 내용"></textarea>') +
-      '<div class="cq-lab" id="rf-docs-l"><span>바탕 서류<span class="rf-n" id="rf-docs-n"></span></span><div class="rf-chips" id="rf-docs"><span class="cq-sub rf-tip">불러오는 중</span></div></div>' +
+      '<div class="cq-lab" id="rf-docs-l"><span class="rf-lh"><span>바탕 서류<span class="rf-n" id="rf-docs-n"></span></span><button type="button" class="rf-ch" data-rf-docs>서류 추가</button></span>' +
+        '<div class="rf-kinds" id="rf-docs"><span class="cq-sub rf-tip">불러오는 중</span></div></div>' +
       '<div class="cq-lab">양식<div class="rf-forms" role="radiogroup" aria-label="양식">' + FORMS.map(function (x, i) {
         return '<label class="rf-f"><input type="radio" name="rf-form" value="' + x[0] + '"' + (i === 0 ? " checked" : "") + "><span>" + x[1] + "</span></label>";
       }).join("") + "</div></div>" +
@@ -3683,14 +3684,18 @@
         ev.preventDefault();               // 창이 그대로 보내지지 않게
         if (!ev.isComposing && ev.keyCode !== 229) addItem();
       });
-      // 바탕 서류: 내 서류를 단추로. 처음에는 모두 켜 둔다. 가지고 있던 목록으로 먼저 그리고, 다른 기기에서 넣은 서류가 있으면 다시 그린다
+      // 바탕 서류: 내 서류에 넣은 서류를 종류별(이력서, 경험 정리, 자기소개서, 기타)로 나눠 단추로 보여 준다. 처음에는 모두 켜 둔다.
+      // 가지고 있던 목록으로 먼저 그리고, 다른 기기에서 넣은 서류가 있으면 다시 그린다
       function drawDocs(d) {
-        var box = el("#rf-docs"), off = {};
+        var box = el("#rf-docs"), off = {}, by = {};
         if (!box) return;
         all('input[name="rf-doc"]').forEach(function (b) { if (!b.checked) off[b.value] = 1; });
-        box.innerHTML = d.length ? d.slice(0, 60).map(function (x) {
-          return rfChip("rf-doc", x.id, firstLine(x.title || x.kind || "서류", 24), !off[x.id], (x.kind || "기타") + ", " + num(Array.from(x.text || "").length) + "자");
-        }).join("") : '<span class="cq-sub rf-tip">내 서류가 비어 있어요. 이력서나 자기소개서를 올려 두면 그 내용으로 만들어요</span><button type="button" class="chip sm" data-rf-docs>내 서류</button>';
+        d.slice(0, 60).forEach(function (x) { var k = KINDS.indexOf(x.kind) >= 0 ? x.kind : "기타"; (by[k] = by[k] || []).push(x); });
+        box.innerHTML = d.length ? KINDS.filter(function (k) { return by[k]; }).map(function (k) {
+          return '<div class="rf-kind"><span class="rf-k">' + esc(k) + '</span><div class="rf-chips">' + by[k].map(function (x) {
+            return rfChip("rf-doc", x.id, firstLine(x.title || k, 24), !off[x.id], num(Array.from(x.text || "").length) + "자");
+          }).join("") + "</div></div>";
+        }).join("") : '<span class="cq-sub rf-tip">내 서류에 이력서나 자기소개서를 넣으면 여기서 골라 쓸 수 있어요</span>';
         paint();
       }
       function docSig(d) { return d.map(function (x) { return x.id + "|" + (x.title || ""); }).join("\n"); }
@@ -3700,7 +3705,7 @@
       md.el.addEventListener("click", function (ev) {
         if (!ev.target.closest("[data-rf-docs]")) return;
         md.close();
-        location.hash = "#docs";
+        location.hash = "#doc-new";       // 내 서류의 서류 추가 화면
       });
       el("form").addEventListener("submit", function (ev) {
         ev.preventDefault();
