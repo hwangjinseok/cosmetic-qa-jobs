@@ -35,6 +35,17 @@ MAX_PDF = 20 * 1024 * 1024
 DAY = re.compile(r"\d{4}\.\d{1,2}\.\d{1,2}\.?")
 
 
+VIA = []   # 이번에 어떻게 받았는지(direct 바로, relay 첨삭 서버를 거쳐). lists_run.json 에 남긴다
+
+
+def note(key, value):
+    """실행 설정에 넘길 값(lists.yml 이 lists_run.json 에 옮겨 적는다)"""
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a", encoding="utf-8") as f:
+            f.write("%s=%s\n" % (key, re.sub(r"[^0-9A-Za-z가-힣 .,:()_-]", " ", str(value))[:80]))
+
+
 def read(req, limit, timeout):
     with urllib.request.urlopen(req, timeout=timeout) as r:
         data = r.read(limit + 1)
@@ -56,7 +67,9 @@ def get(url, relay="", limit=4 * 1024 * 1024):
     """식약처에서 바로 받는다. 안 되면(식약처는 GitHub 서버의 접속을 받지 않는다) 첨삭 서버를 거쳐 받는다.
     relay 는 그 서버에 넘길 값(p=list, p=view&seq=번호, p=file&seq=번호&n=파일 차례&b=게시판 번호). 열쇠는 GMP_RELAY_KEY 로 받는다."""
     try:
-        return read(urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Referer": BOARD + "list.do"}), limit, 15)
+        data = read(urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Referer": BOARD + "list.do"}), limit, 15)
+        VIA.append("direct")
+        return data
     except (OSError, ValueError):
         key, base = os.environ.get("GMP_RELAY_KEY") or "", relay_base()
         if not (key and base and relay):
@@ -65,7 +78,9 @@ def get(url, relay="", limit=4 * 1024 * 1024):
     req = urllib.request.Request(base + "/relay/gmp?" + relay, headers={"User-Agent": USER_AGENT, "X-Relay-Key": key})
     for i in range(3):
         try:
-            return read(req, limit, 60)
+            data = read(req, limit, 60)
+            VIA.append("relay")
+            return data
         except urllib.error.HTTPError as e:
             if e.code != 404 or i == 2:   # 404: 서버가 아직 새 판으로 바뀌지 않은 때(같이 올린 직후). 잠시 뒤 다시 한다
                 raise
@@ -182,10 +197,7 @@ def load_state():
 def fail(why):
     """실패한 까닭을 알리고(실행 설정이 lists_run.json 에 옮겨 적는다) 1 을 돌려준다"""
     print("GMP 현황:", why, flush=True)
-    out = os.environ.get("GITHUB_OUTPUT")
-    if out:
-        with open(out, "a", encoding="utf-8") as f:
-            f.write("why=%s\n" % re.sub(r"[^0-9A-Za-z가-힣 .,:()_-]", " ", why)[:80])
+    note("why", why)
     return 1
 
 
@@ -193,7 +205,10 @@ def main():
     try:
         return run()
     except (OSError, ValueError) as e:   # 접속이 안 되거나(시간 초과, 거절) 받은 것이 이상할 때
+        VIA.append("fail")
         return fail("접속 실패 %s %s" % (type(e).__name__, str(getattr(e, "reason", "") or e)[:50]))
+    finally:
+        note("via", " ".join(sorted(set(VIA))))
 
 
 def run():
@@ -224,6 +239,7 @@ def run():
     if not pdf:
         return fail("글에 PDF 파일이 없음")
     base, rows = read_pdf(pdf)
+    note("rows", len(rows))
     if not base:
         m = re.search(r"작성일[^0-9]{0,80}(\d{4})-(\d{2})-(\d{2})", view)
         base = "".join(m.groups()) if m else ""

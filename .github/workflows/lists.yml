@@ -57,6 +57,8 @@ jobs:
           STEP_kcia: ${{ steps.kcia.outcome }}
           STEP_gmp: ${{ steps.gmp.outcome }}
           WHY_gmp: ${{ steps.gmp.outputs.why }}
+          VIA_gmp: ${{ steps.gmp.outputs.via }}
+          ROWS_gmp: ${{ steps.gmp.outputs.rows }}
         run: |
           python - <<'PY'
           import json, os
@@ -72,8 +74,10 @@ jobs:
                  "kcia": {"ok": os.environ["STEP_kcia"] == "success", "n": sum(1 for c in kcia if c.get("kcia"))},
                  "gmp": {"ok": os.environ["STEP_gmp"] == "success", "n": sum(1 for c in gmp if c.get("cgmp")),
                          "base": max([c.get("cgmp_base", "") for c in gmp] or [""])}}
-          if os.environ.get("WHY_gmp"):
-              out["gmp"]["why"] = os.environ["WHY_gmp"]
+          # why 실패한 까닭, via 받은 길(direct 식약처에서 바로, relay 첨삭 서버를 거쳐), rows 새 현황을 받았을 때 읽은 행 수
+          for k in ("why", "via", "rows"):
+              if os.environ.get(k.upper() + "_gmp"):
+                  out["gmp"][k] = os.environ[k.upper() + "_gmp"]
           json.dump(out, open("docs/data/lists_run.json", "w", encoding="utf-8"), ensure_ascii=False)
           print(out)
           PY
