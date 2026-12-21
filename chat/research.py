@@ -441,6 +441,8 @@ def run():
                 A.write_text(cwd / "articles" / (k + ".txt"), text)
         answer, err, _, lim = A.run_claude(system, prompt_of(row, day), MODEL, EFFORT, Quiet(), cwd=cwd, tools=TOOLS, quiet="보강",
                                            timeout=min(PER_COMPANY, left - 30))
+        st = (answer or {}).get("stats") or {}   # 건수만 남긴다: 웹을 몇 번 찾았는지, 몇 초 걸렸는지
+        res["web"], res["secs"] = int(st.get("web") or 0), int(st.get("secs") or 0)
         if user:  # 고친 파일을 실행기가 읽을 수 있게 주인을 되돌린다
             subprocess.run(["sudo", "-n", "chown", "-R", "%d:" % os.getuid(), str(cwd)], check=False)
         if lim:
@@ -514,7 +516,7 @@ def store():
     state = load(RUN, {})
     failed = sum(1 for x in results if x.get("status") in ("invalid", "error"))
     last = {"at": datetime.now(KST).strftime("%Y-%m-%dT%H:%M:%S+09:00"), "targets": total, "checked": checked, "changed": changed, "failed": failed,
-            "limit": bool(r.get("limit"))}
+            "limit": bool(r.get("limit")), "web": sum(int(x.get("web") or 0) for x in results), "secs": sum(int(x.get("secs") or 0) for x in results)}
     if r.get("forced"):
         state["forced"] = last   # 따로 돌린 것은 이번 달 예약 실행을 막지 않는다
     else:

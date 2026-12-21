@@ -11,6 +11,7 @@ PDF 는 PyMuPDF(pip install pymupdf)로 읽는다.
 """
 import html
 import json
+import os
 import re
 import sys
 import urllib.parse
@@ -147,7 +148,24 @@ def load_state():
         return {}
 
 
+def fail(why):
+    """실패한 까닭을 알리고(실행 설정이 lists_run.json 에 옮겨 적는다) 1 을 돌려준다"""
+    print("GMP 현황:", why, flush=True)
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a", encoding="utf-8") as f:
+            f.write("why=%s\n" % re.sub(r"[^0-9A-Za-z가-힣 .,:()_-]", " ", why)[:80])
+    return 1
+
+
 def main():
+    try:
+        return run()
+    except (OSError, ValueError) as e:   # 접속이 안 되거나(시간 초과, 거절) 받은 것이 이상할 때
+        return fail("접속 실패 %s %s" % (type(e).__name__, str(getattr(e, "reason", "") or e)[:50]))
+
+
+def run():
     if len(sys.argv) > 1:   # 받아 둔 PDF 로 읽기만 해 본다
         base, rows = read_pdf(Path(sys.argv[1]).read_bytes())
         old = old_rows()
@@ -157,8 +175,7 @@ def main():
         return 1 if why else 0
     seq = latest_seq(get(BOARD + "list.do").decode("utf-8", "replace"))
     if not seq:
-        print("게시판 목록에서 현황 글을 찾지 못함")
-        return 1
+        return fail("게시판 목록에서 현황 글을 찾지 못함")
     state = load_state()
     if seq == state.get("seq"):
         print("새 현황 없음")
@@ -171,8 +188,7 @@ def main():
             pdf = data
             break
     if not pdf:
-        print("글에 PDF 파일이 없음")
-        return 1
+        return fail("글에 PDF 파일이 없음")
     base, rows = read_pdf(pdf)
     if not base:
         m = re.search(r"작성일[^0-9]{0,80}(\d{4})-(\d{2})-(\d{2})", view)
@@ -180,8 +196,7 @@ def main():
     old = old_rows()
     why = check(rows, old) or ("" if base else "기준일을 찾지 못함")
     if why:
-        print("표를 그대로 둠:", why)
-        return 1
+        return fail("표를 그대로 둠 " + why)
     merged, added, changed = merge(rows, old)
     if added or changed or not old:
         store.write_text(SOURCES / ("gmp_%s.json" % base), json.dumps([HEAD] + merged, ensure_ascii=False, indent=0) + "\n")

@@ -46,6 +46,7 @@ jobs:
         env:
           STEP_kcia: ${{ steps.kcia.outcome }}
           STEP_gmp: ${{ steps.gmp.outcome }}
+          WHY_gmp: ${{ steps.gmp.outputs.why }}
         run: |
           python - <<'PY'
           import json, os
@@ -61,6 +62,8 @@ jobs:
                  "kcia": {"ok": os.environ["STEP_kcia"] == "success", "n": sum(1 for c in kcia if c.get("kcia"))},
                  "gmp": {"ok": os.environ["STEP_gmp"] == "success", "n": sum(1 for c in gmp if c.get("cgmp")),
                          "base": max([c.get("cgmp_base", "") for c in gmp] or [""])}}
+          if os.environ.get("WHY_gmp"):
+              out["gmp"]["why"] = os.environ["WHY_gmp"]
           json.dump(out, open("docs/data/lists_run.json", "w", encoding="utf-8"), ensure_ascii=False)
           print(out)
           PY
