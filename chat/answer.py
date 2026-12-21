@@ -599,10 +599,13 @@ def write_extras(P, conv_id):
 
 
 def pick_docs(docs, resume):
-    """이력서 만들기에서 바탕 서류를 골랐으면 그 서류만 돌려준다. 고르지 않았거나 고른 서류가 모두 지워졌으면 전체."""
+    """이력서 만들기에서 바탕 서류를 골랐으면 그 서류만 돌려준다. docs 값이 없으면(예전 대화, 모두 고름) 전체,
+    빈 목록이면(하나도 고르지 않음) 없음, 고른 서류가 모두 지워졌으면 전체."""
     ids = resume.get("docs") if isinstance(resume, dict) else None
-    if not isinstance(ids, list) or not ids:
+    if not isinstance(ids, list):
         return docs
+    if not ids:
+        return []
     chosen = [d for d in docs if d.get("id") in ids]
     return chosen or docs
 
@@ -610,6 +613,9 @@ def pick_docs(docs, resume):
 def docs_context(docs, paths, cap=40000, total=0):
     """total: 지원자가 바탕 서류를 골랐을 때 내 서류 전체 수(고르지 않았으면 0)"""
     if not docs:
+        if total:
+            return ("지원자가 이 대화에서는 바탕으로 쓸 서류를 고르지 않았다(내 서류는 모두 %d개). 내 서류의 내용은 이 대화에서 쓰지 않는다. "
+                    "기억과 대화에 있는 것으로 만들고, 비는 것은 지원자에게 묻는다." % total)
         return "저장된 서류 없음"
     inline, listed = [], []
     if total > len(docs):

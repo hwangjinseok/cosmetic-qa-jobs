@@ -399,11 +399,8 @@ function extras(b) {
   }
   if (b.resume && typeof b.resume === "object" && FORMS.includes(b.resume.form)) {
     x.resume = b.resume.base === true ? { form: b.resume.form, base: true } : { form: b.resume.form };
-    // docs: 바탕으로 고른 서류 번호(모두 골랐으면 화면이 보내지 않는다)
-    if (Array.isArray(b.resume.docs)) {
-      const d = [...new Set(b.resume.docs.map(String).filter((s) => ID.test(s)))].slice(0, 60);
-      if (d.length) x.resume.docs = d;
-    }
+    // docs: 바탕으로 고른 서류 번호. 모두 골랐으면 화면이 보내지 않고, 하나도 고르지 않았으면 빈 목록
+    if (Array.isArray(b.resume.docs)) x.resume.docs = [...new Set(b.resume.docs.map(String).filter((s) => ID.test(s)))].slice(0, 60);
   }
   return x;
 }

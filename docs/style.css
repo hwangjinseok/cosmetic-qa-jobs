@@ -2140,9 +2140,10 @@ button.cw-tool { border: 0; font: inherit; font-size: 14px; font-weight: 700; cu
 .rf-n { margin-left: 8px; font-size: 12px; font-weight: 700; color: var(--g600); }
 .rf-lh { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 button.rf-ch { border: 0; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-.rf-kinds { display: flex; flex-direction: column; gap: 8px; }
-.rf-kind { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 8px; align-items: start; }
-.rf-k { padding-top: 9px; font-size: 13px; font-weight: 700; color: var(--g600); }
+.rf-dlist { display: flex; flex-direction: column; gap: 2px; max-height: 236px; overflow-y: auto; overscroll-behavior: contain; margin: 0 -8px; }
+.rf-dlist .rf-h:first-child { padding-top: 2px; }
+.rf-dlist .rf-row .t { color: var(--g900); }
+.rf-dfoot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .rf-more { font-size: 13px; font-weight: 700; color: var(--g700); }
 .rf-more > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; list-style: none; cursor: pointer; }
 .rf-more > summary::-webkit-details-marker { display: none; }

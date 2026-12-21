@@ -433,6 +433,9 @@ def t_resume_docs():
     check("이력서: 고르지 않으면 전부", "SECOND_DOC" in p and "DOC_MARK" in p and "고른 서류" not in p)
     p = case("cresume003", [dict(q, resume={"form": "new", "base": True, "docs": ["gone000001"]})])["calls"][0]["prompt"]
     check("이력서: 고른 서류가 지워졌으면 전부", "SECOND_DOC" in p and "DOC_MARK" in p and "고른 서류" not in p)
+    p = case("cresume004", [dict(q, resume={"form": "new", "base": True, "docs": []})])["calls"][0]["prompt"]
+    check("이력서: 하나도 안 고르면 서류 없음", "SECOND_DOC" not in p and "DOC_MARK" not in p and "바탕으로 쓸 서류를 고르지 않았다(내 서류는 모두 2개)" in p, p[:900])
+    check("이력서: 안 고르면 작업 폴더에도 서류 없음", not list((WORK / "docs").glob("*.md")), [x.name for x in (WORK / "docs").glob("*.md")])
     (SEED / "docs" / "doc000002.json").unlink()
 
 
