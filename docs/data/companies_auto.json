@@ -2265,6 +2265,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-f8a05c4105",
+  "name": "에스엘씨",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "대구 달성군",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SFVCVFdEbHZNeU9GdW1KRllVWCtCdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-a21b8f0e3e",
   "name": "에스엘코스메틱",
   "group": "중소기업",
