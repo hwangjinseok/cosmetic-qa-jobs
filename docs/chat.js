@@ -33,7 +33,7 @@
   ]);
   var FORMS = [["new", "양식 없음"], ["hwpx", "한글 양식"], ["docx", "Word 양식"]];
   var FORM_TEXT = { "new": "양식 없음(Word로 새로 만들기)", hwpx: "한글 양식 파일", docx: "Word 양식 파일" };
-  var RESUME_ITEMS = "인적 사항, 학력, 경력, 직무 경험, 자격증, 교육, 보유 기술";
+  var RESUME_ITEMS = ["인적 사항", "학력", "경력", "직무 경험", "자격증", "교육", "보유 기술"];
   var UNITS = ["공백 포함", "공백 제외", "바이트"];
   var TASKS = { review: "따로 검토", check: "제출 전 점검", fit: "글자 수 맞춤" };
   var DOWS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -3601,50 +3601,102 @@
     else if (d.kind === "iv") sendJob({ text: p.company + " 공고로 모의 면접 5문항 해 줘. 한 문항씩 물어봐 줘" });
     else fillPrompt(p.company + " 자기소개서를 같이 써 줘\n문항: ");
   }
-  // 이력서 만들기: 공고와 양식을 고르면 새 대화에서 짝 맞춤 표부터 만든다
+  // 이력서 만들기: 공고, 바탕 서류, 양식을 고르면 새 대화에서 짝 맞춤 표(공고 없이면 경험 정리)부터 만든다
+  var RF_DONE = { "최종 합격": 1, "불합격": 1 };
+  function rfChip(name, value, text, on, tip) {
+    return '<label class="rf-f"' + (tip ? ' title="' + esc(tip) + '"' : "") + '><input type="checkbox" name="' + name + '" value="' + esc(value) + '"' + (on ? " checked" : "") + "><span>" + esc(text) + "</span></label>";
+  }
+  // 접어 두는 칸: 닫혀 있을 때는 제목 아래에 sum 한 줄만 보인다
+  function rfFold(id, title, open, shut, sum, inner) {
+    return '<details class="rf-more" id="' + id + '"><summary><span class="rf-mt">' + title + '</span><span class="rf-ch"><i>' + open + "</i><i>" + shut + "</i></span>" + sum + "</summary>" + inner + "</details>";
+  }
   function resumeForm(post) {
     var fav = cqGet("fav");
-    var list = Object.keys(fav).map(function (id) { var sn = fav[id] && fav[id].snap; return sn ? postClean(Object.assign({}, sn, { id: id })) : null; }).filter(Boolean);
-    if (post && !list.some(function (x) { return x.id && x.id === post.id; })) list.unshift(post);
-    // 공고 없이 만드는 것이 처음 값. 지원 준비 단추나 공고가 붙은 대화에서 열었으면 그 공고
-    var pick = post ? list.findIndex(function (x) { return x === post || (x.id && x.id === post.id); }) : -1;
-    var opts = '<option value="base"' + (pick < 0 ? " selected" : "") + ">공고 없이</option>" +
-      list.map(function (p, i) { return '<option value="' + i + '"' + (i === pick ? " selected" : "") + ">" + esc(firstLine(p.company + ", " + (p.title || ""), 46)) + "</option>"; }).join("");
-    var items = RESUME_ITEMS;
-    try { items = localStorage.getItem("chat-resume-items") || RESUME_ITEMS; } catch (e) {}
+    // 지원한 공고(지원함, 서류 합격, 면접)가 위, 그다음 관심, 결과가 나온 공고가 맨 아래. 같은 묶음 안에서는 최근에 만진 것부터
+    var list = Object.keys(fav).map(function (id) {
+      var v = fav[id] || {}, p = v.snap ? postClean(Object.assign({}, v.snap, { id: id })) : null;
+      return p ? { p: p, st: v.state || "관심", g: !v.state ? 1 : RF_DONE[v.state] ? 2 : 0, u: String(v.u || v.at || "") } : null;
+    }).filter(Boolean).sort(function (a, b) { return a.g - b.g || (a.u < b.u ? 1 : a.u > b.u ? -1 : 0); });
+    // 지원 준비 단추나 공고가 붙은 대화에서 열었으면 그 공고, 아니면 공고 없이
+    var pick = post ? list.findIndex(function (x) { return x.p.id && x.p.id === post.id; }) : -1;
+    if (post && pick < 0) { list.unshift({ p: post, st: "", g: 0, u: "" }); pick = 0; }
+    // 넣을 항목: 지난번에 켜 둔 항목을 기억한다. 처음 항목에 없는 이름은 직접 추가한 항목
+    var saved = null;
+    try { saved = (localStorage.getItem("chat-resume-items") || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean); } catch (e) {}
+    if (!saved || !saved.length) saved = null;
+    var items = RESUME_ITEMS.concat((saved || []).filter(function (x) { return RESUME_ITEMS.indexOf(x) < 0; })).slice(0, 20);
     openModal("이력서 만들기", '<form class="cq-form" id="rf">' +
-      '<p class="cq-sub rf-docs" id="rf-docs" hidden></p>' +
-      '<label class="cq-lab">맞출 공고<select class="de-in" id="rf-p">' + opts + "</select></label>" +
-      (list.length ? "" : '<p class="cq-sub rf-tip">공고에 맞추려면 공고의 지원 준비에서 이력서를 눌러요</p>') +
-      '<label class="cq-lab" id="rf-body-l">공고 본문<textarea class="cq-ta" id="rf-body" rows="4" maxlength="20000" placeholder="주요 업무, 자격 요건, 우대 사항 붙여 넣기&#10;비워 두면 공고 링크에서 읽어요"></textarea></label>' +
-      '<div class="cq-lab">양식<div class="rf-forms">' + FORMS.map(function (x, i) {
+      '<div class="cq-lab">맞출 공고<div class="rf-posts" id="rf-p" role="radiogroup" aria-label="맞출 공고">' +
+        '<label class="rf-row"><input type="radio" name="rf-p" value="base"' + (pick < 0 ? " checked autofocus" : "") + '><span class="t"><span class="nm">공고 없이</span></span><span class="s">어느 회사에나 낼 공통 이력서</span></label>' +
+        list.map(function (x, i) {
+          return '<label class="rf-row"><input type="radio" name="rf-p" value="' + i + '"' + (i === pick ? " checked autofocus" : "") + '><span class="t"><span class="nm">' + esc(x.p.company) + "</span>" +
+            (x.st ? '<em class="rf-st' + (x.g ? "" : " go") + '">' + esc(x.st) + "</em>" : "") + '</span><span class="s">' + esc(x.p.title || "공고 제목 없음") + "</span></label>";
+        }).join("") + "</div>" +
+        (list.length ? "" : '<p class="cq-sub rf-tip">공고에 맞추려면 공고 화면의 지원 준비에서 이력서를 눌러요</p>') + "</div>" +
+      rfFold("rf-body-l", "공고 내용 붙여 넣기", "열기", "접기", '<span class="rf-sum">안 넣어도 돼요. 비워 두면 공고 링크에서 읽어요</span>',
+        '<textarea class="cq-ta" id="rf-body" rows="4" maxlength="20000" placeholder="주요 업무, 자격 요건, 우대 사항" aria-label="공고 내용"></textarea>') +
+      '<div class="cq-lab" id="rf-docs-l"><span>바탕 서류<span class="rf-n" id="rf-docs-n"></span></span><div class="rf-chips" id="rf-docs"><span class="cq-sub rf-tip">불러오는 중</span></div></div>' +
+      '<div class="cq-lab">양식<div class="rf-forms" role="radiogroup" aria-label="양식">' + FORMS.map(function (x, i) {
         return '<label class="rf-f"><input type="radio" name="rf-form" value="' + x[0] + '"' + (i === 0 ? " checked" : "") + "><span>" + x[1] + "</span></label>";
       }).join("") + "</div></div>" +
-      '<label class="cq-lab" id="rf-items-l">넣을 항목<textarea class="cq-ta" id="rf-items" rows="3" maxlength="600" placeholder="' + esc(RESUME_ITEMS) + '">' + esc(items) + "</textarea></label>" +
+      rfFold("rf-items-l", '넣을 항목<span class="rf-n" id="rf-items-n"></span>', "바꾸기", "접기", '<span class="rf-sum" id="rf-items-sum"></span>',
+        '<div class="rf-chips" id="rf-items">' + items.map(function (x) { return rfChip("rf-item", x, x, !saved || saved.indexOf(x) >= 0); }).join("") + "</div>" +
+        '<div class="rf-add"><input class="de-in sm" id="rf-item-new" maxlength="30" placeholder="항목 추가  예) 수상 내역" aria-label="항목 추가" enterkeyhint="done"><button type="button" class="chip sm" id="rf-item-add">추가</button></div>') +
       '<label class="cq-lab" id="rf-file-l" hidden>양식 파일<input type="file" id="rf-file" accept=".hwpx,.hwp"></label>' +
       '<p class="cq-sub rf-tip" id="rf-how"></p>' +
       '<p class="cq-err" id="rf-err" hidden></p>' +
       '<div class="cq-foot"><span class="sp"></span><button type="button" class="chip sm" data-close>취소</button><button class="btn sm" type="submit">만들기</button></div></form>', function (md) {
       var el = function (q) { return md.el.querySelector(q); };
+      var all = function (q) { return Array.prototype.slice.call(md.el.querySelectorAll(q)); };
       function form() { return (el('input[name="rf-form"]:checked') || {}).value || "new"; }
+      function pv() { return (el('input[name="rf-p"]:checked') || {}).value || "base"; }
+      function onItems() { return all('input[name="rf-item"]:checked').map(function (x) { return x.value; }); }
       function paint() {
-        var base = el("#rf-p").value === "base", fm = form();
+        var base = pv() === "base", fm = form(), it = onItems(), d = all('input[name="rf-doc"]'), dn = d.filter(function (x) { return x.checked; }).length;
         el("#rf-body-l").hidden = base;
         el("#rf-items-l").hidden = fm !== "new";
         el("#rf-file-l").hidden = fm === "new";
         el("#rf-file").setAttribute("accept", fm === "docx" ? ".docx" : ".hwpx,.hwp");
+        el("#rf-items-n").textContent = it.length + "개";
+        el("#rf-items-sum").textContent = it.join(", ") || "고른 항목이 없어요";
+        el("#rf-docs-n").textContent = !d.length ? "" : dn === d.length ? d.length + "개 모두" : d.length + "개 중 " + dn + "개";
         el("#rf-how").textContent = (base ? "먼저 경험 정리를 보여 주고, 확인한 뒤 " : "먼저 공고와 내 경험을 맞춘 표를 보여 주고, 앞세울 경험을 고른 뒤 ") + (fm === "new" ? "Word 파일로 만들어요" : "올린 양식에 채워요");
       }
       function err(t) { var e = el("#rf-err"); e.textContent = t; e.hidden = false; }
+      // 적어 둔 항목을 단추로 넣는다. 같은 이름이 있으면 그 단추를 켠다
+      function addItem() {
+        var inp = el("#rf-item-new"), v = inp.value.replace(/[,\n]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 30);
+        inp.value = "";
+        if (!v) return;
+        var same = all('input[name="rf-item"]').filter(function (b) { return b.value === v; })[0];
+        if (same) same.checked = true;
+        else if (all('input[name="rf-item"]').length < 20) el("#rf-items").insertAdjacentHTML("beforeend", rfChip("rf-item", v, v, true));
+        paint();
+      }
       md.el.addEventListener("change", paint);
       paint();
-      // 무엇을 바탕으로 만드는지: 내 서류 수
-      getDocs().then(function (d) {
-        var e = el("#rf-docs");
-        if (!e) return;
-        e.innerHTML = d.length ? "내 서류 " + d.length + "개를 바탕으로 만들어요" : '내 서류가 비어 있어요. 이력서나 자기소개서를 올려 두면 그 내용으로 만들어요 <button type="button" class="chip sm" data-rf-docs>내 서류</button>';
-        e.hidden = false;
-      }).catch(function () {});
+      var cur = el('input[name="rf-p"]:checked');
+      if (cur && pick > 2) cur.closest(".rf-row").scrollIntoView({ block: "nearest" });
+      el("#rf-item-add").addEventListener("click", function () { addItem(); el("#rf-item-new").focus(); });
+      el("#rf-item-new").addEventListener("keydown", function (ev) {
+        if (ev.key !== "Enter") return;
+        ev.preventDefault();               // 창이 그대로 보내지지 않게
+        if (!ev.isComposing && ev.keyCode !== 229) addItem();
+      });
+      // 바탕 서류: 내 서류를 단추로. 처음에는 모두 켜 둔다. 가지고 있던 목록으로 먼저 그리고, 다른 기기에서 넣은 서류가 있으면 다시 그린다
+      function drawDocs(d) {
+        var box = el("#rf-docs"), off = {};
+        if (!box) return;
+        all('input[name="rf-doc"]').forEach(function (b) { if (!b.checked) off[b.value] = 1; });
+        box.innerHTML = d.length ? d.slice(0, 60).map(function (x) {
+          return rfChip("rf-doc", x.id, firstLine(x.title || x.kind || "서류", 24), !off[x.id], (x.kind || "기타") + ", " + num(Array.from(x.text || "").length) + "자");
+        }).join("") : '<span class="cq-sub rf-tip">내 서류가 비어 있어요. 이력서나 자기소개서를 올려 두면 그 내용으로 만들어요</span><button type="button" class="chip sm" data-rf-docs>내 서류</button>';
+        paint();
+      }
+      function docSig(d) { return d.map(function (x) { return x.id + "|" + (x.title || ""); }).join("\n"); }
+      var had = S.docs ? docSig(S.docs) : null;
+      if (S.docs) drawDocs(S.docs);
+      getDocs(true).then(function (d) { if (docSig(d) !== had) drawDocs(d); }).catch(function () { var l = el("#rf-docs-l"); if (l && had === null) l.hidden = true; });
       md.el.addEventListener("click", function (ev) {
         if (!ev.target.closest("[data-rf-docs]")) return;
         md.close();
@@ -3653,7 +3705,7 @@
       el("form").addEventListener("submit", function (ev) {
         ev.preventDefault();
         el("#rf-err").hidden = true;      // 칸을 고칠 때 지우면 단추가 밀려 헛눌린다
-        var v = el("#rf-p").value, p = v === "base" ? null : list[+v];
+        var v = pv(), x = v === "base" ? null : list[+v], p = x ? x.p : null;
         var fm = form(), file = fm === "new" ? null : el("#rf-file").files[0];
         if (fm !== "new") {
           if (!file) { err("양식 파일을 골라 주세요"); return; }
@@ -3662,22 +3714,31 @@
           if (ext !== fm) { err(fm + " 파일을 골라 주세요"); return; }
           if (!file.size || file.size > MAX_FILE) { err("20MB까지 올릴 수 있어요"); return; }
         }
-        var want = fm === "new" ? el("#rf-items").value.split(/[\n,]+/).map(function (x) { return x.trim(); }).filter(Boolean).join(", ") : "";
-        if (fm === "new" && !want) { err("넣을 항목을 적어 주세요"); return; }
+        if (fm === "new") addItem();      // 적어 두고 추가를 누르지 않은 항목
+        var want = fm === "new" ? onItems().join(", ") : "";
+        if (fm === "new" && !want) { el("#rf-items-l").open = true; err("넣을 항목을 하나 이상 골라 주세요"); return; }
+        var boxes = all('input[name="rf-doc"]'), on = boxes.filter(function (b) { return b.checked; });
+        if (boxes.length && !on.length) { err("바탕 서류를 하나 이상 골라 주세요"); return; }
         if (fm === "new") { try { localStorage.setItem("chat-resume-items", want); } catch (e) {} }
+        // 모두 골랐으면 보내지 않는다(나중에 넣은 서류도 쓰게)
+        var docs = on.length < boxes.length ? on.map(function (b) { return { id: b.value, title: b.nextSibling.textContent }; }) : null;
         var body = v === "base" ? "" : el("#rf-body").value.replace(/\r\n/g, "\n").trim();
         md.close();
-        startResume(p, fm, file, want, body);
+        startResume(p, fm, file, want, body, docs);
       });
     });
   }
-  async function startResume(p, fm, file, want, body) {
+  async function startResume(p, fm, file, want, body, docs) {
     newWithPost(p);
     if (p && !(await companyFolder(p))) return;
+    var r = p ? { form: fm } : { form: fm, base: true };
+    if (docs) r.docs = docs.map(function (d) { return d.id; });
+    var names = docs ? docs.slice(0, 8).map(function (d) { return d.title; }).join(", ") + (docs.length > 8 ? " 외 " + (docs.length - 8) + "개" : "") : "";
     // 첫 줄이 대화 제목이 된다
     sendJob({
-      text: (p ? p.company + " " : "") + "이력서 생성" + (p && p.title ? "\n공고: " + p.title : "") + "\n양식: " + (FORM_TEXT[fm] || FORM_TEXT["new"]) + (want ? "\n넣을 항목: " + want : "") + (body ? "\n\n공고 본문\n" + body : ""),
-      att: file ? [{ file: file }] : [], resume: p ? { form: fm } : { form: fm, base: true }
+      text: (p ? p.company + " " : "") + "이력서 생성" + (p && p.title ? "\n공고: " + p.title : "") + "\n양식: " + (FORM_TEXT[fm] || FORM_TEXT["new"]) + (want ? "\n넣을 항목: " + want : "") +
+        (names ? "\n바탕 서류: " + names : "") + (body ? "\n\n공고 본문\n" + body : ""),
+      att: file ? [{ file: file }] : [], resume: r
     });
   }
 

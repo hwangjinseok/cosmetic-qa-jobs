@@ -362,7 +362,7 @@ function attachments(list, id) {
 // 질문에 붙는 부가 정보. 화면이 보내고 answer.py 가 읽는다.
 //  refs: 참고할 다른 대화 번호들, plan: 계획 먼저 보기, grill: 그릴미(캐묻기), task: 첨삭본 아래 단추(따로 검토, 제출 전 점검, 글자 수 맞춤),
 //  voice: 마이크로 답한 시간과 글자 수, iv: 모의 면접 정보, sched: 예약 작업(서버만 붙인다),
-//  post: 대화에 붙인 공고(회사, 제목, 링크, 마감), resume: 이력서 양식(base: 공고 없는 공통 이력서)
+//  post: 대화에 붙인 공고(회사, 제목, 링크, 마감), resume: 이력서 양식(base: 공고 없는 공통 이력서, docs: 바탕으로 고른 서류)
 function extras(b) {
   const x = {};
   if (Array.isArray(b.refs)) {
@@ -397,7 +397,14 @@ function extras(b) {
     if (post.url && !/^https?:\/\//.test(post.url)) delete post.url;
     x.post = post;
   }
-  if (b.resume && typeof b.resume === "object" && FORMS.includes(b.resume.form)) x.resume = b.resume.base === true ? { form: b.resume.form, base: true } : { form: b.resume.form };
+  if (b.resume && typeof b.resume === "object" && FORMS.includes(b.resume.form)) {
+    x.resume = b.resume.base === true ? { form: b.resume.form, base: true } : { form: b.resume.form };
+    // docs: 바탕으로 고른 서류 번호(모두 골랐으면 화면이 보내지 않는다)
+    if (Array.isArray(b.resume.docs)) {
+      const d = [...new Set(b.resume.docs.map(String).filter((s) => ID.test(s)))].slice(0, 60);
+      if (d.length) x.resume.docs = d;
+    }
+  }
   return x;
 }
 

@@ -2123,10 +2123,32 @@ button.cw-tool { border: 0; font: inherit; font-size: 14px; font-weight: 700; cu
 .terms.must > div[hidden] { display: none; }
 .terms.must > div.ok dt, .terms.must > div.ok dd:not(.m-foot) { opacity: .55; }
 .m-ok[aria-pressed="true"] { background: var(--olive); color: var(--olive-ink); }
-.rf-docs, .rf-tip { margin: 0; }
-.rf-docs { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.rf-docs .chip { flex: none; }
+.rf-tip { margin: 0; }
 #rf .cq-ta { font-weight: 500; }
+/* 이력서 만들기 창: 공고 줄, 서류와 항목 단추, 접어 두는 칸 */
+.rf-posts { display: flex; flex-direction: column; gap: 2px; max-height: 232px; overflow-y: auto; overscroll-behavior: contain; margin: 0 -8px; }
+.rf-posts .rf-row .t { display: flex; align-items: center; gap: 8px; color: var(--g900); }
+.rf-posts .rf-row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rf-posts .rf-row .s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rf-posts .rf-row:has(input:checked) { background: var(--olive-soft); }
+.rf-st { flex: none; padding: 2px 7px; border-radius: 7px; background: var(--g200); color: var(--g700); font-size: 12px; font-weight: 800; font-style: normal; }
+.rf-st.go { background: var(--olive); color: var(--olive-ink); }
+.rf-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rf-chips .rf-f span { min-height: 36px; padding: 0 12px; }
+.rf-chips .rf-f input:checked + span::before { content: "\2713"; margin-right: 6px; font-weight: 800; }
+.rf-chips .chip { flex: none; }
+.rf-n { margin-left: 8px; font-size: 12px; font-weight: 700; color: var(--g600); }
+.rf-more { font-size: 13px; font-weight: 700; color: var(--g700); }
+.rf-more > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; list-style: none; cursor: pointer; }
+.rf-more > summary::-webkit-details-marker { display: none; }
+.rf-ch { margin-left: auto; padding: 6px 10px; border-radius: 9px; background: var(--g100); color: var(--g700); }
+.rf-ch i { font-style: normal; }
+.rf-more:not([open]) .rf-ch i + i, .rf-more[open] .rf-ch i:first-child, .rf-more[open] .rf-sum { display: none; }
+.rf-sum { flex-basis: 100%; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--g600); }
+.rf-more[open] > summary { margin-bottom: 8px; }
+.rf-more > summary:focus-visible { outline: 2px solid var(--olive-text); outline-offset: 2px; border-radius: 8px; }
+.rf-add { display: flex; gap: 8px; margin-top: 8px; }
+.rf-add .de-in { flex: 1 1 0; }
 /* 로고 그림은 색 바탕 대신 흰 바탕(글자 로고용 색보다 뒤에 둔다) */
 .co-logo.img, [data-theme="dark"] .co-logo.img { background: #fff; }
 /* ===== 2026-12-21 (끝) ===== */

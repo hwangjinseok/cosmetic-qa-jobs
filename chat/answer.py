@@ -598,10 +598,22 @@ def write_extras(P, conv_id):
     ])
 
 
-def docs_context(docs, paths, cap=40000):
+def pick_docs(docs, resume):
+    """이력서 만들기에서 바탕 서류를 골랐으면 그 서류만 돌려준다. 고르지 않았거나 고른 서류가 모두 지워졌으면 전체."""
+    ids = resume.get("docs") if isinstance(resume, dict) else None
+    if not isinstance(ids, list) or not ids:
+        return docs
+    chosen = [d for d in docs if d.get("id") in ids]
+    return chosen or docs
+
+
+def docs_context(docs, paths, cap=40000, total=0):
+    """total: 지원자가 바탕 서류를 골랐을 때 내 서류 전체 수(고르지 않았으면 0)"""
     if not docs:
         return "저장된 서류 없음"
     inline, listed = [], []
+    if total > len(docs):
+        inline.append("지원자가 이 대화에서 바탕으로 쓰라고 고른 서류 %d개만 넣었다(내 서류는 모두 %d개). 고르지 않은 서류의 내용은 이 대화에서 쓰지 않는다." % (len(docs), total))
     total = 0
     for d in sorted(docs, key=lambda x: x.get("updated", ""), reverse=True):
         text = d.get("text", "")
@@ -1292,7 +1304,9 @@ def answer_run(conv_id, conv, meta, settings, model, effort, guide, live):
     last = msgs[-1]
     P = load_private()
     folders = settings.get("folders") if isinstance(settings.get("folders"), list) else []
-    docs = P["docs"]
+    post, resume = conv_extra(msgs, "post"), conv_extra(msgs, "resume")
+    docs = pick_docs(P["docs"], resume)   # 이력서 만들기에서 고른 바탕 서류만
+    doc_total = len(P["docs"]) if len(docs) < len(P["docs"]) else 0
     paths = build_work(docs)
     local = copy_files(msgs)
     extras = write_extras(P, conv_id)
@@ -1301,7 +1315,6 @@ def answer_run(conv_id, conv, meta, settings, model, effort, guide, live):
     names = company_index()
     texts = user_texts[:1] + user_texts[-3:] + ([task.get("company") or "", task["text"]] if task else [])
     cids = find_companies(texts)
-    post, resume = conv_extra(msgs, "post"), conv_extra(msgs, "resume")
     if post and post.get("cid"):  # 대화에 붙은 공고의 회사는 글에 이름이 안 나와도 자료를 넣는다
         known, alias = company_list()
         pc = alias.get(post["cid"], post["cid"])
@@ -1358,7 +1371,7 @@ def answer_run(conv_id, conv, meta, settings, model, effort, guide, live):
         sections = [
             "# 지금\n%s (한국 시간)" % L.now_text(now_dt),
             "# 참고 자료" + ("\n(글이 길어 자료와 지난 대화를 줄여 넣었다. 더 필요하면 docs/, site/company/, chats/ 에서 읽는다)" if slim else ""),
-            "## 지원자가 저장한 서류\n" + docs_context(docs, paths, 12000 if slim else 40000),
+            "## 지원자가 저장한 서류\n" + docs_context(docs, paths, 12000 if slim else 40000, doc_total),
             "## 대화에 나온 회사의 사이트 자료\n" + (("\n\n".join(company_context(c, 3000) for c in cids[:2]) if cids else comp) if slim else comp),
             "## 기억(지원자가 전에 말한 사실. [기억 번호] 주제: 내용)\n" + ((L.memory_list(P["mem"], 6000) if slim else mem_text) or "없음"),
             "## 그 밖의 내 자료(필요할 때만 읽기)\n" + extras,

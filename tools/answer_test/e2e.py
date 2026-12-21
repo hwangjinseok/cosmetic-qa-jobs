@@ -30,7 +30,7 @@ T = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(prefix="answer_e
 ORIGIN, SEED, PRIV, WORK, SOLO, LOG = T / "origin.git", T / "seed", T / "private", T / "work", T / "work-solo", T / "fake_log.jsonl"
 GENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t", GIT_TERMINAL_PROMPT="0")
 TOOLS = "Read,Grep,Glob,Write,Edit,Bash,WebSearch,WebFetch"
-SECRET_MARKS = ["MAIN_MARK", "HIST_MARK", "OTHER_MARK", "DOC_MARK", "GUIDE_MARK", "PARENT_MARK", "CHILD_MARK", "REVIEW_TEXT_MARK", "EARLY_MARK",
+SECRET_MARKS = ["SECOND_DOC", "MAIN_MARK", "HIST_MARK", "OTHER_MARK", "DOC_MARK", "GUIDE_MARK", "PARENT_MARK", "CHILD_MARK", "REVIEW_TEXT_MARK", "EARLY_MARK",
                 "SCHED_MARK", "FORK_MARK", "SUMMARY_REF_MARK", "가짜 요약 본문", "천천히 쓰는 답", "학부 3학년", "아모레퍼시픽의 품질"]
 ALL_OUTPUT = []
 FAILS = []
@@ -420,6 +420,22 @@ def t_check_fit():
         check("fit: 프롬프트에 " + k, k in p, p[-600:])
 
 
+def t_resume_docs():
+    """이력서 만들기에서 바탕 서류를 고르면 그 서류만 Claude에게 간다."""
+    put("docs/doc000002.json", {"id": "doc000002", "title": "경험 정리", "kind": "경험 정리", "text": "SECOND_DOC 경험 정리 본문", "updated": at(0)})
+    q = {"role": "user", "text": "이력서 생성\n양식: 양식 없음(Word로 새로 만들기)", "at": at(1)}
+    p = case("cresume001", [dict(q, resume={"form": "new", "base": True, "docs": ["doc000002"]})])["calls"][0]["prompt"]
+    check("이력서: 고른 서류만", "SECOND_DOC" in p and "DOC_MARK" not in p, p[:900])
+    check("이력서: 고른 수 알림", "고른 서류 1개만 넣었다(내 서류는 모두 2개)" in p)
+    check("이력서: 작업 폴더에도 고른 서류만", sorted(x.name for x in (WORK / "docs").glob("*.md")) == ["경험_정리_경험_정리.md"], [x.name for x in (WORK / "docs").glob("*.md")])
+    check("이력서: 공통 이력서 안내", "## 공통 이력서 만들기" in p)
+    p = case("cresume002", [dict(q, resume={"form": "new", "base": True})])["calls"][0]["prompt"]
+    check("이력서: 고르지 않으면 전부", "SECOND_DOC" in p and "DOC_MARK" in p and "고른 서류" not in p)
+    p = case("cresume003", [dict(q, resume={"form": "new", "base": True, "docs": ["gone000001"]})])["calls"][0]["prompt"]
+    check("이력서: 고른 서류가 지워졌으면 전부", "SECOND_DOC" in p and "DOC_MARK" in p and "고른 서류" not in p)
+    (SEED / "docs" / "doc000002.json").unlink()
+
+
 def t_compact():
     msgs = [{"role": "user" if i % 2 == 0 else "assistant", "text": ("EARLY_MARK " if i == 0 else "M%d " % i) + "가" * 4000, "at": at(i)} for i in range(20)]
     msgs.append({"role": "user", "text": "COMPACT_Q", "at": at(21)})
@@ -560,7 +576,7 @@ def main():
     setup()
     live = start_live()
     tests = [("기본", lambda: t_main(live)), ("예약 문지기와 잊기", t_gate_forget), ("사용 한도", t_limits), ("긴 글과 끝말", t_long_tail), ("따로 검토", t_review), ("점검과 글자 수", t_check_fit),
-             ("긴 대화 요약", t_compact), ("갈래, 예약 실행, 계획", t_fork_sched_plan), ("멈춤", lambda: t_stop(live)), ("동시 저장", t_conflict), ("건너뛰기와 죽음", t_skip_crash)]
+             ("긴 대화 요약", t_compact), ("갈래, 예약 실행, 계획", t_fork_sched_plan), ("멈춤", lambda: t_stop(live)), ("동시 저장", t_conflict), ("건너뛰기와 죽음", t_skip_crash), ("이력서 바탕 서류", t_resume_docs)]
     only = [x for x in os.environ.get("E2E_ONLY", "").split(",") if x]
     for name, fn in tests:
         if only and name not in only:
