@@ -9795,6 +9795,9 @@
   "revenue": "61억 9,717만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ZEdWUk96d3hKZ2gyY3FiakIwek56dz09"
  },
+ "s-6936761d3d": {
+  "tried": "2026-12-22"
+ },
  "s-6c06ac9e43": {
   "address": "경기 화성시 만세구 양감면 초록로 757",
   "business": "화장품,물티슈 제조",
@@ -10271,15 +10274,15 @@
   "employees": "102명",
   "founded": "2006년 12월 4일",
   "industry": "화장품 제조업",
-  "revenue": "143억 8,727만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Tkh5TGVUNk9SZGEyd2puSnV1TTNtUT09",
   "pay": {
-   "year": 2025,
    "avg": "4,215",
+   "max": "5,915",
    "min": "2,810",
-   "max": "5,915"
+   "year": 2025
   },
-  "pay_checked": "2026-12-22"
+  "pay_checked": "2026-12-22",
+  "revenue": "143억 8,727만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Tkh5TGVUNk9SZGEyd2puSnV1TTNtUT09"
  },
  "s-939f0c7606": {
   "address": "충북 청주시 흥덕구 오송읍 상정1길 3",

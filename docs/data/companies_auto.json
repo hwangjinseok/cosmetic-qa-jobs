@@ -1395,6 +1395,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-6936761d3d",
+  "name": "뷰티화장품",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "충북 음성군",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RFJiL0Q5MUdHaER4d0lIcmRnekRLdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-ce77b58a75",
   "name": "브로우맥스",
   "group": "기타",
