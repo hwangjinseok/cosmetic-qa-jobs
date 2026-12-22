@@ -10618,6 +10618,29 @@
   "revenue": "3억 5,784만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=U1NLb2RnMUp4RENCZG1nb3k2WllIdz09"
  },
+ "s-a839be3e46": {
+  "address": "인천 남동구 남동동로197번길 46",
+  "business": "화장품,공산품(탈취제),의료기기 제조/자동차용부품,의료기기,화장품,비누,방향제 도소매",
+  "ceo": "박경래/박진영",
+  "checked": "2026-12-23",
+  "csn": "cmlXdWhnSHdmYzU3SnlDUk5ieW12Zz09",
+  "employees": "70명",
+  "form": "스타트업, 중소기업, 주식회사, 외부감사법인, 연구소, 병역특례 인증업체, 수출입 기업",
+  "founded": "2003년 2월 25일",
+  "group": "중소기업",
+  "home_checked": "2026-12-23",
+  "homepage": "http://www.plcosmetic.co.kr",
+  "industry": "화장품 제조업",
+  "revenue": "231억 9,797만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cmlXdWhnSHdmYzU3SnlDUk5ieW12Zz09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,086",
+   "min": "2,859",
+   "max": "5,362"
+  },
+  "pay_checked": "2026-12-23"
+ },
  "s-a859b5afff": {
   "address": "경기 화성시 동탄구 삼성1로4길 19",
   "business": "플라스틱제품(화장품용기) 제조/수출/부동산 임대",

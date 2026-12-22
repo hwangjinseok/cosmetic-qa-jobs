@@ -4620,6 +4620,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-a839be3e46",
+  "name": "피엘코스메틱",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 남동구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cmlXdWhnSHdmYzU3SnlDUk5ieW12Zz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-5f1a300af8",
   "name": "피코바이오",
   "group": "",
