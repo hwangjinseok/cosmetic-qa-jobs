@@ -5,6 +5,7 @@
      ctx.stats      머리의 요약 숫자 칸
      ctx.quietly(fn) 글자를 치는 동안 저장할 때 화면을 다시 그리지 않게 감싼다
    자료(sync.js window.CQ): fav(공고 마감과 일정), cal(개인 일정, "_settings" 날씨 위치), sched(예약 작업).
+   시험: data/exams.json 가운데 시험 일정 화면에서 고른 회차(prefs._exams).
    공휴일: data/holidays.json. 날씨: Open-Meteo(열쇠 없음), 이 기기에 1시간 저장. 날짜와 시각은 모두 한국 시간. */
 (function () {
   "use strict";
@@ -61,6 +62,13 @@
   function holidays() {
     return holP || (holP = fetch("data/holidays.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : {}; })
       .catch(function () { return {}; }).then(function (d) { HOL = d && typeof d === "object" ? d : {}; redraw(); }));
+  }
+
+  // ---------- 시험(고른 회차만) ----------
+  var EX = null, exP = null;
+  function exams() {
+    return exP || (exP = fetch("data/exams.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; }).then(function (d) { EX = d; if (d) redraw(); }));
   }
 
   // ---------- 날씨 ----------
@@ -159,6 +167,7 @@
         if (isDay(d.date)) out.push({ t: "pd", date: d.date, time: d.time || "", kind: d.kind || "기타", d: d, p: p, f: f });
       });
     });
+    if (EX && CQ.examDays) CQ.examDays(EX).forEach(function (x) { out.push({ t: "xm", date: x.date, time: "", x: x }); });
     Object.keys(cal).forEach(function (id) {
       var e = cal[id];
       if (id === "_settings" || !e || !isDay(e.date)) return;
@@ -200,6 +209,7 @@
   function rank(it) {
     if (it.t === "pd") return it.kind === "면접" ? 0 : 2;
     if (it.t === "dl") return 1;
+    if (it.t === "xm") return 2;
     if (it.t === "ev") return it.imp === "high" ? 3 : it.imp === "mid" ? 4 : 5;
     return 6;
   }
@@ -207,6 +217,7 @@
   function byTime(a, b) { return (a.time || "").localeCompare(b.time || "") || rank(a) - rank(b); }
   function cls(it) {
     if (it.t === "dl") return "c-dl";
+    if (it.t === "xm") return "c-xm";
     if (it.t === "pd") return it.kind === "면접" ? "c-iv" : "c-pd";
     if (it.t === "ev") return it.imp === "high" ? "c-hi" : it.imp === "mid" ? "c-mid" : "c-lo";
     return "c-sc" + (it.s.enabled === false && !it.s.last ? " off" : "");
@@ -214,6 +225,7 @@
   function company(it) { return (it.p && (it.p.company || "")) || ""; }
   function label(it) {
     if (it.t === "dl") return company(it) + " 마감";
+    if (it.t === "xm") return it.x.exam + " " + it.x.kind;
     if (it.t === "pd") return company(it) + " " + it.kind;
     if (it.t === "ev") return it.e.title || "일정";
     return "⏰ " + (it.s.title || "예약");
@@ -280,11 +292,21 @@
     S.ctx = ctx;
     if (!S.cur) S.cur = today();
     holidays();
+    exams();
     if (!box._cal) { bind(box); box._cal = true; }
     if (!CQ || !CQ.signedIn()) {
       // 이미 떠 있는 잠금 카드는 그대로 둔다(치던 비밀번호가 지워지지 않게)
       if (!box.querySelector(":scope > .my-lock")) box.innerHTML = '<div class="my-lock">' + lockHtml("") + "</div>";   // 페이지 제목이 이미 '캘린더'라 카드 제목은 없다
       return;
+    }
+    // 주소 #d-날짜(오늘 할 일에서 온 것): 그 날을 일 보기로 연다. 잠겨 있으면 잠금을 푼 뒤에 연다
+    var hd = /^#d-(\d{4}-\d{2}-\d{2})$/.exec(location.hash);
+    if (hd) {
+      history.replaceState(null, "", location.pathname + location.search);
+      S.cur = hd[1];
+      S.mode = "day";
+      S.form = "";
+      setTimeout(function () { var c = box.querySelector(".cal"); if (c) c.scrollIntoView({ block: "nearest" }); }, 0);
     }
     var items = collect(ctx);
     counts(ctx);
@@ -316,18 +338,21 @@
       return '<div class="' + (i === 3 ? "win" : i === 2 ? "new" : "") + '"><dt>' + k + "</dt><dd>" + (n[k] || 0) + "<small>건</small></dd></div>";
     }).join("");
   }
-  // 다가오는 일정 3개: 공고 일정, 아직 지원 전인 공고 마감, 중요한 개인 일정
+  // 다가오는 일정 3개: 공고 일정, 아직 지원 전인 공고 마감, 고른 시험, 중요한 개인 일정. 마감이 많아도 가장 가까운 면접은 늘 넣는다
   function nextRow(items) {
     var t = today(), list = items.filter(function (it) {
       if (it.t === "sr" || it.date < t) return false;
-      if (it.t === "pd") return true;
+      if (it.t === "pd" || it.t === "xm") return true;
       if (it.t === "dl") return it.p.status === "open" && stateOf(it.f) === "지원 전";
       return it.t === "ev" && it.imp === "high";
-    }).sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time) || rank(a) - rank(b); }).slice(0, 3);
+    }).sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time) || rank(a) - rank(b); });
+    var iv = list.filter(function (it) { return it.t === "pd" && it.kind === "면접"; })[0];
+    if (iv && list.indexOf(iv) > 2) list = list.slice(0, 2).concat(iv);
+    list = list.slice(0, 3);
     if (!list.length) return '<div class="my-next"><p class="nx-none">다가오는 일정 없음</p></div>';
     return '<div class="my-next">' + list.map(function (it) {
-      var k = it.t === "dl" ? "마감" : it.t === "pd" ? it.kind : "일정", n = left(it.date);
-      var title = it.t === "ev" ? it.e.title : company(it);
+      var k = it.t === "dl" ? "마감" : it.t === "pd" ? it.kind : it.t === "xm" ? "시험" : "일정", n = left(it.date);
+      var title = it.t === "ev" ? it.e.title : it.t === "xm" ? label(it) : company(it);
       return '<button type="button" class="nx ' + cls(it) + '" data-cday="' + it.date + '">' +
         '<b class="nx-dd' + (n <= 3 ? " soon" : "") + '">' + ddText(it.date) + "</b>" +
         '<span class="nx-m"><span class="nx-k">' + esc(k) + '</span><span class="nx-t">' + esc(title) + "</span></span>" +
@@ -367,7 +392,7 @@
   }
 
   function chip(it, day) {
-    var n = (it.t === "dl" || it.t === "pd") ? left(day) : -1;
+    var n = (it.t === "dl" || it.t === "pd" || it.t === "xm") ? left(day) : -1;
     return '<span class="ci ' + cls(it) + '">' + (n >= 0 && n <= 7 ? '<b class="ci-dd">' + ddText(day) + "</b>" : "") +
       (it.time && it.t !== "dl" ? '<i class="ci-tm">' + esc(it.time) + "</i>" : "") + esc(label(it)) + "</span>";
   }
@@ -411,7 +436,7 @@
         '<div class="ym-w" aria-hidden="true">' + WEEK.map(function (x) { return "<span>" + x + "</span>"; }).join("") + '</div><div class="ym-g">' + cells + "</div></div>";
     }
     return '<div class="yg">' + out + '</div><p class="cal-lg"><span><i class="c-dl"></i>마감</span><span><i class="c-iv"></i>면접</span>' +
-      '<span><i class="c-pd"></i>서류 발표·필기·기타</span><span><i class="c-hi"></i>중요 일정</span><span><i class="c-sc"></i>예약</span></p>';
+      '<span><i class="c-pd"></i>서류 발표·필기·기타</span><span><i class="c-xm"></i>시험</span><span><i class="c-hi"></i>중요 일정</span><span><i class="c-sc"></i>예약</span></p>';
   }
 
   // ---------- 일 보기 ----------
@@ -432,7 +457,7 @@
   }
   function dayItem(it, day, ctx) {
     var tm = '<span class="dv-tm">' + (it.time ? esc(it.time) : "종일") + "</span>", n = left(day);
-    var dd = (it.t === "dl" || it.t === "pd") && n >= 0 ? '<b class="dv-dd' + (n <= 3 ? " soon" : "") + '">' + ddText(day) + "</b>" : "";
+    var dd = (it.t === "dl" || it.t === "pd" || it.t === "xm") && n >= 0 ? '<b class="dv-dd' + (n <= 3 ? " soon" : "") + '">' + ddText(day) + "</b>" : "";
     if (it.t === "dl" || it.t === "pd") {
       var p = it.p, extra = "";
       if (it.t === "pd" && it.kind === "면접") {
@@ -445,6 +470,10 @@
         (p.url ? '<a class="dv-s" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title || "") + "</a>" : '<p class="dv-s">' + esc(p.title || "") + "</p>") +
         (it.t === "pd" ? memoField(it.d.id, it.d.memo, '<input class="dv-memo" type="text" data-cpm="' + esc(p.id) + '" data-cdid="' + esc(it.d.id) + '" value="' + esc(it.d.memo || "") + '" placeholder="메모" aria-label="메모" maxlength="200">') : "") +
         (extra ? '<div class="dv-x">' + extra + "</div>" : "") + "</div></li>";
+    }
+    if (it.t === "xm") {
+      return '<li class="dv-it ' + cls(it) + '">' + tm + '<div class="dv-m"><p class="dv-t"><span class="dv-k">시험</span><a href="exams.html">' + esc(label(it)) + "</a>" + dd + "</p>" +
+        '<p class="dv-s">' + esc(it.x.round) + "</p></div></li>";
     }
     if (it.t === "ev") {
       var e = it.e, armed = S.arm === it.id;
@@ -679,5 +708,6 @@
     });
   }
 
+  window.addEventListener("hashchange", function () { if (/^#d-/.test(location.hash)) redraw(); });
   window.CQCal = { render: render, unlock: unlock, toast: toast };
 })();

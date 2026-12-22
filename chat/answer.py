@@ -10,6 +10,7 @@ python3 chat/answer.py store  새로 받은 private/에 답과 결과 파일(out
 공개 저장소에서 돌기 때문에 대화, 서류, 답, 파일 내용은 로그에 찍지 않는다(횟수와 시간만 찍는다).
 로컬 시험: CLAUDE_BIN(가짜 claude), WORK_DIR, SOLO_DIR, LIVE_URL 을 환경 변수로 준다. CLAUDE_USER 가 없으면 sudo 를 쓰지 않는다.
 """
+import functools
 import html
 import json
 import os
@@ -283,6 +284,25 @@ def load_map(path):
     return d if isinstance(d, dict) else {}
 
 
+def stamp(path):
+    """파일이 그대로인지 보는 표(경로, 고친 때, 크기)"""
+    try:
+        st = os.stat(path)
+        return str(path), st.st_mtime_ns, st.st_size
+    except OSError:
+        return str(path), 0, 0
+
+
+@functools.lru_cache(maxsize=16)
+def _map_of(key):
+    return load_map(key[0])
+
+
+def data_map(name):
+    """docs/data 의 자료. 회사마다 되풀이해 찾을 때 같은 파일을 다시 읽지 않는다. 돌려받은 것은 읽기만 한다."""
+    return _map_of(stamp(DATA / name))
+
+
 def save(path, data):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -348,6 +368,12 @@ def norm_name(n):
 
 
 def company_list():
+    """회사 목록과 합쳐진 번호. 자료가 그대로면 한 번 만든 것을 다시 쓴다(회사 400곳을 돌 때마다 새로 만들면 답변 준비가 10초 넘게 늦어진다). 돌려받은 것은 읽기만 한다."""
+    return _company_list(tuple(stamp(DATA / n) for n in ["scope.json"] + LISTS))
+
+
+@functools.lru_cache(maxsize=4)
+def _company_list(key):
     """사이트 회사 탭(app.js getCompanies)과 같은 방식으로 네 목록을 합친다:
     직접 넣은 회사, 공고에서 찾은 회사, GMP 적합업소, 협회 회원사. 같은 이름은 앞의 것 하나로 모은다.
     돌려주는 값: ({회사 번호: 회사}, {뒤 목록 번호: 합쳐진 회사 번호})"""
@@ -461,7 +487,7 @@ FRESH_KIND = {"news": "소식", "recall": "회수 공표", "post": "품질 공�
 def fresh_lines(cid, limit=12):
     """기업조사 뒤에 새로 잡힌 자료(collector/fresh.py 가 만든 fresh.json). 조사 글에는 아직 없는 것들이다."""
     cid = company_list()[1].get(cid, cid)
-    items = (load_map(DATA / "fresh.json").get("companies") or {}).get(cid) or []
+    items = (data_map("fresh.json").get("companies") or {}).get(cid) or []
     out = []
     for x in items[:limit] if isinstance(items, list) else []:
         if not isinstance(x, dict) or not x.get("t"):
@@ -474,8 +500,8 @@ def fresh_lines(cid, limit=12):
 def research_dates(page):
     """조사 글 파일의 (조사한 날, 보강한 날). 없으면 빈 글자."""
     rid = Path(page).stem
-    upd = load_map(DATA / "research_upd.json").get(rid)
-    return str(load_map(DATA / "research.json").get(rid) or ""), str(upd.get("e") or "") if isinstance(upd, dict) else ""
+    upd = data_map("research_upd.json").get(rid)
+    return str(data_map("research.json").get(rid) or ""), str(upd.get("e") or "") if isinstance(upd, dict) else ""
 
 
 FRESH_HEAD = "기업조사 뒤에 새로 잡힌 자료(조사 글에는 아직 없다. 제목뿐이므로 내용이 필요하면 주소를 읽는다)"
@@ -1227,8 +1253,16 @@ def conv_extra(msgs, key):
     return None
 
 
+def post_only_company(post):
+    """회사 화면이나 자소서 문항에서 시작한 대화는 공고 없이 회사만 붙는다."""
+    return not any(post.get(k) for k in ("id", "title", "url"))
+
+
 def post_section(post):
     rows = ["- 회사: " + str(post.get("company") or "")]
+    if post_only_company(post):
+        rows.append("공고는 고르지 않았다. 이 대화에서 쓰는 글과 면접 질문은 이 회사의 품질 직무에 맞춘다. 공고가 있어야 답할 수 있는 것이면 지원자에게 공고를 붙여 달라고 한다.")
+        return "\n".join(rows)
     for k, label in (("title", "공고 제목"), ("job", "직무"), ("career", "경력"), ("url", "링크")):
         if post.get(k):
             rows.append("- %s: %s" % (label, post[k]))
@@ -1418,7 +1452,7 @@ def answer_run(conv_id, conv, meta, settings, model, effort, guide, live):
             "## 파일\n" + files_context(msgs, local),
         ]
         if post:
-            sections.append("## 이 대화의 지원 공고\n" + post_section(post))
+            sections.append(("## 이 대화의 지원 회사\n" if post_only_company(post) else "## 이 대화의 지원 공고\n") + post_section(post))
         if ref_text:
             sections.append("## 참고 대화(지원자가 이번 질문에 붙인 다른 대화)\n" + (L.clip(ref_text, 10000) if slim else ref_text))
         sections.append("# 지금까지 대화\n" + (hist_text or "없음(첫 질문)"))

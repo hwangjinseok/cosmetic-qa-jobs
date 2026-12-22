@@ -40,7 +40,9 @@ LK_LIST = LK_HOST + "/cover-letter/search?organizationName={q}&page={page}&sort=
 LK_VIEW = LK_HOST + "/cover-letter/{id}"
 NEXT = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 Q_HEAD = re.compile(r"^\s*(?:\[?\s*(?:문항|질문|항목)?\s*\d{1,2}\s*\]?\s*[.)\]:]|Q\s*\d{1,2}\s*[.):]?|[①-⑩]|\[[^\]]{2,30}\])\s*")
-Q_LIMIT = re.compile(r"[\[(]?\s*(?:최대|최소|공백\s*포함)?\s*(\d{3,4})\s*(?:자|byte)\s*(?:이내|내외|이상|이하)?[^)\]]{0,12}[\])]?\s*$", re.I)
+Q_LIMIT = re.compile(r"[\[(]?\s*(?:최대|최소|공백\s*포함)?\s*(\d{1,2},\d{3}|\d{3,4})\s*(?:자|byte)\s*(?:이내|내외|이상|이하)?[^)\]]{0,12}[\])]?\s*$", re.I)
+# 글자 수를 떼고 남은 여는 괄호: '(최대 1,' '(최소 500자,' '(~' '(필수입력사항 최대'
+Q_CUT = re.compile(r"\s*[\[(（](?:\s|최대|최소|공백\s*포함|필수\s*입력\s*사항|필수|한글|[~,]|\d{3,4}\s*(?:자|byte)(?:\s*(?:이상|이내))?|(\d{1,2}),(?=\s*$))+$", re.I)
 Q_ASK = re.compile(r"주세요|주십시오|주시오|하시오|하세요|바랍니다|바람|기술|서술|작성|무엇|\?|말씀|소개|설명")
 BIG = ("대기업", "중견기업")
 
@@ -118,17 +120,34 @@ def parse_list(html):
 LIMIT_TAIL = re.compile(r"\s*[\[(（<]?\s*(?:최대|최소|공백\s*포함|한글)?\s*(\d{1,2},\d{3}|\d{3,4})\s*(?:자|byte)[^\])）>]{0,14}[\])）>]?\s*$", re.I)
 
 
+def limit_of(m):
+    """글자 수 표기에서 제한 글자 수. '최소 500자, 최대 1,000자'처럼 둘이면 큰 쪽(byte 는 '자'가 없을 때만)."""
+    nums = re.findall(r"(\d{1,2},\d{3}|\d{3,4})\s*자", m.group(0)) or [m.group(1)]
+    return max(int(x.replace(",", "")) for x in nums)
+
+
 def split_limit(q):
     """문항 끝의 글자 수 제한 표기를 떼어 (문항, 글자 수)로 돌려준다."""
     m = LIMIT_TAIL.search(q)
     if m:
-        n = int(m.group(1).replace(",", ""))
+        n = limit_of(m)
         if 100 <= n <= 5000 and len(q[:m.start()].strip()) >= 6:
             return q[:m.start()].strip(), n
-    m = re.search(r"\s*[\[(]\s*(\d),?$", q)
-    if m:
-        return q[:m.start()].strip(), int(m.group(1)) * 1000
     return q, 0
+
+
+def tidy(q, limit):
+    """글자 수를 떼다가 남은 괄호를 지운다. '1,000자'에서 앞의 '1,'만 남은 것은 제한 글자 수에 천 단위를 되돌린다."""
+    m = Q_CUT.search(q)
+    if m and len(q[:m.start()].strip()) >= 6:
+        if m.group(1) and limit < 1000:
+            limit += int(m.group(1)) * 1000
+        return q[:m.start()].strip(), limit
+    # 닫는 괄호까지 글자 수로 보고 뗀 것: '(약점은 극복 방안도 기술하여 주십시오.'
+    tail = q[q.rfind("("):] if "(" in q else ""
+    if tail and ")" not in tail and len(tail) >= 10 and q.count("(") > len(re.findall(r"(?<!\d)\)", q)):
+        q = q.rstrip() + ")"
+    return q, limit
 
 
 def parse_view(html):
@@ -139,7 +158,7 @@ def parse_view(html):
         tx = re.search(r'<span class="tx">(.*?)</span>', dt, re.S)
         if not tx:
             continue
-        q, limit = split_limit(text(tx.group(1)))
+        q, limit = tidy(*split_limit(text(tx.group(1))))
         if limit:
             out.append([q, limit])
             continue
@@ -190,8 +209,9 @@ def lk_questions(html):
             continue
         q = Q_LIMIT.sub("", line).strip() if lim else line
         q = Q_HEAD.sub("", q, count=1).strip() if re.match(r"^\s*(\[?\s*(문항|질문|항목)?\s*\d|Q\s*\d|[①-⑩])", q) else q
+        q, limit = tidy(q, limit_of(lim) if lim else 0)
         if len(q) >= 6 and all(q != x[0] for x in out):
-            out.append([q, int(lim.group(1)) if lim else 0])
+            out.append([q, limit])
     return out[:12]
 
 
@@ -250,6 +270,7 @@ def main():
                 for q in item["qs"]:
                     if not q[1]:
                         q[0], q[1] = split_limit(q[0])
+                    q[0], q[1] = tidy(q[0], q[1])
         store.write_text(path, json.dumps(data, ensure_ascii=False, indent=1) + "\n")
 
     streak = 0

@@ -189,6 +189,16 @@ def prep_cards(pg):
     pg.wait_for_timeout(300)
 
 
+def prep_todo(pg):
+    """맨 위 '오늘 할 일'. 예시 자료(별, 면접, 관심 회사, 시험)를 넣고 찍는다"""
+    go(pg, "index.html", ".posts li")
+    reset_local(pg)
+    pg.evaluate(SEED_FAV, False)
+    pg.evaluate(SEED_TODO)
+    go(pg, "index.html", "#todo .td-row")
+    pg.evaluate("() => scrollTo(0, 0)")
+
+
 def prep_companies(pg):
     go(pg, "companies.html", ".cards .card")
 
@@ -412,7 +422,7 @@ SEED_FAV = """async (cal) => {
   const snap = (p) => ({ id: p.id, company: p.company, company_id: p.company_id, title: p.title, url: p.url, job: p.job, source: p.source, deadline: p.deadline || '', first_seen: p.first_seen, status: p.status });
   const now = new Date().toISOString();
   const [a, b, c, d] = pick;
-  CQ.set('fav', a.id, { at: now, state: '면접', snap: snap(a), memo: '인적성 결과 메일 확인',
+  CQ.set('fav', a.id, { at: now, state: '면접', snap: snap(a), convs: [{ id: 'demo1', t: '면접 연습', at: now }], memo: '인적성 결과 메일 확인',
     dates: [{ id: 'd1', kind: '면접', date: day(4), time: '14:00', memo: '본사 2층, 신분증' }, { id: 'd2', kind: '필기', date: day(2), time: '10:00' }] });
   CQ.set('fav', b.id, { at: now, state: '지원함', snap: snap(b), dates: [{ id: 'd3', kind: '서류 발표', date: day(7) }] });
   CQ.set('fav', c.id, { at: now, snap: snap(c), memo: '자소서 2번 문항 다시 보기' });
@@ -426,6 +436,16 @@ SEED_FAV = """async (cal) => {
     CQ.set('sched', 's1', { title: '아침 공고 정리', prompt: '새 공고를 정리해 줘', rule: { type: 'daily', time: '08:00' }, enabled: true, created: now });
   }
   return day(4);
+}"""
+# 오늘 할 일에 줄마다 하나씩 보이게: 곧 마감인 관심 공고와 새 소식이 있는 관심 회사
+SEED_TODO = """async () => {
+  const ps = await (await fetch('data/postings.json')).json(), fr = await (await fetch('data/fresh.json')).json(), rs = await (await fetch('data/research.json')).json();
+  const day = (n) => new Date(Date.now() + 9 * 3600000 + n * 86400000).toISOString().slice(0, 10), now = new Date().toISOString();
+  const p = ps.find((x) => x.status === 'open' && !x.dup && x.company_id && x.deadline >= day(1) && x.deadline <= day(3));
+  if (p) CQ.set('fav', p.id, { at: now, snap: { id: p.id, company: p.company, company_id: p.company_id, title: p.title, url: p.url, job: p.job, source: p.source, deadline: p.deadline, first_seen: p.first_seen, status: p.status } });
+  Object.keys(CQ.get('favco')).forEach((k) => CQ.set('favco', k, null));
+  const c = Object.keys(fr.companies).find((k) => rs[k] && fr.companies[k].some((x) => x.k === 'news'));
+  if (c) CQ.set('favco', c, { at: now });
 }"""
 IV_DAY = {"d": ""}
 
@@ -828,11 +848,17 @@ PAGES = [
                  M("[data-hm=card] .post-title", "공고 제목", "누르면 원래 공고가 새 창으로 열려.", at="l"),
                  M("[data-hm=card] .post-meta", "조건", "직무(QA, QC), 경력, 지역, 고용형태, 학력, 급여(적힌 공고만), 기숙사, 통근버스, 교대근무 같은 조건과 출처야.", at="l"),
                  M("[data-hm=card] .post-side", "마감", "D-몇으로 남은 날을 보여 줘. 오늘 마감은 빨강, 3일 안은 주황이야. '채용 시 마감'은 마감일 없이 사람을 뽑으면 닫는 공고야.", at="tl"),
-                 M("[data-hm=card] .go-prep", "지원 준비", "내 서류와 맞춰 보기, 이력서, 자기소개서, 면접 중에 고르면 이 공고가 붙은 채로 첨삭 탭이 열려. 대화는 그 회사 폴더에 모이고, 공고는 지원 현황에 관심으로 들어가.", at="t"),
+                 M("[data-hm=card] .go-prep", "지원 준비", "내 서류와 맞춰 보기, 이력서, 자기소개서, 면접 중에 고르면 이 공고가 붙은 채로 첨삭 탭이 열려. 질문을 보내면 대화가 그 회사 폴더에 모이고, 공고는 지원 현황에 관심으로 들어가. 하던 대화가 있으면 메뉴 맨 위에 보여서 바로 이어 갈 수 있어.", at="t"),
                  M("[data-hm=card] .fav", "별(관심 공고)", "누르면 지원 현황 페이지에 모여. 한 번 더 누르면 빠져.", at="tr"),
              ]),
+             dict(img="postings-3.webp", prep=prep_todo, vh=900, clip="#todo", caption="오늘 할 일", marks=[
+                 M('#todo [data-todo="new"]', "새 공고", "새로 올라온 QA 신입 공고 수야. 누르면 그 공고만 남아.", at="l", pad=0),
+                 M('#todo a[href*="calendar.html"]', "일정, 시험", "7일 안에 있는 면접, 필기, 서류 발표와 캘린더에 넣은 시험이야. 누르면 캘린더의 그 날짜가 열려.", all=True, at="l", pad=0),
+                 M('#todo a[href*="saved.html"]', "관심 마감", "별을 눌러 둔 공고 중에 3일 안에 마감하는 공고야. 누르면 지원 현황의 그 공고로 바로 가.", all=True, at="l", pad=0),
+                 M('#todo a[href*="company.html"]', "관심 회사", "관심 회사에 새 공고나 새 소식이 나오면 알려 줘. 누르면 그 회사의 공고나 새 소식이 열려.", all=True, at="l", pad=0),
+             ]),
          ],
-         tips=["맨 위 '오늘 할 일'에는 새 공고, 별을 눌러 둔 공고의 3일 안 마감, 7일 안 일정이 모여. 해당하는 것이 없으면 안 보여.",
+         tips=["'오늘 할 일'은 여섯 줄까지 보여 주고, 더 있으면 '더 보기'를 눌러 그 자리에서 펼쳐. 해당하는 것이 없으면 안 보여.",
                "한 번에 20건씩 보여 주고 '더 보기'로 더 불러와. QA를 고르면 아래에 QC와 품질 공고가 '비슷한 공고'로 따로 나와.",
                "채용 대행사가 올린 공고에는 '채용 대행'이 붙어. 실제로 일할 회사는 공고 본문에서 확인해.",
                "고른 필터는 이 기기에 기억돼서 다음에 들어와도 그대로야. 검색어는 기억하지 않아.",
@@ -859,7 +885,7 @@ PAGES = [
          lead="회사 하나의 기업조사, 공고와 채용 시기, 자소서 문항, 회사 정보와 소식을 목차로 나눠 보여 줘.",
          shots=[
              dict(img="company-1.webp", prep=prep_company, vh=860, caption="윗부분", marks=[
-                 M("#company .cta", "바로가기 단추", "채용 사이트, 홈페이지, 사람인 기업정보는 새 창으로 열려. '관심 회사'로 회사를 모아 둬."),
+                 M("#company .cta", "바로가기 단추", "채용 사이트, 홈페이지, 사람인 기업정보는 새 창으로 열려. '지원 준비'를 누르면 이 회사가 붙은 채로 첨삭 탭에서 자기소개서, 면접, 회사 질문을 시작해. '관심 회사'로 회사를 모아 둬."),
                  M("#company .facts", "요약", "품질 직무가 일하는 곳(또는 제조소), 품질 채용 방식, 전형 순서야."),
                  M(".co-side", "목차", "기업조사, 공고, 자소서 문항, 회사 정보 중 하나를 골라 봐. 기업조사가 있는 회사는 기업조사부터 보여. 넓은 화면은 왼쪽, 휴대폰은 위쪽에 붙어 있어. 공고 옆 숫자는 접수 중인 공고 수야.", at="l"),
                  M("#company .co-sec .posts", "접수 중인 품질 공고", "이 회사의 지금 공고야.", at="tl"),
@@ -935,6 +961,7 @@ PAGES = [
                  M("[data-qa]", "품질 직무", "품질 직무 지원자가 받은 문항만 남겨.", at="t"),
                  M("#f-type", "문항 유형", "직무 역량, 지원 동기처럼 한 유형 문항만 봐. 숫자는 그 유형 문항 수야.", at="t"),
                  M("#essays .es-co:first-child", "회사별 문항", "회사 이름을 누르면 회사 상세로 가. 문항마다 연도, 글자 수, 유형, 직무가 붙고, 펼치면 그 회사에 맞춘 작성 포인트(현업자 관점, 지원자 관점)와 소재 찾기, 감점 포인트가 나와."),
+                 M("#essays .es-co:first-child .es-go", "이 문항으로 쓰기", "누르면 회사 이름, 문항, 글자 수가 입력칸에 채워진 채로 첨삭 탭이 열려.", at="l"),
              ]),
              dict(img="essay-2.webp", prep=prep_essay_tips, vh=1000, clip='[data-toc="tip"] h2, #tips .es-kinds, #tips details[open]', pad=10, caption="문항 유형별 작성 팁", marks=[
                  M("#f-co", "회사", "회사를 고르면 아래 회사 유형이 저절로 골라져.", at="tl"),
@@ -963,11 +990,12 @@ PAGES = [
          lead="토익, 맞춤형화장품조제관리사, 화학분석기사와 품질경영기사의 접수와 시험 날짜를 모아 둔 곳이야.",
          shots=[dict(img="exams.webp", prep=prep_exams, vh=860, caption="다가오는 일정", marks=[
              M("#stats", "가까운 일정", "시험마다 가장 가까운 접수나 시험이 언제인지 D-day로 보여 줘."),
-             M('[data-toggle="past"]', "지난 회차 포함", "이미 끝난 회차도 표에 보여 줘.", at="tr"),
              M("#exams .exam:first-child .exam-head", "시험 이름과 공식 사이트", "오른쪽 주소를 누르면 접수하는 공식 사이트가 열려."),
-             M("#exams .exam:first-child .tbl", "회차 표", "접수 기간, 시험일, 발표일이야. 지금 접수 중인 회차에는 '접수 중'이 붙고, 시험마다 가장 가까운 날짜 하나에 D-day가 붙어요(3일 안이면 빨간색)."),
+             M("#exams .exam:first-child .tbl", "회차 표", "접수 기간, 시험일, 발표일이야. 지금 접수 중인 회차에는 '접수 중'이 붙고, 시험마다 가장 가까운 날짜 하나에 D-day가 붙어(3일 안이면 빨간색)."),
+             M("#exams .exam:first-child .ex-cal", "캘린더에 넣기", "'+ 캘린더'를 누르면 그 회차의 접수와 시험, 발표 날짜가 캘린더와 '오늘 할 일'에 나와. 한 번 더 누르면 빠져.", all=True, at="t"),
          ])],
          tips=["날짜는 시행 기관 발표 기준이야. 접수 전에 공식 사이트에서 한 번 더 확인해.",
+               "끝난 회차가 생기면 '지난 회차 포함' 단추가 나와. 누르면 끝난 회차도 표에 보여.",
                "휴대폰에서는 표 대신 회차마다 카드로 보여."]),
 
     dict(key="conews", tab="회사 소식", title="소식: 회사 소식",
@@ -996,13 +1024,13 @@ PAGES = [
          lead="별을 눌러 둔 공고의 마감과 면접, 서류 발표 같은 일정, 개인 일정, Claude 예약을 한 달력에서 봐. 날씨와 공휴일도 같이 나와.",
          shots=[
              dict(img="calendar-1.webp", prep=prep_cal_month, vh=1200, clip="header .wrap, .my", pad=10, caption="달력", marks=[
-                 M(".my-next", "다가오는 일정", "가까운 일정 세 개를 D-day로 보여 줘. 공고 일정, 아직 지원하지 않은 관심 공고의 마감, 중요한 개인 일정이 들어가. 누르면 그날로 가."),
+                 M(".my-next", "다가오는 일정", "가까운 일정 세 개를 D-day로 보여 줘. 공고 일정, 아직 지원하지 않은 관심 공고의 마감, 시험, 중요한 개인 일정이 들어가. 마감이 많아도 가장 가까운 면접은 늘 보여. 누르면 그날로 가."),
                  M(".cal-seg", "연, 월, 일", "보기를 바꿔. 연에는 중요 일정만, 월에는 중요와 보통 일정, 일에는 모든 일정이 보여."),
                  M([".cal-nav [data-cstep]", ".cal-t", "[data-ctoday]"], "앞뒤로", "‹ ›로 앞뒤 달(연, 날)로 가고 '오늘'로 돌아와.", all=True, at="l"),
                  M(".cal-set", "날씨 위치", "날씨를 볼 동네야. 처음에는 동탄이고, 누르면 지역을 찾아 바꿔.", at="tr"),
                  M(".mc.today .wx", "날씨", "앞으로 보름쯤의 날씨와 최고, 최저 기온이야.", at="t"),
                  M(".mc-hol", "공휴일", "공휴일은 빨간 날로 이름이 붙어.", at="b"),
-                 M(".mc .ci.c-iv", "일정 표시", "마감, 면접, 서류 발표·필기, 개인 일정, ⏰ 예약이 색으로 나뉘어. 날짜를 누르면 그날 일정을 자세히 봐요(아래 화면).", at="l"),
+                 M(".mc .ci.c-iv", "일정 표시", "마감, 면접, 서류 발표와 필기, 시험, 개인 일정, ⏰ 예약이 색으로 나뉘어. 날짜를 누르면 그날 일정을 자세히 봐(아래 화면).", at="l"),
              ]),
              dict(img="calendar-2.webp", prep=prep_cal_day, vh=1140, clip=".cal", pad=10, caption="그날 일정", marks=[
                  M(".dv-head", "그날 날씨, + 일정", "날씨 위치의 그날 날씨와 비 올 확률이야. '+ 일정'으로 개인 일정을 더해."),
@@ -1016,21 +1044,22 @@ PAGES = [
              ]),
          ],
          tips=["처음에는 첨삭 탭 비밀번호를 한 번 넣어야 보여. 넣은 기기끼리 일정이 똑같이 보여.",
-               "공고 일정(면접, 서류 발표, 필기)은 지원 현황의 공고 카드에서 '+ 일정'으로 넣어.",
+               "공고 일정(면접, 서류 발표, 필기)은 지원 현황의 공고 카드에서 '+ 일정'으로 넣고, 토익 같은 시험은 시험 일정 페이지에서 '+ 캘린더'로 넣어.",
                "날씨는 앞으로 보름쯤까지만 나와."]),
 
     dict(key="saved", tab="지원 현황", title="지원 현황",
          lead="별을 눌러 둔 공고가 면접, 서류 합격, 지원함, 관심, 결과 묶음으로 모이는 곳이야. 일정과 메모를 적어 두면 맨 위 '캘린더'에도 나와.",
          shots=[
              dict(img="saved-1.webp", prep=prep_saved, vh=900, caption="공고 관리", marks=[
-                 M("#stats", "요약 숫자", "지원한 공고, 서류 합격, 면접, 최종 합격까지 간 공고 수야. 앞 단계를 지난 공고도 같이 세."),
+                 M("#stats", "요약 숫자", "지금까지 지원한 공고, 서류를 통과한 공고, 면접까지 간 공고, 최종 합격한 공고 수야. 지금 면접 단계인 공고는 지원과 서류 통과에도 들어가서 아래 단계 숫자보다 클 수 있어."),
                  M('[data-view]', "단계", "전체, 관심, 지원함, 서류 합격, 면접, 결과, 관심 회사, 회사 비교 중에 골라 봐. 옆 숫자는 그 단계의 공고 수야.", all=True),
                  M("#unlock", "잠금 풀기", "첨삭 탭 비밀번호를 한 번 넣으면 지원 현황과 일정이 휴대폰, 컴퓨터 어디서나 똑같이 보이고 캘린더도 열려. 넣고 나면 이 단추는 사라져.", at="l"),
-                 M("#saved .posts li:first-child select.state", "단계 고르기", "관심, 지원함, 서류 합격, 면접, 최종 합격, 불합격 중에 골라. 고르면 그 단계 묶음으로 옮겨 가. '최종 합격'을 고르면 축하 불꽃이 터져.", at="l"),
+                 M("#saved .posts li:first-child select.state", "단계 고르기", "관심, 지원함, 서류 합격, 면접, 최종 합격, 불합격 중에 골라. 고르면 그 단계 묶음으로 옮겨 가. '면접'을 고르면 면접 날짜 칸이 바로 열려. '최종 합격'을 고르면 축하 불꽃이 터져.", at="l"),
                  M("#saved .posts li:first-child .pd-add", "+ 일정", "서류 발표, 필기, 면접 같은 날짜를 여러 개 넣어. 넣은 날짜는 캘린더에 나와.", at="t"),
-                 M(["#saved .posts li:first-child input.memo", "#saved .posts li:first-child .pn-memo"], "메모", "공고에 남길 짧은 메모야. 없으면 '+ 메모'를 눌러 적고, 치는 대로 저장돼.", at="tr"),
+                 M("#saved .posts li:first-child input.memo", "메모", "공고에 남길 짧은 메모야. 없으면 '+ 메모'를 눌러 적고, 치는 대로 저장돼.", at="t"),
                  M("#saved .posts li:first-child .post-when", "다음 일정", "가장 가까운 일정과 남은 날이야. 일정이 없으면 관심 공고는 마감일, 나머지는 지금 단계가 보여.", at="t"),
                  M("#saved .posts li:first-child .go-prep", "지원 준비", "내 서류와 맞춰 보기, 이력서, 자기소개서, 면접 중에 고르면 이 공고가 붙은 채로 첨삭 탭이 열려.", at="tr"),
+                 M("#saved .posts li:first-child .pn-conv", "이어서 하기", "이 공고로 하던 첨삭 대화가 있으면 보여. 누르면 가장 최근 대화가 열려.", at="t"),
                  M("#saved .posts li:first-child .pds .pd", "일정 줄", "'면접 12.21(월) 14:00 메모'처럼 한 줄로 보여. 누르면 종류, 날짜, 시간, 메모를 고치고 '완료'로 닫아. 남은 날은 D-day로 붙고, 고칠 때 ×로 지워.", at="l"),
                  M("#saved .posts li:first-child .fav", "별", "한 번 더 누르면 지원 현황에서 빠져.", at="tr"),
              ]),
@@ -1051,7 +1080,7 @@ PAGES = [
              dict(img="chat-1.webp", prep=prep_chat, vh=860, caption="대화 화면", marks=[
                  M("#new", "새 질문", "새 대화를 열어."),
                  M("#find", "대화 검색", "띄어 쓴 낱말이 제목이나 내용에 모두 들어 있는 대화를 찾아. 찾은 자리가 목록에 같이 보여."),
-                 M(".cw-fold.top", "폴더", "'+ 새 폴더'로 만들어. 폴더에 마우스를 올리면 +와 ⋯가 보여요(휴대폰은 늘 보여). +는 그 폴더에 새 질문이야. 폴더 안에 폴더를 한 단계 더 만들 수 있고, 대화나 폴더를 끌어다 넣어.", all=True, at="tr"),
+                 M(".cw-fold.top", "폴더", "'+ 새 폴더'로 만들어. 폴더에 마우스를 올리면 +와 ⋯가 보여(휴대폰은 늘 보여). +는 그 폴더에 새 질문이야. 폴더 안에 폴더를 한 단계 더 만들 수 있고, 대화나 폴더를 끌어다 넣어.", all=True, at="tr"),
                  M(".cq-menu", "폴더 관리(⋯)", "이름 바꾸기, 폴더 지침, 하위 폴더 만들기, 폴더 삭제야. 폴더 지침은 그 폴더 대화에만 붙는 부탁이고, 있으면 폴더 이름 옆에 '지침'이 붙어.", at="r"),
                  M(".cw-tools", "내 자료", "내 서류(이력서, 자소서와 회사별로 모은 답변 모음), 예약(정한 시각에 Claude가 할 일), 지침·설정(답하는 방식, Claude가 기억한 내 경험, 비밀번호), 이력서 만들기(공통 이력서나 공고에 맞춘 이력서)야.", at="tr"),
                  M("#h-folder", "폴더 고르기", "이 대화를 넣을 폴더를 골라. 휴대폰에서는 오른쪽 ⋯의 '폴더 옮기기'에서 옮겨.", at="t"),
@@ -1062,7 +1091,7 @@ PAGES = [
              dict(img="chat-2.webp", prep=prep_chat_block, vh=860, clip="#msgs .msg.ai .blk, .cq-menu", pad=12, caption="첨삭본 상자", marks=[
                  M("#msgs .blk-h", "첨삭본", "고쳐 쓴 글은 상자로 따로 나오고 글자 수가 붙어."),
                  M('#msgs [data-act="copy-blk"]', "복사", "상자 글만 복사해.", at="bl"),
-                 M('#msgs [data-act="diff"]', "비교", "원래 글과 견줘서 바뀐 곳을 보여 줘요(아래 화면).", at="b"),
+                 M('#msgs [data-act="diff"]', "비교", "원래 글과 견줘서 바뀐 곳을 보여 줘(아래 화면).", at="b"),
                  M(".cq-menu", "점검", "'점검'을 누르면 열려. 따로 검토는 누가 썼는지 모르는 사람이 처음 읽듯 이 글만 같은 기준으로 다시 평가해. 제출 전 점검은 다른 회사 이름, 맞춤법, 글자 수, 문항에 다 답했는지 확인해. 글자 수 맞춤은 글자 수와 세는 방법(공백 포함, 공백 제외, 바이트)을 넣으면 그 제한에 맞춰 고쳐 줘.", at="r"),
                  M('#msgs [data-act="save-menu"]', "저장", "내 서류, 답변 모음(회사와 문항을 붙여 모아 두기. 회사를 비우면 공통에 들어가고, Claude 피드백도 같이 담겨서 답변을 누르면 나와), 내보내기(텍스트, Word) 중에 골라.", at="tr"),
              ]),
@@ -1128,7 +1157,8 @@ PAGES = [
                  M("#pw-box > summary", "비밀번호 바꾸기", "누르면 펼쳐져. 현재 비밀번호와 새 비밀번호를 넣어. 새 비밀번호는 숫자만 돼. 바꾸면 다른 기기에서는 새 비밀번호를 한 번 다시 넣어야 해.", at="r"),
              ]),
          ],
-         tips=["답을 쓰는 동안 다른 대화로 옮겨 가거나 창을 닫아도 답은 계속 써져. 여러 대화를 동시에 물어볼 수 있고, 끝나면 목록에 '새 답'이 붙어.",
+         tips=["공고나 회사를 붙인 대화는 위쪽 줄에 회사 이름과 지원 단계가 보여. 회사 이름을 누르면 기업조사로, 단계를 누르면 지원 현황의 그 공고로 가.",
+               "답을 쓰는 동안 다른 대화로 옮겨 가거나 창을 닫아도 답은 계속 써져. 여러 대화를 동시에 물어볼 수 있고, 끝나면 목록에 '새 답'이 붙어.",
                "Claude가 만든 파일(Word, 엑셀, PDF 등)은 답 아래에서 내려받아.",
                "사용량은 Claude 구독과 함께 써. 한도에 걸리면 다시 쓸 수 있는 시각이 나오고, 그 뒤에 '다시 시도'를 눌러.",
                "공고 카드의 '지원 준비', 연습의 'Claude에게 평가받기'를 누르면 이 화면으로 와서 그 공고나 답변이 붙은 채로 시작해. 공고가 붙은 대화는 머리 아래에 회사, 공고, 마감이 보여.",
@@ -1192,6 +1222,8 @@ def main():
                 pg.set_viewport_size({"width": W, "height": s.get("vh", 860)})
                 s["prep"](pg)
                 w, h = shoot(pg, s["img"], s["marks"], clip=s.get("clip"), pad=s.get("pad", 14))
+                if s["prep"] is prep_todo:
+                    reset_local(pg)   # 예시로 넣은 별이 다음 캡처의 메뉴 숫자에 남지 않게
                 shots.append({"img": s["img"], "w": w, "h": h, "caption": s.get("caption", ""), "steps": [m["step"] for m in s["marks"]]})
             pages[P["key"]] = {"tab": P["tab"], "title": P["title"], "lead": P.get("lead", ""), "shots": shots, "tips": P.get("tips", [])}
         b.close()

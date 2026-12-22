@@ -579,7 +579,7 @@ def main():
     setup()
     live = start_live()
     tests = [("기본", lambda: t_main(live)), ("예약 문지기와 잊기", t_gate_forget), ("사용 한도", t_limits), ("긴 글과 끝말", t_long_tail), ("따로 검토", t_review), ("점검과 글자 수", t_check_fit),
-             ("긴 대화 요약", t_compact), ("갈래, 예약 실행, 계획", t_fork_sched_plan), ("멈춤", lambda: t_stop(live)), ("동시 저장", t_conflict), ("건너뛰기와 죽음", t_skip_crash), ("이력서 바탕 서류", t_resume_docs)]
+             ("긴 대화 요약", t_compact), ("갈래와 예약 실행", t_fork_sched_plan), ("멈춤", lambda: t_stop(live)), ("동시 저장", t_conflict), ("건너뛰기와 죽음", t_skip_crash), ("이력서 바탕 서류", t_resume_docs)]
     only = [x for x in os.environ.get("E2E_ONLY", "").split(",") if x]
     for name, fn in tests:
         if only and name not in only:

@@ -518,22 +518,55 @@
     window.removeEventListener("resize", m.shut);
     if (back) m.btn.focus();
   }
-  function goPrep(p, kind) {
-    if (CQ && !favs()[p.id]) { var now = new Date().toISOString(); CQ.set("fav", p.id, { at: now, u: now, snap: snapOf(p) }); }
+  // more: 자소서 문항에서 시작할 때의 문항(q)과 글자 수(limit). p.id 가 없으면 공고 없이 회사만 붙인다
+  function goPrep(p, kind, more) {
+    if (CQ && p.id && !favs()[p.id]) { var now = new Date().toISOString(); CQ.set("fav", p.id, { at: now, u: now, snap: snapOf(p) }); }
     try {
-      sessionStorage.setItem("cq.prep", JSON.stringify({ kind: kind, id: p.id, company: p.company || "", company_id: p.company_id || "", title: p.title || "", url: p.url || "",
-        job: p.job || "", career: p.career || "", deadline: p.deadline || "", deadline_text: p.deadline_text || "" }));
+      sessionStorage.setItem("cq.prep", JSON.stringify(Object.assign({ kind: kind, id: p.id || "", company: p.company || "", company_id: p.company_id || "", title: p.title || "", url: p.url || "",
+        job: p.job || "", career: p.career || "", deadline: p.deadline || "", deadline_text: p.deadline_text || "" }, more || {})));
     } catch (e) {}
     location.href = "chat.html#prep";
   }
+  // 회사 화면과 자소서 문항에서 시작할 때: 지원 현황에 그 회사 공고가 있으면 그 공고를 붙인다. 면접은 지원한 공고부터, 나머지는 접수 중인 공고부터
+  var COPREPS = [["essay", "자기소개서"], ["iv", "면접"], ["ask", "회사 질문"]];
+  function coFavs(id) {
+    var f = favs();
+    return Object.keys(f).filter(function (k) { var s = f[k] && f[k].snap, c = s && s.company_id; return !!c && (idmap[c] || c) === id; });
+  }
+  function coTarget(id, name, kind) {
+    var f = favs(), best = null, top = 0;
+    coFavs(id).forEach(function (k) {
+      var v = f[k], s = expire(Object.assign({}, v.snap, { id: k })), done = v.state === "최종 합격" || v.state === "불합격";
+      var open = s.status === "open", n = done ? 0 : kind === "iv" ? (v.state ? 4 : 0) + (open ? 1 : 0) : (open ? 4 : 0) + (v.state ? 1 : 0);
+      if (n > top || (n && n === top && String(v.u || "") > String(f[best.id].u || ""))) { top = n; best = s; }
+    });
+    return best || { id: "", company: name, company_id: id };
+  }
+  // 첨삭 탭에서 이 공고(회사)로 하던 대화. 첨삭 탭(chat.js linkConv)이 적어 둔 것, 최근 것부터
+  function convsOf(kind, id) {
+    var f = favs(), c = favCos(), seen = {}, out = [];
+    (kind === "post" ? [f[id]] : favCoKeys(id).map(function (k) { return c[k]; }).concat(coFavs(id).map(function (k) { return f[k]; }))).forEach(function (v) {
+      (v && Array.isArray(v.convs) ? v.convs : []).forEach(function (x) {
+        if (!x || !/^[a-z0-9]+$/.test(x.id || "") || seen[x.id]) return;
+        seen[x.id] = 1;
+        out.push(x);
+      });
+    });
+    return out.sort(function (a, b) { return String(b.at || "").localeCompare(String(a.at || "")); });
+  }
+  function convDay(x) { var t = Date.parse(x.at || ""); return isFinite(t) ? fmtDay(new Date(t + 9 * 3600000).toISOString()) : ""; }
   function openPrep(btn) {
-    var p = shown[btn.dataset.prep];
-    if (!p) return;
+    var co = btn.dataset.prepCo, p = co ? null : shown[btn.dataset.prep];
+    if (!co && !p) return;
+    var convs = convsOf(co ? "co" : "post", co || p.id).slice(0, 3);
     var el = document.createElement("div"), r = btn.getBoundingClientRect();
     el.className = "fw-menu prep-menu";
     el.setAttribute("role", "menu");
     el.setAttribute("aria-label", "지원 준비");
-    el.innerHTML = PREPS.map(function (x) { return '<button type="button" role="menuitem" data-prep-go="' + x[0] + '">' + x[1] + "</button>"; }).join("");
+    el.innerHTML = (convs.length ? '<p class="fw-h">하던 대화</p>' + convs.map(function (x) {
+      return '<a role="menuitem" href="chat.html#c-' + esc(x.id) + '"><span class="t">' + esc(x.t || "대화") + "</span><small>" + esc(convDay(x)) + "</small></a>";
+    }).join("") + '<p class="fw-h">새로 시작</p>' : "") +
+      (co ? COPREPS : PREPS).map(function (x) { return '<button type="button" role="menuitem" data-prep-go="' + x[0] + '">' + x[1] + "</button>"; }).join("");
     document.body.appendChild(el);
     var w = el.offsetWidth, h = el.offsetHeight, top = r.bottom + 6;
     if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
@@ -544,14 +577,20 @@
     document.addEventListener("keydown", prepMenu.key);
     window.addEventListener("scroll", prepMenu.shut, true);
     window.addEventListener("resize", prepMenu.shut);
-    el.querySelector("button").focus({ preventScroll: true });
+    el.querySelector("a, button").focus({ preventScroll: true });
     el.addEventListener("click", function (e) {
       var b = e.target.closest("[data-prep-go]");
-      if (b) goPrep(p, b.dataset.prepGo);
+      if (b) goPrep(p || coTarget(co, btn.dataset.prepName, b.dataset.prepGo), b.dataset.prepGo);
     });
   }
   document.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-prep]");
+    var q = e.target.closest("[data-es-co]");
+    if (q) {   // 자소서 문항의 '이 문항으로 쓰기'
+      var es = q.closest(".es").querySelector(".es-q");
+      goPrep(coTarget(q.dataset.esCo, q.dataset.esName, "essay"), "essay", { q: es ? es.textContent : "", limit: +q.dataset.esLim || 0 });
+      return;
+    }
+    var b = e.target.closest("[data-prep], [data-prep-co]");
     if (b) {
       e.preventDefault();
       var again = prepMenu && prepMenu.btn === b;
@@ -722,7 +761,7 @@
     });
     if (isAgency(p)) meta.push('<span class="cond re" title="채용 대행사가 올린 공고">채용 대행</span>');
     meta.push('<span class="src">' + esc(p.source) + "</span>");
-    return '<li class="post' + (p.status === "closed" ? " closed" : "") + '"><div class="post-main">' +
+    return '<li class="post' + (p.status === "closed" ? " closed" : "") + '" data-post="' + esc(p.id) + '"><div class="post-main">' +
       (head ? '<p class="post-co">' + head + "</p>" : "") +
       '<a class="post-title" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a>" +
       '<p class="post-meta">' + meta.join("") + "</p>" + (extra ? extra(p) : "") + "</div>" +
@@ -796,9 +835,9 @@
 
   // 공고 목록. 처음에는 QA 신입 공고가 보인다. 직무가 QA 일 때는 다른 조건이 같은 QC, 품질 공고를 '비슷한 공고'로 아래에 둔다
   function initPostings() {
-    Promise.all([getPostings(), getCompanies()]).then(function (res) {
-      var posts = res[0].map(expire).map(ownerOf), types = {}, groups = {}, researched = {}, byId = {};
-      res[1].forEach(function (c) { types[c.id] = c.kind; groups[c.id] = c.group; known[c.id] = 1; if (c.research) researched[c.id] = 1; });
+    Promise.all([getPostings(), getCompanies(), opt("company_news.json", null), opt("exams.json", null)]).then(function (res) {
+      var posts = res[0].map(expire).map(ownerOf), types = {}, groups = {}, researched = {}, byId = {}, coBy = {};
+      res[1].forEach(function (c) { coBy[c.id] = c; types[c.id] = c.kind; groups[c.id] = c.group; known[c.id] = 1; if (c.research) researched[c.id] = 1; });
       posts.forEach(function (p) { byId[p.id] = p; });
       var state = { job: "QA", entry: true, exp: false, registered: false, closed: false, pay: false, dorm: false, bus: false, meal: false, noshift: false, type: "", group: "", sido: "", emp: "", sort: "deadline", q: "", fresh: false };
       // 처음 보이는 조건이 QA 신입으로 바뀌어 기억 이름도 새로 쓴다(예전에 기억한 '전체'가 그대로 펴지지 않게)
@@ -890,12 +929,28 @@
       });
       showStale(box);
 
-      // 오늘 할 일: QA 신입 새 공고, 관심 공고 가운데 3일 안에 마감하는 것, 7일 안의 일정(면접, 서류 발표 등)
+      // 관심 회사에 새로 올라온 공고와 소식. 전에 온 적이 있으면 지난 방문 뒤(기사는 하루 늦게 잡히기도 해 전날부터), 처음이면 이틀 안
+      function coRows() {
+        var c = favCos(), seen = {}, from = prev ? dayOf(new Date(prev + 9 * 3600000).toISOString()) - DAY : t0 - 2 * DAY;
+        return Object.keys(c).map(function (k) {
+          var id = idmap[k] || k, co = coBy[id];
+          if (!co || seen[id]) return null;
+          seen[id] = 1;
+          var np = posts.filter(function (p) { return p.company_id === id && isNew(p); }).length;
+          var news = co.research ? co.fresh.filter(function (x) { return x.k !== "post"; }) : ((res[2] && res[2].items) || []).filter(function (x) { return (idmap[x.id] || x.id) === id; });
+          var nn = news.filter(function (x) { return /^\d{4}-\d{2}-\d{2}/.test(x.d || "") && dayOf(x.d) >= from; }).length;
+          return np + nn ? { co: co, np: np, nn: nn, to: np ? "posts" : co.research ? "research" : "info" } : null;
+        }).filter(Boolean).sort(function (a, b) { return b.np - a.np || b.nn - a.nn || a.co.name.localeCompare(b.co.name, "ko"); });
+      }
+      // 오늘 할 일: QA 신입 새 공고, 7일 안의 일정(면접, 서류 발표, 캘린더에 넣은 시험), 관심 공고 가운데 3일 안에 마감하는 것, 관심 회사의 새 공고와 소식
+      var todoAll = false;
       function todo() {
         if (!todoEl) return;
         var f = favs(), rows = [], dl = [], ev = [];
         var nNew = posts.filter(function (p) { return isNew(p) && isQA(p) && p.entry; }).length;
-        if (nNew) rows.push('<li><button type="button" class="td-row" data-todo="new"><span class="td-k new">새 공고</span><span class="td-t">QA 신입 ' + nNew + '건</span><span class="td-go">보기</span></button></li>');
+        // 줄마다 종류(g)를 붙여 둔다. 마감이 많아도 일정과 관심 회사가 밀려나지 않게 종류별로 몇 줄씩 먼저 보인다
+        function row(g, html) { rows.push({ g: g, html: html }); }
+        if (nNew) row("new", '<li><button type="button" class="td-row" data-todo="new"><span class="td-k new">새 공고</span><span class="td-t">QA 신입 ' + nNew + '건</span><span class="td-go">보기</span></button></li>');
         Object.keys(f).forEach(function (id) {
           var it = f[id], t = id;
           for (var n = 0; dupTo[t] && n < 5; n++) t = dupTo[t];
@@ -903,34 +958,53 @@
           if (!p) return;
           if (!it.state && p.status === "open" && p.deadline) {
             var left = Math.round((dayOf(p.deadline) - t0) / DAY);
-            if (left >= 0 && left <= 3) dl.push({ left: left, p: p });
+            if (left >= 0 && left <= 3) dl.push({ left: left, p: p, id: id });
           }
           (it.dates || []).forEach(function (d) {
             var l = d.date ? Math.round((dayOf(d.date) - t0) / DAY) : -1;
             if (l >= 0 && l <= 7) ev.push({ left: l, d: d, p: p });
           });
         });
+        if (CQ && CQ.examDays) CQ.examDays(res[3]).forEach(function (x) {
+          var l = Math.round((dayOf(x.date) - t0) / DAY);
+          if (l >= 0 && l <= 7) ev.push({ left: l, x: x, d: { date: x.date } });
+        });
         dl.sort(function (a, b) { return a.left - b.left; });
         ev.sort(function (a, b) { return a.left - b.left || String(a.d.time || "").localeCompare(String(b.d.time || "")); });
         function dd(left) { return '<span class="td-dd' + (left <= 1 ? " hot" : "") + '">' + (left ? "D-" + left : "오늘") + "</span>"; }
         ev.forEach(function (x) {
-          rows.push('<li><a class="td-row" href="calendar.html"><span class="td-k ' + (x.d.kind === "면접" ? "iv" : "ev") + '">' + esc(x.d.kind) + '</span><span class="td-t">' + esc(x.p.company) +
+          row(x.d.kind === "면접" ? "iv" : "ev", '<li><a class="td-row" href="calendar.html#d-' + esc(x.d.date) + '"><span class="td-k ' + (x.x ? "xm" : x.d.kind === "면접" ? "iv" : "ev") + '">' + (x.x ? "시험" : esc(x.d.kind)) + '</span><span class="td-t">' + esc(x.x ? x.x.exam + " " + x.x.kind : x.p.company) +
             '<small>' + esc(fmtDay(x.d.date)) + (x.d.time ? " " + esc(x.d.time) : "") + "</small></span>" + dd(x.left) + "</a></li>");
         });
         dl.forEach(function (x) {
-          rows.push('<li><a class="td-row" href="saved.html"><span class="td-k due">마감</span><span class="td-t">' + esc(x.p.company) + "<small>" + esc(x.p.title) + "</small></span>" + dd(x.left) + "</a></li>");
+          row("dl", '<li><a class="td-row" href="saved.html#p-' + encodeURIComponent(x.id) + '"><span class="td-k due">관심 마감</span><span class="td-t">' + esc(x.p.company) + "<small>" + esc(x.p.title) + "</small></span>" + dd(x.left) + "</a></li>");
+        });
+        coRows().forEach(function (x) {
+          row("co", '<li><a class="td-row" href="company.html?id=' + encodeURIComponent(x.co.id) + "#" + x.to + '"><span class="td-k co">관심 회사</span><span class="td-t">' + esc(x.co.name) + "<small>" +
+            [x.np ? "새 공고 " + x.np + "건" : "", x.nn ? "새 소식 " + x.nn + "건" : ""].filter(Boolean).join(", ") + '</small></span><span class="td-go">보기</span></a></li>');
         });
         todoEl.hidden = !rows.length;
-        var extra = rows.length - 6;
-        todoEl.innerHTML = rows.length ? "<h2>오늘 할 일</h2><ul>" + rows.slice(0, 6).join("") + "</ul>" + (extra > 0 ? '<a class="td-more" href="saved.html">' + extra + "건 더 보기</a>" : "") : "";
+        var MAX = 6, first = { "new": 1, iv: 1, ev: 1, dl: 2, co: 1 }, n = 0;
+        rows.forEach(function (r) { r.on = todoAll || first[r.g]-- > 0; if (r.on) n++; });
+        rows.forEach(function (r) { if (!r.on && n < MAX) { r.on = true; n++; } });
+        var extra = rows.length - n;
+        todoEl.innerHTML = rows.length ? "<h2>오늘 할 일</h2><ul>" + rows.filter(function (r) { return r.on; }).map(function (r) { return r.html; }).join("") + "</ul>" +
+          (extra > 0 ? '<button type="button" class="td-more" data-todo="all">' + extra + "건 더 보기</button>" : "") : "";
       }
       if (todoEl) todoEl.addEventListener("click", function (e) {
+        if (e.target.closest('[data-todo="all"]')) {
+          var had = todoEl.querySelectorAll(".td-row").length;
+          todoAll = true;
+          todo();
+          todoEl.querySelectorAll(".td-row")[Math.min(had, todoEl.querySelectorAll(".td-row").length - 1)].focus({ preventScroll: true });
+          return;
+        }
         if (!e.target.closest('[data-todo="new"]')) return;
         state.job = "QA"; state.entry = true; state.exp = false; state.fresh = true;
         redraw();
         box.scrollIntoView({ block: "start", behavior: "smooth" });
       });
-      if (CQ) CQ.on(function (type, name) { if (type === "load" || (type === "change" && name === "fav")) todo(); });
+      if (CQ) CQ.on(function (type, name) { if (type === "load" || (type === "change" && /^(fav|favco|prefs)$/.test(name))) todo(); });
 
       function redraw() { paint(state, SELECTS); render(); }
       document.querySelectorAll("[data-job]").forEach(function (b) {
@@ -975,6 +1049,7 @@
       statsEl.addEventListener("keydown", tile);
       paint(state, SELECTS);
       document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
+      state.q = document.getElementById("f-q").value;   // 뒤로 와서 검색어가 칸에 남아 있으면 목록도 그 검색어로
       render();
       todo();
     }).catch(function () {
@@ -1055,6 +1130,7 @@
       paint(state, SELECTS);
       tabs.querySelectorAll("[data-group]").forEach(function (x) { var on = x.dataset.group === state.group; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
       document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
+      state.q = document.getElementById("f-q").value;
       render();
     }).catch(function () { failed("companies", "회사를"); });
   }
@@ -1136,6 +1212,7 @@
       var cta = (c.career_url ? '<a class="btn" href="' + esc(c.career_url) + '" target="_blank" rel="noopener">채용 사이트</a>' : "") +
         (c.homepage ? '<a class="btn' + (c.career_url ? " ghost" : "") + '" href="' + esc(c.homepage) + '" target="_blank" rel="noopener">홈페이지</a>' : "") +
         (c.saramin_url ? '<a class="btn ghost" href="' + esc(c.saramin_url) + '" target="_blank" rel="noopener">사람인 기업정보</a>' : "") +
+        '<button type="button" class="btn ghost go-prep-co" data-prep-co="' + esc(c.id) + '" data-prep-name="' + esc(c.name) + '" aria-haspopup="menu" aria-expanded="false">지원 준비</button>' +
         favBtn("co", c.id, "관심 회사");
 
       // 채용 시기: 수집한 품질 공고가 올라온 달과 접수 기간, 합격 자기소개서에 남은 신입·인턴 채용 연도와 반기
@@ -1225,7 +1302,7 @@
         (open.length ? "<h2>접수 중인 품질 공고</h2>" + postList(open, false) : '<p class="co-none">접수 중인 품질 공고 없음</p>') +
         (past.length ? '<details class="co-past"><summary><span>지난 공고</span><b class="n">' + past.length + "</b></summary>" + postList(past, false) + "</details>" : "") +
         seasonHtml]);
-      if (eg) groups.push(["essays", "자소서 문항", "", '<h2>자소서 문항</h2><p class="caption">2020년 이후 잡코리아, 링커리어 합격 자기소개서, 최근 순</p><div class="es-co">' + essayCompany(eg.order, true) + "</div>"]);
+      if (eg) groups.push(["essays", "자소서 문항", "", '<h2>자소서 문항</h2><p class="caption">2020년 이후 잡코리아, 링커리어 합격 자기소개서, 최근 순</p><div class="es-co">' + essayCompany(eg.order, true, "", { id: c.id, name: c.name }) + "</div>"]);
       var infoAll = (infoHtml || "") + coNewsHtml + recallHtml;
       if (infoAll) groups.push(["info", "회사 정보", "", infoAll.replace(/^<h2 class="next">/, "<h2>")]);
       var sub = [c.kind, c.group === "기타" ? "" : c.group].filter(Boolean).join(", ");
@@ -1254,7 +1331,7 @@
       }
       showGroup(location.hash.slice(1), false);
       window.addEventListener("hashchange", function () { showGroup(location.hash.slice(1), true); });
-      if (/^#(research|essays|info)$/.test(location.hash)) setTimeout(function () { showGroup(location.hash.slice(1), true); }, 0);
+      if (/^#(research|posts|essays|info)$/.test(location.hash)) setTimeout(function () { showGroup(location.hash.slice(1), true); }, 0);
 
       if (!c.research) return;
       fetch("data/company/" + encodeURIComponent(c.researchId || id) + ".html?t=" + Date.now()).then(function (r) {
@@ -1584,12 +1661,14 @@
         '<button type="button" class="pd-x" data-pd="del"' + a + ' aria-label="일정 지우기" title="지우기">×</button></div>';
     }
     function note(p) {
+      var conv = convsOf("post", p.id)[0];
       var f = favs()[p.id] || {}, cur = st(p), list = (f.dates || []).slice().sort(byDate).concat(drafts[p.id] || []);
       return '<div class="post-note"><select class="chip state' + (cur !== STATES[0] ? " set" : "") + '" data-state="' + esc(p.id) + '" aria-label="지원 현황">' +
         STATES.map(function (x) { return "<option" + (x === cur ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select>" +
         '<button type="button" class="chip pd-add" data-pd-add="' + esc(p.id) + '" aria-label="일정 더하기">+ 일정</button>' +
         (f.memo || memoOpen[p.id] ? '<input class="memo" type="text" data-memo="' + esc(p.id) + '" value="' + esc(f.memo || "") + '" placeholder="메모" aria-label="메모" maxlength="2000">'
-          : '<button type="button" class="chip pd-add pn-memo" data-memo-open="' + esc(p.id) + '">+ 메모</button>') + "</div>" +
+          : '<button type="button" class="chip pd-add pn-memo" data-memo-open="' + esc(p.id) + '">+ 메모</button>') +
+        (conv ? '<a class="chip pn-conv" href="chat.html#c-' + esc(conv.id) + '" title="' + esc(conv.t || "") + '">이어서 하기</a>' : "") + "</div>" +
         (list.length ? '<div class="pds">' + list.map(function (d) { return dateRow(p.id, d); }).join("") + "</div>" : "");
     }
     function compare(list) {
@@ -1609,16 +1688,16 @@
         row("홈페이지", function (c) { return c.homepage ? '<a href="' + esc(c.homepage) + '" target="_blank" rel="noopener">' + esc(domainOf(c.homepage)) + "</a>" : ""; }) +
         "</tbody></table></div>";
     }
-    // 머리 숫자: 지원 현황. 지원함은 지원한 공고 모두(불합격 포함), 서류 합격부터는 그 단계까지 간 공고 수. 캘린더 페이지에는 숫자 칸이 없다
+    // 머리 숫자: 지원 현황. 아래 단계 단추(지금 그 단계에 있는 수)와 헷갈리지 않게 이름을 달리 쓴다. 지원은 지원한 공고 모두(불합격 포함), 서류 통과부터는 그 단계까지 간 공고 수. 캘린더 페이지에는 숫자 칸이 없다
     function stats(posts, companies) {
       if (count) count.textContent = (posts.length + companies.length) + "개";
       if (!statsEl) return;
       var step = posts.map(function (p) { return STATES.indexOf(st(p)); });
       function reached(i) { return step.filter(function (k) { return k >= i && k !== 5; }).length; }
       statsEl.innerHTML = [
-        ["", "지원함", step.filter(function (k) { return k > 0; }).length],
-        ["new", "서류 합격", reached(2)],
-        ["new", "면접", reached(3)],
+        ["", "지원", step.filter(function (k) { return k > 0; }).length],
+        ["new", "서류 통과", reached(2)],
+        ["new", "면접 진출", reached(3)],
         ["win", "최종 합격", reached(4)]
       ].map(function (r) { return '<div class="' + r[0] + '"><dt>' + r[1] + "</dt><dd>" + r[2] + "<small>건</small></dd></div>"; }).join("");
     }
@@ -1713,14 +1792,45 @@
       });
     }
     box.addEventListener("toggle", function (e) { if (e.target.classList && e.target.classList.contains("sv-gone")) goneOpen = e.target.open; }, true);
-    function later() { clearTimeout(redrawT); redrawT = setTimeout(render, 30); }
+    // 주소 #p-공고번호(오늘 할 일, 첨삭 대화에서 온 것): 그 공고 카드가 보이게 옮기고 잠깐 테두리를 켠다
+    var want = "", hit = "", hitEnd = 0;
+    function readHash() {
+      var m = calOnly ? null : /^#p-(.+)$/.exec(location.hash);
+      if (!m) return;
+      try { want = decodeURIComponent(m[1]); } catch (e) { want = ""; }
+      if (want) state.view = "";
+      setTimeout(function () { want = ""; }, 10000);   // 서버에서 받아 오는 동안만 기다린다
+    }
+    function card(id) { return box.querySelector('[data-post="' + CSS.escape(id) + '"]'); }
+    function toWant() {
+      var el = want && card(want);
+      if (el) {
+        hit = want;
+        hitEnd = Date.now() + 2600;
+        want = "";
+        var fold = el.closest("details");
+        if (fold) { goneOpen = true; fold.open = true; }
+        history.replaceState(null, "", location.pathname + location.search);
+        el.scrollIntoView({ block: "center", behavior: "instant" });
+        setTimeout(function () { hit = ""; box.querySelectorAll(".post.hit").forEach(function (x) { x.classList.remove("hit"); }); }, 2600);
+      }
+      if (hit && Date.now() < hitEnd && (el = card(hit))) el.classList.add("hit");
+    }
+    readHash();
+    function draw() { render(); if (!calOnly) toWant(); }
+    function later() { clearTimeout(redrawT); redrawT = setTimeout(draw, 30); }
     function setView(v) {
       if (calOnly || state.view === v) return;
       state.view = v;
       render();
     }
     views.forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.view); }); });
-    window.addEventListener("hashchange", function () { if (!calOnly && location.hash === "#my") location.replace("calendar.html"); });
+    window.addEventListener("hashchange", function () {
+      if (calOnly) return;
+      if (location.hash === "#my") { location.replace("calendar.html"); return; }
+      readHash();
+      if (want) draw();
+    });
     if (unlock) unlock.addEventListener("click", function () {
       if (!window.CQCal) return;
       if (state.view === "my") { var pw = box.querySelector("[data-lock] input[type=password]"); if (pw) { pw.focus(); return; } }
@@ -1780,12 +1890,29 @@
       };
       if (key === "memo") quietly(write); else write();
     }
+    // 날짜를 적을 빈 줄을 열고 날짜 칸으로 간다
+    function newDate(pid, kind) {
+      var nid = "d" + (CQ ? CQ.id() : Date.now().toString(36));
+      (drafts[pid] = drafts[pid] || []).push({ id: nid, kind: kind, date: "", time: "", memo: "" });
+      render();
+      var inp = box.querySelector('[data-pd="date"][data-did="' + nid + '"]');
+      if (inp) { inp.focus({ preventScroll: true }); inp.scrollIntoView({ block: "center", behavior: "instant" }); }
+    }
+    // 단계를 면접으로 바꾸면 면접 날짜 칸을 바로 연다(앞으로 잡힌 면접이 이미 있으면 그대로)
+    function askIv(pid) {
+      var t = todayKST(), f = favs()[pid] || {};
+      if ((f.dates || []).some(function (x) { return x.kind === "면접" && x.date && dayOf(x.date) >= t; })) return;
+      if ((drafts[pid] || []).some(function (x) { return x.kind === "면접"; })) return;
+      if (state.view) state.view = "s3";   // 지금 보던 단계에서는 카드가 빠지므로 면접 단계로 따라간다
+      newDate(pid, "면접");
+    }
     box.addEventListener("change", function (e) {
       var d = e.target.dataset;
       if (d.state) {
         var v = e.target.value;
         favPut(d.state, function (x) { if (v === STATES[0]) delete x.state; else x.state = v; });
         if (v === "최종 합격") fireworks();
+        if (v === "면접") askIv(d.state);
       }
       if (d.pd && d.pd !== "memo" && d.pid) dateEdit(d.pid, d.did, d.pd, e.target.value);
     });
@@ -1817,11 +1944,7 @@
       }
       if (b.dataset.pdDone) { delete editing[b.dataset.did]; render(); return; }
       if (b.dataset.pdAdd) {
-        var pid = b.dataset.pdAdd, nid = "d" + (CQ ? CQ.id() : Date.now().toString(36));
-        (drafts[pid] = drafts[pid] || []).push({ id: nid, kind: DKINDS[0], date: "", time: "", memo: "" });
-        render();
-        var inp = box.querySelector('[data-pd="date"][data-did="' + nid + '"]');
-        if (inp) inp.focus();
+        newDate(b.dataset.pdAdd, DKINDS[0]);
         return;
       }
       dateEdit(b.dataset.pid, b.dataset.did, "del");
@@ -1830,7 +1953,7 @@
       if (type === "login" || type === "auth") { paintViews(); later(); return; }
       if (type === "error") { if (window.CQCal) window.CQCal.toast(name); return; }
       if (muted) return;
-      if (type === "load" || (type === "change" && /^(fav|favco|cal|sched)$/.test(name))) later();
+      if (type === "load" || (type === "change" && /^(fav|favco|cal|sched|prefs)$/.test(name))) later();
     });
 
     Promise.all([getPostings(), getCompanies()]).then(function (res) {
@@ -1840,8 +1963,8 @@
         if (p.status === "open" && p.company_id) open[p.company_id] = (open[p.company_id] || 0) + 1;
       });
       loaded = listOk = true;
-      render();
-    }).catch(function () { loaded = true; render(); });   // 목록을 못 받아도 저장해 둔 공고(snap)로 그린다
+      draw();
+    }).catch(function () { loaded = true; draw(); });   // 목록을 못 받아도 저장해 둔 공고(snap)로 그린다
   }
 
   // 준비(용어와 면접, 자기소개서, 우대사항, 시험 일정) 공통 목차. 넓은 화면은 왼쪽 목차, 좁은 화면은 위 '목차' 단추로 여는 판.
@@ -2086,7 +2209,9 @@
               return '<td data-label="' + esc(c.label) + '"><span class="dv">' + txt + "</span>" + (badge && !over ? '<span class="dday' + (hot ? " hot" : "") + '">' + badge + "</span>" : "") + "</td>";
             }).join("");
             if (over && !state.past) return "";
-            return "<tr" + (over ? ' class="past"' : "") + "><td>" + esc(r.round) + (taking ? '<span class="badge">접수 중</span>' : "") + "</td>" + tds + "</tr>";
+            var key = CQ && CQ.examKey ? CQ.examKey(x, r) : "", on = !!key && !!(CQ.get("prefs")._exams || {})[key];
+            return "<tr" + (over ? ' class="past"' : "") + '><td><div class="ex-h"><span class="ex-r">' + esc(r.round) + (taking ? '<span class="badge">접수 중</span>' : "") + "</span>" +
+              (key && !over ? '<button type="button" class="chip sm ex-cal' + (on ? " on" : "") + '" data-exam="' + esc(key) + '" aria-pressed="' + on + '" aria-label="' + esc(x.short + " " + r.round) + ' 캘린더에 넣기">' + (on ? "✓ 캘린더" : "+ 캘린더") + "</button>" : "") + "</div></td>" + tds + "</tr>";
           }).join("");
           if (near) tiles.push('<div><dt>' + esc(x.short + " " + near.what) + "</dt><dd>" + dd(near.at) + "<small>" + short(near.at) + "</small></dd></div>");
           return '<section class="exam"><div class="exam-head"><h2>' + esc(x.name) + "</h2>" + '<a class="home" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.site) + "</a></div>" +
@@ -2100,6 +2225,17 @@
         st.innerHTML = tiles.join("");
         document.getElementById("exams").innerHTML = html;
       }
+      // 회차의 '캘린더' 단추: 접수와 시험, 발표 날짜를 캘린더와 오늘 할 일에 보인다. 회차 이름만 적어 두고 날짜는 늘 exams.json 에서 읽는다
+      document.getElementById("exams").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-exam]");
+        if (!b || !CQ) return;
+        var v = Object.assign({}, CQ.get("prefs")._exams || {}), k = b.dataset.exam;
+        v[k] = !v[k];
+        v.u = new Date().toISOString();
+        CQ.set("prefs", "_exams", v);
+        tip(v[k] ? "캘린더에 넣었어요" : "캘린더에서 뺐어요");
+      });
+      if (CQ) CQ.on(function (type, name) { if (type === "load" || (type === "change" && name === "prefs")) keepFocus(document.getElementById("exams"), render); });
       // 지난 회차가 없으면 '지난 회차 포함' 단추를 숨긴다
       var anyPast = data.exams.some(function (x) { return x.rounds.some(function (r) { return dayOf(lastDay(x, r)) < t0; }); });
       document.querySelectorAll("[data-toggle]").forEach(function (b) {
@@ -2730,6 +2866,7 @@
         });
       });
       document.getElementById("f-q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
+      state.q = document.getElementById("f-q").value;
       render();
     }).catch(function () { failed("news", "소식을"); });
   }
@@ -2922,10 +3059,11 @@
           var key = qKey(qq[0]);
           if (key.length < 6) return;
           var e = g.qs[key];
-          if (!e) { e = g.qs[key] = { key: key, text: qq[0], when: [], last: 0, limits: [], jobs: [], qa: false, srcs: [] }; g.order.push(e); }
+          if (!e) { e = g.qs[key] = { key: key, text: qq[0], when: [], last: 0, limits: [], jobs: [], qa: false, srcs: [], lim: 0, limAt: 0 }; g.order.push(e); }
           if (e.when.indexOf(w) < 0) e.when.push(w);
           if (at > e.last) { e.last = at; e.text = qq[0]; }
           if (qq[1] && e.limits.indexOf(qq[1]) < 0) e.limits.push(qq[1]);
+          if (qq[1] && at > e.limAt) { e.limAt = at; e.lim = qq[1]; }   // 가장 최근에 나온 글자 수
           if (x.job && e.jobs.indexOf(x.job) < 0) e.jobs.push(x.job);
           if (/품질|QA|QC|Quality/i.test(x.job || "")) e.qa = true;
           if (e.srcs.length < 2 && !e.srcs.some(function (s) { return s.src === x.src; })) e.srcs.push({ src: x.src, url: x.url });
@@ -2964,13 +3102,14 @@
     return open ? html : '<details class="es-more"><summary>' + label + "</summary>" + html + "</details>";
   }
   // 문항 하나: 나온 시기, 글자 수, 유형, 직무, 원문 링크, 문항, 회사에 맞춘 팁(없으면 유형별 팁)
-  function esBlock(e, open, kind) {
+  function esBlock(e, open, kind, co) {
     var when = e.when.slice(0, 3).join(", ") + (e.when.length > 3 ? " 외 " + (e.when.length - 3) + "번" : "");
     var head = '<p class="es-head"><b>' + esc(when) + "</b>" +
       e.limits.map(function (n) { return "<span>" + n.toLocaleString() + "자</span>"; }).join("") +
       e.types.map(function (t) { return '<span class="t">' + esc(t.label) + "</span>"; }).join("") +
       (e.jobs.length ? "<span>" + esc(e.jobs.slice(0, 2).join(", ") + (e.jobs.length > 2 ? " 외 " + (e.jobs.length - 2) : "")) + "</span>" : "") +
-      '<span class="src">' + e.srcs.map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.src) + "</a>"; }).join("") + "</span></p>";
+      '<span class="src">' + e.srcs.map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.src) + "</a>"; }).join("") + "</span>" +
+      (co ? '<button type="button" class="chip sm es-go" data-es-co="' + esc(co.id) + '" data-es-name="' + esc(co.name) + '" data-es-lim="' + (e.lim || "") + '">이 문항으로 쓰기</button>' : "") + "</p>";
     var body = "";
     if (e.tip && !e.tip.skip) body = '<p class="es-key">' + esc(e.tip.key) + "</p>" + tipCols(e.tip, open, "작성 포인트, 소재 찾기, 감점 포인트");
     else if (!e.tip && e.types.length) {
@@ -2980,14 +3119,14 @@
     return '<div class="es">' + head + '<p class="es-q">' + esc(e.text) + "</p>" + body + "</div>";
   }
   // 회사 하나의 문항들. 최근 2년 문항을 먼저 펼치고 그 전 문항은 접는다
-  function essayCompany(qs, open, kind) {
+  function essayCompany(qs, open, kind, co) {
     var cut = (new Date().getFullYear() - 1) * 10;
     var recent = qs.filter(function (e) { return e.last > cut; }), old = qs.filter(function (e) { return e.last <= cut; });
     if (!recent.length) { recent = old; old = []; }
     var years = old.map(function (e) { return Math.floor(e.last / 10); });
-    return recent.map(function (e) { return esBlock(e, open, kind); }).join("") +
+    return recent.map(function (e) { return esBlock(e, open, kind, co); }).join("") +
       (old.length ? '<details class="es-old"><summary>' + Math.min.apply(null, years) + "~" + Math.max.apply(null, years) + "년 문항 " + old.length + "개</summary>" +
-        old.map(function (e) { return esBlock(e, open, kind); }).join("") + "</details>" : "");
+        old.map(function (e) { return esBlock(e, open, kind, co); }).join("") + "</details>" : "");
   }
   // 유형별 팁. 회사 유형을 고르면 회사마다 달라지는 문항의 작성 포인트가 그 유형에 맞게 바뀐다
   function typeTipsHtml(kind, coName, opened) {
@@ -3064,7 +3203,7 @@
         typeSel.classList.toggle("set", !!state.type);
         box.innerHTML = shown.length ? shown.slice(0, state.more).map(function (s) {
           return '<section class="es-co" data-find><div class="es-co-head"><h3><a href="company.html?id=' + encodeURIComponent(s.g.cid) + '">' + esc(s.g.name) + "</a></h3>" +
-            '<p class="post-meta">' + (kindOf[s.g.cid] ? "<span>" + esc(kindOf[s.g.cid]) + "</span>" : "") + "<span>자소서 " + s.g.items + "건</span><span>문항 " + s.g.order.length + "개</span></p></div>" + essayCompany(s.qs, !!state.co, kindOf[s.g.cid] || "") + "</section>";
+            '<p class="post-meta">' + (kindOf[s.g.cid] ? "<span>" + esc(kindOf[s.g.cid]) + "</span>" : "") + "<span>자소서 " + s.g.items + "건</span><span>문항 " + s.g.order.length + "개</span></p></div>" + essayCompany(s.qs, !!state.co, kindOf[s.g.cid] || "", { id: s.g.cid, name: s.g.name }) + "</section>";
         }).join("") + (shown.length > state.more ? '<button type="button" class="chip more-btn" id="more">더 보기 ' + (shown.length - state.more) + "곳</button>" : "")
           : '<p class="empty">해당하는 문항이 없어요</p>';
       }
@@ -3091,6 +3230,7 @@
         }
         if (ev.target.id === "more") { state.more += 12; render(); }
       });
+      state.q = document.getElementById("f-q").value;
       render();
     }).catch(function () { failed("essays", "문항을"); });
   }

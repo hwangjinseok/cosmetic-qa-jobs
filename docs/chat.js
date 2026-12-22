@@ -960,6 +960,7 @@
     S.keepRefs = false;
     if (!S.keepPost) S.post = null;
     S.keepPost = false;
+    S.mkFolder = "";
     if (id && S.unread[id]) { delete S.unread[id]; store("chat-unread", JSON.stringify(S.unread)); }
     if (id) {  // 열어 본 대화가 접힌 폴더 안에 있으면 펼친다
       S.newFolder = "";
@@ -1032,7 +1033,11 @@
       var cur = convFolder();
       hf.innerHTML = folderOptions(cur);
       hf.value = cur;
-      hf.classList.toggle("set", !!cur);
+      if (!S.cur && !cur && S.mkFolder) {   // 아직 없는 회사 폴더. 질문을 보낼 때 만든다
+        hf.insertAdjacentHTML("afterbegin", '<option value="__mk">' + esc(S.mkFolder) + "</option>");
+        hf.value = "__mk";
+      }
+      hf.classList.toggle("set", !!hf.value);
     }
   }
   // 지금 대화(또는 새 질문)의 폴더
@@ -1042,6 +1047,8 @@
   }
   // 폴더 고르기 칸과 휴대폰 ⋯ 메뉴의 "폴더 옮기기" 가 같이 쓴다. v 가 "__new" 면 새 폴더를 만들어 넣는다
   function setConvFolder(v) {
+    if (v === "__mk") return;
+    S.mkFolder = "";
     if (v === "__new") { v = newFolder(); if (!v) { headState(); return; } }
     if (S.cur && S.meta) moveConv(S.cur, v);
     else {  // 아직 만들어지지 않은 새 대화
@@ -1370,13 +1377,14 @@
     var post = isNew && S.post ? S.post : null;
     var job = { id: S.cur || newId(), text: o.text || "", att: o.att || [], model: curModel(),
       effort: effortFor({ text: o.text, att: o.att, task: o.task, iv: o.iv, plan: o.plan, grill: o.grill, refs: o.refs, post: post, resume: o.resume }), note: "", isNew: isNew, folder: isNew ? S.newFolder : "",
-      post: post, resume: o.resume || null,
+      mkFolder: isNew && !S.newFolder ? S.mkFolder : "", post: post, resume: o.resume || null,
       refs: o.refs && o.refs.length ? o.refs : null, plan: !!o.plan, grill: !!o.grill, task: o.task || null, voice: o.voice || null, iv: o.iv || null, fromInput: !!o.fromInput };
     if (isNew) {  // 새 대화는 번호를 여기서 정하고 화면은 그대로 둔다
       S.cur = job.id;
       S.conv = { id: job.id, messages: [] };
       S.meta = null;
       S.post = null;
+      S.mkFolder = "";
       history.replaceState(null, "", "#c-" + job.id);
     }
     S.outbox.push(job);
@@ -1398,6 +1406,14 @@
         files.push(job.att[i].up);
       }
       if (job.att.length) note("보내는 중");
+      if (S.cqLoaded && job.isNew && job.post && !job.post.id && job.post.cid && !cqGet("favco")[job.post.cid]) {   // 회사만 붙은 대화는 관심 회사에 이어 둔다
+        var fnow = new Date().toISOString();
+        cqSet("favco", job.post.cid, { at: fnow, u: fnow, name: job.post.company });
+      }
+      if (job.mkFolder && !job.folder) {   // 회사 폴더는 질문을 실제로 보낼 때 만든다(누르기만 하고 나가면 빈 폴더가 남지 않게)
+        job.folder = await makeFolder(job.mkFolder);
+        if (S.cur === job.id) S.newFolder = job.folder;
+      }
       var isNew = !S.convs.some(function (c) { return c.id === job.id; });
       var body = { id: job.id, isNew: isNew, text: job.text, model: job.model, effort: job.effort, files: files, folder: isNew ? job.folder : undefined };
       ["refs", "task", "voice", "iv", "post", "resume"].forEach(function (k) { if (job[k]) body[k] = job[k]; });
@@ -1582,7 +1598,7 @@
       else { stopPoll(); renderMsgs(); renderList(); }
     } catch (e) {
       if (S.cur !== id || e.code === "auth") return;
-      if (e.status === 404) { stopPoll(); S.convs = S.convs.filter(function (c) { return c.id !== id; }); S.meta = null; renderList(); if ($("msgs")) $("msgs").innerHTML = '<p class="cv-wait">' + esc(e.message) + "</p>"; return; }
+      if (e.status === 404) { unlinkConv(id); stopPoll(); S.convs = S.convs.filter(function (c) { return c.id !== id; }); S.meta = null; renderList(); if ($("msgs")) $("msgs").innerHTML = '<p class="cv-wait">' + esc(e.message) + "</p>"; return; }
       clearTimeout(S.convT);
       S.convT = setTimeout(pollConv, 8000);
     }
@@ -2099,6 +2115,7 @@
       S.schedSig = sig;
     }
     if ($("cw").hidden) return;
+    if ((all || name === "fav") && S.view === "conv") postBar();   // 공고 줄의 지원 단계, 이어서 하기 기록
     if ((all || name === "mem") && S.view === "memory" && !S.edit.memory) drawMemory();
     if ((all || name === "bank") && S.view === "bank") drawBank();
     if ((all || name === "sched") && S.view === "sched" && !S.edit.sched) drawSched();
@@ -3624,35 +3641,66 @@
     var p = convPost();
     box.hidden = !p;
     if (!p) { box.innerHTML = ""; return; }
+    if (S.cur && S.meta && S.meta.id === S.cur) linkConv(p, S.cur, S.meta.title);
+    var fv = p.id && cqGet("fav")[p.id];
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(p.deadline || ""), left = null, dl = p.dtext || "";
     if (m) {
       var t = new Date(Date.now() + KST), day = Date.UTC(+m[1], +m[2] - 1, +m[3]);
       left = Math.round((day - Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate())) / 86400000);
       dl = +m[2] + "." + m[3] + "(" + DOWS[new Date(day).getUTCDay()] + ")";
     }
-    box.innerHTML = '<b class="cp-co">' + esc(p.company) + "</b>" +
+    box.innerHTML = (p.cid ? '<a class="cp-co" href="company.html?id=' + encodeURIComponent(p.cid) + '" target="_blank" rel="noopener" title="기업조사와 회사 정보">' + esc(p.company) + "</a>" : '<b class="cp-co">' + esc(p.company) + "</b>") +
       (p.url ? '<a class="cp-t" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title || "공고 보기") + "</a>" : '<span class="cp-t">' + esc(p.title || "") + "</span>") +
       (left === null ? "" : '<span class="cp-dd' + (left < 0 ? " end" : left <= 3 ? " hot" : "") + '">' + (left < 0 ? "마감" : left ? "D-" + left : "오늘 마감") + "</span>") +
       (dl ? '<span class="cp-dl">' + esc(dl) + "</span>" : "") +
+      (fv ? '<a class="cp-st" href="saved.html#p-' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener" title="지원 현황에서 보기">' + esc(fv.state || "관심") + "</a>" : "") +
       (S.cur ? "" : '<button type="button" class="cp-x" data-act="post-x" aria-label="공고 떼기">×</button>');
   }
-  // 새 질문을 그 회사 폴더에 넣는다. '회사별' 폴더가 있으면 그 아래에서 찾고, 없으면 만든다
-  async function companyFolder(p) {
-    var name = p.company.slice(0, 30);
+  // 새 질문을 그 회사 폴더에 넣는다. '회사별' 폴더가 있으면 그 아래에서 찾는다. 없으면 이름만 적어 두고 질문을 보낼 때 만든다(deliver)
+  function folderNamed(name) {
     var top = S.folders.find(function (x) { return !x.parent && x.name === "회사별"; });
-    var f = S.folders.find(function (x) { return x.name === name && (top ? x.parent === top.id : !x.parent); }) || S.folders.find(function (x) { return x.name === name; });
+    return S.folders.find(function (x) { return x.name === name && (top ? x.parent === top.id : !x.parent); }) || S.folders.find(function (x) { return x.name === name; });
+  }
+  async function makeFolder(name) {
+    var f = folderNamed(name);
     if (!f && S.folders.length < 60) {
-      var fid = newId();
+      var fid = newId(), top = S.folders.find(function (x) { return !x.parent && x.name === "회사별"; });
       saveFolders(S.folders.concat(top ? { id: fid, name: name, parent: top.id } : { id: fid, name: name }));
       await S.fchain;
       f = S.folders.find(function (x) { return x.id === fid; });
     }
-    if (S.cur || S.view !== "conv" || location.hash) return false;
+    if (f) openFolder(f.id);
+    return f ? f.id : "";
+  }
+  function companyFolder(p) {
+    var name = p.company.slice(0, 30), f = folderNamed(name);
     S.newFolder = f ? f.id : "";
+    S.mkFolder = f ? "" : name;
     if (f) openFolder(f.id);
     headState();
     renderList();
-    return true;
+  }
+  // 공고(없으면 관심 회사)에 이 대화를 적어 둔다. 공고 화면과 지원 현황의 "이어서 하기"가 이걸 본다. 최근 다섯 개
+  function linkConv(p, id, title) {
+    var name = p.id ? "fav" : "favco", key = p.id || p.cid, v = key && cqGet(name)[key];
+    if (!v || !S.cqLoaded) return;   // 서버 것을 받은 뒤에만 적는다(다른 기기에서 지운 별이 되살아나지 않게)
+    var list = Array.isArray(v.convs) ? v.convs : [], old = list.find(function (x) { return x.id === id; }), t = String(title || "").slice(0, 60);
+    if (old && old.t === t) return;
+    var m = S.convs.find(function (c) { return c.id === id; }), row = { id: id, t: t, at: (m && m.created) || (old && old.at) || new Date().toISOString() };
+    cqSet(name, key, Object.assign({}, v, { convs: list.filter(function (x) { return x.id !== id; }).concat(row)
+      .sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }).slice(0, 5) }));
+  }
+  function unlinkConv(id) {
+    ["fav", "favco"].forEach(function (name) {
+      var all = cqGet(name);
+      Object.keys(all).forEach(function (k) {
+        var l = all[k] && all[k].convs;
+        if (!Array.isArray(l) || !l.some(function (x) { return x.id === id; })) return;
+        var v = Object.assign({}, all[k], { convs: l.filter(function (x) { return x.id !== id; }) });
+        if (!v.convs.length) delete v.convs;
+        cqSet(name, k, v);
+      });
+    });
   }
   function newWithPost(p) {
     if (location.hash) history.replaceState(null, "", location.pathname + location.search);
@@ -3662,17 +3710,25 @@
     viewConv("");
     renderList();
   }
-  async function startPrep() {
+  function startPrep() {
     var d = null;
     try { d = JSON.parse(sessionStorage.getItem("cq.prep") || "null"); sessionStorage.removeItem("cq.prep"); } catch (e) {}
     var p = d && typeof d === "object" ? postClean(d) : null;
     newWithPost(p);
     if (!p) return;
+    // 전에 여기서 채워 준 글을 손대지 않은 채 두었으면 치운다(문항을 두 번 고르면 두 문항이 겹쳐 쌓이지 않게)
+    var q = $("q"), auto = store("chat-prep-fill");
+    if (q && auto && q.value === auto) { q.value = ""; q.dispatchEvent(new Event("input")); }
     if (d.kind === "resume") { resumeForm(p); return; }
-    if (!(await companyFolder(p))) return;
-    if (d.kind === "match") sendJob({ text: p.company + " 공고와 내 서류를 맞춰 봐 줘. 공고가 요구하는 것과 내 경험을 짝지어 맞음, 약함, 없음으로 나눈 표부터 보여 줘" });
-    else if (d.kind === "iv") sendJob({ text: p.company + " 공고로 모의 면접 5문항 해 줘. 한 문항씩 물어봐 줘" });
-    else fillPrompt(p.company + " 자기소개서를 같이 써 줘\n문항: ");
+    companyFolder(p);
+    if (d.kind === "ask") { if ($("q")) $("q").focus(); }
+    else if (d.kind === "match") sendJob({ text: p.company + " 공고와 내 서류를 맞춰 봐 줘. 공고가 요구하는 것과 내 경험을 짝지어 맞음, 약함, 없음으로 나눈 표부터 보여 줘" });
+    else if (d.kind === "iv") sendJob({ text: p.company + (p.id ? " 공고로" : " 품질 직무로") + " 모의 면접 5문항 해 줘. 한 문항씩 물어봐 줘" });
+    else {
+      var ask = String(d.q || "").replace(/\s+/g, " ").trim().slice(0, 1000), lim = Math.round(Number(d.limit)) || 0;
+      fillPrompt(p.company + " 자기소개서를 같이 써 줘\n문항: " + ask + (ask && lim ? "\n글자 수: " + lim.toLocaleString() + "자" : ""));
+      if ($("q")) store("chat-prep-fill", $("q").value);
+    }
   }
   // 이력서 만들기: 공고, 바탕 서류, 양식을 고르면 새 대화에서 짝 맞춤 표(공고 없이면 경험 정리)부터 만든다
   var RF_DONE = { "최종 합격": 1, "불합격": 1 };
@@ -3834,9 +3890,9 @@
       });
     });
   }
-  async function startResume(p, fm, file, want, body, docs) {
+  function startResume(p, fm, file, want, body, docs) {
     newWithPost(p);
-    if (p && !(await companyFolder(p))) return;
+    if (p) companyFolder(p);
     var r = p ? { form: fm } : { form: fm, base: true };
     if (docs) r.docs = docs.map(function (d) { return d.id; });
     var names = !docs ? "" : !docs.length ? "고르지 않음" : docs.slice(0, 8).map(function (d) { return d.title; }).join(", ") + (docs.length > 8 ? " 외 " + (docs.length - 8) + "개" : "");
@@ -3878,7 +3934,7 @@
     }
     if (act === "ref-x") { S.refs.splice(+b.dataset.i, 1); renderAtt(); return; }
     if (act === "plan-x") { S.plan = false; renderAtt(); return; }
-    if (act === "post-x") { S.post = null; postBar(); return; }
+    if (act === "post-x") { S.post = null; S.mkFolder = ""; headState(); postBar(); return; }
     if (act === "grill-x") { S.grill = false; renderAtt(); return; }
     if (act === "gq-o") { askFill(+b.dataset.i, b.classList.contains("on") ? "" : b.dataset.t); return; }
     if (act === "gq-rec") { var ga = askSaved(); S.gqs.qs.forEach(function (x, i) { if (x.rec && !(ga[i] || "").trim()) askFill(i, x.rec); }); return; }
@@ -4020,6 +4076,7 @@
     if (!window.confirm("이 대화를 지울까요?")) return;
     try {
       await api("DELETE", "/conv/" + S.cur);
+      unlinkConv(S.cur);
       S.convs = S.convs.filter(function (c) { return c.id !== S.cur; });
       store("chat-draft-" + S.cur, null);
       S.newFolder = "";

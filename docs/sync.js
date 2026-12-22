@@ -118,6 +118,25 @@
   }
   function saveLocal(name) { put(CACHE + name, JSON.stringify(mem[name])); }
   function savePend() { put(PEND, JSON.stringify(pend)); }
+  // ---------- 캘린더에 넣은 시험 회차(prefs._exams: {"토익|제586회": true}). 날짜는 data/exams.json 것을 그대로 쓴다 ----------
+  function examKey(x, r) { return x.short + "|" + r.round; }
+  function examDays(data) {
+    var on = (mem.prefs || {})._exams || {}, out = [];
+    ((data && data.exams) || []).forEach(function (x) {
+      (x.rounds || []).forEach(function (r) {
+        if (!on[examKey(x, r)]) return;
+        (x.columns || []).forEach(function (c) {
+          var name = c.event || c.label, a = r[c.key + "_start"], z = r[c.key + "_end"];
+          function add(date, kind) { if (/^\d{4}-\d{2}-\d{2}$/.test(date || "")) out.push({ exam: x.short, round: r.round, kind: kind, date: date }); }
+          if (a && z && z !== a) { add(a, name + " 시작"); add(z, name + (c.apply ? " 마감" : " 끝")); }
+          else add(a || r[c.key], name);
+          add(r[c.key + "2"], name);
+        });
+      });
+    });
+    return out;
+  }
+
   function check(name) { if (NAMES.indexOf(name) < 0) throw new Error("모르는 자료: " + name); }
 
   // 예전에 이 기기에만 저장하던 즐겨찾기를 한 번 옮긴다. 서버에 이미 있는 항목은 건드리지 않는다(add).
@@ -337,7 +356,7 @@
     ready: ready, signedIn: signedIn, login: login, changePassword: changePassword, logout: logout, api: api,
     get: get, set: set, load: load, flush: flush, pending: pending, id: id,
     on: function (fn) { subs.push(fn); return function () { subs = subs.filter(function (x) { return x !== fn; }); }; },
-    names: NAMES.slice()
+    names: NAMES.slice(), examKey: examKey, examDays: examDays
   };
   if (signedIn()) { load(true).catch(function () {}); if (NAMES.some(pending)) later(200); }
 })();

@@ -80,6 +80,13 @@ def kst(iso):
     return t.date().isoformat(), t.strftime("%H:%M")
 
 
+def last_minute(day, clock):
+    """'27일 0시 마감'은 26일 밤까지만 받는다는 뜻이다. 하루 더 남은 것처럼 보이지 않게 앞날 23:59 로 바꾼다."""
+    if day and clock == "00:00":
+        return (datetime.fromisoformat(day).date() - timedelta(days=1)).isoformat(), "23:59"
+    return day, clock
+
+
 def career_text(kind, low=None, high=None):
     if kind == "new":
         return "신입"
@@ -100,6 +107,7 @@ def text_of(fragment):
 
 def record(site, picked, jid, title, url, career="", employment="", region="", sido="", deadline=None, clock=None, posted=None):
     company, bundle = picked
+    deadline, clock = last_minute(deadline, clock)
     # 마감일을 몇 해 뒤로 적어 둔 공고는 상시 채용이다
     if deadline and deadline > (datetime.now(KST).date() + timedelta(days=365)).isoformat():
         deadline, clock = None, None
