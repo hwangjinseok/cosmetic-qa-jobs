@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T02:07:57+09:00",
+ "at": "2026-12-22T10:19:32+09:00",
  "companies": {
   "cosmax": [
    {
@@ -24,7 +24,7 @@
     "k": "post",
     "c": "QA",
     "d": "2026-12-21",
-    "t": "해외영업·해외영업관리·해외영업 관리팀장·제조·생산관리·공급관리·품질보증·경영기획 채용",
+    "t": "해외영업·해외영업관리·제조·생산관리·공급관리·품질보증·경영기획 채용",
     "u": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55891302",
     "s": "사람인"
    }
@@ -147,6 +147,16 @@
     "s": "사람인"
    }
   ],
+  "s-630b19dae9": [
+   {
+    "k": "post",
+    "c": "QC",
+    "d": "2026-12-22",
+    "t": "화장품 QC 경력사원 채용(1년 이상)",
+    "u": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55901969",
+    "s": "사람인"
+   }
+  ],
   "s-702fbd3e95": [
    {
     "k": "post",
@@ -215,6 +225,26 @@
     "s": "사람인"
    }
   ],
+  "s-e5d8e508eb": [
+   {
+    "k": "post",
+    "c": "QC",
+    "d": "2026-12-22",
+    "t": "벨로바코스메틱 화장품 생산 품질·공정·문서관리 QC 채용 공고",
+    "u": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55901900",
+    "s": "사람인"
+   }
+  ],
+  "s-e6a2065d43": [
+   {
+    "k": "post",
+    "c": "QA/QC",
+    "d": "2026-12-22",
+    "t": "씨엔케어(주) 화장품(젤네일) 품질보증 QA,QC 모집",
+    "u": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55902239",
+    "s": "사람인"
+   }
+  ],
   "s-f629ce0bf4": [
    {
     "k": "post",
@@ -232,6 +262,16 @@
     "d": "2026-12-21",
     "t": "화장품 품질관리 모집공고(서울 연구소)",
     "u": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55894134",
+    "s": "사람인"
+   }
+  ],
+  "s-fcf1057ae0": [
+   {
+    "k": "post",
+    "c": "QC",
+    "d": "2026-12-22",
+    "t": "[한방미인화장품HBMIC]화장품 품질관리(부자재/원료/완제품)",
+    "u": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55901985",
     "s": "사람인"
    }
   ],

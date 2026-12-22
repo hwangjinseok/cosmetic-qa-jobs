@@ -1425,6 +1425,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-630b19dae9",
+  "name": "비스타릿",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "인천 서해구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VW1oRFlyZGNHVU1IWmFzOWdyaGNJUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "w-de7780a380",
   "name": "비씨팩",
   "group": "",
