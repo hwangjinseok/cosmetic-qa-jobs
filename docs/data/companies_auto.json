@@ -2730,6 +2730,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-92453ff823",
+  "name": "엘루오",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Tkh5TGVUNk9SZGEyd2puSnV1TTNtUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-ee806c7038",
   "name": "엘리온코스메틱",
   "group": "",

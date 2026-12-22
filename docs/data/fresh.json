@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T17:16:57+09:00",
+ "at": "2026-12-22T17:49:50+09:00",
  "companies": {
   "aekyung": [
    {
@@ -9,6 +9,14 @@
     "t": "[계약직] 애경산업(주)청양공장 품질관리 담당자 채용",
     "u": "https://ak.career.greetinghr.com/ko/o/249344",
     "s": "자사 채용 사이트"
+   },
+   {
+    "k": "post",
+    "c": "QC",
+    "d": "2026-12-22",
+    "t": "애경산업(주) 청양공장 품질관리(계약직)",
+    "u": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=55906670&infoTypeCd=CSI&infoTypeGroup=tb_workinfogubun",
+    "s": "고용24"
    }
   ],
   "cosmax": [
@@ -215,6 +223,16 @@
     "s": "사람인"
    }
   ],
+  "s-65185469d9": [
+   {
+    "k": "post",
+    "c": "QC",
+    "d": "2026-12-22",
+    "t": "[인턴/강남] 스킨푸드 화장품 품질관리 직무 채용",
+    "u": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55907563",
+    "s": "사람인"
+   }
+  ],
   "s-702fbd3e95": [
    {
     "k": "post",
@@ -241,6 +259,26 @@
     "t": "음성공장 화장품소재 생산팀 오퍼레이터 및 품질팀 직원 모집",
     "u": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55874092",
     "s": "사람인"
+   }
+  ],
+  "s-92453ff823": [
+   {
+    "k": "post",
+    "c": "QA/QC",
+    "d": "2026-12-22",
+    "t": "화장품 품질관리(QC/QA)",
+    "u": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55907541",
+    "s": "사람인"
+   }
+  ],
+  "s-939f0c7606": [
+   {
+    "k": "post",
+    "c": "QC",
+    "d": "2026-12-22",
+    "t": "영업,해외, QC, 생산기술 및 자재 생산 외 업무 사원 모집",
+    "u": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=55904647&infoTypeCd=CSI&infoTypeGroup=tb_workinfogubun",
+    "s": "고용24"
    }
   ],
   "s-94a1cfa5c5": [

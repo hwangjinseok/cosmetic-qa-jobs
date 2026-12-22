@@ -10262,6 +10262,25 @@
   "revenue": "86억 4,073만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=M1JQdHFQZXB4amh5TlpvZEJxMktKQT09"
  },
+ "s-92453ff823": {
+  "address": "경기 화성시 만세구 양감면 초록로 572-18",
+  "business": "화장품,물티슈,미용제품 제조,도소매/전자상거래,인터넷쇼핑몰/부동산 임대",
+  "ceo": "박유석",
+  "checked": "2026-12-22",
+  "csn": "Tkh5TGVUNk9SZGEyd2puSnV1TTNtUT09",
+  "employees": "102명",
+  "founded": "2006년 12월 4일",
+  "industry": "화장품 제조업",
+  "revenue": "143억 8,727만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Tkh5TGVUNk9SZGEyd2puSnV1TTNtUT09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,215",
+   "min": "2,810",
+   "max": "5,915"
+  },
+  "pay_checked": "2026-12-22"
+ },
  "s-939f0c7606": {
   "address": "충북 청주시 흥덕구 오송읍 상정1길 3",
   "business": "화장품원료,정밀화학제품 제조,무역/연구용역",
