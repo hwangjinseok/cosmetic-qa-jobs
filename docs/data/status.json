@@ -1,21 +1,14 @@
 {
- "last_run": "2026-12-22T12:32:07+09:00",
- "ci_run": "2026-12-22T12:31:49+09:00",
+ "last_run": "2026-12-22T13:08:24+09:00",
+ "ci_run": "2026-12-22T13:02:17+09:00",
  "cursor": 78,
  "checked_now": [
-  "제닉",
-  "엔에프씨",
-  "서울화장품",
-  "본느",
-  "유씨엘",
-  "파미셀",
-  "선진뷰티사이언스",
-  "삼양케이씨아이",
-  "케어젠",
-  "에이에스텍"
+  "에이에스텍",
+  "씨큐브",
+  "피앤씨랩스"
  ],
  "ok": true,
- "ok_at": "2026-12-22T12:32:07+09:00",
+ "ok_at": "2026-12-22T13:08:24+09:00",
  "open": 354,
  "closed": 227,
  "new": 0,
@@ -717,28 +710,28 @@
    "company_id": "astech",
    "name": "에이에스텍",
    "ok": false,
-   "found": 1,
-   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%97%90%EC%9D%B4%E",
-   "at": "2026-12-22T12:32:07+09:00",
-   "fails": 1
+   "found": 0,
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%97%90%EC%9D%",
+   "at": "2026-12-22T13:08:24+09:00",
+   "fails": 2
   },
   {
    "company_id": "cqv",
    "name": "씨큐브",
-   "ok": true,
+   "ok": false,
    "found": 0,
-   "error": "",
-   "at": "2026-12-22T07:59:27+09:00",
-   "fails": 0
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%94%A8%ED%81%",
+   "at": "2026-12-22T13:08:24+09:00",
+   "fails": 1
   },
   {
    "company_id": "pnclabs",
    "name": "피앤씨랩스",
-   "ok": true,
-   "found": 1,
-   "error": "",
-   "at": "2026-12-22T07:59:27+09:00",
-   "fails": 0
+   "ok": false,
+   "found": 0,
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%ED%94%BC%EC%95%",
+   "at": "2026-12-22T13:08:24+09:00",
+   "fails": 1
   },
   {
    "company_id": "ctk",
@@ -787,19 +780,11 @@
   },
   {
    "company_id": null,
-   "name": "사람인 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
-   "ok": true,
-   "found": 177,
-   "error": "",
-   "at": "2026-12-22T12:32:07+09:00"
-  },
-  {
-   "company_id": null,
    "name": "잡코리아 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
    "ok": false,
    "found": 0,
    "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-22T12:32:07+09:00"
+   "at": "2026-12-22T13:08:24+09:00"
   },
   {
    "company_id": null,
@@ -807,7 +792,7 @@
    "ok": true,
    "found": 32,
    "error": "",
-   "at": "2026-12-22T12:32:07+09:00"
+   "at": "2026-12-22T13:08:24+09:00"
   },
   {
    "company_id": null,
@@ -815,7 +800,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -823,7 +808,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -831,7 +816,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -839,7 +824,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -847,7 +832,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -855,7 +840,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -863,7 +848,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -871,7 +856,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -879,7 +864,7 @@
    "ok": true,
    "found": 3,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -887,7 +872,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -895,7 +880,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -903,7 +888,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -911,7 +896,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -919,7 +904,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -927,7 +912,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -935,7 +920,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -943,7 +928,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -951,7 +936,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -959,7 +944,7 @@
    "ok": true,
    "found": 2,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -967,7 +952,7 @@
    "ok": true,
    "found": 2,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -975,7 +960,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -983,7 +968,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -991,7 +976,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -999,7 +984,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -1007,7 +992,7 @@
    "ok": true,
    "found": 3,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -1015,7 +1000,7 @@
    "ok": true,
    "found": 2,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -1023,7 +1008,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -1031,7 +1016,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -1039,7 +1024,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -1047,7 +1032,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
@@ -1055,20 +1040,20 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-22T10:00:27+09:00"
+   "at": "2026-12-22T13:02:54+09:00"
   },
   {
    "company_id": null,
    "name": "검색에서 사라진 공고 확인",
    "ok": true,
-   "found": 11,
-   "error": "saramin-55864338 Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-22T12:32:07+09:00"
+   "found": 5,
+   "error": "",
+   "at": "2026-12-22T13:08:24+09:00"
   }
  ],
- "failures": 2,
+ "failures": 4,
  "steps": {
-  "at": "2026-12-22T12:46:01+09:00",
+  "at": "2026-12-22T13:18:01+09:00",
   "careers": "success",
   "collect": "success",
   "company_news": "success",
