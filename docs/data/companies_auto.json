@@ -2445,6 +2445,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-16f5c8d7ef",
+  "name": "에스엠에코랩",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 수원시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VEM3UEZBaVUzWmZFWk5YczRwTENLdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-a4bc136c80",
   "name": "에스엠코스",
   "group": "중소기업",
