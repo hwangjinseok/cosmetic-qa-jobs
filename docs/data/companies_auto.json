@@ -1965,6 +1965,36 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-62c60aeb2c",
+  "name": "쌤시크코스메틱",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "서울 송파구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-363d0b751a",
+  "name": "쌤시크코스메틱",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "서울 송파구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ZGZ0M2pQUXJRMm1CNzFyTGswRlV6QT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-939f0c7606",
   "name": "썬화인글로벌",
   "group": "중소기업",
