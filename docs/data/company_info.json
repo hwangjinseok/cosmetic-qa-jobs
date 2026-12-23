@@ -10631,15 +10631,15 @@
   "home_checked": "2026-12-23",
   "homepage": "http://www.plcosmetic.co.kr",
   "industry": "화장품 제조업",
-  "revenue": "231억 9,797만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cmlXdWhnSHdmYzU3SnlDUk5ieW12Zz09",
   "pay": {
-   "year": 2025,
    "avg": "4,086",
+   "max": "5,362",
    "min": "2,859",
-   "max": "5,362"
+   "year": 2025
   },
-  "pay_checked": "2026-12-23"
+  "pay_checked": "2026-12-23",
+  "revenue": "231억 9,797만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cmlXdWhnSHdmYzU3SnlDUk5ieW12Zz09"
  },
  "s-a859b5afff": {
   "address": "경기 화성시 동탄구 삼성1로4길 19",
@@ -12166,6 +12166,17 @@
  },
  "w-4aa2a366bb": {
   "checked": "2026-12-14"
+ },
+ "w-5496dec29e": {
+  "address": "부산 금정구 오륜대로 57, 루카관동 4층 SC412호 (부곡동,부산가톨릭대학교)",
+  "business": "화장품 제조업,포장패키지,잡화,화장품 및 화장용품 도매업,전자상거래,경영 컨설팅업,시각 디자인업,1인미디어콘텐츠창작자",
+  "ceo": "KIM YONG MI",
+  "checked": "2026-12-23",
+  "csn": "dmxmRVZzOUZKWkRwRHNvem8rZlcydz09",
+  "industry": "화장품 제조업",
+  "revenue": "1억 9,272만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dmxmRVZzOUZKWkRwRHNvem8rZlcydz09",
+  "pay_tried": "2026-12-23"
  },
  "w-59e10e1424": {
   "address": "경기 연천군 연천읍 연군로 119",
