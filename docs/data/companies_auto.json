@@ -900,6 +900,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-8a8d8ae90e",
+  "name": "맨파워써치앤컨설팅",
+  "group": "중견기업",
+  "type": "",
+  "business": "고용 알선업",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=d3YvdklSdEh2eUdFMks4Z3l3aTVtZz09",
+  "agency": true,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-9735c6c267",
   "name": "맨파워코리아",
   "group": "",
