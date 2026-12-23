@@ -4560,6 +4560,36 @@
   "not_cosmetic": false
  },
  {
+  "id": "w-d753505626",
+  "name": "팜젠사이언스",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "서울",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "s-673c62de0f",
+  "name": "팜젠사이언스",
+  "group": "기타",
+  "type": "",
+  "business": "완제 의약품 제조업",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=OCtPbi93Mm5jL01NMEt5bDlUcHdFUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-27ada91528",
   "name": "포코스",
   "group": "중소기업",
