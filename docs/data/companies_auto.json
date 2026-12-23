@@ -2085,6 +2085,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "j-7cd60ebeae",
+  "name": "아시아마스터트레이드",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-fd230e9bf8",
   "name": "아이랩스코리아",
   "group": "중소기업",
@@ -2937,7 +2952,7 @@
   "saramin_url": "",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "w-c19298224d",
