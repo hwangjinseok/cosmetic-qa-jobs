@@ -3885,6 +3885,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-5c1cc135ea",
+  "name": "젠슨리",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-47ef369586",
   "name": "조이스킨화장품",
   "group": "중소기업",
@@ -4135,6 +4150,21 @@
   "process": "",
   "career_url": "",
   "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
+  "id": "s-3705f34033",
+  "name": "케이피티",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "충북 청주시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bzBLR3lZSGJuZnVFOGJwTUk5Wkkydz09",
   "agency": false,
   "auto": true,
   "not_cosmetic": false
