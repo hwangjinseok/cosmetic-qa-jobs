@@ -10038,6 +10038,9 @@
   "pay_checked": "2026-12-07",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RUJJWjVaZlNSSFR4WHRHQnlKTXN0UT09"
  },
+ "s-76e810dee9": {
+  "tried": "2026-12-24"
+ },
  "s-776a52569c": {
   "address": "충북 청주시 흥덕구 오송읍 오송생명9로 199",
   "business": "화장품 제조,도소매",
@@ -10597,6 +10600,29 @@
   "pay_checked": "2026-12-07",
   "revenue": "66억 3,858만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=OTF3ZnN3SVZLYWVNRm1SRE9NT0dGZz09"
+ },
+ "s-a3a009483d": {
+  "address": "충남 아산시 신창면 순천향로 22, 내 (읍내리,순천향대학교)",
+  "business": "산학협력단/연구,개발,기술연구용역,실내공기질,환경 측정대행,기술 시험,검사,분석",
+  "ceo": "전창완",
+  "checked": "2026-12-24",
+  "csn": "Zi95WS81TDZDUzZ5RExHRkk1VHBwUT09",
+  "desc": "안녕하세요. 순천향대학교 산학협력단입니다.",
+  "employees": "277명",
+  "form": "기타, 학교/교육기관",
+  "founded": "2004년 2월 24일",
+  "home_checked": "2026-12-24",
+  "homepage": "http://sanhak.sch.ac.kr",
+  "industry": "기타 전문 서비스업",
+  "revenue": "784억 9,581만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Zi95WS81TDZDUzZ5RExHRkk1VHBwUT09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,050",
+   "min": "2,705",
+   "max": "5,657"
+  },
+  "pay_checked": "2026-12-24"
  },
  "s-a40ebcf619": {
   "address": "경기 안산시 단원구 산단로19번길 145, 반월공단",

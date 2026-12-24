@@ -1785,6 +1785,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-a3a009483d",
+  "name": "순천향대학교산학협력단",
+  "group": "기타",
+  "type": "",
+  "business": "기타 전문 서비스업",
+  "site": "충남 아산시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Zi95WS81TDZDUzZ5RExHRkk1VHBwUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-6ce7ce503c",
   "name": "스마일테크",
   "group": "기타",
@@ -3598,6 +3613,21 @@
   "agency": false,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "s-76e810dee9",
+  "name": "익성",
+  "group": "기타",
+  "type": "",
+  "business": "운송장비 조립용 플라스틱제품 제조업",
+  "site": "충북 음성군",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=T2JXQUZjOWxWRkFrZHpSb0t5NEVvQT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-2bf2cf766e",
