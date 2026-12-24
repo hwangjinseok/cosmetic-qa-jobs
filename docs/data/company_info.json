@@ -4050,7 +4050,7 @@
   "csn": "THU5cWZueW55UzkvNkdzajJIVTk5Zz09",
   "founded": "2026년 9월 1일",
   "industry": "포장 및 충전업",
-  "pay_tried": "2026-12-18",
+  "pay_tried": "2026-12-25",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=THU5cWZueW55UzkvNkdzajJIVTk5Zz09"
  },
  "j-748b4e5551": {
@@ -4247,7 +4247,7 @@
   "employees": "14명",
   "founded": "2025년 3월 24일",
   "industry": "화장품 제조업",
-  "pay_tried": "2026-12-18",
+  "pay_tried": "2026-12-25",
   "revenue": "8,522만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cHVmajIzdTBPdkZHL2JlUUV2R3RJUT09"
  },
@@ -4293,7 +4293,7 @@
   "csn": "WUdhbHdXZnE2cCtMSndtaG5QSFRwZz09",
   "founded": "2000년 7월 4일",
   "industry": "화장품, 비누 및 방향제 소매업",
-  "pay_tried": "2026-12-18",
+  "pay_tried": "2026-12-25",
   "revenue": "6억 741만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WUdhbHdXZnE2cCtMSndtaG5QSFRwZz09"
  },
@@ -9768,7 +9768,21 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WmdjL1ZoNG9PQ1QwMExYQ2MvTVd4dz09"
  },
  "s-630b19dae9": {
-  "tried": "2026-12-22"
+  "address": "인천 서해구 검암로9번길 4-6, 2호",
+  "business": "화장품,무역,화장품,전자상거래업,물류 터미널 운영업",
+  "ceo": "이정호",
+  "checked": "2026-12-25",
+  "csn": "VW1oRFlyZGNHVU1IWmFzOWdyaGNJUT09",
+  "desc": "아름다움 그 이상, 비오엠(BOM) 코스메틱",
+  "employees": "27명",
+  "form": "중소기업, 수출입 기업",
+  "founded": "2017년 12월 18일",
+  "group": "중소기업",
+  "home_checked": "2026-12-25",
+  "homepage": "https://bomcosmetic.co.kr/",
+  "industry": "화장품 제조업",
+  "revenue": "94억 7,087만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VW1oRFlyZGNHVU1IWmFzOWdyaGNJUT09"
  },
  "s-63df26dc73": {
   "address": "대전 유성구 수통골로55번길 64, 지상1층,2층,3층,4층",
@@ -9868,7 +9882,20 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ZEdWUk96d3hKZ2gyY3FiakIwek56dz09"
  },
  "s-6936761d3d": {
-  "tried": "2026-12-22"
+  "address": "충북 음성군 원남면 원남산단로 274-14",
+  "business": "화장품 제조,도소매",
+  "ceo": "오한선",
+  "checked": "2026-12-25",
+  "csn": "RFJiL0Q5MUdHaER4d0lIcmRnekRLdz09",
+  "employees": "119명",
+  "form": "중소기업, 수출입 기업",
+  "founded": "2010년 5월 11일",
+  "group": "중소기업",
+  "home_checked": "2026-12-25",
+  "homepage": "http://btcosmetic.com",
+  "industry": "화장품 제조업",
+  "revenue": "312억 1,339만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RFJiL0Q5MUdHaER4d0lIcmRnekRLdz09"
  },
  "s-6c06ac9e43": {
   "address": "경기 화성시 만세구 양감면 초록로 757",
