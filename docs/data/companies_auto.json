@@ -60,6 +60,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-225590360e",
+  "name": "국립대학법인인천대학교",
+  "group": "기타",
+  "type": "",
+  "business": "비주거용 건물 임대업",
+  "site": "인천 연수구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WUthNHJ6cklmRElJdkxiV2JzRFlqZz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "w-92bf821da4",
   "name": "국일",
   "group": "",
