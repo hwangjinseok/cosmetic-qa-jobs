@@ -405,6 +405,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-cc77a9c072",
+  "name": "닥터제이코스",
+  "group": "기타",
+  "type": "",
+  "business": "",
+  "site": "",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-c82300733b",
   "name": "대덕랩코",
   "group": "중소기업",
