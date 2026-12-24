@@ -4875,6 +4875,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "s-972058a0ef",
+  "name": "피코스텍",
+  "group": "중소기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 안성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=OTdkZUY5WUFsaFNDOUYxZ09ib0NXdz09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-60ae662540",
   "name": "피피와이씨바이오",
   "group": "중소기업",

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T16:48:14+09:00",
+ "at": "2026-12-24T17:55:09+09:00",
  "companies": {
   "aekyung": [
    {
@@ -285,6 +285,16 @@
     "s": "사람인"
    }
   ],
+  "s-5de1172ffd": [
+   {
+    "k": "post",
+    "c": "QC",
+    "d": "2026-12-24",
+    "t": "화장품 품질관리부 신입 및 경력사원 채용",
+    "u": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55926024",
+    "s": "사람인"
+   }
+  ],
   "s-630b19dae9": [
    {
     "k": "post",
@@ -380,6 +390,16 @@
     "d": "2026-12-21",
     "t": "화장품 브랜드사 품질 인허가 담당",
     "u": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55876630",
+    "s": "사람인"
+   }
+  ],
+  "s-972058a0ef": [
+   {
+    "k": "post",
+    "c": "QA/QC",
+    "d": "2026-12-24",
+    "t": "[화장품 제조회사] 품질관리팀 경력직 모집(QC/QA)",
+    "u": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55926095",
     "s": "사람인"
    }
   ],
