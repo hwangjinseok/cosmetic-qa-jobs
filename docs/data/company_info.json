@@ -9741,14 +9741,14 @@
   "home_checked": "2026-12-10",
   "homepage": "http://www.sunmanc.com",
   "industry": "전자상거래 소매업",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bC90ZDBrQ1JycHcvczhabDRkd0Fhdz09",
   "pay": {
-   "year": 2025,
    "avg": "3,522",
+   "max": "5,116",
    "min": "2,674",
-   "max": "5,116"
+   "year": 2025
   },
-  "pay_checked": "2026-12-25"
+  "pay_checked": "2026-12-25",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bC90ZDBrQ1JycHcvczhabDRkd0Fhdz09"
  },
  "s-617f94dd86": {
   "address": "충남 천안시 서북구 백석공단1로 85",
@@ -9805,15 +9805,15 @@
   "home_checked": "2026-12-25",
   "homepage": "https://bomcosmetic.co.kr/",
   "industry": "화장품 제조업",
-  "revenue": "94억 7,087만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VW1oRFlyZGNHVU1IWmFzOWdyaGNJUT09",
   "pay": {
-   "year": 2025,
    "avg": "4,114",
+   "max": "5,829",
    "min": "2,745",
-   "max": "5,829"
+   "year": 2025
   },
-  "pay_checked": "2026-12-25"
+  "pay_checked": "2026-12-25",
+  "revenue": "94억 7,087만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VW1oRFlyZGNHVU1IWmFzOWdyaGNJUT09"
  },
  "s-63df26dc73": {
   "address": "대전 유성구 수통골로55번길 64, 지상1층,2층,3층,4층",
@@ -9925,15 +9925,15 @@
   "home_checked": "2026-12-25",
   "homepage": "http://btcosmetic.com",
   "industry": "화장품 제조업",
-  "revenue": "312억 1,339만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RFJiL0Q5MUdHaER4d0lIcmRnekRLdz09",
   "pay": {
-   "year": 2025,
    "avg": "4,346",
+   "max": "5,907",
    "min": "2,850",
-   "max": "5,907"
+   "year": 2025
   },
-  "pay_checked": "2026-12-25"
+  "pay_checked": "2026-12-25",
+  "revenue": "312억 1,339만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RFJiL0Q5MUdHaER4d0lIcmRnekRLdz09"
  },
  "s-6c06ac9e43": {
   "address": "경기 화성시 만세구 양감면 초록로 757",
@@ -10066,14 +10066,14 @@
   "group": "중소기업",
   "home_checked": "2026-12-15",
   "homepage": "http://www.cclino.com",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UnVBRHV1UldTQWg2bzU4V1NTTGpjdz09",
   "pay": {
-   "year": 2025,
    "avg": "3,890",
+   "max": "5,686",
    "min": "2,704",
-   "max": "5,686"
+   "year": 2025
   },
-  "pay_checked": "2026-12-25"
+  "pay_checked": "2026-12-25",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UnVBRHV1UldTQWg2bzU4V1NTTGpjdz09"
  },
  "s-74e640be4f": {
   "address": "경기 시흥시 마유로186번길 71",
@@ -10231,15 +10231,15 @@
   "home_checked": "2026-12-14",
   "homepage": "http://www.noksibcho.com",
   "industry": "건강보조용 액화식품 제조업",
-  "revenue": "19억 5,787만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NTFkWDY3c3FKQWMrZW5mQ09YTWFZZz09",
   "pay": {
-   "year": 2025,
    "avg": "4,531",
+   "max": "7,707",
    "min": "2,971",
-   "max": "7,707"
+   "year": 2025
   },
-  "pay_checked": "2026-12-25"
+  "pay_checked": "2026-12-25",
+  "revenue": "19억 5,787만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NTFkWDY3c3FKQWMrZW5mQ09YTWFZZz09"
  },
  "s-802d1b202e": {
   "address": "인천 남동구 남동서로113번길 12",
@@ -10876,7 +10876,7 @@
   "csn": "b3lVMEtBUXc4c25VYWxvNko3K2s3QT09",
   "employees": "5명",
   "industry": "기타서비스업",
-  "pay_tried": "2026-12-18",
+  "pay_tried": "2026-12-25",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=b3lVMEtBUXc4c25VYWxvNko3K2s3QT09"
  },
  "s-ac26082ea1": {
@@ -10992,7 +10992,7 @@
   "csn": "N2hhdkVWVVJsbnJ0TU1YWGpDanJ3Zz09",
   "employees": "3명",
   "industry": "쇼핑몰·오픈마켓",
-  "pay_tried": "2026-12-18",
+  "pay_tried": "2026-12-25",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=N2hhdkVWVVJsbnJ0TU1YWGpDanJ3Zz09"
  },
  "s-b5e1521dfa": {
@@ -11051,7 +11051,7 @@
   "founded": "2016년 7월 20일",
   "group": "중소기업",
   "industry": "화장품 제조업",
-  "pay_tried": "2026-12-18",
+  "pay_tried": "2026-12-25",
   "revenue": "164억 523만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=b2REb0M3MnFJRElSNEJaaGlCUjk2Zz09"
  },
