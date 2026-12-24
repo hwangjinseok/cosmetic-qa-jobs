@@ -8938,9 +8938,15 @@
   "employees": "9명",
   "founded": "2025년 2월 24일",
   "industry": "화장품 및 화장용품 도매업",
-  "pay_tried": "2026-12-18",
   "revenue": "7억 1,467만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=K3BWbWQ2QUV0OWxkZmtPcm52WXdrUT09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=K3BWbWQ2QUV0OWxkZmtPcm52WXdrUT09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,520",
+   "min": "2,946",
+   "max": "6,113"
+  },
+  "pay_checked": "2026-12-25"
  },
  "s-32271b3d42": {
   "address": "경기 화성시 만세구 장안면 장안로 480-100",
@@ -8976,7 +8982,7 @@
   "csn": "NFRIVk5QaVRac0JRdTg1RndwNFlxUT09",
   "employees": "11명",
   "industry": "화장품·뷰티",
-  "pay_tried": "2026-12-18",
+  "pay_tried": "2026-12-25",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=NFRIVk5QaVRac0JRdTg1RndwNFlxUT09"
  },
  "s-36a9c7edb9": {
@@ -8989,7 +8995,7 @@
   "home_checked": "2026-12-10",
   "homepage": "https://weaskwho.com",
   "industry": "시설관리·경비·용역",
-  "pay_tried": "2026-12-18",
+  "pay_tried": "2026-12-25",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=dkFjTU91WEV1NWFvSDdqOVJoVkVVZz09"
  },
  "s-3705f34033": {
@@ -9044,7 +9050,7 @@
   "home_checked": "2026-12-10",
   "homepage": "https://www.changxi-international.com/",
   "industry": "화장품·뷰티",
-  "pay_tried": "2026-12-18",
+  "pay_tried": "2026-12-25",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=d3ZHNUVaOW0yT3JKekY4TEdHNHd6Zz09"
  },
  "s-3ccf36adf4": {
