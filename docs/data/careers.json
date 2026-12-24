@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T08:29:32+09:00",
+ "at": "2026-12-24T11:34:11+09:00",
  "sites": [
   {
    "key": "ap",
@@ -8,11 +8,11 @@
    "url": "https://careers.apgroup.com",
    "ok": true,
    "found": 0,
-   "total": 11,
-   "read": 11,
+   "total": 12,
+   "read": 12,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -20,70 +20,70 @@
    "company_id": "kolmar",
    "name": "한국콜마",
    "url": "https://kolmar.recruiter.co.kr",
-   "ok": true,
+   "ok": false,
    "found": 0,
    "total": 7,
    "read": 7,
    "empty": false,
-   "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
-   "fails": 0
+   "error": "robots.txt 가 막은 주소",
+   "at": "2026-12-24T11:34:11+09:00",
+   "fails": 1
   },
   {
    "key": "cosmax",
    "company_id": "cosmax",
    "name": "코스맥스",
    "url": "https://cosmax.recruiter.co.kr",
-   "ok": true,
+   "ok": false,
    "found": 1,
    "total": 3,
    "read": 3,
    "empty": false,
-   "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
-   "fails": 0
+   "error": "robots.txt 가 막은 주소",
+   "at": "2026-12-24T11:34:11+09:00",
+   "fails": 1
   },
   {
    "key": "cosmecca",
    "company_id": "cosmecca",
    "name": "코스메카코리아",
    "url": "https://cosmecca-k.recruiter.co.kr",
-   "ok": true,
+   "ok": false,
    "found": 1,
    "total": 7,
    "read": 7,
    "empty": false,
-   "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
-   "fails": 0
+   "error": "robots.txt 가 막은 주소",
+   "at": "2026-12-24T11:34:11+09:00",
+   "fails": 1
   },
   {
    "key": "neopharm",
    "company_id": "neopharm",
    "name": "네오팜",
    "url": "https://neopharm.recruiter.co.kr",
-   "ok": true,
+   "ok": false,
    "found": 1,
    "total": 2,
    "read": 2,
    "empty": false,
-   "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
-   "fails": 0
+   "error": "robots.txt 가 막은 주소",
+   "at": "2026-12-24T11:34:11+09:00",
+   "fails": 1
   },
   {
    "key": "dkpharm",
    "company_id": "dongkook",
    "name": "동국제약",
    "url": "https://dkpharm.recruiter.co.kr",
-   "ok": true,
+   "ok": false,
    "found": 0,
    "total": 5,
    "read": 5,
    "empty": false,
-   "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
-   "fails": 0
+   "error": "robots.txt 가 막은 주소",
+   "at": "2026-12-24T11:34:11+09:00",
+   "fails": 1
   },
   {
    "key": "lg",
@@ -96,7 +96,7 @@
    "read": 2,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -110,7 +110,7 @@
    "read": 22,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -124,7 +124,7 @@
    "read": 187,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -138,7 +138,7 @@
    "read": 16,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -152,7 +152,7 @@
    "read": 5,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -166,7 +166,7 @@
    "read": 17,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -180,7 +180,7 @@
    "read": 30,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -194,7 +194,7 @@
    "read": 10,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -208,7 +208,7 @@
    "read": 5,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -222,7 +222,7 @@
    "read": 18,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -236,7 +236,7 @@
    "read": 3,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -250,7 +250,7 @@
    "read": 27,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -264,7 +264,7 @@
    "read": 10,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -278,7 +278,7 @@
    "read": 20,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -288,11 +288,11 @@
    "url": "https://celimax.ninehire.site",
    "ok": true,
    "found": 0,
-   "total": 55,
-   "read": 25,
+   "total": 56,
+   "read": 26,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -306,7 +306,7 @@
    "read": 10,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -320,7 +320,7 @@
    "read": 4,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -330,11 +330,11 @@
    "url": "https://career.irisbright.co.kr",
    "ok": true,
    "found": 0,
-   "total": 7,
-   "read": 7,
+   "total": 8,
+   "read": 8,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -348,7 +348,7 @@
    "read": 51,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -362,7 +362,7 @@
    "read": 12,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -376,7 +376,7 @@
    "read": 20,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -390,7 +390,7 @@
    "read": 10,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -404,7 +404,7 @@
    "read": 9,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -418,7 +418,7 @@
    "read": 8,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   },
   {
@@ -432,7 +432,7 @@
    "read": 10,
    "empty": false,
    "error": "",
-   "at": "2026-12-24T08:29:32+09:00",
+   "at": "2026-12-24T11:34:11+09:00",
    "fails": 0
   }
  ],
@@ -1183,6 +1183,11 @@
     "title": "BX VMD 디자이너",
     "closed": false,
     "at": "2026-12-15T17:13:04+09:00"
+   },
+   "RrVpAwql": {
+    "title": "법무 총괄",
+    "closed": false,
+    "at": "2026-12-24T11:34:11+09:00"
    }
   },
   "oliveinter": {
@@ -1788,7 +1793,7 @@
    "rcrr1FDo": {
     "title": "[SCM] 품질관리 매니저 (QC)",
     "closed": false,
-    "at": "2026-12-24T08:29:32+09:00"
+    "at": "2026-12-24T11:34:11+09:00"
    },
    "rjJfQq85": {
     "title": "[피플] HRBP HR Business Partner",
@@ -1935,7 +1940,7 @@
    "5EB5icpQ": {
     "title": "[품질] 제품품질 및 입고검사 계약직원 모집(안성 물류센터 근무)",
     "closed": false,
-    "at": "2026-12-24T08:29:32+09:00"
+    "at": "2026-12-24T11:34:11+09:00"
    },
    "5dxiaKyN": {
     "title": "[경영지원] 해외법인 관리/결산 경력사원 모집",
@@ -2060,7 +2065,7 @@
    "gso5OYUn": {
     "title": "[R&D] 피부미용 의료기기 및 뷰티 디바이스 품질 검증 경력사원 모집",
     "closed": false,
-    "at": "2026-12-24T08:29:32+09:00"
+    "at": "2026-12-24T11:34:11+09:00"
    },
    "hWbX0VjZ": {
     "title": "[마케팅] 포토그레이 온라인 콘텐츠 마케팅 채용연계형 인턴사원 모집",
