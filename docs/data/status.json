@@ -1,21 +1,14 @@
 {
- "last_run": "2026-12-24T18:07:50+09:00",
- "ci_run": "2026-12-24T18:07:28+09:00",
+ "last_run": "2026-12-24T18:38:43+09:00",
+ "ci_run": "2026-12-24T18:38:00+09:00",
  "cursor": 53,
  "checked_now": [
-  "포컴퍼니",
-  "코스알엑스",
-  "인터코스코리아",
-  "고운세상코스메틱",
-  "신세계인터내셔날",
-  "동원시스템즈",
-  "이니스프리",
-  "에뛰드",
-  "에스쁘아",
-  "달바글로벌"
+  "브이티",
+  "브랜드501",
+  "올리브인터내셔널"
  ],
  "ok": true,
- "ok_at": "2026-12-24T18:07:50+09:00",
+ "ok_at": "2026-12-24T18:38:43+09:00",
  "open": 373,
  "closed": 256,
  "new": 0,
@@ -500,29 +493,29 @@
   {
    "company_id": "vtcosmetics",
    "name": "브이티",
-   "ok": true,
+   "ok": false,
    "found": 0,
-   "error": "",
-   "at": "2026-12-24T14:05:45+09:00",
-   "fails": 0
+   "error": "Page.goto: Timeout 30000ms exceeded.",
+   "at": "2026-12-24T18:38:43+09:00",
+   "fails": 1
   },
   {
    "company_id": "brand501",
    "name": "브랜드501",
-   "ok": true,
+   "ok": false,
    "found": 0,
-   "error": "",
-   "at": "2026-12-24T14:41:21+09:00",
-   "fails": 0
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EB%B8%8C%EB%9E%",
+   "at": "2026-12-24T18:38:43+09:00",
+   "fails": 1
   },
   {
    "company_id": "oliveintl",
    "name": "올리브인터내셔널",
-   "ok": true,
+   "ok": false,
    "found": 0,
-   "error": "",
-   "at": "2026-12-24T14:05:45+09:00",
-   "fails": 0
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%98%AC%EB%A6%",
+   "at": "2026-12-24T18:38:43+09:00",
+   "fails": 1
   },
   {
    "company_id": "dncosmetics",
@@ -787,27 +780,19 @@
   },
   {
    "company_id": null,
-   "name": "사람인 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
-   "ok": true,
-   "found": 160,
-   "error": "",
-   "at": "2026-12-24T18:07:50+09:00"
-  },
-  {
-   "company_id": null,
    "name": "잡코리아 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
    "ok": true,
    "found": 57,
    "error": "",
-   "at": "2026-12-24T18:07:50+09:00"
+   "at": "2026-12-24T18:38:43+09:00"
   },
   {
    "company_id": null,
    "name": "고용24 검색(화장품 품질, 화장품 QC, 화장품 QA)",
-   "ok": true,
-   "found": 33,
-   "error": "",
-   "at": "2026-12-24T18:07:50+09:00"
+   "ok": false,
+   "found": 0,
+   "error": "Page.goto: Timeout 30000ms exceeded.",
+   "at": "2026-12-24T18:38:43+09:00"
   },
   {
    "company_id": null,
@@ -1061,14 +1046,14 @@
    "company_id": null,
    "name": "검색에서 사라진 공고 확인",
    "ok": true,
-   "found": 15,
+   "found": 8,
    "error": "",
-   "at": "2026-12-24T18:07:50+09:00"
+   "at": "2026-12-24T18:38:43+09:00"
   }
  ],
- "failures": 0,
+ "failures": 4,
  "steps": {
-  "at": "2026-12-24T18:22:06+09:00",
+  "at": "2026-12-24T18:48:35+09:00",
   "careers": "success",
   "collect": "success",
   "company_news": "success",
