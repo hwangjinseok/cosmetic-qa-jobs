@@ -3780,6 +3780,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "s-17c19cee70",
+  "name": "제이에셀",
+  "group": "중견기업",
+  "type": "",
+  "business": "화장품 제조업",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=akdYV29OMG1qd1cvN2VvM0E1aXFCUT09",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-17fc0a9636",
   "name": "제이오알알앤디",
   "group": "",
