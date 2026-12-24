@@ -11411,15 +11411,15 @@
   "home_checked": "2026-12-25",
   "homepage": "http://www.srbiotek.com",
   "industry": "화장품 제조업",
-  "revenue": "374억 2,690만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ZlQvTENJUzN5S01QZkNCQjZMWkZwZz09",
   "pay": {
-   "year": 2025,
    "avg": "4,528",
+   "max": "6,598",
    "min": "3,047",
-   "max": "6,598"
+   "year": 2025
   },
-  "pay_checked": "2026-12-25"
+  "pay_checked": "2026-12-25",
+  "revenue": "374억 2,690만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ZlQvTENJUzN5S01QZkNCQjZMWkZwZz09"
  },
  "s-d12bd6eb94": {
   "address": "서울 금천구 벚꽃로 232",
