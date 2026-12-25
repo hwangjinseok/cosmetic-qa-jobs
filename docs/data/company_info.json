@@ -4086,8 +4086,8 @@
   "group": "중소기업",
   "home_checked": "2026-12-26",
   "homepage": "http://www.axis-y.com",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Zy8xU0Y5VDhzeml2aXhhUjZ0cE4rQT09",
-  "pay_tried": "2026-12-26"
+  "pay_tried": "2026-12-26",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Zy8xU0Y5VDhzeml2aXhhUjZ0cE4rQT09"
  },
  "j-8c52e0bc04": {
   "address": "인천 남동구 논현고잔로 97, 남동공단",
@@ -12034,7 +12034,7 @@
   "home_checked": "2026-12-11",
   "home_error": "InvalidURL",
   "homepage": "http://hbmic.com, http://brecipe.com, esthebutton.com",
-  "pay_tried": "2026-12-19",
+  "pay_tried": "2026-12-26",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=UzhaRGxob0l5UFhLTzlUZCtPYzFYdz09"
  },
  "s-fd230e9bf8": {
@@ -12111,7 +12111,7 @@
   "home_checked": "2026-12-10",
   "home_error": "TimeoutError",
   "homepage": "https://criccompany.com",
-  "pay_tried": "2026-12-19",
+  "pay_tried": "2026-12-26",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=QXZrekE2ZUMyYlZOUkcxem9hdXZKdz09"
  },
  "s-fff915d793": {
@@ -12352,7 +12352,7 @@
   "checked": "2026-12-10",
   "csn": "S0JGS1FYeHdmUzBMNTNIbkdPaCszZz09",
   "industry": "화장품·뷰티",
-  "pay_tried": "2026-12-19",
+  "pay_tried": "2026-12-26",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=S0JGS1FYeHdmUzBMNTNIbkdPaCszZz09"
  },
  "w-2f5a41299b": {
