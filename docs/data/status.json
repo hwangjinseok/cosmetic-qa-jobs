@@ -1,22 +1,14 @@
 {
- "last_run": "2026-12-25T12:18:05+09:00",
- "ci_run": "2026-12-25T12:17:42+09:00",
+ "last_run": "2026-12-25T12:48:47+09:00",
+ "ci_run": "2026-12-25T12:48:15+09:00",
  "cursor": 43,
  "checked_now": [
-  "대봉엘에스",
-  "비나우",
-  "아이패밀리에스씨",
-  "클리오",
-  "잇츠한불",
-  "마녀공장",
-  "HK이노엔",
-  "현대바이오랜드",
-  "앱솔브랩",
   "아이아이컴바인드",
-  "아이리스브라이트"
+  "포컴퍼니",
+  "코스알엑스"
  ],
  "ok": true,
- "ok_at": "2026-12-25T12:18:05+09:00",
+ "ok_at": "2026-12-25T12:48:47+09:00",
  "open": 363,
  "closed": 270,
  "new": 0,
@@ -395,9 +387,9 @@
    "name": "아이아이컴바인드",
    "ok": false,
    "found": 0,
-   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%95%84%EC%9D%B4%E",
-   "at": "2026-12-25T12:18:05+09:00",
-   "fails": 1
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%95%84%EC%9D%",
+   "at": "2026-12-25T12:48:47+09:00",
+   "fails": 2
   },
   {
    "company_id": "irisbright",
@@ -411,20 +403,20 @@
   {
    "company_id": "forcompany",
    "name": "포컴퍼니",
-   "ok": true,
+   "ok": false,
    "found": 0,
-   "error": "",
-   "at": "2026-12-25T08:16:03+09:00",
-   "fails": 0
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%ED%8F%AC%EC%BB%",
+   "at": "2026-12-25T12:48:47+09:00",
+   "fails": 1
   },
   {
    "company_id": "cosrx",
    "name": "코스알엑스",
-   "ok": true,
+   "ok": false,
    "found": 0,
-   "error": "",
-   "at": "2026-12-25T07:14:53+09:00",
-   "fails": 0
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%BD%94%EC%8A%",
+   "at": "2026-12-25T12:48:47+09:00",
+   "fails": 1
   },
   {
    "company_id": "intercos",
@@ -788,19 +780,11 @@
   },
   {
    "company_id": null,
-   "name": "사람인 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
-   "ok": true,
-   "found": 183,
-   "error": "",
-   "at": "2026-12-25T12:18:05+09:00"
-  },
-  {
-   "company_id": null,
    "name": "잡코리아 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
    "ok": true,
    "found": 58,
    "error": "",
-   "at": "2026-12-25T12:18:05+09:00"
+   "at": "2026-12-25T12:48:47+09:00"
   },
   {
    "company_id": null,
@@ -808,7 +792,7 @@
    "ok": true,
    "found": 33,
    "error": "",
-   "at": "2026-12-25T12:18:05+09:00"
+   "at": "2026-12-25T12:48:47+09:00"
   },
   {
    "company_id": null,
@@ -1062,14 +1046,14 @@
    "company_id": null,
    "name": "검색에서 사라진 공고 확인",
    "ok": true,
-   "found": 14,
-   "error": "saramin-55893052 Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/jobs/view?rec_idx=55893052",
-   "at": "2026-12-25T12:18:05+09:00"
+   "found": 15,
+   "error": "",
+   "at": "2026-12-25T12:48:47+09:00"
   }
  ],
- "failures": 1,
+ "failures": 3,
  "steps": {
-  "at": "2026-12-25T12:30:41+09:00",
+  "at": "2026-12-25T12:58:12+09:00",
   "careers": "success",
   "collect": "success",
   "company_news": "success",
