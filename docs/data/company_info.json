@@ -12685,7 +12685,7 @@
   "home_checked": "2026-12-10",
   "homepage": "https://kumo-group.com",
   "industry": "화장품·뷰티",
-  "pay_tried": "2026-12-19",
+  "pay_tried": "2026-12-26",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Y1NlS1Y3ZlFUN3pXQUJSL2tOZmlHdz09"
  },
  "w-cf2a0cfdb6": {
@@ -12721,9 +12721,15 @@
   "employees": "9명",
   "founded": "2015년 1월 30일",
   "industry": "화장품 제조업",
-  "pay_tried": "2026-12-19",
   "revenue": "5억 5,086만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WklMWE96MGVSNUYxa2g3Z0JlS01EZz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WklMWE96MGVSNUYxa2g3Z0JlS01EZz09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,111",
+   "min": "2,892",
+   "max": "5,682"
+  },
+  "pay_checked": "2026-12-26"
  },
  "w-d753505626": {
   "checked": "2026-12-23"
@@ -12741,7 +12747,7 @@
   "home_checked": "2026-12-10",
   "homepage": "http://www.oatc.co.kr",
   "industry": "물질성분 검사 및 분석업",
-  "pay_tried": "2026-12-19",
+  "pay_tried": "2026-12-26",
   "revenue": "178억 1,278만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Z055N2tDbjI1Yy9GTGZsZXJ0cGNCQT09"
  },
