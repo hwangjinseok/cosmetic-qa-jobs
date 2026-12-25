@@ -1,16 +1,24 @@
 {
- "last_run": "2026-12-25T12:48:47+09:00",
- "ci_run": "2026-12-25T12:48:15+09:00",
- "cursor": 43,
+ "last_run": "2026-12-25T13:18:55+09:00",
+ "ci_run": "2026-12-25T13:18:32+09:00",
+ "cursor": 53,
  "checked_now": [
   "아이아이컴바인드",
   "포컴퍼니",
-  "코스알엑스"
+  "코스알엑스",
+  "인터코스코리아",
+  "고운세상코스메틱",
+  "신세계인터내셔날",
+  "동원시스템즈",
+  "이니스프리",
+  "에뛰드",
+  "에스쁘아",
+  "달바글로벌"
  ],
  "ok": true,
- "ok_at": "2026-12-25T12:48:47+09:00",
- "open": 363,
- "closed": 270,
+ "ok_at": "2026-12-25T13:18:55+09:00",
+ "open": 362,
+ "closed": 271,
  "new": 0,
  "sources": [
   {
@@ -385,11 +393,11 @@
   {
    "company_id": "iicombined",
    "name": "아이아이컴바인드",
-   "ok": false,
+   "ok": true,
    "found": 0,
-   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%95%84%EC%9D%",
-   "at": "2026-12-25T12:48:47+09:00",
-   "fails": 2
+   "error": "",
+   "at": "2026-12-25T13:18:55+09:00",
+   "fails": 0
   },
   {
    "company_id": "irisbright",
@@ -403,29 +411,29 @@
   {
    "company_id": "forcompany",
    "name": "포컴퍼니",
-   "ok": false,
+   "ok": true,
    "found": 0,
-   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%ED%8F%AC%EC%BB%",
-   "at": "2026-12-25T12:48:47+09:00",
-   "fails": 1
+   "error": "",
+   "at": "2026-12-25T13:18:55+09:00",
+   "fails": 0
   },
   {
    "company_id": "cosrx",
    "name": "코스알엑스",
-   "ok": false,
+   "ok": true,
    "found": 0,
-   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%BD%94%EC%8A%",
-   "at": "2026-12-25T12:48:47+09:00",
-   "fails": 1
+   "error": "",
+   "at": "2026-12-25T13:18:55+09:00",
+   "fails": 0
   },
   {
    "company_id": "intercos",
    "name": "인터코스코리아",
-   "ok": true,
+   "ok": false,
    "found": 0,
-   "error": "",
-   "at": "2026-12-25T07:14:53+09:00",
-   "fails": 0
+   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%9D%B8%ED%84%B0%E",
+   "at": "2026-12-25T13:18:55+09:00",
+   "fails": 1
   },
   {
    "company_id": "gowoonsesang",
@@ -433,7 +441,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-25T07:14:53+09:00",
+   "at": "2026-12-25T13:18:55+09:00",
    "fails": 0
   },
   {
@@ -442,7 +450,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-25T07:14:53+09:00",
+   "at": "2026-12-25T13:18:55+09:00",
    "fails": 0
   },
   {
@@ -451,7 +459,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-25T08:16:03+09:00",
+   "at": "2026-12-25T13:18:55+09:00",
    "fails": 0
   },
   {
@@ -460,7 +468,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-25T08:16:03+09:00",
+   "at": "2026-12-25T13:18:55+09:00",
    "fails": 0
   },
   {
@@ -469,7 +477,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-25T08:16:03+09:00",
+   "at": "2026-12-25T13:18:55+09:00",
    "fails": 0
   },
   {
@@ -478,7 +486,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-25T08:16:03+09:00",
+   "at": "2026-12-25T13:18:55+09:00",
    "fails": 0
   },
   {
@@ -487,7 +495,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-25T08:16:03+09:00",
+   "at": "2026-12-25T13:18:55+09:00",
    "fails": 0
   },
   {
@@ -780,11 +788,19 @@
   },
   {
    "company_id": null,
+   "name": "사람인 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
+   "ok": true,
+   "found": 160,
+   "error": "",
+   "at": "2026-12-25T13:18:55+09:00"
+  },
+  {
+   "company_id": null,
    "name": "잡코리아 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
    "ok": true,
    "found": 58,
    "error": "",
-   "at": "2026-12-25T12:48:47+09:00"
+   "at": "2026-12-25T13:18:55+09:00"
   },
   {
    "company_id": null,
@@ -792,7 +808,7 @@
    "ok": true,
    "found": 33,
    "error": "",
-   "at": "2026-12-25T12:48:47+09:00"
+   "at": "2026-12-25T13:18:55+09:00"
   },
   {
    "company_id": null,
@@ -1046,14 +1062,14 @@
    "company_id": null,
    "name": "검색에서 사라진 공고 확인",
    "ok": true,
-   "found": 15,
-   "error": "",
-   "at": "2026-12-25T12:48:47+09:00"
+   "found": 4,
+   "error": "saramin-55866620 Page.goto: Timeout 30000ms exceeded.",
+   "at": "2026-12-25T13:18:55+09:00"
   }
  ],
- "failures": 3,
+ "failures": 1,
  "steps": {
-  "at": "2026-12-25T12:58:12+09:00",
+  "at": "2026-12-25T13:31:39+09:00",
   "careers": "success",
   "collect": "success",
   "company_news": "success",
