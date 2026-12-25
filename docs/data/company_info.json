@@ -12721,15 +12721,15 @@
   "employees": "9명",
   "founded": "2015년 1월 30일",
   "industry": "화장품 제조업",
-  "revenue": "5억 5,086만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WklMWE96MGVSNUYxa2g3Z0JlS01EZz09",
   "pay": {
-   "year": 2025,
    "avg": "4,111",
+   "max": "5,682",
    "min": "2,892",
-   "max": "5,682"
+   "year": 2025
   },
-  "pay_checked": "2026-12-26"
+  "pay_checked": "2026-12-26",
+  "revenue": "5억 5,086만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WklMWE96MGVSNUYxa2g3Z0JlS01EZz09"
  },
  "w-d753505626": {
   "checked": "2026-12-23"
