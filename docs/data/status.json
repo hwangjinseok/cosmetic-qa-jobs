@@ -1,6 +1,6 @@
 {
- "last_run": "2026-12-25T16:51:26+09:00",
- "ci_run": "2026-12-25T16:50:53+09:00",
+ "last_run": "2026-12-25T17:22:04+09:00",
+ "ci_run": "2026-12-25T17:21:27+09:00",
  "cursor": 18,
  "checked_now": [
   "파마리서치",
@@ -8,7 +8,7 @@
   "더파운더즈"
  ],
  "ok": true,
- "ok_at": "2026-12-25T16:51:26+09:00",
+ "ok_at": "2026-12-25T17:22:04+09:00",
  "open": 362,
  "closed": 272,
  "new": 0,
@@ -180,27 +180,27 @@
    "name": "파마리서치",
    "ok": false,
    "found": 0,
-   "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-25T16:51:26+09:00",
-   "fails": 1
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%ED%8C%8C%EB%A7%",
+   "at": "2026-12-25T17:22:04+09:00",
+   "fails": 2
   },
   {
    "company_id": "goodai",
    "name": "구다이글로벌",
    "ok": false,
    "found": 0,
-   "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-25T16:51:26+09:00",
-   "fails": 1
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EA%B5%AC%EB%8B%",
+   "at": "2026-12-25T17:22:04+09:00",
+   "fails": 2
   },
   {
    "company_id": "founders",
    "name": "더파운더즈",
    "ok": false,
    "found": 0,
-   "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-25T16:51:26+09:00",
-   "fails": 1
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EB%8D%94%ED%8C%",
+   "at": "2026-12-25T17:22:04+09:00",
+   "fails": 2
   },
   {
    "company_id": "lnp",
@@ -781,10 +781,10 @@
   {
    "company_id": null,
    "name": "잡코리아 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
-   "ok": false,
-   "found": 0,
-   "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-25T16:51:26+09:00"
+   "ok": true,
+   "found": 59,
+   "error": "",
+   "at": "2026-12-25T17:22:04+09:00"
   },
   {
    "company_id": null,
@@ -792,7 +792,7 @@
    "ok": true,
    "found": 33,
    "error": "",
-   "at": "2026-12-25T16:51:26+09:00"
+   "at": "2026-12-25T17:22:04+09:00"
   },
   {
    "company_id": null,
@@ -1046,14 +1046,14 @@
    "company_id": null,
    "name": "검색에서 사라진 공고 확인",
    "ok": true,
-   "found": 8,
+   "found": 15,
    "error": "",
-   "at": "2026-12-25T16:51:26+09:00"
+   "at": "2026-12-25T17:22:04+09:00"
   }
  ],
- "failures": 4,
+ "failures": 3,
  "steps": {
-  "at": "2026-12-25T17:01:11+09:00",
+  "at": "2026-12-25T17:31:28+09:00",
   "careers": "success",
   "collect": "success",
   "company_news": "success",
