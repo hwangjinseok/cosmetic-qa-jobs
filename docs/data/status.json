@@ -1,6 +1,6 @@
 {
- "last_run": "2026-12-26T03:28:10+09:00",
- "ci_run": "2026-12-26T03:27:34+09:00",
+ "last_run": "2026-12-26T03:58:20+09:00",
+ "ci_run": "2026-12-26T03:57:49+09:00",
  "cursor": 18,
  "checked_now": [
   "파마리서치",
@@ -8,7 +8,7 @@
   "더파운더즈"
  ],
  "ok": true,
- "ok_at": "2026-12-26T03:28:10+09:00",
+ "ok_at": "2026-12-26T03:58:20+09:00",
  "open": 361,
  "closed": 273,
  "new": 0,
@@ -181,8 +181,8 @@
    "ok": false,
    "found": 0,
    "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-26T03:28:10+09:00",
-   "fails": 1
+   "at": "2026-12-26T03:58:20+09:00",
+   "fails": 2
   },
   {
    "company_id": "goodai",
@@ -190,8 +190,8 @@
    "ok": false,
    "found": 0,
    "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-26T03:28:10+09:00",
-   "fails": 1
+   "at": "2026-12-26T03:58:20+09:00",
+   "fails": 2
   },
   {
    "company_id": "founders",
@@ -199,8 +199,8 @@
    "ok": false,
    "found": 0,
    "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-26T03:28:10+09:00",
-   "fails": 1
+   "at": "2026-12-26T03:58:20+09:00",
+   "fails": 2
   },
   {
    "company_id": "lnp",
@@ -784,7 +784,7 @@
    "ok": true,
    "found": 56,
    "error": "",
-   "at": "2026-12-26T03:28:10+09:00"
+   "at": "2026-12-26T03:58:20+09:00"
   },
   {
    "company_id": null,
@@ -792,7 +792,7 @@
    "ok": true,
    "found": 33,
    "error": "",
-   "at": "2026-12-26T03:28:10+09:00"
+   "at": "2026-12-26T03:58:20+09:00"
   },
   {
    "company_id": null,
@@ -1048,12 +1048,12 @@
    "ok": true,
    "found": 15,
    "error": "",
-   "at": "2026-12-26T03:28:10+09:00"
+   "at": "2026-12-26T03:58:20+09:00"
   }
  ],
  "failures": 3,
  "steps": {
-  "at": "2026-12-26T03:37:42+09:00",
+  "at": "2026-12-26T04:07:50+09:00",
   "careers": "success",
   "collect": "success",
   "company_news": "success",
