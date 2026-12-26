@@ -8619,15 +8619,15 @@
   "home_checked": "2026-12-20",
   "homepage": "http://www.gfcos.co.kr",
   "industry": "화장품 제조업",
-  "revenue": "177억 1,478만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Wi9MNk4wRXdmcUtpMnRpYVdGRVFXdz09",
   "pay": {
-   "year": 2025,
    "avg": "4,787",
+   "max": "7,026",
    "min": "3,098",
-   "max": "7,026"
+   "year": 2025
   },
-  "pay_checked": "2026-12-27"
+  "pay_checked": "2026-12-27",
+  "revenue": "177억 1,478만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Wi9MNk4wRXdmcUtpMnRpYVdGRVFXdz09"
  },
  "s-225590360e": {
   "address": "인천 연수구 아카데미로 119",
@@ -8641,9 +8641,9 @@
   "home_checked": "2026-12-27",
   "homepage": "http://www.inu.ac.kr",
   "industry": "비주거용 건물 임대업",
+  "pay_tried": "2026-12-27",
   "revenue": "2,749억 9,161만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WUthNHJ6cklmRElJdkxiV2JzRFlqZz09",
-  "pay_tried": "2026-12-27"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WUthNHJ6cklmRElJdkxiV2JzRFlqZz09"
  },
  "s-227bd712bb": {
   "address": "세종 전의면 산단길 22-17",
@@ -10175,15 +10175,15 @@
   "home_checked": "2026-12-27",
   "homepage": "http://www.iksung.net",
   "industry": "운송장비 조립용 플라스틱제품 제조업",
-  "revenue": "1,124억 5,996만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=T2JXQUZjOWxWRkFrZHpSb0t5NEVvQT09",
   "pay": {
-   "year": 2025,
    "avg": "7,287",
+   "max": "7,847",
    "min": "3,923",
-   "max": "7,847"
+   "year": 2025
   },
-  "pay_checked": "2026-12-27"
+  "pay_checked": "2026-12-27",
+  "revenue": "1,124억 5,996만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=T2JXQUZjOWxWRkFrZHpSb0t5NEVvQT09"
  },
  "s-776a52569c": {
   "address": "충북 청주시 흥덕구 오송읍 오송생명9로 199",
@@ -10547,15 +10547,15 @@
   "home_error": "URLError",
   "homepage": "http://www.picostech.com",
   "industry": "화장품 제조업",
-  "revenue": "255억 3,609만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=OTdkZUY5WUFsaFNDOUYxZ09ib0NXdz09",
   "pay": {
-   "year": 2025,
    "avg": "5,180",
+   "max": "6,088",
    "min": "3,216",
-   "max": "6,088"
+   "year": 2025
   },
-  "pay_checked": "2026-12-27"
+  "pay_checked": "2026-12-27",
+  "revenue": "255억 3,609만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=OTdkZUY5WUFsaFNDOUYxZ09ib0NXdz09"
  },
  "s-97f8f4d299": {
   "checked": "2026-12-16"
