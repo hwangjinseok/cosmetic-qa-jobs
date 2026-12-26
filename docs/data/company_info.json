@@ -8619,12 +8619,31 @@
   "home_checked": "2026-12-20",
   "homepage": "http://www.gfcos.co.kr",
   "industry": "화장품 제조업",
-  "pay_tried": "2026-12-20",
   "revenue": "177억 1,478만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Wi9MNk4wRXdmcUtpMnRpYVdGRVFXdz09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Wi9MNk4wRXdmcUtpMnRpYVdGRVFXdz09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,787",
+   "min": "3,098",
+   "max": "7,026"
+  },
+  "pay_checked": "2026-12-27"
  },
  "s-225590360e": {
-  "tried": "2026-12-24"
+  "address": "인천 연수구 아카데미로 119",
+  "business": "임대,전문,과학 및 기술서비스업,종합체육시설 운영업,골프연습장 운영업",
+  "ceo": "이인재",
+  "checked": "2026-12-27",
+  "csn": "WUthNHJ6cklmRElJdkxiV2JzRFlqZz09",
+  "employees": "604명",
+  "form": "기타, 학교/교육기관",
+  "founded": "2013년 1월 18일",
+  "home_checked": "2026-12-27",
+  "homepage": "http://www.inu.ac.kr",
+  "industry": "비주거용 건물 임대업",
+  "revenue": "2,749억 9,161만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WUthNHJ6cklmRElJdkxiV2JzRFlqZz09",
+  "pay_tried": "2026-12-27"
  },
  "s-227bd712bb": {
   "address": "세종 전의면 산단길 22-17",
@@ -10146,7 +10165,25 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RUJJWjVaZlNSSFR4WHRHQnlKTXN0UT09"
  },
  "s-76e810dee9": {
-  "tried": "2026-12-24"
+  "address": "충북 음성군 삼성면 금일로 714",
+  "business": "차음,방음제(산업용강화프라스틱제품) 제조",
+  "ceo": "이봉직",
+  "checked": "2026-12-27",
+  "csn": "T2JXQUZjOWxWRkFrZHpSb0t5NEVvQT09",
+  "employees": "101명",
+  "founded": "1997년 5월 20일",
+  "home_checked": "2026-12-27",
+  "homepage": "http://www.iksung.net",
+  "industry": "운송장비 조립용 플라스틱제품 제조업",
+  "revenue": "1,124억 5,996만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=T2JXQUZjOWxWRkFrZHpSb0t5NEVvQT09",
+  "pay": {
+   "year": 2025,
+   "avg": "7,287",
+   "min": "3,923",
+   "max": "7,847"
+  },
+  "pay_checked": "2026-12-27"
  },
  "s-776a52569c": {
   "address": "충북 청주시 흥덕구 오송읍 오송생명9로 199",
@@ -10497,7 +10534,28 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MDk1ekU2RlA0YkZJOVlVdHlFMUhkdz09"
  },
  "s-972058a0ef": {
-  "tried": "2026-12-24"
+  "address": "경기 안성시 미양면 제4산단2로 24",
+  "business": "화장품,원료 제조,도소매,무역/통신 판매/부동산 임대",
+  "ceo": "김형진/윤용훈",
+  "checked": "2026-12-27",
+  "csn": "OTdkZUY5WUFsaFNDOUYxZ09ib0NXdz09",
+  "employees": "55명",
+  "form": "스타트업, 중소기업, 주식회사, 외부감사법인, 연구소, 병역특례 인증업체, 수출입 기업",
+  "founded": "2006년 2월 20일",
+  "group": "중소기업",
+  "home_checked": "2026-12-27",
+  "home_error": "URLError",
+  "homepage": "http://www.picostech.com",
+  "industry": "화장품 제조업",
+  "revenue": "255억 3,609만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=OTdkZUY5WUFsaFNDOUYxZ09ib0NXdz09",
+  "pay": {
+   "year": 2025,
+   "avg": "5,180",
+   "min": "3,216",
+   "max": "6,088"
+  },
+  "pay_checked": "2026-12-27"
  },
  "s-97f8f4d299": {
   "checked": "2026-12-16"
