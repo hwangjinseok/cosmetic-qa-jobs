@@ -1,5 +1,20 @@
 [
  {
+  "id": "s-d330ce9b92",
+  "name": "HR컨설팅그룹",
+  "group": "중소기업",
+  "type": "",
+  "business": "경영 컨설팅업",
+  "site": "서울 금천구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=QWxnTkMvWGNEQW4zOWNON24zeTFuUT09",
+  "agency": true,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "j-6c476d28da",
   "name": "K.L글로벌",
   "group": "",
