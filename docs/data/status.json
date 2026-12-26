@@ -1,21 +1,22 @@
 {
- "last_run": "2026-12-26T09:05:53+09:00",
- "ci_run": "2026-12-26T09:00:34+09:00",
- "cursor": 23,
+ "last_run": "2026-12-26T09:31:07+09:00",
+ "ci_run": "2026-12-26T09:30:48+09:00",
+ "cursor": 33,
  "checked_now": [
-  "그린코스",
-  "코코스팩",
-  "코스맥스네오",
-  "삼화",
-  "미원상사",
-  "파마리서치",
-  "구다이글로벌",
-  "더파운더즈",
   "엘앤피코스메틱",
-  "펌텍코리아"
+  "씨엔에프",
+  "네오팜",
+  "동국제약",
+  "한국화장품제조",
+  "비앤비코리아",
+  "한솔생명과학",
+  "대봉엘에스",
+  "에이피알",
+  "토리든",
+  "크레이버코퍼레이션"
  ],
  "ok": true,
- "ok_at": "2026-12-26T09:05:53+09:00",
+ "ok_at": "2026-12-26T09:31:07+09:00",
  "open": 361,
  "closed": 273,
  "new": 0,
@@ -212,11 +213,11 @@
   {
    "company_id": "lnp",
    "name": "엘앤피코스메틱",
-   "ok": false,
+   "ok": true,
    "found": 0,
-   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%97%98%EC%95%A4%E",
-   "at": "2026-12-26T09:05:53+09:00",
-   "fails": 1
+   "error": "",
+   "at": "2026-12-26T09:31:07+09:00",
+   "fails": 0
   },
   {
    "company_id": "pumtech",
@@ -230,11 +231,11 @@
   {
    "company_id": "cnf",
    "name": "씨엔에프",
-   "ok": true,
-   "found": 1,
-   "error": "",
-   "at": "2026-12-26T04:58:36+09:00",
-   "fails": 0
+   "ok": false,
+   "found": 0,
+   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%94%A8%EC%97%94%E",
+   "at": "2026-12-26T09:31:07+09:00",
+   "fails": 1
   },
   {
    "company_id": "neopharm",
@@ -242,7 +243,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-26T04:28:26+09:00",
+   "at": "2026-12-26T09:31:07+09:00",
    "fails": 0
   },
   {
@@ -251,7 +252,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-26T04:28:26+09:00",
+   "at": "2026-12-26T09:31:07+09:00",
    "fails": 0
   },
   {
@@ -260,7 +261,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-26T04:28:26+09:00",
+   "at": "2026-12-26T09:31:07+09:00",
    "fails": 0
   },
   {
@@ -269,7 +270,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-26T04:28:26+09:00",
+   "at": "2026-12-26T09:31:07+09:00",
    "fails": 0
   },
   {
@@ -278,17 +279,17 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-26T04:58:36+09:00",
+   "at": "2026-12-26T09:31:07+09:00",
    "fails": 0
   },
   {
    "company_id": "daebongls",
    "name": "대봉엘에스",
-   "ok": true,
+   "ok": false,
    "found": 0,
-   "error": "",
-   "at": "2026-12-26T04:58:36+09:00",
-   "fails": 0
+   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EB%8C%80%EB%B4%89%E",
+   "at": "2026-12-26T09:31:07+09:00",
+   "fails": 1
   },
   {
    "company_id": "apr",
@@ -296,7 +297,7 @@
    "ok": true,
    "found": 2,
    "error": "",
-   "at": "2026-12-26T04:58:36+09:00",
+   "at": "2026-12-26T09:31:07+09:00",
    "fails": 0
   },
   {
@@ -305,7 +306,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-26T04:58:36+09:00",
+   "at": "2026-12-26T09:31:07+09:00",
    "fails": 0
   },
   {
@@ -314,7 +315,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-26T04:58:36+09:00",
+   "at": "2026-12-26T09:31:07+09:00",
    "fails": 0
   },
   {
@@ -788,10 +789,10 @@
   {
    "company_id": null,
    "name": "사람인 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
-   "ok": true,
-   "found": 164,
-   "error": "",
-   "at": "2026-12-26T09:05:53+09:00"
+   "ok": false,
+   "found": 178,
+   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%ED%99%94%EC%9E%A5%E",
+   "at": "2026-12-26T09:31:07+09:00"
   },
   {
    "company_id": null,
@@ -799,7 +800,7 @@
    "ok": true,
    "found": 56,
    "error": "",
-   "at": "2026-12-26T09:05:53+09:00"
+   "at": "2026-12-26T09:31:07+09:00"
   },
   {
    "company_id": null,
@@ -807,7 +808,7 @@
    "ok": true,
    "found": 33,
    "error": "",
-   "at": "2026-12-26T09:05:53+09:00"
+   "at": "2026-12-26T09:31:07+09:00"
   },
   {
    "company_id": null,
@@ -1063,12 +1064,12 @@
    "ok": true,
    "found": 15,
    "error": "",
-   "at": "2026-12-26T09:05:53+09:00"
+   "at": "2026-12-26T09:31:07+09:00"
   }
  ],
- "failures": 1,
+ "failures": 3,
  "steps": {
-  "at": "2026-12-26T09:21:16+09:00",
+  "at": "2026-12-26T09:43:32+09:00",
   "careers": "success",
   "collect": "success",
   "company_news": "success",
