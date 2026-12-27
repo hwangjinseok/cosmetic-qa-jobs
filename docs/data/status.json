@@ -1,14 +1,21 @@
 {
- "last_run": "2026-12-27T19:20:56+09:00",
- "ci_run": "2026-12-27T19:20:26+09:00",
- "cursor": 28,
+ "last_run": "2026-12-27T19:51:16+09:00",
+ "ci_run": "2026-12-27T19:50:42+09:00",
+ "cursor": 38,
  "checked_now": [
   "한솔생명과학",
   "대봉엘에스",
-  "에이피알"
+  "에이피알",
+  "토리든",
+  "크레이버코퍼레이션",
+  "비나우",
+  "아이패밀리에스씨",
+  "클리오",
+  "잇츠한불",
+  "마녀공장"
  ],
  "ok": true,
- "ok_at": "2026-12-27T19:20:56+09:00",
+ "ok_at": "2026-12-27T19:51:16+09:00",
  "open": 351,
  "closed": 286,
  "new": 0,
@@ -268,29 +275,29 @@
   {
    "company_id": "hansolls",
    "name": "한솔생명과학",
-   "ok": false,
+   "ok": true,
    "found": 0,
-   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%ED%95%9C%EC%86%",
-   "at": "2026-12-27T19:20:56+09:00",
-   "fails": 1
+   "error": "",
+   "at": "2026-12-27T19:51:16+09:00",
+   "fails": 0
   },
   {
    "company_id": "daebongls",
    "name": "대봉엘에스",
-   "ok": false,
+   "ok": true,
    "found": 0,
-   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EB%8C%80%EB%B4%",
-   "at": "2026-12-27T19:20:56+09:00",
-   "fails": 1
+   "error": "",
+   "at": "2026-12-27T19:51:16+09:00",
+   "fails": 0
   },
   {
    "company_id": "apr",
    "name": "에이피알",
-   "ok": false,
-   "found": 0,
-   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%97%90%EC%9D%",
-   "at": "2026-12-27T19:20:56+09:00",
-   "fails": 1
+   "ok": true,
+   "found": 2,
+   "error": "",
+   "at": "2026-12-27T19:51:16+09:00",
+   "fails": 0
   },
   {
    "company_id": "torriden",
@@ -298,7 +305,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-27T14:17:31+09:00",
+   "at": "2026-12-27T19:51:16+09:00",
    "fails": 0
   },
   {
@@ -307,7 +314,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-27T14:17:31+09:00",
+   "at": "2026-12-27T19:51:16+09:00",
    "fails": 0
   },
   {
@@ -316,7 +323,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-27T14:47:51+09:00",
+   "at": "2026-12-27T19:51:16+09:00",
    "fails": 0
   },
   {
@@ -325,7 +332,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-27T14:47:51+09:00",
+   "at": "2026-12-27T19:51:16+09:00",
    "fails": 0
   },
   {
@@ -334,7 +341,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-27T14:47:51+09:00",
+   "at": "2026-12-27T19:51:16+09:00",
    "fails": 0
   },
   {
@@ -343,17 +350,17 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-27T14:47:51+09:00",
+   "at": "2026-12-27T19:51:16+09:00",
    "fails": 0
   },
   {
    "company_id": "manyo",
    "name": "마녀공장",
-   "ok": true,
+   "ok": false,
    "found": 0,
-   "error": "",
-   "at": "2026-12-27T14:47:51+09:00",
-   "fails": 0
+   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EB%A7%88%EB%85%80%E",
+   "at": "2026-12-27T19:51:16+09:00",
+   "fails": 1
   },
   {
    "company_id": "hkinnon",
@@ -780,11 +787,19 @@
   },
   {
    "company_id": null,
+   "name": "사람인 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
+   "ok": true,
+   "found": 154,
+   "error": "",
+   "at": "2026-12-27T19:51:16+09:00"
+  },
+  {
+   "company_id": null,
    "name": "잡코리아 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
    "ok": true,
    "found": 57,
    "error": "",
-   "at": "2026-12-27T19:20:56+09:00"
+   "at": "2026-12-27T19:51:16+09:00"
   },
   {
    "company_id": null,
@@ -792,7 +807,7 @@
    "ok": true,
    "found": 30,
    "error": "",
-   "at": "2026-12-27T19:20:56+09:00"
+   "at": "2026-12-27T19:51:16+09:00"
   },
   {
    "company_id": null,
@@ -1048,12 +1063,12 @@
    "ok": true,
    "found": 15,
    "error": "",
-   "at": "2026-12-27T19:20:56+09:00"
+   "at": "2026-12-27T19:51:16+09:00"
   }
  ],
- "failures": 3,
+ "failures": 1,
  "steps": {
-  "at": "2026-12-27T19:30:27+09:00",
+  "at": "2026-12-27T20:05:03+09:00",
   "careers": "success",
   "collect": "success",
   "company_news": "success",
