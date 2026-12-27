@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T04:25:28+09:00",
+ "at": "2026-12-27T09:32:44+09:00",
  "companies": {
   "aekyung": [
    {
@@ -179,6 +179,16 @@
     "t": "품질관리(QC) 담당자 채용",
     "u": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=588370&infoTypeCd=CAT&infoTypeGroup=tb_workinfogubun",
     "s": "고용24"
+   }
+  ],
+  "neopharm": [
+   {
+    "k": "news",
+    "c": "실적",
+    "d": "2026-12-26",
+    "t": "네오팜, 아토팜 ‘판테놀’ 라인 매출 151% 증가",
+    "u": "https://www.cmn.co.kr/sub/news/news_view.asp?news_idx=52004",
+    "s": "CMN"
    }
   ],
   "pnclabs": [
