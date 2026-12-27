@@ -3999,9 +3999,15 @@
   "employees": "12명",
   "founded": "2025년 7월 7일",
   "industry": "화장품 제조업",
-  "pay_tried": "2026-12-21",
   "revenue": "3억 466만원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cnZkd3BUT3JkY0VUMlNXUlZhRFo5UT09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=cnZkd3BUT3JkY0VUMlNXUlZhRFo5UT09",
+  "pay": {
+   "year": 2025,
+   "avg": "3,851",
+   "min": "2,707",
+   "max": "5,071"
+  },
+  "pay_checked": "2026-12-28"
  },
  "j-62c60aeb2c": {
   "address": "서울 송파구 중대로 97, 7층 (가락동,효원빌딩)",
@@ -8384,7 +8390,7 @@
   "home_checked": "2026-12-21",
   "homepage": "http://www.humantest.co.kr",
   "industry": "물질성분 검사 및 분석업",
-  "pay_tried": "2026-12-21",
+  "pay_tried": "2026-12-28",
   "revenue": "74억 5,676만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SjVqVDE0cXdIRlpydTJ4cTkvSWJwUT09"
  },
@@ -9114,7 +9120,23 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=SmQ1WlJuQitPNlhtTk9MRkRDcHJ3QT09"
  },
  "s-4151ae15e0": {
-  "tried": "2026-12-25"
+  "address": "충남 천안시 서북구 백석공단6길 16",
+  "business": "화장품 제조,도소매/전자상거래",
+  "ceo": "도점섭",
+  "checked": "2026-12-28",
+  "csn": "RW1XUnhMbE9mU1RidnppaTBlcjJLQT09",
+  "employees": "14명",
+  "founded": "2013년 5월 24일",
+  "industry": "화장품 제조업",
+  "revenue": "41억 1,437만원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=RW1XUnhMbE9mU1RidnppaTBlcjJLQT09",
+  "pay": {
+   "year": 2025,
+   "avg": "4,704",
+   "min": "2,993",
+   "max": "6,375"
+  },
+  "pay_checked": "2026-12-28"
  },
  "s-428de2932a": {
   "address": "인천 미추홀구 염전로 161, 1층, 3층",
@@ -9375,7 +9397,14 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=Sm1MSHBlL2Z3SlNKK3hRSDlKSjlrQT09"
  },
  "s-4870eb8ce6": {
-  "tried": "2026-12-25"
+  "business": "화장품 제조, 충진, 포장",
+  "ceo": "장순옥",
+  "checked": "2026-12-28",
+  "csn": "eXllRFdpcTlWazhmZ0F5UzRQUmNCQT09",
+  "employees": "71명",
+  "industry": "석유·화학·에너지",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=eXllRFdpcTlWazhmZ0F5UzRQUmNCQT09",
+  "pay_tried": "2026-12-28"
  },
  "s-4932af4964": {
   "address": "충남 천안시 서북구 성거읍 남산3길 58-68",
@@ -10443,8 +10472,14 @@
   "home_error": "InvalidURL",
   "homepage": "http://cosmeticorchestra.com (준비중)",
   "industry": "화장품·뷰티",
-  "pay_tried": "2026-12-21",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MVhpN0V5WGN6ZUpjOWhyQ3paNVdNQT09"
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=MVhpN0V5WGN6ZUpjOWhyQ3paNVdNQT09",
+  "pay": {
+   "year": 2025,
+   "avg": "5,625",
+   "min": "3,300",
+   "max": "6,925"
+  },
+  "pay_checked": "2026-12-28"
  },
  "s-8e7e775e3b": {
   "address": "경기 안산시 단원구 엠티브이1로92번길 30 3층",
@@ -12008,7 +12043,7 @@
   "home_checked": "2026-12-21",
   "homepage": "http://www.amaranth-cosmetics.com",
   "industry": "화장품 제조업",
-  "pay_tried": "2026-12-21",
+  "pay_tried": "2026-12-28",
   "revenue": "99억 5,706만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=WHhVeTVtOEZTWDh3emNsV3RHOHJhdz09"
  },
