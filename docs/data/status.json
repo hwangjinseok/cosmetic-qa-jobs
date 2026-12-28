@@ -1,6 +1,6 @@
 {
- "last_run": "2026-12-29T00:09:10+09:00",
- "ci_run": "2026-12-29T00:08:51+09:00",
+ "last_run": "2026-12-29T00:44:40+09:00",
+ "ci_run": "2026-12-29T00:39:07+09:00",
  "cursor": 18,
  "cursor_others": 0,
  "checked_now": [
@@ -9,10 +9,10 @@
   "더파운더즈"
  ],
  "ok": true,
- "ok_at": "2026-12-29T00:09:10+09:00",
- "open": 346,
+ "ok_at": "2026-12-29T00:44:40+09:00",
+ "open": 347,
  "closed": 300,
- "new": 0,
+ "new": 1,
  "sources": [
   {
    "company_id": "amorepacific",
@@ -181,27 +181,27 @@
    "name": "파마리서치",
    "ok": false,
    "found": 0,
-   "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-29T00:09:10+09:00",
-   "fails": 40
+   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%ED%8C%8C%EB%A7%88%E",
+   "at": "2026-12-29T00:44:40+09:00",
+   "fails": 41
   },
   {
    "company_id": "goodai",
    "name": "구다이글로벌",
    "ok": false,
    "found": 0,
-   "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-29T00:09:10+09:00",
-   "fails": 40
+   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EA%B5%AC%EB%8B%A4%E",
+   "at": "2026-12-29T00:44:40+09:00",
+   "fails": 41
   },
   {
    "company_id": "founders",
    "name": "더파운더즈",
    "ok": false,
    "found": 0,
-   "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-29T00:09:10+09:00",
-   "fails": 40
+   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EB%8D%94%ED%8C%8C%E",
+   "at": "2026-12-29T00:44:40+09:00",
+   "fails": 41
   },
   {
    "company_id": "lnp",
@@ -783,9 +783,9 @@
    "company_id": null,
    "name": "잡코리아 검색(화장품 품질보증, 화장품 QA, 화장품 품질관리, 화장품 QC)",
    "ok": true,
-   "found": 57,
+   "found": 58,
    "error": "",
-   "at": "2026-12-29T00:09:10+09:00"
+   "at": "2026-12-29T00:44:40+09:00"
   },
   {
    "company_id": null,
@@ -793,7 +793,7 @@
    "ok": true,
    "found": 37,
    "error": "",
-   "at": "2026-12-29T00:09:10+09:00"
+   "at": "2026-12-29T00:44:40+09:00"
   },
   {
    "company_id": null,
@@ -801,7 +801,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -809,7 +809,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -817,7 +817,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -825,7 +825,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -833,7 +833,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -841,7 +841,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -849,7 +849,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -857,7 +857,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -865,7 +865,7 @@
    "ok": true,
    "found": 3,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -873,7 +873,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -881,7 +881,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -889,7 +889,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -897,7 +897,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -905,7 +905,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -913,7 +913,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -921,7 +921,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -929,7 +929,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -937,7 +937,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -945,7 +945,7 @@
    "ok": true,
    "found": 2,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -953,7 +953,7 @@
    "ok": true,
    "found": 2,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -961,7 +961,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -969,7 +969,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -977,7 +977,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -985,7 +985,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -993,7 +993,7 @@
    "ok": true,
    "found": 3,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -1001,7 +1001,7 @@
    "ok": true,
    "found": 3,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -1009,7 +1009,7 @@
    "ok": true,
    "found": 1,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -1017,7 +1017,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -1025,7 +1025,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -1033,7 +1033,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -1041,7 +1041,7 @@
    "ok": true,
    "found": 0,
    "error": "",
-   "at": "2026-12-28T21:37:34+09:00"
+   "at": "2026-12-29T00:39:28+09:00"
   },
   {
    "company_id": null,
@@ -1049,12 +1049,12 @@
    "ok": true,
    "found": 14,
    "error": "",
-   "at": "2026-12-29T00:09:10+09:00"
+   "at": "2026-12-29T00:44:40+09:00"
   }
  ],
  "failures": 3,
  "steps": {
-  "at": "2026-12-29T00:16:47+09:00",
+  "at": "2026-12-29T00:50:48+09:00",
   "careers": "success",
   "collect": "success",
   "company_news": "success",
