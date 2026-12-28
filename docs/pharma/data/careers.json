@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T16:13:14+09:00",
+ "at": "2026-12-28T23:45:49+09:00",
  "sites": [
   {
    "key": "yuhan",
@@ -12,7 +12,7 @@
    "read": 1,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:08:59+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
@@ -26,7 +26,7 @@
    "read": 4,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:08:59+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
@@ -40,13 +40,13 @@
    "read": 2,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:08:59+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
    "key": "dkpharm",
    "company_id": "dongkook",
-   "name": "동국제약(DK센텔리안)",
+   "name": "동국제약",
    "url": "https://dkpharm.recruiter.co.kr",
    "ok": true,
    "found": 0,
@@ -54,7 +54,7 @@
    "read": 5,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:08:59+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
@@ -68,7 +68,7 @@
    "read": 3,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:08:59+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
@@ -82,7 +82,7 @@
    "read": 2,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:08:59+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
@@ -96,13 +96,13 @@
    "read": 2,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:08:59+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
    "key": "lgchem",
    "company_id": "lgchem",
-   "name": "LG화학 생명과학",
+   "name": "LG화학",
    "url": "https://careers.lg.com",
    "ok": true,
    "found": 0,
@@ -110,7 +110,7 @@
    "read": 2,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:08:59+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
@@ -124,7 +124,7 @@
    "read": 1,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:13:14+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
@@ -138,7 +138,7 @@
    "read": 2,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:13:14+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
@@ -152,7 +152,7 @@
    "read": 0,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:13:14+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
@@ -162,11 +162,11 @@
    "url": "https://kolmar.recruiter.co.kr",
    "ok": true,
    "found": 0,
-   "total": 8,
-   "read": 8,
+   "total": 9,
+   "read": 9,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:13:14+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
@@ -180,7 +180,7 @@
    "read": 2,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:13:14+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
@@ -194,7 +194,7 @@
    "read": 5,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:13:14+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
@@ -208,7 +208,7 @@
    "read": 2,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:13:14+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
@@ -217,12 +217,12 @@
    "name": "동아에스티",
    "url": "https://applydongasocio.career.greetinghr.com",
    "ok": true,
-   "found": 0,
+   "found": 1,
    "total": 11,
    "read": 11,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:13:14+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
@@ -236,7 +236,7 @@
    "read": 16,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:13:14+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   },
   {
@@ -247,10 +247,10 @@
    "ok": true,
    "found": 1,
    "total": 24,
-   "read": 24,
+   "read": 11,
    "empty": false,
    "error": "",
-   "at": "2026-12-28T16:13:14+09:00",
+   "at": "2026-12-28T23:45:49+09:00",
    "fails": 0
   }
  ],
@@ -279,6 +279,29 @@
    "bundle": true
   },
   {
+   "id": "career-donga-249637",
+   "source": "자사 채용 사이트",
+   "site": "donga",
+   "company_id": "btgen",
+   "company": "비티젠",
+   "registered": true,
+   "title": "[비티젠] 2027년 1월 수시채용",
+   "job": "QA",
+   "entry": false,
+   "career": "경력7년↑",
+   "education": "",
+   "employment": "정규직",
+   "region": "인천 연수구",
+   "sido": "인천",
+   "deadline": "2027-01-03",
+   "deadline_text": "",
+   "deadline_time": "23:59",
+   "deadline_time_for": "2027-01-03",
+   "posted": "2026-12-24",
+   "url": "https://applydongasocio.career.greetinghr.com/ko/o/249637",
+   "bundle": true
+  },
+  {
    "id": "career-ildong-aER40GmT",
    "source": "자사 채용 사이트",
    "site": "ildong",
@@ -304,7 +327,8 @@
  "checked": {
   "career-samjin-132555": true,
   "career-kyongbo-138167": false,
-  "career-donga-249519": false
+  "career-donga-249519": false,
+  "career-donga-249637": true
  },
  "role_v": 2,
  "memo": {
@@ -343,7 +367,7 @@
    "aER40GmT": {
     "title": "[일동제약] 2026년 12월 수시채용 원료QA(청주) 포지션 채용(경력)",
     "closed": false,
-    "at": "2026-12-28T16:13:14+09:00"
+    "at": "2026-12-28T23:45:49+09:00"
    },
    "c2t3Xkuc": {
     "title": "[일동제약] 2026년 12월 수시채용 마케팅 PM-순환계 약물 포지션 채용(경력)",

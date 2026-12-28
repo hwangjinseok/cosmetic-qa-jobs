@@ -7212,11 +7212,6 @@
    "checked": "2026-12-28",
    "items": []
   },
-  "w-d9610b259d": {
-   "name": "비엘테크",
-   "checked": "2026-12-28",
-   "items": []
-  },
   "j-4d782ef24f": {
    "name": "스피덴트",
    "checked": "2026-12-28",
@@ -7242,18 +7237,18 @@
    "checked": "2026-12-28",
    "items": []
   },
-  "w-0c5e62f8ef": {
+  "s-c94738a3dc": {
+   "name": "비엘테크",
+   "checked": "2026-12-28",
+   "items": []
+  },
+  "s-b4b1dfcddc": {
    "name": "제이원글로벌",
    "checked": "2026-12-28",
    "items": []
   },
-  "w-3e0dc5acbb": {
+  "s-55e8536ac5": {
    "name": "텔콘알에프제약",
-   "checked": "2026-12-28",
-   "items": []
-  },
-  "s-a5fe0dadff": {
-   "name": "파인포뮬레이션",
    "checked": "2026-12-28",
    "items": []
   }

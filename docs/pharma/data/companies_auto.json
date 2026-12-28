@@ -2742,7 +2742,7 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=amhxSml2VmJPSmZrUXNYbXA5RUZQZz09",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-7ad37f62e7",
@@ -3357,7 +3357,7 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=U1NLb2RnMUp4RENCZG1nb3k2WllIdz09",
   "agency": false,
   "auto": true,
-  "not_cosmetic": false
+  "not_cosmetic": true
  },
  {
   "id": "s-673c62de0f",
