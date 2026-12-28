@@ -1,6 +1,6 @@
 """첨삭 탭 로컬 시험용 서버.
 
-docs/ 를 그대로 내보내되, chat.html 에 시험 스크립트(boot.js)를 끼우고, 중간 서버 주소를 이 서버로 돌린다.
+docs/ 를 그대로 내보내되, chat.html 과 pharma/chat.html 에 시험 스크립트(boot.js)를 끼우고, 중간 서버 주소를 이 서버로 돌린다.
 boot.js 가 실제 worker.js 를 브라우저 안에서 돌리고, GitHub 와 답변 실행기만 가짜로 흉내 낸다.
 """
 import re
@@ -38,9 +38,9 @@ class H(http.server.SimpleHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/data/chat_api.json":
             return self.send_bytes(json.dumps({"url": "http://localhost:%d" % PORT}).encode(), "application/json")
-        if path == "/chat.html":
-            html = open(os.path.join(DOCS, "chat.html"), encoding="utf-8").read()
-            html = re.sub(r'(<script src="app\.js[^"]*"></script>)', r'<script src="/__t/boot.js"></script>\n\1', html, count=1)
+        if path in ("/chat.html", "/pharma/chat.html"):
+            html = open(os.path.join(DOCS, path[1:]), encoding="utf-8").read()
+            html = re.sub(r'(<script src="(?:\.\./)?app\.js[^"]*"></script>)', r'<script src="/__t/boot.js"></script>\n\1', html, count=1)
             return self.send_bytes(html.encode("utf-8"), "text/html; charset=utf-8")
         if path == "/__w/worker.js":
             js = open(WORKER, encoding="utf-8").read()

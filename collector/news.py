@@ -15,16 +15,20 @@ from datetime import datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
 
+import side
 import store
 
-DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
+DATA = side.DATA
 KST = timezone(timedelta(hours=9))
-USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmetic-qa-jobs)"
+USER_AGENT = side.USER_AGENT
 HOST = "https://www.mfds.go.kr"
 BOARDS = [("m_99", "보도자료"), ("m_207", "고시 제·개정"), ("m_209", "입법·행정예고"), ("m_74", "공지")]
 LIST_URL = HOST + "/brd/{board}/list.do?srchWord={word}&srchTp=0&page={page}"
 WORDS = [("화장품", ("m_99", "m_207", "m_209", "m_74")), ("뷰티", ("m_99",))]   # 제목 검색어와 그 말로 찾을 게시판
 TITLE = re.compile(r"화장품|화장 |뷰티")
+if side.PHARMA:   # 제약 쪽: 의약품 GMP, 허가, 안전관리 글만. 마약류 단속, 식품 글은 뺀다
+    WORDS = [("의약품", ("m_99", "m_207", "m_209", "m_74")), ("GMP", ("m_99", "m_74")), ("약사법", ("m_207", "m_209"))]
+    TITLE = re.compile(r"의약품|GMP|제조\s*및\s*품질관리|약사법|백신|바이오시밀러|신약|원료의약|생물학적\s*제제|밸리데이션|의약외품|품목허가|의료\s*기기|체외\s*진단|디지털\s*의료\s*제품")
 VIEW_URL = HOST + "/brd/{board}/view.do?seq={seq}"
 PAGES = 2
 DELAY_SEC = 2.5
@@ -86,7 +90,7 @@ def main():
                     continue
                 title = text(link.group(2))
                 got += 1
-                if not TITLE.search(title):   # 본문에만 화장품이 나오는 글은 뺀다
+                if not (side.news_title(title, TITLE) if side.PHARMA else TITLE.search(title)):   # 본문에만 화장품이 나오는 글은 뺀다
                     continue
                 key = (board, link.group(1))
                 new += key not in items

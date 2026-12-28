@@ -9,6 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "chat"))
 import charcount  # noqa: E402
 import aicheck  # noqa: E402
+import polish  # noqa: E402
 import chatlib as L  # noqa: E402
 
 KST = L.KST
@@ -246,7 +247,48 @@ class Next(unittest.TestCase):
         self.assertIn("내놓은 것: 가나다라 / 마바사아", " ".join(L.msg_notes({"role": "assistant", "text": "x", "next": ["가나다라", "마바사아"]})))
 
 
+class Polish(unittest.TestCase):
+    OLD = "원료 입고 기록을 맡은 첫 주에 빈 칸을 11건 찾았습니다. COA 번호를 앞장으로 옮겼습니다. 이러한 경험을 바탕으로 발전에 기여하겠습니다."
+    NEW = "원료 입고 기록을 맡은 첫 주에 빈 칸을 11건 찾았습니다. COA 번호를 앞장으로 옮겼습니다. 입사하면 입고 기록의 빈칸부터 확인하겠습니다."
+
+    def answer(self, *bodies):
+        return "평가\n\n" + "\n\n".join("```첨삭본 %d\n%s\n```" % (i + 1, b) for i, b in enumerate(bodies)) + "\n\n끝말"
+
+    def test_jobs(self):
+        t = self.answer(self.OLD, self.NEW)
+        self.assertEqual([j[2].strip() for j in polish.jobs(t)], [self.OLD])
+        self.assertEqual(polish.jobs("이러한 경험을 바탕으로 발전에 기여하겠습니다. 블록 밖의 설명은 보지 않는다. 끝."), [])
+        self.assertEqual(polish.jobs("```첨삭본\n" + self.OLD), [])   # 닫히지 않은 글
+        one = self.OLD.replace("이러한 경험을 바탕으로 발전에 기여하겠습니다", "발전에 기여하겠습니다")
+        self.assertEqual((len(polish.jobs(self.answer(one))), len(polish.jobs(self.answer(one), True))), (1, 0))   # 검사를 이미 돌렸고 하나만 남은 것
+
+    def test_good(self):
+        g = lambda new, lim=None: polish.good(self.OLD, new, lim, "공백 포함")
+        self.assertTrue(g(self.NEW))
+        self.assertTrue(g(self.NEW, 80))
+        self.assertFalse(g(self.NEW.replace("11건", "12건")))
+        self.assertFalse(g(self.NEW.replace("COA", "성적서")))
+        self.assertFalse(g(self.OLD))
+        self.assertFalse(g(self.NEW + " 길게 덧붙인 문장이 하나 더 있습니다."))
+        self.assertFalse(g("빈 칸 11건, COA."))
+        self.assertFalse(g(self.NEW, len(self.NEW) - 5) and len(self.OLD) <= len(self.NEW) - 5)
+
+    def test_apply(self):
+        t = self.answer(self.OLD, self.NEW, self.OLD)
+        todo = polish.jobs(t)
+        self.assertEqual(polish.apply(t, todo, self.NEW + "\n=====\n" + self.NEW, None, "공백 포함"), (self.answer(self.NEW, self.NEW, self.NEW), 2))
+        self.assertEqual(polish.apply(t, todo, self.NEW, None, "공백 포함"), (t, 0))
+        self.assertEqual(polish.apply(t, todo, "", None, "공백 포함"), (t, 0))
+        self.assertIn("걸린 표현", polish.request(todo, 500, "공백 포함"))
+
+
 class AiCheck(unittest.TestCase):
+    def test_more(self):
+        for t, k in (("귀사의 비전에 공감하여 지원했습니다.", "회사 칭찬"), ("책임감을 가지고 임했습니다.", "태도를"), ("꼼꼼함과 성실함을 바탕으로 일했습니다.", "태도를"), ("신뢰를 주는 품질을 아는 지원자입니다.", "자신에게"), ("누락 11건 → 2건", "기호")):
+            self.assertIn(k, " ".join(self.names(t)), t)
+        for t in ("비전 검사 장비를 다뤘습니다.", "GMP 문서를 쓰는 부서에서 일했습니다.", "열정보다 기록이 먼저라고 배웠습니다."):
+            self.assertEqual(self.names(t), [], t)
+
     def names(self, t):
         return [f["name"] for f in aicheck.check(t)]
 

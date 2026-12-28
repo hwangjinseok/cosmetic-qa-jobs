@@ -1,0 +1,385 @@
+{
+ "at": "2026-12-28T16:13:14+09:00",
+ "sites": [
+  {
+   "key": "yuhan",
+   "company_id": "yuhan",
+   "name": "유한양행",
+   "url": "https://yuhan.recruiter.co.kr",
+   "ok": true,
+   "found": 0,
+   "total": 1,
+   "read": 1,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:08:59+09:00",
+   "fails": 0
+  },
+  {
+   "key": "hanmi",
+   "company_id": "hanmi",
+   "name": "한미약품",
+   "url": "https://hanmi.recruiter.co.kr",
+   "ok": true,
+   "found": 0,
+   "total": 4,
+   "read": 4,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:08:59+09:00",
+   "fails": 0
+  },
+  {
+   "key": "daewon",
+   "company_id": "daewon",
+   "name": "대원제약",
+   "url": "https://daewonpharm.recruiter.co.kr",
+   "ok": true,
+   "found": 0,
+   "total": 2,
+   "read": 2,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:08:59+09:00",
+   "fails": 0
+  },
+  {
+   "key": "dkpharm",
+   "company_id": "dongkook",
+   "name": "동국제약(DK센텔리안)",
+   "url": "https://dkpharm.recruiter.co.kr",
+   "ok": true,
+   "found": 0,
+   "total": 5,
+   "read": 5,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:08:59+09:00",
+   "fails": 0
+  },
+  {
+   "key": "huons",
+   "company_id": "huons",
+   "name": "휴온스",
+   "url": "https://huonsgroup.recruiter.co.kr",
+   "ok": true,
+   "found": 0,
+   "total": 3,
+   "read": 3,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:08:59+09:00",
+   "fails": 0
+  },
+  {
+   "key": "jeil",
+   "company_id": "jeil",
+   "name": "제일약품",
+   "url": "https://jeil.recruiter.co.kr",
+   "ok": true,
+   "found": 0,
+   "total": 2,
+   "read": 2,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:08:59+09:00",
+   "fails": 0
+  },
+  {
+   "key": "hyundaipharm",
+   "company_id": "hyundaipharm",
+   "name": "현대약품",
+   "url": "https://recruit.hyundaipharm.co.kr",
+   "ok": true,
+   "found": 0,
+   "total": 2,
+   "read": 2,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:08:59+09:00",
+   "fails": 0
+  },
+  {
+   "key": "lgchem",
+   "company_id": "lgchem",
+   "name": "LG화학 생명과학",
+   "url": "https://careers.lg.com",
+   "ok": true,
+   "found": 0,
+   "total": 2,
+   "read": 2,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:08:59+09:00",
+   "fails": 0
+  },
+  {
+   "key": "samjin",
+   "company_id": "samjin",
+   "name": "삼진제약",
+   "url": "https://samjinpharm.recruiter.co.kr",
+   "ok": true,
+   "found": 1,
+   "total": 1,
+   "read": 1,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:13:14+09:00",
+   "fails": 0
+  },
+  {
+   "key": "ckd",
+   "company_id": "chongkundang",
+   "name": "종근당",
+   "url": "https://ckd.recruiter.co.kr",
+   "ok": true,
+   "found": 0,
+   "total": 2,
+   "read": 2,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:13:14+09:00",
+   "fails": 0
+  },
+  {
+   "key": "daewoong",
+   "company_id": "daewoong",
+   "name": "대웅제약",
+   "url": "https://daewoong.recruiter.co.kr",
+   "ok": true,
+   "found": 0,
+   "total": 0,
+   "read": 0,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:13:14+09:00",
+   "fails": 0
+  },
+  {
+   "key": "hkinnon",
+   "company_id": "hkinnon",
+   "name": "HK이노엔",
+   "url": "https://kolmar.recruiter.co.kr",
+   "ok": true,
+   "found": 0,
+   "total": 8,
+   "read": 8,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:13:14+09:00",
+   "fails": 0
+  },
+  {
+   "key": "cosmaxpharma",
+   "company_id": "cosmaxpharma",
+   "name": "코스맥스파마",
+   "url": "https://cosmax.recruiter.co.kr",
+   "ok": true,
+   "found": 0,
+   "total": 2,
+   "read": 2,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:13:14+09:00",
+   "fails": 0
+  },
+  {
+   "key": "genuone",
+   "company_id": "genuone",
+   "name": "제뉴원사이언스",
+   "url": "https://genuone.recruiter.co.kr",
+   "ok": true,
+   "found": 0,
+   "total": 5,
+   "read": 5,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:13:14+09:00",
+   "fails": 0
+  },
+  {
+   "key": "kyongbo",
+   "company_id": "kyungbo",
+   "name": "경보제약",
+   "url": "https://kyongbo.recruiter.co.kr",
+   "ok": true,
+   "found": 0,
+   "total": 2,
+   "read": 2,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:13:14+09:00",
+   "fails": 0
+  },
+  {
+   "key": "donga",
+   "company_id": "dongast",
+   "name": "동아에스티",
+   "url": "https://applydongasocio.career.greetinghr.com",
+   "ok": true,
+   "found": 0,
+   "total": 11,
+   "read": 11,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:13:14+09:00",
+   "fails": 0
+  },
+  {
+   "key": "hugel",
+   "company_id": "hugel",
+   "name": "휴젤",
+   "url": "https://hugel.career.greetinghr.com",
+   "ok": true,
+   "found": 0,
+   "total": 16,
+   "read": 16,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:13:14+09:00",
+   "fails": 0
+  },
+  {
+   "key": "ildong",
+   "company_id": "ildong",
+   "name": "일동제약",
+   "url": "https://careers.ildong.com",
+   "ok": true,
+   "found": 1,
+   "total": 24,
+   "read": 24,
+   "empty": false,
+   "error": "",
+   "at": "2026-12-28T16:13:14+09:00",
+   "fails": 0
+  }
+ ],
+ "postings": [
+  {
+   "id": "career-samjin-132555",
+   "source": "자사 채용 사이트",
+   "site": "samjin",
+   "company_id": "samjin",
+   "company": "삼진제약",
+   "registered": true,
+   "title": "부문별 상시 채용",
+   "job": "QA",
+   "entry": false,
+   "career": "",
+   "education": "",
+   "employment": "",
+   "region": "",
+   "sido": "",
+   "deadline": "2027-01-31",
+   "deadline_text": "",
+   "deadline_time": "23:00",
+   "deadline_time_for": "2027-01-31",
+   "posted": "2026-10-28",
+   "url": "https://samjinpharm.recruiter.co.kr/career/jobs/132555",
+   "bundle": true
+  },
+  {
+   "id": "career-ildong-aER40GmT",
+   "source": "자사 채용 사이트",
+   "site": "ildong",
+   "company_id": "ildong",
+   "company": "일동제약",
+   "registered": true,
+   "title": "[일동제약] 2026년 12월 수시채용 원료QA(청주) 포지션 채용(경력)",
+   "job": "QA",
+   "entry": false,
+   "career": "경력 3~8년",
+   "education": "",
+   "employment": "정규직",
+   "region": "충북 청주시 흥덕구",
+   "sido": "충북",
+   "deadline": "2027-01-04",
+   "deadline_text": "",
+   "deadline_time": "11:00",
+   "deadline_time_for": "2027-01-04",
+   "posted": "2026-12-24",
+   "url": "https://careers.ildong.com/job_posting/aER40GmT"
+  }
+ ],
+ "checked": {
+  "career-samjin-132555": true,
+  "career-kyongbo-138167": false,
+  "career-donga-249519": false
+ },
+ "role_v": 2,
+ "memo": {
+  "lgchem": {},
+  "ildong": {
+   "7qNNgwFt": {
+    "title": "[일동제약] 2026년 12월 수시채용 품질관리(청주) 포지션 채용(신입/경력)",
+    "closed": false,
+    "at": "2026-12-28T16:13:14+09:00"
+   },
+   "9c7vAg29": {
+    "title": "[일동제약] 2026년 12월 수시채용 마케팅 PM-소화기 약물 포지션 채용(경력)",
+    "closed": true,
+    "at": "2026-12-28T16:13:14+09:00"
+   },
+   "JPl4lPo3": {
+    "title": "[일동제약그룹] 상시채용(인재DB)",
+    "closed": false,
+    "at": "2026-12-28T16:13:14+09:00"
+   },
+   "KRPIZKRw": {
+    "title": "[일동제약] 2026년 12월 수시채용 합성연구 포지션 채용(신입/경력)",
+    "closed": false,
+    "at": "2026-12-28T16:13:14+09:00"
+   },
+   "Xw3Z5W8a": {
+    "title": "[일동제약] 2026년 12월 수시채용 R&D QA 포지션 채용(경력)",
+    "closed": false,
+    "at": "2026-12-28T16:13:14+09:00"
+   },
+   "ZNkmP9rN": {
+    "title": "[일동제약] 2026년 12월 수시채용 BD&Alliance 포지션 채용(경력)",
+    "closed": true,
+    "at": "2026-12-28T16:13:14+09:00"
+   },
+   "aER40GmT": {
+    "title": "[일동제약] 2026년 12월 수시채용 원료QA(청주) 포지션 채용(경력)",
+    "closed": false,
+    "at": "2026-12-28T16:13:14+09:00"
+   },
+   "c2t3Xkuc": {
+    "title": "[일동제약] 2026년 12월 수시채용 마케팅 PM-순환계 약물 포지션 채용(경력)",
+    "closed": false,
+    "at": "2026-12-28T16:13:14+09:00"
+   },
+   "dW3X4MoX": {
+    "title": "[일동제약] 2026년 12월 수시채용 원료 품질관리(안성) 육아휴직대체자 계약직 포지션 채용(신입)",
+    "closed": false,
+    "at": "2026-12-28T16:13:14+09:00"
+   },
+   "f0CcG1LI": {
+    "title": "[일동제약] 2026년 12월 수시채용 BD&Licensing 팀장 포지션 채용(경력)",
+    "closed": false,
+    "at": "2026-12-28T16:13:14+09:00"
+   },
+   "lmEy19P4": {
+    "title": "[일동제약] 2026년 12월 수시채용 RA 포지션 채용(경력)",
+    "closed": false,
+    "at": "2026-12-28T16:13:14+09:00"
+   },
+   "p4UFg1pc": {
+    "title": "[CMJC] 2026년 12월 수시채용 영업지원 시스템 운영 개발 포지션 채용(신입/경력)",
+    "closed": false,
+    "at": "2026-12-28T16:13:14+09:00"
+   },
+   "r3CC3f2W": {
+    "title": "[일동제약] 2026년 12월 수시채용 자재 품질관리(안성) 육아휴직대체자 계약직 포지션 채용(신입)",
+    "closed": false,
+    "at": "2026-12-28T16:13:14+09:00"
+   },
+   "tZiltU86": {
+    "title": "[일동제약] 2026년 12월 수시채용 병·의원영업 포지션 채용(강원)",
+    "closed": false,
+    "at": "2026-12-28T16:13:14+09:00"
+   }
+  }
+ }
+}

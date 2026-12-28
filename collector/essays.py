@@ -21,11 +21,12 @@ from datetime import date, datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
 
+import side
 import store
 
-DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
+DATA = side.DATA
 KST = timezone(timedelta(hours=9))
-USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmetic-qa-jobs)"
+USER_AGENT = side.USER_AGENT
 HOST = "https://www.jobkorea.co.kr"
 LIST_URL = HOST + "/starter/PassAssay?schTxt={q}&Page={page}"
 VIEW_URL = HOST + "/starter/PassAssay/View/{id}"
@@ -42,7 +43,8 @@ NEXT = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 Q_HEAD = re.compile(r"^\s*(?:\[?\s*(?:문항|질문|항목)?\s*\d{1,2}\s*\]?\s*[.)\]:]|Q\s*\d{1,2}\s*[.):]?|[①-⑩]|\[[^\]]{2,30}\])\s*")
 Q_LIMIT = re.compile(r"[\[(]?\s*(?:최대|최소|공백\s*포함)?\s*(\d{1,2},\d{3}|\d{3,4})\s*(?:자|byte)\s*(?:이내|내외|이상|이하)?[^)\]]{0,12}[\])]?\s*$", re.I)
 # 글자 수를 떼고 남은 여는 괄호: '(최대 1,' '(최소 500자,' '(~' '(필수입력사항 최대'
-Q_CUT = re.compile(r"\s*[\[(（](?:\s|최대|최소|공백\s*포함|필수\s*입력\s*사항|필수|한글|[~,]|\d{3,4}\s*(?:자|byte)(?:\s*(?:이상|이내))?|(\d{1,2}),(?=\s*$))+$", re.I)
+Q_CUT = re.compile(r"\s*[\[(（](?:\s|최대|최소|공백\s*포함|필수\s*입력\s*사항|필수|한글|[~,]|\d{1,2},\d{3}\s*(?:자|byte)?|(?!20[0-4]\d(?!\d)(?:\s*[^\s자b]|$))\d{3,4}\s*(?:자|byte)?(?:\s*(?:이상|이내))?|(\d{1,2}),(?=\s*$))+[)\]）]?\s*$", re.I)
+Q_TITLE = re.compile(r"^\[[^\[\]]*\]$")   # 줄 전체가 대괄호인 것은 문항이 아니라 합격자가 답변에 붙인 소제목
 Q_ASK = re.compile(r"주세요|주십시오|주시오|하시오|하세요|바랍니다|바람|기술|서술|작성|무엇|\?|말씀|소개|설명")
 BIG = ("대기업", "중견기업")
 
@@ -82,7 +84,7 @@ def targets(essays=None):
         if c["id"] in drop_ids or norm(c["name"]) in drop_names:
             continue
         out.append((c["id"], c["name"], c.get("aliases") or []))
-        seen.add(norm(c["name"]))
+        seen |= {norm(n) for n in [c["name"]] + (c.get("aliases") or [])}
     rest = []
     for fname in ("companies_auto.json", "companies_gmp.json", "companies_kcia.json"):
         for c in load(fname, []):
@@ -97,6 +99,26 @@ def targets(essays=None):
     out += rest
     has = {k for k, v in ((essays or {}).get("companies") or {}).items() if any(x.get("qs") for x in v.get("items", []))}
     return sorted(out, key=lambda t: t[0] not in has)
+
+
+
+def rekey(companies, hand):
+    """목록 번호로 모아 둔 문항을, 나중에 직접 조사한 회사의 번호로 옮긴다(이름이나 다른 이름이 같은 회사). 옮긴 수"""
+    to = {}
+    for c in hand:
+        for n in [c["name"]] + (c.get("aliases") or []):
+            to.setdefault(norm(n), c)
+    ids, moved = {c["id"] for c in hand}, 0
+    for cid in [k for k in companies if k not in ids]:
+        c = to.get(norm(companies[cid].get("name")))
+        if not c:
+            continue
+        old = companies.pop(cid)
+        now = companies.setdefault(c["id"], {"name": c["name"], "checked": old["checked"], "items": []})
+        have = {x["id"] for x in now["items"]}
+        now["items"] = sorted(now["items"] + [x for x in old["items"] if x["id"] not in have], key=lambda x: (x["year"], x["half"] == "하반기", x["id"]), reverse=True)
+        moved += 1
+    return moved
 
 
 def parse_list(html):
@@ -138,10 +160,19 @@ def split_limit(q):
 
 def tidy(q, limit):
     """글자 수를 떼다가 남은 괄호를 지운다. '1,000자'에서 앞의 '1,'만 남은 것은 제한 글자 수에 천 단위를 되돌린다."""
+    limit = limit if limit <= 10000 else 0   # 15,000자처럼 입력 칸의 끝값이 적힌 것은 글자 수 제한이 아니다
+    # 입력 칸의 글자 수 표시 '1487/2000' 과, 덧붙인 말 앞에 낀 '(1500자 이내)(※ …)'
+    m = re.search(r"\s*(?<![\d/])\d{1,4}\s*/\s*(\d{3,4})\s*$", q) or re.search(r"\s*\((?:최대\s*)?(\d{3,4})\s*자(?:\s*이내)?\)(?=\s*\()", q)
+    if m and len(q[:m.start()].strip()) >= 6 and int(m.group(1)) % 50 == 0:
+        q, limit = (q[:m.start()] + " " + q[m.end():].strip()).strip(), limit or int(m.group(1))
     m = Q_CUT.search(q)
-    if m and len(q[:m.start()].strip()) >= 6:
+    if m and len(q[:m.start()].strip()) >= 4:
         if m.group(1) and limit < 1000:
             limit += int(m.group(1)) * 1000
+        # '(800)', '(최대 600 최소 100)'처럼 숫자만 적힌 제한. 50자 단위가 아니면 답변 글자 수를 적은 것이라 쓰지 않는다
+        got = [int(n.replace(",", "")) for n in re.findall(r"\d{1,2},\d{3}|\d{3,4}", m.group())]
+        if not limit and got and max(got) % 50 == 0 and 100 <= max(got) <= 5000:
+            limit = max(got)
         return q[:m.start()].strip(), limit
     # 닫는 괄호까지 글자 수로 보고 뗀 것: '(약점은 극복 방안도 기술하여 주십시오.'
     tail = q[q.rfind("("):] if "(" in q else ""
@@ -205,6 +236,8 @@ def lk_questions(html):
         if not (8 <= len(line) <= 330) or not Q_HEAD.match(line):
             continue
         lim = Q_LIMIT.search(line)
+        if not lim and Q_TITLE.match(line):
+            continue
         if not lim and not Q_ASK.search(line):
             continue
         q = Q_LIMIT.sub("", line).strip() if lim else line
@@ -221,6 +254,23 @@ SOURCES = [
 ]
 
 
+def heal(companies):
+    """먼저 받아 둔 문항도 지금 기준으로 다듬는다. 바뀐 것이 있으면 True"""
+    changed = False
+    for c in companies.values():
+        for item in c["items"]:
+            qs = []
+            for q, n in item["qs"]:
+                if not n:
+                    q, n = split_limit(q)
+                q, n = tidy(q, n)
+                if n or not Q_TITLE.match(q):
+                    qs.append([q, n])
+            if qs != item["qs"]:
+                item["qs"], changed = qs, True
+    return changed
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=4, help="한 번에 확인할 회사 수")
@@ -235,6 +285,10 @@ def main():
     drop_ids, drop_names = dropped()
     for cid in [k for k, v in data["companies"].items() if k in drop_ids or norm(v.get("name")) in drop_names]:
         del data["companies"][cid]
+
+    healed = heal(data["companies"])
+    if rekey(data["companies"], load("companies.json", [])) or healed:
+        store.write_text(path, json.dumps(data, ensure_ascii=False, indent=1) + "\n")
 
     # 받다가 실패한 회사: id -> 실패한 날. 며칠 지나면 다시 받아 본다
     tried = {k: v for k, v in (data.get("tried") or {}).items() if (today - date.fromisoformat(v)).days < RETRY_DAYS}
@@ -265,12 +319,7 @@ def main():
 
     def save():
         data["checked"] = today.isoformat()
-        for c in data["companies"].values():
-            for item in c["items"]:
-                for q in item["qs"]:
-                    if not q[1]:
-                        q[0], q[1] = split_limit(q[0])
-                    q[0], q[1] = tidy(q[0], q[1])
+        heal(data["companies"])
         store.write_text(path, json.dumps(data, ensure_ascii=False, indent=1) + "\n")
 
     streak = 0

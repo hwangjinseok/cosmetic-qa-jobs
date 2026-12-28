@@ -24,11 +24,13 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+import collect
+import side
 from collect import (DELAY_SEC, KST, QUALITY_TITLE, USER_AGENT, classify, fetch, launch, load, norm, open_page, save)
 
 EVERY_HOURS = 3
 SOURCE = "자사 채용 사이트"
-CONFIG = json.loads((Path(__file__).resolve().parent / "career_sites.json").read_text(encoding="utf-8"))
+CONFIG = json.loads((Path(__file__).resolve().parent / ("career_sites_pharma.json" if side.PHARMA else "career_sites.json")).read_text(encoding="utf-8"))
 SITES = CONFIG["sites"]
 # 받지 않는 제목(화장품 사이트: 소프트웨어·광고 QA)
 SKIP = re.compile(CONFIG["skip"], re.I) if CONFIG.get("skip") else None
@@ -41,6 +43,8 @@ NAMED = re.compile(r"영업|마케팅|디자인|연구|개발|생산|제조|물�
 ROLE = re.compile(r"(?<!서비스\s)품질\s*(?:보증|경영|검사|팀|본부|부문|파트|담당)"
                   r"|(?<!서비스\s)품질\s*관리\s*(?:팀|부(?!서)|파트|담당|직|사원|원(?!가)|자(?!료)|책임|\(|Q[AC]|[:：]|신입|경력|모집|채용|[0-9○Oo]\s*명)"
                   r"|(?<![A-Za-z])Q[AC](?![A-Za-z])")
+if side.PHARMA:
+    ROLE = collect.ROLE
 BUNDLE_MAX = 10      # 한 번에 본문을 열어 보는 묶음 공고 수 상한
 EXTRA_MAX = 15       # 목록 첫 쪽에 없는 공고를 한 사이트에서 한 번에 열어 보는 수 상한
 SOFT_SEC = 8 * 60    # 이 시간이 지나면 목록만 읽고, 공고를 하나씩 여는 일은 다음 번으로 미룬다
@@ -190,10 +194,12 @@ def greeting(page, site, pick):
         raise RuntimeError("공고 목록을 찾지 못함")
     out = []
     for o in openings:
-        picked = pick(o.get("title", ""))
+        pos = ((o.get("openingJobPosition") or {}).get("openingJobPositions") or [{}])[0]
+        # 여러 계열사가 같이 쓰는 사이트(by_name)는 제목 앞 [회사]나 분야 이름으로 회사를 가린다
+        lead = re.match(r"\s*\[([^\]]+)\]", o.get("title", ""))
+        picked = pick(o.get("title", ""), lead.group(1) if lead else ((pos.get("workspaceField") or {}).get("field") or None))
         if not picked:
             continue
-        pos = ((o.get("openingJobPosition") or {}).get("openingJobPositions") or [{}])[0]
         c = pos.get("jobPositionCareer") or {}
         career = {"NEW_COMER": career_text("new"), "NOT_MATTER": career_text("any"),
                   "EXPERIENCED": career_text("exp", c.get("careerFrom"), c.get("careerTo"))}.get(c.get("careerType"), "")
@@ -419,7 +425,8 @@ def recruiter(browser, site, pick, robots):
             raise RuntimeError(f"HTTP {resp.status if resp else '응답 없음'}")
         page.wait_for_selector('a[href^="/career/"]', timeout=25000, state="attached")
         links = page.eval_on_selector_all('a[href^="/career/"]', "els => els.map(a => ({href: a.getAttribute('href'), text: a.textContent.trim()}))")
-        path = next((l["href"] for l in links if re.fullmatch(r"채용\s*공고", l["text"]) and re.fullmatch(r"/career/[\w-]+", l["href"])), None)
+        path = next((l["href"] for words in (r"채용\s*공고", r"지원하기", r"지원서\s*작성") for l in links
+                     if re.fullmatch(words, l["text"]) and re.fullmatch(r"/career/[\w-]+", l["href"])), None)
         if not path:
             raise RuntimeError("채용공고 목록 주소를 찾지 못함")
         if not robots.allowed(site["base"] + path):
@@ -653,6 +660,8 @@ def main():
                 if SKIP and SKIP.search(title):
                     return None
                 company = by_alias.get(norm(name)) if (name and site.get("by_name")) else home
+                if side.PHARMA and not company and re.search(r"\d|채용|신입|경력|상시|수시|인턴|그룹|모집", name):
+                    company = home   # [2026 하반기 신입]처럼 회사 이름이 아닌 머리말
                 if not company:
                     return None
                 if QUALITY_TITLE.search(title):

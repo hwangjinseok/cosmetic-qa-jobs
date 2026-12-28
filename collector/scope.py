@@ -4,6 +4,7 @@
 - 빼는 회사: 제약, 바이오, 의료기기, 건강기능식품, 식품, 생활용품, 일반 화학, 유통 대기업, 시험기관, 연구기관, 컨설팅, IT.
   화장품 브랜드가 있거나 대한화장품협회 회원사여도 주업이 위에 해당하면 뺀다.
 - 사이트(app.js)와 자기소개서 수집(essays.py)은 여기 적힌 회사를 회사 목록, 공고, 자기소개서에서 모두 뺀다.
+- 제약 쪽(SITE_SIDE=pharma)은 거꾸로 의약품 회사만 남긴다. 기준과 예외는 side.on_topic, 직접 조사한 회사(companies.json)는 늘 남긴다.
 - 직접 확인한 회사는 DROP, KEEP 에 적는다. 나머지는 회사 이름, 사람인 업종과 사업 내용, 공고 제목으로 판단한다.
 """
 import json
@@ -11,9 +12,10 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import side
 import store
 
-DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
+DATA = side.DATA
 KST = timezone(timedelta(hours=9))
 
 # 직접 확인해서 빼는 회사
@@ -97,6 +99,15 @@ def norm(n):
     return re.sub(r"[\s.·\-]", "", clean(n)).lower()
 
 
+def not_pharma(c, info, titles, keep_names):
+    if norm(c["name"]) in keep_names:
+        return False
+    i = info.get(c["id"]) or {}
+    if clean(c["name"]) not in side.DROP and not i.get("industry") and any(side.POST_TOPIC.search(t) for t in titles.get(c["id"], [])):
+        return False
+    return not side.on_topic(clean(c["name"]), i.get("industry") or "", i.get("business") or c.get("business") or "")
+
+
 def is_dropped(c, info, titles, keep_names):
     cid = c["id"]
     if cid in DROP:
@@ -123,16 +134,19 @@ def main():
     lists = [load(f, []) for f in ("companies.json", "companies_auto.json", "companies_gmp.json", "companies_kcia.json")]
     # 같은 회사가 여러 목록에 다른 id 로 있으므로 남기기로 한 회사는 이름으로도 남긴다
     keep_names = {norm(c["name"]) for cs in lists for c in cs if c["id"] in KEEP}
+    if side.PHARMA:   # 직접 조사한 회사와, 업종을 확인해 만든 상장사와 제조사 목록(소프트웨어 업종으로 적힌 의료기기 회사가 있어서)
+        keep_names |= {norm(n) for c in lists[0] for n in [c["name"]] + (c.get("aliases") or [])} | {norm(c["name"]) for c in lists[3]}
+    test = not_pharma if side.PHARMA else is_dropped
     drop = {}
     for cs in lists:
         for c in cs:
             if c.get("agency"):
                 continue
-            if is_dropped(c, info, titles, keep_names):
+            if test(c, info, titles, keep_names):
                 drop[c["id"]] = clean(c["name"])
     out = {"checked": datetime.now(KST).date().isoformat(), "drop": dict(sorted(drop.items()))}
     store.write_text(DATA / "scope.json", json.dumps(out, ensure_ascii=False, indent=1) + "\n")
-    print("화장품 주업이 아닌 회사", len(drop))
+    print("%s 주업이 아닌 회사" % ("의약품" if side.PHARMA else "화장품"), len(drop))
 
 
 if __name__ == "__main__":

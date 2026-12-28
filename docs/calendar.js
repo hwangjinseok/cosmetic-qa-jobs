@@ -40,8 +40,10 @@
   function mdLong(s) { return +s.slice(5, 7) + "월 " + +s.slice(8, 10) + "일(" + WEEK[dow(s)] + ")"; }
   function left(s) { return Math.round((ms(s) - ms(today())) / DAY); }
   function ddText(s) { var n = left(s); return n === 0 ? "오늘" : n > 0 ? "D-" + n : ""; }
-  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var SITE = window.SITE || {};
+  function lsKey(k) { return k.indexOf("cq.wx.") === 0 ? k : (SITE.pre || "") + k; }   // 날씨는 화장품과 제약이 같이 쓴다
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(lsKey(k))); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(lsKey(k), JSON.stringify(v)); } catch (e) {} }
 
   // ---------- 알림 ----------
   var lastToast = { m: "", at: 0 };
@@ -60,7 +62,7 @@
   // ---------- 공휴일 ----------
   var HOL = {}, holP = null;
   function holidays() {
-    return holP || (holP = fetch("data/holidays.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : {}; })
+    return holP || (holP = fetch((SITE.root || "") + "data/holidays.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : {}; })
       .catch(function () { return {}; }).then(function (d) { HOL = d && typeof d === "object" ? d : {}; redraw(); }));
   }
 

@@ -22,15 +22,16 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+import side
 import store
 import work24
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "docs" / "data"
+ROOT = side.ROOT
+DATA = side.DATA
 KST = timezone(timedelta(hours=9))
 
 # 수집기 이름을 밝히고 접속한다. 일반 브라우저로 위장하지 않는다.
-USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmetic-qa-jobs)"
+USER_AGENT = side.USER_AGENT
 SEARCH_URL = "https://www.saramin.co.kr/zf_user/search/recruit?searchword={kw}&recruitPageCount=40"
 VIEW_URL = "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx={idx}"
 COMPANY_URL = "https://www.saramin.co.kr/zf_user/company-info/view?csn={csn}"
@@ -45,10 +46,10 @@ AGENCY_BUSINESS = re.compile(r"헤드헌팅|채용대행|인사컨설팅")
 # 회사 탭에 넣을 화장품 회사인지 볼 때 쓰는 낱말(화장비누는 화장품이다)
 COSMETIC_COMPANY = re.compile(r"화장품|코스메틱|뷰티|cosmetic|비누", re.I)
 DELAY_SEC = 2.5
-BUDGET_SEC = 8 * 60    # 회사별 검색에 쓰는 시간 상한. 넘으면 남은 회사는 다음 실행으로 넘긴다
-# 실행 하나에 쓰는 시간 상한. 워크플로가 이 단계를 25분에 끊는데, 끊기면 이번 결과가 통째로 버려진다.
+BUDGET_SEC = (14 if side.PHARMA else 8) * 60    # 회사별 검색에 쓰는 시간 상한. 넘으면 남은 회사는 다음 실행으로 넘긴다(제약은 3시간에 한 번 돌아 더 길게)
+# 실행 하나에 쓰는 시간 상한. 워크플로가 이 단계를 25분(제약 40분)에 끊는데, 끊기면 이번 결과가 통째로 버려진다.
 # 그래서 이 시간이 지나면 남은 검색과 확인은 다음 실행으로 넘기고 지금까지의 결과부터 저장한다
-TOTAL_SEC = 18 * 60
+TOTAL_SEC = (30 if side.PHARMA else 18) * 60
 KEEP_CLOSED_DAYS = 365   # 마감한 지 이만큼 지난 공고는 목록에서 지운다
 CAREERS_STALE_HOURS = 12   # careers.py(3시간에 한 번)가 이만큼 못 돌았으면 실패로 알린다
 
@@ -144,8 +145,12 @@ UMBRELLA = re.compile(r"수시|공개\s*채용|공채|신입\s*사원|경력\s*�
 ROLE = re.compile(r"(?<!서비스\s)품질\s*(?:보증|경영|검사|팀|본부|부문|파트|담당)"
                   r"|(?<!서비스\s)품질\s*관리\s*(?:팀|부(?!서)|파트|담당|직|사원|원(?!가)|자(?!료)|책임|\(|Q[AC]|[:：]|신입|경력|모집|채용|[0-9○Oo]\s*명)"
                   r"|(?<![A-Za-z])Q[AC](?![A-Za-z])")
-UMBRELLA_MAX = 4   # 한 번에 본문을 열어 보는 묶음 공고 수 상한
+UMBRELLA_MAX = 12 if side.PHARMA else 4   # 한 번에 본문을 열어 보는 묶음 공고 수 상한(제약은 몇 시간에 한 번 돌아 더 많이 연다)
 COSMETIC = re.compile(r"화장품|코스메틱|뷰티|cosmetic", re.I)
+if side.PHARMA:   # 제약 쪽: 검색어, 받는 제목, 본문에서 찾는 낱말을 제약 QA 것으로 바꾼다
+    TAGS = [(label, re.compile(rx, re.I)) for label, rx in side.TAGS]
+    COMPANY_KEYWORDS, DISCOVERY_KEYWORDS, W24_KEYWORDS = side.COMPANY_KEYWORDS, side.DISCOVERY_KEYWORDS, side.W24_KEYWORDS
+    QUALITY_TITLE, ROLE, COSMETIC = side.QA, side.ROLE, side.PHARMA_WORD
 
 EXTRACT_JS = """els => els.map(e => ({
   title: (e.querySelector('.job_tit a')?.innerText || '').trim(),
@@ -226,6 +231,52 @@ def norm(name):
     return re.sub(r"\(주\)|㈜|주식회사|\(유\)|\s", "", name).lower()
 
 
+def on_topic(name, industry, business):
+    """회사 탭에 넣을 회사인지. 화장품 쪽은 화장품, 제약 쪽은 의약품을 만들거나 다루는 회사"""
+    if side.PHARMA:
+        return side.on_topic(name, industry, business)
+    return bool(COSMETIC_COMPANY.search(" ".join([name, industry, business])))
+
+
+def other_companies(lists, known, skip=()):
+    """직접 조사하지 않은 회사 가운데 이름으로 찾아볼 곳. 식약처, 협회 목록과 공고에서 들어온 회사이고 이름이 같으면 한 번만 넣는다"""
+    out, seen = [], set(known)
+    for c in lists:
+        k = norm(c["name"])
+        if len(k) < 2 or k in seen or c.get("agency") or c.get("not_cosmetic") or c["id"] in skip or c["name"] in skip:
+            continue
+        seen.add(k)
+        out.append(c)
+    return out
+
+
+def same_firm(item, name, want, info, lookup):
+    """이름으로 찾은 공고가 정말 그 회사 것인지. 사람인 회사 번호가 같거나, 다르면 그 번호의 회사가 같은 업종일 때만 받는다"""
+    if norm(item["corp"]) != norm(name):
+        return False
+    csn = csn_of(item)
+    if not csn:
+        return False
+    if csn == want:
+        return True
+    i = info.get(auto_id(csn))
+    if not i:
+        i = lookup(csn) or {}
+    return on_topic("", i.get("industry", ""), i.get("business", ""))
+
+
+def on_topic_title(titles):
+    return bool((re.compile(r"제약|의약|GMP|세포|백신|바이오\s*의약|의료\s*기기|체외\s*진단|13485", re.I) if side.PHARMA else COSMETIC_COMPANY).search(titles))
+
+
+def maybe_bundle(title, names):
+    """본문을 열어 봐야 품질 직무가 있는지 알 수 있는 제목인지"""
+    if UMBRELLA.search(title) and bare_title(title, names):
+        return True
+    # 제약은 QA 만 받는다. '품질팀 신입 채용'처럼 QA 인지 QC 인지 안 적힌 제목은 본문을 보고 정한다
+    return side.PHARMA and "품질" in title and not side.qc_only(title)
+
+
 def mark_companies(auto, info, postings, listed=()):
     """공고에서 자동으로 들어온 회사에 채용 대행사(agency), 화장품 회사가 아닌 회사(not_cosmetic) 표시를 한다.
 
@@ -244,11 +295,10 @@ def mark_companies(auto, info, postings, listed=()):
         i = info.get(c["id"], {})
         industry = c.get("business", "") + " " + i.get("industry", "")
         business = i.get("business", "")
-        c["agency"] = bool(AGENCY_NAME.search(c["name"]) or AGENCY.search(industry) or AGENCY_INDUSTRY.search(industry)
+        c["agency"] = bool(AGENCY_NAME.search(c["name"]) or (side.PHARMA and side.AGENCY_NAME.search(c["name"])) or AGENCY.search(industry) or AGENCY_INDUSTRY.search(industry)
                            or AGENCY_BUSINESS.search(business))
-        c["not_cosmetic"] = (not c["agency"] and loose(c["name"]) not in listed
-                             and not COSMETIC_COMPANY.search(" ".join([c["name"], industry, business])))
-        if c["not_cosmetic"] and not COSMETIC_COMPANY.search(" ".join(titles.get(c["id"], []))):
+        c["not_cosmetic"] = (not c["agency"] and loose(c["name"]) not in listed and not on_topic(c["name"], industry, business))
+        if c["not_cosmetic"] and not on_topic_title(" ".join(titles.get(c["id"], []))):
             off_topic.add(c["id"])
     return off_topic
 
@@ -261,6 +311,8 @@ def classify(title):
     qc = both or bool(re.search(r"품질관리|QC|Q\.C|품질검사|검사원|입고검사|완제품검사|미생물|이화학|시험검사", t))
     if qa and qc:
         return "QA/QC"
+    if side.PHARMA:   # 제약 쪽에는 QA 공고만 들어온다. QC 만 뽑는 제목이면 QC 로 적어 뒤에서 뺀다
+        return "QC" if side.qc_only(title) else "QA"
     if qa:
         return "QA"
     if qc:
@@ -366,12 +418,14 @@ def jk_record(item, owner):
         if re.match(r"신입|경력", line) and "지원 가능" not in line and len(line) <= 14:
             career = line
     end = item["end"] if item["end"] and item["end"] < "2060" else None   # 상시채용은 먼 날짜로 적혀 있다
+    if side.PHARMA:   # 긴 이름이 괄호 안에서 잘려 온 것
+        item["corp"] = re.sub(r"\s*\([^)]*$", "", item["corp"]) or item["corp"]
     region = item["region"]
     return {
         "id": "jobkorea-" + item["idx"],
         "source": "잡코리아",
         "company_id": owner[0] if owner else None,
-        "company": owner[1] if owner else re.sub(r"\(주\)|㈜|주식회사", "", item["corp"]).strip(),
+        "company": owner[1] if owner else re.sub(r"\(주\)|㈜|주식회사|(?<=[가-힣)㈜])[A-Z]{2,6}\s*그룹\s*$", "", item["corp"]).strip(),
         "registered": bool(owner and owner[2]),
         "title": item["title"],
         "job": classify(item["title"]),
@@ -572,7 +626,7 @@ def save(name, obj):
     store.write_text(DATA / name, json.dumps(obj, ensure_ascii=False, indent=1) + "\n")
 
 
-SITE_URL = "https://hwangjinseok.github.io/cosmetic-qa-jobs/"
+SITE_URL = "https://hwangjinseok.github.io/cosmetic-qa-jobs/" + ("pharma/" if side.PHARMA else "")
 
 
 def write_feed(postings):
@@ -588,8 +642,8 @@ def write_feed(postings):
             escape(r["company"] + " | " + r["title"]), escape(r["url"]), escape(r["id"]),
             format_datetime(datetime.fromisoformat(r["first_seen"])), escape(desc)))
     built = format_datetime(datetime.now(KST))
-    head = ('<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0"><channel><title>화장품 품질 채용 새 공고</title>'
-            "<link>%s</link><description>화장품 QA, QC 공고</description><language>ko</language><lastBuildDate>%s</lastBuildDate>" % (SITE_URL, built))
+    head = ('<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0"><channel><title>%s 새 공고</title>'
+            "<link>%s</link><description>%s</description><language>ko</language><lastBuildDate>%s</lastBuildDate>" % (side.NAME, SITE_URL, "제약 QA 공고" if side.PHARMA else "화장품 QA, QC 공고", built))
     lines = list(head) + items + ["</channel></rss>", ""]
     store.write_text(DATA / "feed.xml", chr(10).join(lines))
 
@@ -612,6 +666,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--batch", type=int, default=0, help="이번에 확인할 회사 수. 지난번에 멈춘 곳부터 이어서 돈다")
+    ap.add_argument("--others", type=int, default=0, help="직접 조사하지 않은 회사 가운데 이번에 이름으로 찾아볼 수")
     ap.add_argument("--no-discovery", action="store_true")
     ap.add_argument("--discovery-only", action="store_true")
     ap.add_argument("--times", type=int, default=15, help="이번에 마감 시간을 확인할 공고 수 상한")
@@ -679,6 +734,8 @@ def main():
         owners[a] = (c["id"], c["name"], True)
 
     info = load("company_info.json", {})   # enrich.py 가 채운 회사별 기업정보(사람인 회사 번호 포함)
+    others = other_companies(load("companies_kcia.json", []) + load("companies_gmp.json", []) + auto, by_alias, side.skip_names(DATA))
+    cursor_others, others_done = int(prev_status.get("cursor_others", 0)) % max(len(others), 1), 0
     old = {p["id"]: p for p in load("postings.json", [])}
     jk_ok = False
     w_ok = False
@@ -715,7 +772,7 @@ def main():
                         if want and csn_of(item) and csn_of(item) != want:
                             continue
                         if not QUALITY_TITLE.search(item["title"]):
-                            if UMBRELLA.search(item["title"]) and bare_title(item["title"], [c["name"]] + list(c.get("aliases") or [])):
+                            if maybe_bundle(item["title"], [c["name"]] + list(c.get("aliases") or [])):
                                 bundles["saramin-" + item["idx"]] = (item, c)
                             continue
                         rec = to_record(item, c, today)
@@ -735,6 +792,49 @@ def main():
                 blocked = True
                 print("연속 실패로 수집 중단", flush=True)
                 break
+
+        # 직접 조사하지 않은 회사도 이름으로 조금씩 돌아가며 찾는다. 제목에 화장품(제약)이라는 말이 없는 공고는 검색어로는 안 잡힌다
+        if args.others and others and not blocked:
+            from enrich import Saramin   # 회사 정보 화면을 읽는 곳은 enrich.py 한 곳에 둔다
+
+            def lookup(csn):
+                time.sleep(DELAY_SEC)
+                return Saramin(page).info(csn)
+
+            ocount, oerr, streak = 0, "", 0
+            for i in range(min(args.others, len(others))):
+                if late() or time.time() - started > BUDGET_SEC:
+                    break
+                c = others[(cursor_others + i) % len(others)]
+                try:
+                    items = search(page, c["name"])
+                    sr_pages += 1
+                    sr_cards += len(items)
+                    for item in items:
+                        quality = QUALITY_TITLE.search(item["title"])
+                        if not quality and not maybe_bundle(item["title"], [c["name"]]):
+                            continue
+                        if "saramin-" + item["idx"] in found or not same_firm(item, c["name"], info.get(c["id"], {}).get("csn"), info, lookup):
+                            continue
+                        if not quality:
+                            bundles.setdefault("saramin-" + item["idx"], (item, None))
+                            continue
+                        rec = to_record(item, None, today)
+                        if rec["company_id"] not in auto_ids:
+                            pending[rec["company_id"]] = (csn_of(item), rec["company"])
+                        found[rec["id"]] = rec
+                        ocount += 1
+                    streak = 0
+                except Exception as e:
+                    oerr, streak = str(e).splitlines()[0][:120], streak + 1
+                    print("FAIL 회사 이름 검색", c["name"], oerr, flush=True)
+                others_done = i + 1
+                time.sleep(DELAY_SEC)
+                if streak >= 3:
+                    blocked = True
+                    break
+            sources.append({"company_id": None, "name": "그 밖의 회사 이름 검색", "ok": not blocked, "found": ocount, "error": oerr if blocked else "", "at": stamp})
+            print(("FAIL" if blocked else "OK  "), "그 밖의 회사 이름 검색", others_done, "곳", ocount, flush=True)
 
         if blocked:
             down.add("사람인")
@@ -760,6 +860,8 @@ def main():
                         short.update((kw, n) for n in range(pageno, DISCOVERY_PAGES + 1))
                     for item in items:
                         if not QUALITY_TITLE.search(item["title"]):
+                            if side.PHARMA and COSMETIC.search(item["title"] + " " + item["sector"] + " " + item["corp"]) and maybe_bundle(item["title"], [item["corp"]]):
+                                bundles.setdefault("saramin-" + item["idx"], (item, by_alias.get(norm(item["corp"]))))
                             continue
                         if not COSMETIC.search(item["title"] + " " + item["sector"] + " " + item["corp"]):
                             continue
@@ -806,7 +908,9 @@ def main():
                     time.sleep(DELAY_SEC)
                 if bundle_seen.get(pid):
                     rec = to_record(item, c, today)
-                    rec["bundle"] = True
+                    rec["bundle"] = bool(UMBRELLA.search(item["title"]) and bare_title(item["title"], [rec["company"]]))
+                    if not c and rec["company_id"] and rec["company_id"] not in auto_ids:
+                        pending[rec["company_id"]] = (csn_of(item), rec["company"])
                     found[pid] = rec
             sources.append({"company_id": None, "name": "사람인 검색(" + ", ".join(DISCOVERY_KEYWORDS) + ")", "ok": discovery_ok, "found": dcount, "error": derr, "at": stamp})
             print(("OK  " if discovery_ok else "FAIL"), "새 회사 찾기", dcount, flush=True)
@@ -1048,6 +1152,10 @@ def main():
         if rec.get("source") in ("사람인", "잡코리아", "고용24", "자사 채용 사이트") and not rec["id"].startswith("manual-"):
             rec["job"] = classify(rec["title"])
 
+    if side.PHARMA:   # 제약 쪽은 QA 공고만 싣는다
+        known = {c["id"] for c in auto if c.get("not_cosmetic") or c.get("agency")}
+        result = {pid: rec for pid, rec in result.items() if pid.startswith("manual-") or rec.get("bundle") or side.keep(rec, rec.get("company_id") in known)}
+
     # 손으로 고친 값(overrides.json)을 덮어쓴다
     for pid, fields in load("overrides.json", {}).items():
         if pid in result:
@@ -1055,6 +1163,10 @@ def main():
 
     # 화장품과 무관한 회사의 공고는 넣지 않는다
     result = {pid: rec for pid, rec in result.items() if pid.startswith("manual-") or rec.get("company_id") not in off_topic}
+    if side.PHARMA:   # 같은 회사가 사이트마다 다른 번호로 들어오기도 해 이름으로도 거른다(채용 대행사는 빼고)
+        off_names = {norm(c["name"]) for c in auto if c["id"] in off_topic} | {norm(n) for n in side.DROP}
+        off_names -= {norm(c["name"]) for c in auto if c.get("agency")}
+        result = {pid: rec for pid, rec in result.items() if pid.startswith("manual-") or norm(rec["company"]) not in off_names}
 
     # 4. 마감일이 지난 공고는 마감
     for rec in result.values():
@@ -1075,22 +1187,32 @@ def main():
             rec["status"], rec["closed_at"] = "closed", stamp
             continue
         rec.pop("dup", None)
-        titles.setdefault(dup_key(rec["title"]), []).append(rec)
+        key = dup_key(rec["title"])
+        if side.PHARMA:   # '종근당바이오 QA팀 채용'과 'QA팀 채용'처럼 회사 이름만 덧붙은 제목
+            key = key.replace(re.sub(r"[\W_]", "", rec["company"]).lower(), "") or key
+        titles.setdefault(key, []).append(rec)
     merged = 0
-    for same in titles.values():
+    for key, same in titles.items():
         if len(same) < 2:
             continue
+        # 제약 쪽은 채용 대행사가 이름을 바꿔 올린 공고가 많다. 제목이 길고 똑같으면 회사 이름이 달라도 같은 공고로 본다
+        long_same = side.PHARMA and len(key) >= 18
         same.sort(key=lambda r: r.get("posted") or r["first_seen"][:10], reverse=True)
         same.sort(key=lambda r: rank.get(r.get("source"), 3))
         kept = []
         for rec in same:
             # 같은 곳에 근무지만 달리해 나눠 올린 공고는 따로 둔다. 그래서 같은 곳의 공고와는 근무지까지 같을 때만 겹친 것으로 본다
-            twins = [k for k in kept if same_company(k, rec) and same_tags(k, rec)
+            twins = [k for k in kept if (same_company(k, rec) or long_same) and same_tags(k, rec)
                      and (k.get("source") != rec.get("source") or k.get("region") == rec.get("region"))]
             if not twins:
                 kept.append(rec)
                 continue
             twin = next((k for k in twins if k.get("source") == rec.get("source")), twins[0])
+            was = old.get(rec["id"], {})
+            rec["status"], rec["closed_at"], rec["dup"] = "closed", was.get("closed_at") if was.get("dup") else stamp, twin["id"]
+            merged += 1
+    if side.PHARMA:   # 제목을 말만 조금 바꿔 여러 사이트에 올린 공고
+        for rec, twin in side.near_dups([r for r in result.values() if r["status"] == "open" and not r["id"].startswith("manual-")], rank):
             was = old.get(rec["id"], {})
             rec["status"], rec["closed_at"], rec["dup"] = "closed", was.get("closed_at") if was.get("dup") else stamp, twin["id"]
             merged += 1
@@ -1247,6 +1369,7 @@ def main():
         # GitHub 에서 돈 수집 시각. 워크플로가 다음 수집을 할지 정할 때 이것만 본다(다른 곳에서 돌린 수집은 세지 않는다)
         "ci_run": ci_stamp if os.environ.get("GITHUB_ACTIONS") else prev_status.get("ci_run"),
         "cursor": cursor,
+        "cursor_others": (cursor_others + others_done) % max(len(others), 1),
         "checked_now": [s["name"] for s in seen_now.values()],
         "ok": any_ok,
         # 공고를 한 곳에서라도 받은 마지막 시각. 모든 곳이 며칠째 실패하면 사이트가 이것으로 '수집이 멈춤'을 알린다

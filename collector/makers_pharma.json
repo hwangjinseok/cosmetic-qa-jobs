@@ -1,0 +1,659 @@
+[
+ {
+  "name": "GE헬스케어코리아",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "갈더마코리아",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "건일바이오팜",
+  "site": "충남 천안시",
+  "business": ""
+ },
+ {
+  "name": "건일제약",
+  "site": "충남 천안시",
+  "business": ""
+ },
+ {
+  "name": "게르베코리아",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "경방신약",
+  "site": "인천 남동구",
+  "business": ""
+ },
+ {
+  "name": "경진제약",
+  "site": "경기 이천시",
+  "business": ""
+ },
+ {
+  "name": "구주제약",
+  "site": "서울 영등포구",
+  "business": ""
+ },
+ {
+  "name": "그린제약",
+  "site": "충북 진천군",
+  "business": ""
+ },
+ {
+  "name": "글락소스미스클라인",
+  "site": "서울 용산구",
+  "business": ""
+ },
+ {
+  "name": "네오바이오텍",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "넥스팜코리아",
+  "site": "충북 청주시",
+  "business": ""
+ },
+ {
+  "name": "노보노디스크제약",
+  "site": "서울 송파구",
+  "business": ""
+ },
+ {
+  "name": "다산제약",
+  "site": "충남 아산시",
+  "business": ""
+ },
+ {
+  "name": "동광제약",
+  "site": "서울 중구",
+  "business": ""
+ },
+ {
+  "name": "동방에프티엘",
+  "site": "경기 화성시",
+  "business": ""
+ },
+ {
+  "name": "동아제약",
+  "site": "서울 동대문구",
+  "business": "일반의약품"
+ },
+ {
+  "name": "동아참메드",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "딥노이드",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "라이트팜텍",
+  "site": "서울 구로구",
+  "business": ""
+ },
+ {
+  "name": "레오파마",
+  "site": "서울 중구",
+  "business": ""
+ },
+ {
+  "name": "루닛",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "루트로닉",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "마더스제약",
+  "site": "서울 동작구",
+  "business": ""
+ },
+ {
+  "name": "맥널티제약",
+  "site": "경기 수원시",
+  "business": ""
+ },
+ {
+  "name": "메가젠임플란트",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "메드트로닉코리아",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "메딕스제약",
+  "site": "광주 동구",
+  "business": ""
+ },
+ {
+  "name": "미래바이오제약",
+  "site": "경기 안성시",
+  "business": ""
+ },
+ {
+  "name": "바이엘코리아",
+  "site": "서울 영등포구",
+  "business": ""
+ },
+ {
+  "name": "바이오젠코리아",
+  "site": "서울 중구",
+  "business": ""
+ },
+ {
+  "name": "벡톤디킨슨코리아",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "보령바이오파마",
+  "site": "",
+  "business": "백신"
+ },
+ {
+  "name": "보스톤사이언티픽코리아",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "뷰노",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "브라코이미징코리아",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "비브라운코리아",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "비아트리스코리아",
+  "site": "서울 중구",
+  "business": ""
+ },
+ {
+  "name": "비올메디컬",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "사노피아벤티스코리아",
+  "site": "서울 서초구",
+  "business": ""
+ },
+ {
+  "name": "삼남제약",
+  "site": "충남 금산군",
+  "business": ""
+ },
+ {
+  "name": "삼성메디슨",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "삼오제약",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "서흥",
+  "site": "충북 청주시",
+  "business": ""
+ },
+ {
+  "name": "성원애드콕제약",
+  "site": "경기 김포시",
+  "business": ""
+ },
+ {
+  "name": "스트라이커코리아",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "시어스제약",
+  "site": "경기 화성시",
+  "business": ""
+ },
+ {
+  "name": "시지바이오",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "신화제약",
+  "site": "대구 달서구",
+  "business": ""
+ },
+ {
+  "name": "신흥",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "씨드모젠",
+  "site": "충북 청주시",
+  "business": ""
+ },
+ {
+  "name": "씨엘팜",
+  "site": "서울 성동구",
+  "business": ""
+ },
+ {
+  "name": "아이월드제약",
+  "site": "인천 남동구",
+  "business": ""
+ },
+ {
+  "name": "아주약품",
+  "site": "경기 평택시",
+  "business": ""
+ },
+ {
+  "name": "알보젠코리아",
+  "site": "서울 서초구",
+  "business": ""
+ },
+ {
+  "name": "암젠코리아",
+  "site": "서울 중구",
+  "business": ""
+ },
+ {
+  "name": "에스에스팜",
+  "site": "경기 의왕시",
+  "business": ""
+ },
+ {
+  "name": "에스케이플라즈마",
+  "site": "경기 성남시",
+  "business": ""
+ },
+ {
+  "name": "에이스바이오팜",
+  "site": "서울 서초구",
+  "business": ""
+ },
+ {
+  "name": "엔비케이제약",
+  "site": "충남 천안시",
+  "business": ""
+ },
+ {
+  "name": "영일제약",
+  "site": "충북 진천군",
+  "business": ""
+ },
+ {
+  "name": "오스템임플란트",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "오스틴제약",
+  "site": "경기 안산시",
+  "business": ""
+ },
+ {
+  "name": "올림푸스한국",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "와이에스생명과학",
+  "site": "경기 화성시",
+  "business": ""
+ },
+ {
+  "name": "와이즈메디",
+  "site": "충북 진천군",
+  "business": ""
+ },
+ {
+  "name": "유니메드제약",
+  "site": "충남 아산시",
+  "business": ""
+ },
+ {
+  "name": "유앤생명과학",
+  "site": "경기 안산시",
+  "business": ""
+ },
+ {
+  "name": "유영제약",
+  "site": "충북 진천군",
+  "business": ""
+ },
+ {
+  "name": "유케이케미팜",
+  "site": "경기 안산시",
+  "business": ""
+ },
+ {
+  "name": "유한화학",
+  "site": "경기 안산시",
+  "business": ""
+ },
+ {
+  "name": "이니스트에스티",
+  "site": "충북 음성군",
+  "business": ""
+ },
+ {
+  "name": "이든파마",
+  "site": "충북 진천군",
+  "business": ""
+ },
+ {
+  "name": "익수제약",
+  "site": "경기 광주시",
+  "business": ""
+ },
+ {
+  "name": "인트로바이오파마",
+  "site": "경기 평택시",
+  "business": ""
+ },
+ {
+  "name": "입센코리아",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "제이시스메디칼",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "제이엘케이",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "쥴릭파마코리아",
+  "site": "서울 용산구",
+  "business": ""
+ },
+ {
+  "name": "지멘스헬시니어스",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "코어라인소프트",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "코오롱제약",
+  "site": "경기 과천시",
+  "business": ""
+ },
+ {
+  "name": "킵스바이오파마",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "태준제약",
+  "site": "서울 용산구",
+  "business": ""
+ },
+ {
+  "name": "퍼슨",
+  "site": "충남 천안시",
+  "business": ""
+ },
+ {
+  "name": "프레지니우스메디칼케어코리아",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "프레지니우스카비코리아",
+  "site": "서울 송파구",
+  "business": ""
+ },
+ {
+  "name": "필립스코리아",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "하원제약",
+  "site": "경기 평택시",
+  "business": ""
+ },
+ {
+  "name": "한국노바티스",
+  "site": "서울 영등포구",
+  "business": ""
+ },
+ {
+  "name": "한국다이이찌산쿄",
+  "site": "서울 중구",
+  "business": ""
+ },
+ {
+  "name": "한국다케다제약",
+  "site": "서울 송파구",
+  "business": ""
+ },
+ {
+  "name": "한국로슈",
+  "site": "서울 서초구",
+  "business": ""
+ },
+ {
+  "name": "한국로슈진단",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "한국릴리",
+  "site": "서울 중구",
+  "business": ""
+ },
+ {
+  "name": "한국먼디파마",
+  "site": "서울 종로구",
+  "business": ""
+ },
+ {
+  "name": "한국메나리니",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "한국백신",
+  "site": "경기 안산시",
+  "business": ""
+ },
+ {
+  "name": "한국베링거인겔하임",
+  "site": "서울 중구",
+  "business": ""
+ },
+ {
+  "name": "한국비엠에스제약",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "한국세르비에",
+  "site": "서울 영등포구",
+  "business": ""
+ },
+ {
+  "name": "한국신약",
+  "site": "충남 논산시",
+  "business": ""
+ },
+ {
+  "name": "한국아스텔라스제약",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "한국아스트라제네카",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "한국애보트",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "한국애브비",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "한국얀센",
+  "site": "서울 용산구",
+  "business": ""
+ },
+ {
+  "name": "한국에자이",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "한국엠에스디",
+  "site": "서울 중구",
+  "business": ""
+ },
+ {
+  "name": "한국오가논",
+  "site": "서울 종로구",
+  "business": ""
+ },
+ {
+  "name": "한국오노약품공업",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "한국유씨비제약",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "한국존슨앤드존슨메드테크",
+  "site": "",
+  "business": "",
+  "type": "의료기기"
+ },
+ {
+  "name": "한국쿄와기린",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "한국파비스제약",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "한국팜비오",
+  "site": "충북 충주시",
+  "business": ""
+ },
+ {
+  "name": "한국페링제약",
+  "site": "서울 송파구",
+  "business": ""
+ },
+ {
+  "name": "한국프라임제약",
+  "site": "광주 동구",
+  "business": ""
+ },
+ {
+  "name": "한국피엠지제약",
+  "site": "경기 안산시",
+  "business": ""
+ },
+ {
+  "name": "한국화이자제약",
+  "site": "서울 중구",
+  "business": ""
+ },
+ {
+  "name": "한독테바",
+  "site": "서울 강남구",
+  "business": ""
+ },
+ {
+  "name": "한서켐",
+  "site": "경기 평택시",
+  "business": ""
+ },
+ {
+  "name": "한풍제약",
+  "site": "전북 완주군",
+  "business": ""
+ },
+ {
+  "name": "화이트생명과학",
+  "site": "경기 화성시",
+  "business": ""
+ },
+ {
+  "name": "휴비스트제약",
+  "site": "대전 대덕구",
+  "business": ""
+ },
+ {
+  "name": "휴온스메디텍",
+  "site": "경기 성남시",
+  "business": ""
+ }
+]

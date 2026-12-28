@@ -1,0 +1,835 @@
+{
+"checked": "2026-12-28T22:30+09:00",
+"slot": "2026-12-28 저녁",
+"fail": [],
+"items": [
+{
+"t": "한미그룹 임원 인사... 최인영 한미약품 대표, 사장 승진",
+"u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82078",
+"d": "2026-12-28",
+"s": "히트뉴스",
+"id": "hanmi",
+"co": "한미약품",
+"c": "대표와 임원 인사"
+},
+{
+"t": "삼성바이오로직스, 유럽 제약사와 CMO 계약 1400억원으로 확대",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31849",
+"d": "2026-12-28",
+"s": "더바이오",
+"id": "samsungbiologics",
+"co": "삼성바이오로직스",
+"c": "공장과 투자"
+},
+{
+"t": "최인영 한미약품 신임 대표, 사장 승진…글로벌 혁신 신약 개발 가속화",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31832",
+"d": "2026-12-28",
+"s": "더바이오",
+"id": "hanmi",
+"co": "한미약품",
+"c": "대표와 임원 인사"
+},
+{
+"t": "셀트리온, 혈액암 치료제 ‘트룩시마’ 日 허가…현지 항암제 포트폴리오 확대",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31824",
+"d": "2026-12-28",
+"s": "더바이오",
+"id": "celltrion",
+"co": "셀트리온",
+"c": "허가와 신약"
+},
+{
+"t": "유한양행, GI이노베이션 알레르기 신약후보 3종 도입…총 5305억 규모",
+"u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82120",
+"d": "2026-12-28",
+"s": "히트뉴스",
+"id": "yuhan",
+"co": "유한양행",
+"c": "허가와 신약"
+},
+{
+"t": "[단독] 금감원이 반려한 HLB 합병보고서, 곳곳 오류·불일치",
+"u": "https://www.hitnews.co.kr/news/articleView.html?idxno=81976",
+"d": "2026-12-28",
+"s": "히트뉴스",
+"id": "l-51b1f9f7bf",
+"co": "HLB",
+"c": "공장과 투자"
+},
+{
+"t": "한국릴리 치매약 '키썬라' 국내 허가… \"레켐비 게섯거라\"",
+"u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82055",
+"d": "2026-12-28",
+"s": "히트뉴스",
+"id": "u-230c2da0eb",
+"co": "한국릴리",
+"c": "허가와 신약"
+},
+{
+"t": "M&A 대신 동맹? 지투지바이오·메타바이오 협력 모색하나",
+"u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82046",
+"d": "2026-12-28",
+"s": "히트뉴스",
+"id": "g2gbio",
+"co": "지투지바이오",
+"c": "공장과 투자"
+},
+{
+"t": "[채용 원픽] 부광유니파마, 마케팅PM·QC·HR(직무별 상이)",
+"u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82040",
+"d": "2026-12-28",
+"s": "히트뉴스",
+"id": "unionpharm",
+"co": "부광유니파마(한국유니온제약)",
+"c": "채용"
+},
+{
+"t": "시지메드텍, 의정부 신공장 자체 생산·인체조직 CDMO 확대",
+"u": "https://www.pharmnews.com/news/articleView.html?idxno=309336",
+"d": "2026-12-28",
+"s": "팜뉴스",
+"id": "l-b4e6e971b1",
+"co": "시지메드텍",
+"c": "공장과 투자"
+},
+{
+"t": "지아이이노베이션·유한양행, 알레르기 신약 협력 확대…‘GI-301’서 후속 3종으로(종합)",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31854",
+"d": "2026-12-28",
+"s": "더바이오",
+"id": "yuhan",
+"co": "유한양행",
+"c": "허가와 신약"
+},
+{
+"t": "지아이이노베이션, 유한양행에 알레르기 신약 3종 기술이전…5035억원 규모",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31853",
+"d": "2026-12-28",
+"s": "더바이오",
+"id": "yuhan",
+"co": "유한양행",
+"c": "허가와 신약"
+},
+{
+"t": "한국릴리, 초기 알츠하이머병 치료제 ‘키썬라’ 허가…‘레켐비’와 경쟁",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31834",
+"d": "2026-12-28",
+"s": "더바이오",
+"id": "u-230c2da0eb",
+"co": "한국릴리",
+"c": "허가와 신약"
+},
+{
+"t": "시지메드텍, 생산시설 확충 등 선제적 투자 결실…내년 수익성 개선 본격화",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31830",
+"d": "2026-12-28",
+"s": "더바이오",
+"id": "l-b4e6e971b1",
+"co": "시지메드텍",
+"c": "공장과 투자"
+},
+{
+"t": "루닛, 이집트 ‘국가 유방암 검진사업’ 수주…“전국 검진센터 확대 목표”",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31814",
+"d": "2026-12-28",
+"s": "더바이오",
+"id": "u-0108bc1df7",
+"co": "루닛",
+"c": "공장과 투자"
+},
+{
+"t": "에스디바이오센서, 혈당검사지 정확도 미달 판매 중지·회수",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31813",
+"d": "2026-12-28",
+"s": "더바이오",
+"id": "l-d87960e34f",
+"co": "에스디바이오센서",
+"c": "회수와 처분"
+},
+{
+"t": "유유제약, 2년 연속 최대 매출 전망·두 자릿수 영업이익률…R&D 투자 위축",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31812",
+"d": "2026-12-28",
+"s": "더바이오",
+"id": "yuyu",
+"co": "유유제약",
+"c": "실적"
+},
+{
+"t": "일동·대원제약, P-CAB 신약 동시 허가 신청… 5000억 시장 '정조준'",
+"u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82019",
+"d": "2026-12-24",
+"s": "히트뉴스",
+"id": "daewon",
+"co": "대원제약",
+"c": "허가와 신약"
+},
+{
+"t": "동아에스티, 일라이 릴리 AI 신약 개발 플랫폼 '튠랩' 참여",
+"u": "https://www.pharmnews.com/news/articleView.html?idxno=309270",
+"d": "2026-12-24",
+"s": "팜뉴스",
+"id": "dongast",
+"co": "동아에스티",
+"c": "허가와 신약"
+},
+{
+"t": "일동제약, P-CAB 계열 '큐라잔' 식약처 품목 허가 신청",
+"u": "https://www.pharmnews.com/news/articleView.html?idxno=309263",
+"d": "2026-12-24",
+"s": "팜뉴스",
+"id": "ildong",
+"co": "일동제약",
+"c": "허가와 신약"
+},
+{
+"t": "대원제약, P-CAB 계열 신약 '파도원' 식약처 품목 허가 신청",
+"u": "https://www.pharmnews.com/news/articleView.html?idxno=309261",
+"d": "2026-12-24",
+"s": "팜뉴스",
+"id": "daewon",
+"co": "대원제약",
+"c": "허가와 신약"
+},
+{
+"t": "대원제약, 위식도역류질환 치료제 ‘파도원’ 품목허가 신청 外",
+"u": "http://www.newsmp.com/news/articleView.html?idxno=260151",
+"d": "2026-12-24",
+"s": "의약뉴스",
+"id": "daewon",
+"co": "대원제약",
+"c": "허가와 신약"
+},
+{
+"t": "다임바이오, 릴리와 치매 신약 개발 협력",
+"u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82030",
+"d": "2026-12-24",
+"s": "히트뉴스",
+"id": "u-230c2da0eb",
+"co": "한국릴리",
+"c": "허가와 신약"
+},
+{
+"t": "엠에프씨, 개량신약 원료 상업화… 내년 실적 개선 기대",
+"u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82028",
+"d": "2026-12-24",
+"s": "히트뉴스",
+"id": "mfc",
+"co": "엠에프씨",
+"c": "허가와 신약"
+},
+{
+"t": "동아에스티, 일라이 릴리 AI 신약 개발 플랫폼 '튠랩' 참여",
+"u": "https://www.pharmnews.com/news/articleView.html?idxno=309270",
+"d": "2026-12-24",
+"s": "팜뉴스",
+"id": "u-230c2da0eb",
+"co": "한국릴리",
+"c": "허가와 신약"
+},
+{
+"t": "영진약품 '닌테브로정', 특발성 폐섬유증 적응증 추가 허가 받아",
+"u": "https://www.pharmnews.com/news/articleView.html?idxno=309269",
+"d": "2026-12-24",
+"s": "팜뉴스",
+"id": "yungjin",
+"co": "영진약품",
+"c": "허가와 신약"
+},
+{
+"t": "동아제약 천안공장, '노사문화대상' 고용노동부 장관상 받아",
+"u": "https://www.pharmnews.com/news/articleView.html?idxno=309257",
+"d": "2026-12-24",
+"s": "팜뉴스",
+"id": "u-c2b8a89221",
+"co": "동아제약",
+"c": "공장과 투자"
+},
+{
+"t": "한국릴리, 초기 알츠하이머병 치료제 ‘키썬라’ 국내 허가 外",
+"u": "http://www.newsmp.com/news/articleView.html?idxno=260148",
+"d": "2026-12-24",
+"s": "의약뉴스",
+"id": "u-230c2da0eb",
+"co": "한국릴리",
+"c": "허가와 신약"
+},
+{
+"t": "한국아스트라제네카 박스펜디 국내 허가 外",
+"u": "http://www.newsmp.com/news/articleView.html?idxno=260147",
+"d": "2026-12-24",
+"s": "의약뉴스",
+"id": "u-d49895cff6",
+"co": "한국아스트라제네카",
+"c": "허가와 신약"
+},
+{
+"t": "한미약품, 하루 1알 복용 전립선암 치료제 ‘엔자론정160mg’ 허가 外",
+"u": "http://www.newsmp.com/news/articleView.html?idxno=260126",
+"d": "2026-12-23",
+"s": "의약뉴스",
+"id": "hanmi",
+"co": "한미약품",
+"c": "허가와 신약"
+},
+{
+"t": "휴젤, ‘ISO 37001·37301’ 통합 인증 획득…준법·윤리경영 강화",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31618",
+"d": "2026-12-21",
+"s": "더바이오",
+"id": "hugel",
+"co": "휴젤",
+"c": "GMP와 인증"
+},
+{
+"t": "환인제약, 대규모 투자 결실…3Q 누적 영업익 115% 늘고 잉여현금 14배 껑충",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31601",
+"d": "2026-12-21",
+"s": "더바이오",
+"id": "whanin",
+"co": "환인제약",
+"c": "실적"
+},
+{
+"t": "美 바이오시밀러 임상 완화 추진…셀트리온·삼성에피스 앞 ‘지름길’ 열렸다",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31556",
+"d": "2026-12-18",
+"s": "더바이오",
+"id": "celltrion",
+"co": "셀트리온",
+"c": "허가와 신약"
+},
+{
+"t": "28년 ‘신약통’ 최인영 한미약품 신임 대표…“임성기 정신 잇고 내부 결속”",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31543",
+"d": "2026-12-17",
+"s": "더바이오",
+"id": "hanmi",
+"co": "한미약품",
+"c": "대표와 임원 인사"
+},
+{
+"t": "한미약품, ‘R&D 전문가’ 최인영 신임 대표 선임…혁신 신약 개발 가속화(종합)",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31542",
+"d": "2026-12-17",
+"s": "더바이오",
+"id": "hanmi",
+"co": "한미약품",
+"c": "대표와 임원 인사"
+},
+{
+"t": "한미약품, 신임 대표에 최인영 부사장 선임…“R&D 전문가 전면에”",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31540",
+"d": "2026-12-17",
+"s": "더바이오",
+"id": "hanmi",
+"co": "한미약품",
+"c": "대표와 임원 인사"
+},
+{
+"t": "한미약품, 새 대표이사에 최인영 부사장 선임(1보)",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31538",
+"d": "2026-12-17",
+"s": "더바이오",
+"id": "hanmi",
+"co": "한미약품",
+"c": "대표와 임원 인사"
+},
+{
+"t": "JW중외제약, 우주 미세중력 환경 활용 ‘AI 신약 개발’ 나선다",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31509",
+"d": "2026-12-17",
+"s": "더바이오",
+"id": "jwpharma",
+"co": "JW중외제약",
+"c": "허가와 신약"
+},
+{
+"t": "HK이노엔 ‘케이캡’, 유럽 47개국 기술수출…7631억원 규모 역대 최대 계약",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31516",
+"d": "2026-12-17",
+"s": "더바이오",
+"id": "hkinnon",
+"co": "HK이노엔",
+"c": "허가와 신약"
+},
+{
+"t": "휴온스·네얼, 고농도 인공눈물 ‘씨엠하이2.5%점안액’ 국내 독점 공급 계약",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31458",
+"d": "2026-12-16",
+"s": "더바이오",
+"id": "huons",
+"co": "휴온스",
+"c": "공장과 투자"
+},
+{
+"t": "포도테라퓨틱스, 셀트리온과 항암 신약 후보물질 효능평가 연구용역 계약",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31457",
+"d": "2026-12-16",
+"s": "더바이오",
+"id": "celltrion",
+"co": "셀트리온",
+"c": "허가와 신약"
+},
+{
+"t": "AZ, LG화학 파트너 ‘美 리듬’ 15조원에 인수…희귀 비만약 ‘이므시브리’ 확보",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31449",
+"d": "2026-12-16",
+"s": "더바이오",
+"id": "lgchem",
+"co": "LG화학",
+"c": "공장과 투자"
+},
+{
+"t": "셀트리온, 예산 바이오의약품 공장 부지 확보…충남 예산군과 용지공급계약",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31370",
+"d": "2026-12-14",
+"s": "더바이오",
+"id": "celltrion",
+"co": "셀트리온",
+"c": "공장과 투자"
+},
+{
+"t": "지씨셀 美 파트너 아티바, 피나클과 합병…기술수출 '알로NK' 향방은?",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31334",
+"d": "2026-12-13",
+"s": "더바이오",
+"id": "gccell",
+"co": "GC셀",
+"c": "공장과 투자"
+},
+{
+"t": "식약처, 현대약품 임신중지 의약품 ‘미프지미소’ 품목허가",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31213",
+"d": "2026-12-09",
+"s": "더바이오",
+"id": "hyundaipharm",
+"co": "현대약품",
+"c": "허가와 신약"
+},
+{
+"t": "‘자큐보’가 바꾼 제일약품…‘제품매출’ 비중 52.6%로 ‘상품매출’ 첫 추월",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31185",
+"d": "2026-12-09",
+"s": "더바이오",
+"id": "jeil",
+"co": "제일약품",
+"c": "실적"
+},
+{
+"t": "대웅제약, 美 카이뮨과 ‘이중항체 항암제’ 개발…독점 라이선스 도입 옵션 확보",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31224",
+"d": "2026-12-09",
+"s": "더바이오",
+"id": "daewoong",
+"co": "대웅제약",
+"c": "허가와 신약"
+},
+{
+"t": "한미약품, 이사회서 차기 대표이사 선임 작업 착수",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31178",
+"d": "2026-12-08",
+"s": "더바이오",
+"id": "hanmi",
+"co": "한미약품",
+"c": "대표와 임원 인사"
+},
+{
+"t": "HK이노엔, 송근석 R&D 총괄 부사장 신임 대표로 선임…‘케이캡’ 개발 주도",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31131",
+"d": "2026-12-07",
+"s": "더바이오",
+"id": "hkinnon",
+"co": "HK이노엔",
+"c": "대표와 임원 인사"
+},
+{
+"t": "보령, 업무 전반에 美 ‘케이론’ AI 플랫폼 적용…지분 투자로 양사 협력 강화",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31043",
+"d": "2026-12-04",
+"s": "더바이오",
+"id": "boryung",
+"co": "보령",
+"c": "공장과 투자"
+},
+{
+"t": "한국유나이티드제약, ‘개량신약’ 5종 추가 수출…UAE 시장 공략 본격화",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31003",
+"d": "2026-12-03",
+"s": "더바이오",
+"id": "kup",
+"co": "한국유나이티드제약",
+"c": "허가와 신약"
+},
+{
+"t": "보령, 30대 임원 전진 배치…김성진 CSO 부사장 승진",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=30899",
+"d": "2026-12-01",
+"s": "더바이오",
+"id": "boryung",
+"co": "보령",
+"c": "대표와 임원 인사"
+},
+{
+"t": "유한양행, 강대식 총괄 공동부대표 부사장 승진",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=30849",
+"d": "2026-11-30",
+"s": "더바이오",
+"id": "yuhan",
+"co": "유한양행",
+"c": "대표와 임원 인사"
+},
+{
+"t": "일동제약, 3Q 영업현금 228억·전년比 777%↑…유노비아 합병 후 신약 집중",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=30794",
+"d": "2026-11-30",
+"s": "더바이오",
+"id": "ildong",
+"co": "일동제약",
+"c": "공장과 투자"
+},
+{
+"t": "일동제약, 런던 ‘제프리스 헬스케어 콘퍼런스’ 참가해 신약 상업화 추진",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=30563",
+"d": "2026-11-23",
+"s": "더바이오",
+"id": "ildong",
+"co": "일동제약",
+"c": "허가와 신약"
+},
+{
+"t": "대원제약, 효자 ‘건강기능식품’ 매출 껑충…‘2년 연속’ 연매출 6000억 정조준",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=30521",
+"d": "2026-11-23",
+"s": "더바이오",
+"id": "daewon",
+"co": "대원제약",
+"c": "실적"
+},
+{
+"t": "셀트리온 “항체 중심 신약 개발서 신규 모달리티로 확장…글로벌 협력 강화”",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=30476",
+"d": "2026-11-20",
+"s": "더바이오",
+"id": "celltrion",
+"co": "셀트리온",
+"c": "허가와 신약"
+},
+{
+"t": "제일약품, ‘바이오유럽 2026’ 참가…기술수출·해외 사업 확대 나선다",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29998",
+"d": "2026-11-09",
+"s": "더바이오",
+"id": "jeil",
+"co": "제일약품",
+"c": "허가와 신약"
+},
+{
+"t": "동아에스티, 영업익 회복·뇌전증 신약 가세…별도기준 연매출 8000억 청신호",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29975",
+"d": "2026-11-09",
+"s": "더바이오",
+"id": "dongast",
+"co": "동아에스티",
+"c": "실적"
+},
+{
+"t": "한미약품, 두 번째 ‘BID’ 개최…‘삼성증권’과 신약·AI 벤처 투자 연결",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29955",
+"d": "2026-11-06",
+"s": "더바이오",
+"id": "hanmi",
+"co": "한미약품",
+"c": "허가와 신약"
+},
+{
+"t": "부광약품, 사우디 제약사 나스크에 자체 개발 신약 ‘덱시드’ 기술이전",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29819",
+"d": "2026-11-04",
+"s": "더바이오",
+"id": "bukwang",
+"co": "부광약품",
+"c": "허가와 신약"
+},
+{
+"t": "LG화학, 美 리듬과 희귀 비만신약 기술수출 규모 확대…총 1조1500억원",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29783",
+"d": "2026-11-03",
+"s": "더바이오",
+"id": "lgchem",
+"co": "LG화학",
+"c": "허가와 신약"
+},
+{
+"t": "GC녹십자, ‘국민성장펀드’ 1700억원 자금 조달 승인…‘20% SCIG’ 개발 속도",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29770",
+"d": "2026-11-03",
+"s": "더바이오",
+"id": "gcbiopharma",
+"co": "GC녹십자",
+"c": "허가와 신약"
+},
+{
+"t": "삼성바이오로직스, 글로벌 제약사와 4343억원 규모 위탁생산 계약",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29767",
+"d": "2026-11-03",
+"s": "더바이오",
+"id": "samsungbiologics",
+"co": "삼성바이오로직스",
+"c": "공장과 투자"
+},
+{
+"t": "아토매트릭스, 한림제약과 대사질환 신약 후보물질 AI 발굴 연구 협력",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29719",
+"d": "2026-11-02",
+"s": "더바이오",
+"id": "hanlim",
+"co": "한림제약",
+"c": "허가와 신약"
+},
+{
+"t": "삼성바이오로직스, 美 제약사와의 공급계약 금액 변경…325억→628억원",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29700",
+"d": "2026-11-02",
+"s": "더바이오",
+"id": "samsungbiologics",
+"co": "삼성바이오로직스",
+"c": "공장과 투자"
+},
+{
+"t": "실적·재무 다 잡은 한미약품, 국산 비만신약 ‘에페’로 외형·수익성 동시 점프",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29692",
+"d": "2026-11-02",
+"s": "더바이오",
+"id": "hanmi",
+"co": "한미약품",
+"c": "허가와 신약"
+},
+{
+"t": "GC녹십자·한미약품, 美바이오마린에 '파브리병 신약물질' 기술이전…\"최대 4억7500만달러 규모\"",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29635",
+"d": "2026-10-29",
+"s": "더바이오",
+"id": "gcbiopharma",
+"co": "GC녹십자",
+"c": "허가와 신약"
+},
+{
+"t": "GC녹십자·한미약품, 美바이오마린에 '파브리병 신약물질' 기술이전…\"최대 4억7500만달러 규모\"",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29635",
+"d": "2026-10-29",
+"s": "더바이오",
+"id": "hanmi",
+"co": "한미약품",
+"c": "허가와 신약"
+},
+{
+"t": "한미약품 “릴리·제넨텍 기술수출 비결은 데이터 차별화·조직 실행력”",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29530",
+"d": "2026-10-27",
+"s": "더바이오",
+"id": "hanmi",
+"co": "한미약품",
+"c": "허가와 신약"
+},
+{
+"t": "셀트리온, 美 카이진과 7695억원 규모 항체 기반 신약 라이선스 인 계약 체결",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29319",
+"d": "2026-10-22",
+"s": "더바이오",
+"id": "celltrion",
+"co": "셀트리온",
+"c": "허가와 신약"
+},
+{
+"t": "삼성바이오에피스, 브라질에 희귀질환 치료제 10년간 단독 공급계약 체결",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29217",
+"d": "2026-10-20",
+"s": "더바이오",
+"id": "samsungbioepis",
+"co": "삼성바이오에피스",
+"c": "공장과 투자"
+},
+{
+"t": "K바이오, 셀트리온 선두 경쟁 속 3Q 주목…알테오젠 매출 1000억 돌파 전망",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29203",
+"d": "2026-10-20",
+"s": "더바이오",
+"id": "celltrion",
+"co": "셀트리온",
+"c": "실적"
+},
+{
+"t": "GC녹십자, LG CNS와 전략적 파트너십…AI 기반 ‘스마트팩토리’ 구축",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=29038",
+"d": "2026-10-14",
+"s": "더바이오",
+"id": "gcbiopharma",
+"co": "GC녹십자",
+"c": "공장과 투자"
+},
+{
+"t": "JW중외제약, 3년 만에 영업익 1000억선 회복 눈앞…R&D 성과도 속속",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=28833",
+"d": "2026-10-08",
+"s": "더바이오",
+"id": "jwpharma",
+"co": "JW중외제약",
+"c": "실적"
+},
+{
+"t": "HK이노엔, ETC 판매 호조 수익성 ‘뒷받침’…매출 3% 늘 때 영업익 41%↑",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=28736",
+"d": "2026-10-06",
+"s": "더바이오",
+"id": "hkinnon",
+"co": "HK이노엔",
+"c": "실적"
+},
+{
+"t": "삼성바이오로직스, 유럽 제약사와 935억원 규모 의약품 위탁생산 계약",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=28722",
+"d": "2026-10-02",
+"s": "더바이오",
+"id": "samsungbiologics",
+"co": "삼성바이오로직스",
+"c": "공장과 투자"
+},
+{
+"t": "삼성바이오에피스, 테바와 바이오시밀러 2종 개발·상업화",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=28679",
+"d": "2026-10-01",
+"s": "더바이오",
+"id": "samsungbioepis",
+"co": "삼성바이오에피스",
+"c": "허가와 신약"
+},
+{
+"t": "스카이랩스, 대웅제약과 '카트 오투' 공급 계약 체결…49억원 규모",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=28645",
+"d": "2026-10-01",
+"s": "더바이오",
+"id": "daewoong",
+"co": "대웅제약",
+"c": "공장과 투자"
+},
+{
+"t": "동아에스티, 갤럭스와 AI 항체 설계 기반 ADC 신약 공동 연구 협약 체결",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=28625",
+"d": "2026-10-01",
+"s": "더바이오",
+"id": "dongast",
+"co": "동아에스티",
+"c": "허가와 신약"
+},
+{
+"t": "JW중외제약, 솔리더스인베스트먼트 307억원 인수…“오픈이노베이션 강화”",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=28551",
+"d": "2026-09-29",
+"s": "더바이오",
+"id": "jwpharma",
+"co": "JW중외제약",
+"c": "공장과 투자"
+},
+{
+"t": "보령, 中이판과 ‘탁소텔’ 7년 3800억원 공급계약…인수 후 첫 대형 계약(종합)",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=28383",
+"d": "2026-09-22",
+"s": "더바이오",
+"id": "boryung",
+"co": "보령",
+"c": "공장과 투자"
+},
+{
+"t": "보령, 중국 제약사와 3837억원 규모 ‘탁소텔’ 현지 공급계약 체결",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=28369",
+"d": "2026-09-22",
+"s": "더바이오",
+"id": "boryung",
+"co": "보령",
+"c": "공장과 투자"
+},
+{
+"t": "제일약품, ‘백암공장’ 생산시설에 249억원 투자…생산능력 71% 확대",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=28364",
+"d": "2026-09-22",
+"s": "더바이오",
+"id": "jeil",
+"co": "제일약품",
+"c": "공장과 투자"
+},
+{
+"t": "휴온스, ‘신약 공동 개발’ 국책과제 3건 선정…오픈 이노베이션 성과",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=28081",
+"d": "2026-09-14",
+"s": "더바이오",
+"id": "huons",
+"co": "휴온스",
+"c": "허가와 신약"
+},
+{
+"t": "동화약품, 상반기 판관비 106억 줄여 영업익 7.5배↑…현금창출력도 회복",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=28055",
+"d": "2026-09-14",
+"s": "더바이오",
+"id": "dongwha",
+"co": "동화약품",
+"c": "실적"
+},
+{
+"t": "동아에스티, 스위스계 의료기 회사와 ‘하이카디’ 아태지역 6개국 공급 계약",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=27880",
+"d": "2026-09-07",
+"s": "더바이오",
+"id": "dongast",
+"co": "동아에스티",
+"c": "공장과 투자"
+},
+{
+"t": "JW중외제약, 영업이익률 약 16% 수익성 ‘고공 행진’…50%대 원가율 주목",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=27636",
+"d": "2026-08-31",
+"s": "더바이오",
+"id": "jwpharma",
+"co": "JW중외제약",
+"c": "실적"
+},
+{
+"t": "유한양행, 2Q 영업이익률 개선 ‘렉라자의 힘’…연매출 2.5조원 가시권",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=27427",
+"d": "2026-08-24",
+"s": "더바이오",
+"id": "yuhan",
+"co": "유한양행",
+"c": "실적"
+},
+{
+"t": "부광약품, 작년 이어 올 상반기도 최대 매출 경신…“본업과 자회사 동반 성장”",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=27044",
+"d": "2026-08-10",
+"s": "더바이오",
+"id": "bukwang",
+"co": "부광약품",
+"c": "실적"
+},
+{
+"t": "‘2.7조 M&A·6공장 증설 예고’ 삼성바이오로직스, ‘넥스트 파이낸싱’ 전략 주목",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=26685",
+"d": "2026-07-27",
+"s": "더바이오",
+"id": "samsungbiologics",
+"co": "삼성바이오로직스",
+"c": "공장과 투자"
+},
+{
+"t": "동국제약, 사상 첫 연매출 ‘1조원’ 눈앞…재무구조 안정·현금 창출력도 ‘탄탄’",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=26469",
+"d": "2026-07-20",
+"s": "더바이오",
+"id": "dongkook",
+"co": "동국제약",
+"c": "실적"
+}
+]
+}

@@ -73,6 +73,12 @@ def main():
         stream_text("가짜 요약 본문: 지원자는 코스맥스 품질보증에 지원하려 한다.")
         result("가짜 요약 본문: 지원자는 코스맥스 품질보증에 지원하려 한다.", model)
         return 0
+    if system.startswith("너는 한국어 문장을 다듬는다"):
+        # 걸린 문장만 고친 글. "[[POLISHBAD]]" 가 들어 있으면 숫자를 바꿔 버린다(원래 글이 남아야 한다)
+        body = prompt.split("## 본문\n", 1)[-1]
+        new = body.replace(" 이러한 경험을 바탕으로 품질 향상에 기여하는 인재가 되겠습니다.", " 입사하면 입고 기록의 빈칸부터 확인하겠습니다.")
+        result(new.replace("11건", "40건") if "POLISHBAD" in body else new, model)
+        return 0
     if "검토자다" in system:
         text = "### 기준별 판단\n| 기준 | 판단 | 이유와 인용 |\n|---|---|---|\n| 문항 의도 | 좋음 | \"품질은\" |\n\n제출해도 돼요"
         stream_text(text)
@@ -144,6 +150,9 @@ def main():
         tool("Write", {"file_path": os.path.join(os.getcwd(), "out", "결과.txt")})
         write(os.path.join("out", "결과.txt"), "시험용 결과 파일\n")
     text = "## 평가\n\n직무 연결이 분명해요. 다만 수치가 없어요.\n\n```첨삭본 ① 제시한 방향\n품질은 마지막 검사에서 만들어지지 않는다고 생각합니다.\n```\n"
+    if "[[AITELL" in q:   # AI 티가 남은 첨삭본
+        text = ("## 평가\n\n직무 연결이 분명해요.\n\n```첨삭본 ① 제시한 방향\n원료 입고 기록을 맡은 첫 주에 로트 번호가 빈 칸을 11건 찾았습니다. 칸을 앞장 맨 위로 옮기고, 비어 있으면 시료를 넘기지 않기로 했습니다. "
+                "이러한 경험을 바탕으로 품질 향상에 기여하는 인재가 되겠습니다.%s\n```\n\n마지막 문장은 직접 정해 보세요.\n" % (" POLISHBAD" if "[[AITELLBAD]]" in q else ""))
     if "[[NEXT]]" in q:
         text += "\n```이어서\n1. 첫 번째로 이어 물을 질문?\n2. 두 번째로 이어 물을 질문?\n3. 세 번째로 이어 물을 질문?\n```\n"
     if "[[CHOICE]]" in q:

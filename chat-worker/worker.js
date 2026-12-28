@@ -4,6 +4,7 @@
 // 비밀값: GH_TOKEN(비공개 저장소 Contents 읽기쓰기 + 사이트 저장소 Actions 쓰기), CHAT_PASSWORD(처음 비밀번호)
 // 사이트에서 비밀번호를 바꾸면 Durable Object(Store)에 저장하고, 그때부터는 CHAT_PASSWORD 대신 그것을 쓴다.
 // 즐겨찾기, 캘린더, 답변 모음, 기억, 예약 같은 내 자료는 비공개 저장소 user/<이름>.json 에 둔다.
+// 제약 품질 채용 화면은 주소 앞에 /pharma 를 붙여 부른다. 비밀번호는 같이 쓰고, 대화, 서류, 지침, 내 자료는 비공개 저장소의 pharma/ 아래에 따로 둔다.
 // 5분마다 도는 예약(cron)이 예약 작업을 시작하고, 사용 한도에 걸렸던 예약 작업을 한도가 풀린 뒤 다시 시작한다.
 import { DurableObject } from "cloudflare:workers";
 
@@ -22,6 +23,7 @@ const FILE_PATH = /^(uploads|outputs|files)\/[a-z0-9]{6,24}\/[^\/]{1,200}$/;
 const MODELS = ["fable", "opus", "sonnet", "haiku"];
 const EFFORTS = ["low", "medium", "high", "xhigh", "max"];
 const KINDS = ["이력서", "경험 정리", "자기소개서", "기타"];
+const SEED_KINDS = ["이력서", "경험 정리"];  // 제약 쪽을 처음 열 때 한 번 옮겨 오는 서류
 // 내 자료 파일 이름과 항목 수 한도
 const DATA = { fav: 3000, favco: 2000, cal: 5000, bank: 2000, mem: 500, iv: 3000, sched: 200, prefs: 100 };
 const ITEM_ID = /^[A-Za-z0-9_.:-]{1,100}$/;
@@ -32,6 +34,15 @@ const TASKS = ["review", "check", "fit"];
 const FORMS = ["hwpx", "docx", "site", "new"];  // 이력서 양식(new: 양식 없이 Word로 새로 만들기)
 const UNITS = ["공백 포함", "공백 제외", "바이트"];
 const KST = 9 * 3600 * 1000;
+
+// 제약 쪽 요청이면 비공개 저장소의 모든 경로 앞에 pharma/ 를 붙인다. 코드 안에서 쓰는 경로(meta/, convs/ …)는 양쪽이 같다
+function sideOf(env, side) {
+  return side ? { ...env, SIDE: side } : env;
+}
+
+function at(env, path) {
+  return (env.SIDE ? env.SIDE + "/" : "") + path;
+}
 
 export default {
   async fetch(req, env) {
@@ -58,13 +69,17 @@ export default {
     return new Response(res.body, { status: res.status, headers: h });
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(runSchedules(env).catch((e) => console.log("cron", e && e.message)));
+    ctx.waitUntil(runAll(env));
   },
 };
 
 async function route(req, env) {
   const url = new URL(req.url);
-  const p = url.pathname.replace(/\/+$/, "") || "/";
+  let p = url.pathname.replace(/\/+$/, "") || "/";
+  if (/^\/pharma(\/|$)/.test(p)) {
+    env = sideOf(env, "pharma");
+    p = p.slice(7) || "/";
+  }
   const m = req.method;
 
   if (p === "/" && m === "GET") return json({ ok: true });
@@ -111,7 +126,7 @@ async function route(req, env) {
   // 위와 같은 내용을 GitHub 응답 그대로 넘긴다(대화가 많아져도 무료 플랜 CPU 한도에 걸리지 않게). 화면이 풀어서 목록을 만든다.
   // 예전 화면은 계속 /state 를 쓴다.
   if (p === "/state2" && m === "GET") {
-    return passGql(env, "query($o:String!,$r:String!){repository(owner:$o,name:$r){meta:object(expression:\"HEAD:meta\"){... on Tree{entries{name object{... on Blob{text isTruncated}}}}} settings:object(expression:\"HEAD:settings.json\"){... on Blob{text isTruncated}}}}", {});
+    return passGql(env, "query($o:String!,$r:String!,$a:String!,$b:String!){repository(owner:$o,name:$r){meta:object(expression:$a){... on Tree{entries{name object{... on Blob{text isTruncated}}}}} settings:object(expression:$b){... on Blob{text isTruncated}}}}", { a: "HEAD:" + at(env, "meta"), b: "HEAD:" + at(env, "settings.json") });
   }
   if (p === "/settings" && m === "PUT") {
     const b = await body(req);
@@ -121,7 +136,7 @@ async function route(req, env) {
       effort: EFFORTS.includes(b.effort) ? b.effort : "xhigh",
     };
     // 폴더 목록도 같은 파일에 있으니 그대로 둔다
-    const saved = await update(env, "settings.json", (cur) => ({ ...s, folders: cur && Array.isArray(cur.folders) ? cur.folders : [] }), "지침 수정");
+    const saved = await update(env, "settings.json", (cur) => ({ ...s, folders: cur && Array.isArray(cur.folders) ? cur.folders : [], ...(cur && cur.seeded ? { seeded: cur.seeded } : {}) }), "지침 수정");
     return json({ settings: saved });
   }
   // 대화를 묶는 폴더 목록(이름과 순서). 어느 대화가 어느 폴더인지는 대화마다 따로 적는다.
@@ -157,6 +172,7 @@ async function route(req, env) {
     return json({ folders: saved.folders });
   }
 
+  if (p === "/seed" && m === "POST") return json(await seed(env));
   if (p === "/ask" && m === "POST") return ask(req, env);
   if ((g = p.match(/^\/upload\/(uploads|files)\/([a-z0-9]+)$/)) && m === "POST") return upload(req, env, `${g[1]}/${checkId(g[2])}`);
   if (p === "/file" && m === "POST") return download(env, String((await body(req)).path || ""));
@@ -261,7 +277,7 @@ async function route(req, env) {
   }
   if ((g = p.match(/^\/docs\/([a-z0-9]+)\/history$/)) && m === "GET") {
     const id = checkId(g[1]);
-    const list = await gh(env, `${dataRepo(env)}/commits?path=${encodeURIComponent(`docs/${id}.json`)}&per_page=50`);
+    const list = await gh(env, `${dataRepo(env)}/commits?path=${encodeURIComponent(at(env, `docs/${id}.json`))}&per_page=50`);
     return json({ versions: (list || []).map((c) => ({ sha: c.sha, at: c.commit && c.commit.committer && c.commit.committer.date })) });
   }
   if ((g = p.match(/^\/docs\/([a-z0-9]+)\/at\/([0-9a-f]+)$/)) && m === "GET") {
@@ -636,7 +652,7 @@ async function sendNow(env, id, qid) {
 }
 
 function live(env, id) {
-  return env.LIVE.get(env.LIVE.idFromName(id));
+  return env.LIVE.get(env.LIVE.idFromName((env.SIDE ? env.SIDE + ":" : "") + id));
 }
 
 async function liveKey(env, id) {
@@ -647,7 +663,7 @@ async function dispatchOrFail(env, id) {
   try {
     await gh(env, `/repos/${env.OWNER}/${env.SITE_REPO}/actions/workflows/${env.WORKFLOW}/dispatches`, {
       method: "POST",
-      body: { ref: "main", inputs: { conv: id } },
+      body: { ref: "main", inputs: env.SIDE ? { conv: id, side: env.SIDE } : { conv: id } },
     });
   } catch (e) {
     await update(env, `meta/${id}.json`, (c) => ({ ...(c || { id }), status: "error", error: "답변 실행을 시작하지 못했어요" }), "실행 실패").catch(() => {});
@@ -692,15 +708,42 @@ async function saveDoc(req, env, id) {
   return json({ doc });
 }
 
+// 제약 쪽을 처음 열 때 한 번, 화장품 쪽의 이력서와 경험 정리 서류를 그대로 옮겨 온다. 그 뒤로는 양쪽이 따로다.
+// 파일을 풀지 않고 이미 저장소에 있는 것(blob)을 새 자리에서 가리키게만 하므로 서류가 커도 커밋 하나로 끝난다.
+async function seed(env) {
+  if (!env.SIDE) throw fail(404, "없는 주소예요");
+  const st = await readJSON(env, "settings.json");
+  if (st && st.data && st.data.seeded) return { seeded: st.data.seeded, copied: 0 };
+  const root = { ...env, SIDE: "" };
+  const [src, own] = await Promise.all([listDir(root, "docs"), listDir(env, "docs")]);
+  const have = new Set(own.map((d) => d.id));
+  const docs = src.filter((d) => d && ID.test(String(d.id || "")) && SEED_KINDS.includes(d.kind) && !have.has(d.id)).slice(0, 60);
+  if (docs.length) {
+    const q = docs.map((d, i) => `f${i}: object(expression: ${JSON.stringify("HEAD:docs/" + d.id + ".json")}) { ... on Blob { oid } } d${i}: object(expression: ${JSON.stringify("HEAD:files/" + d.id)}) { ... on Tree { entries { name type oid } } }`).join(" ");
+    const got = await gql(env, `query($o:String!,$r:String!){repository(owner:$o,name:$r){${q}}}`);
+    const repo = (got && got.repository) || {};
+    const tree = [];
+    docs.forEach((d, i) => {
+      if (!repo["f" + i]) return;
+      tree.push({ path: at(env, `docs/${d.id}.json`), mode: "100644", type: "blob", sha: repo["f" + i].oid });
+      for (const e of (repo["d" + i] && repo["d" + i].entries) || []) if (e.type === "blob") tree.push({ path: at(env, `files/${d.id}/${e.name}`), mode: "100644", type: "blob", sha: e.oid });
+    });
+    if (tree.length) await commitTree(env, tree, "서류 옮겨 오기");
+  }
+  const at0 = new Date().toISOString();
+  await update(env, "settings.json", (cur) => ({ ...(cur || {}), seeded: (cur && cur.seeded) || at0 }), "서류 옮겨 옴");
+  return { seeded: at0, copied: docs.length };
+}
+
 // ---------- 내 자료(즐겨찾기, 캘린더, 답변 모음, 기억, 모의 면접 기록, 예약, 화면 설정) ----------
 // 파일 하나는 { 항목 번호: 항목 } 꼴. 읽기는 GitHub 응답을 풀지 않고 그대로 넘긴다(무료 플랜 CPU 한도 때문). 화면이 풀어 쓴다.
 async function dataAll(env) {
-  return passGql(env, "query($o:String!,$r:String!){repository(owner:$o,name:$r){object(expression:\"HEAD:user\"){... on Tree{entries{name object{... on Blob{text isTruncated}}}}}}}", {});
+  return passGql(env, DIR_QUERY, { e: "HEAD:" + at(env, "user") });
 }
 
 // 자료 하나. 한꺼번에 받을 때(GraphQL) 파일이 커서 잘려 오면 화면이 이 길로 다시 받는다. 내용을 풀지 않고 { file: 내용 } 으로 감싸 넘긴다
 async function dataOne(env, name) {
-  const r = await fetch(`${GH}${dataRepo(env)}/contents/user/${name}.json`, {
+  const r = await fetch(`${GH}${dataRepo(env)}/contents/${at(env, "user")}/${name}.json`, {
     headers: { Authorization: "Bearer " + env.GH_TOKEN, Accept: "application/vnd.github.raw+json", "User-Agent": "cosmetic-qa-chat", "X-GitHub-Api-Version": "2022-11-28" },
     cache: "no-store",
   });
@@ -815,10 +858,24 @@ function nextRun(rule, from, last) {
 // 한 번에 시작하는 예약은 4개까지, 잠깐의 오류로 시작하지 못하면 5분 뒤에 다시(모두 3번까지)
 const SCHED_STARTS = 4;
 const SCHED_TRIES = 3;
-async function runSchedules(env) {
-  if (!env.GH_TOKEN) return;
+// 화장품 쪽과 제약 쪽 예약을 이어서 본다. GitHub 요청 한도를 같이 쓰므로, 한쪽이 다 쓰지 않게 5분마다 먼저 보는 쪽을 바꾼다
+async function runAll(env) {
+  const sides = Math.floor(Date.now() / 300000) % 2 ? ["", "pharma"] : ["pharma", ""];
+  let used = 0;
+  for (const side of sides) {
+    try {
+      used += (await runSchedules(sideOf(env, side), used)) || 1;
+    } catch (e) {
+      console.log("cron", e && e.message);
+      used += 10;
+    }
+  }
+}
+
+async function runSchedules(env, before = 0) {
+  if (!env.GH_TOKEN) return 0;
   const f = await readJSON(env, "user/sched.json");
-  if (!f || !f.data) return;
+  if (!f || !f.data) return 1;
   const now = Date.now();
   const patch = {};
   let started = 0;
@@ -826,7 +883,7 @@ async function runSchedules(env) {
   // GitHub 요청 수 어림. 무료 플랜은 한 번 실행에 50개까지라, 넘칠 것 같으면 남은 일은 5분 뒤 실행에 맡긴다.
   // 예약 하나 시작에 7개(자리 잡기 2, 질문 넣기 5), 처음 한 번 예약 폴더 확인에 1~2개, 실행 시작이 실패하면 2개 더.
   let used = 1;
-  const room = (n) => used + n <= 44;
+  const room = (n) => before + used + n <= 44;
   for (const [id, it] of Object.entries(f.data)) {
     if (!it || typeof it !== "object") continue;
     const p = {};
@@ -897,7 +954,7 @@ async function runSchedules(env) {
     }
     if (Object.keys(p).length) patch[id] = p;
   }
-  if (!Object.keys(patch).length) return;
+  if (!Object.keys(patch).length) return used;
   await update(env, "user/sched.json", (cur) => {
     if (!cur) return undefined;
     const d = { ...cur };
@@ -916,6 +973,7 @@ async function runSchedules(env) {
     }
     return d;
   }, "예약 작업 실행");
+  return used + 2;
 }
 
 async function ensureSchedFolder(env) {
@@ -946,7 +1004,7 @@ async function upload(req, env, dir) {
   const pre = enc.encode('{"message":"파일 올림","content":"');
   const post = enc.encode('"}');
   const stream = new FixedLengthStream(pre.length + len + post.length);
-  const sent = fetch(GH + `${dataRepo(env)}/contents/${encPath(path)}`, {
+  const sent = fetch(GH + `${dataRepo(env)}/contents/${encPath(at(env, path))}`, {
     method: "PUT",
     headers: { Authorization: "Bearer " + env.GH_TOKEN, Accept: "application/vnd.github+json", "User-Agent": "cosmetic-qa-chat", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" },
     body: stream.readable,
@@ -987,7 +1045,7 @@ function fileName(raw) {
 
 async function download(env, path) {
   if (!FILE_PATH.test(path) || path.includes("..")) throw fail(400, "잘못된 파일이에요");
-  const r = await fetch(GH + `${dataRepo(env)}/contents/${encPath(path)}`, {
+  const r = await fetch(GH + `${dataRepo(env)}/contents/${encPath(at(env, path))}`, {
     headers: { Authorization: "Bearer " + env.GH_TOKEN, Accept: "application/vnd.github.raw+json", "User-Agent": "cosmetic-qa-chat", "X-GitHub-Api-Version": "2022-11-28" },
     cache: "no-store",
   });
@@ -1001,8 +1059,8 @@ async function dump(env) {
     method: "POST",
     headers: { Authorization: "Bearer " + env.GH_TOKEN, "User-Agent": "cosmetic-qa-chat", "Content-Type": "application/json" },
     body: JSON.stringify({
-      query: "query($o:String!,$r:String!){repository(owner:$o,name:$r){object(expression:\"HEAD:convs\"){... on Tree{entries{name object{... on Blob{text isTruncated}}}}}}}",
-      variables: { o: env.OWNER, r: env.DATA_REPO },
+      query: DIR_QUERY,
+      variables: { o: env.OWNER, r: env.DATA_REPO, e: "HEAD:" + at(env, "convs") },
     }),
     cache: "no-store",
   });
@@ -1013,8 +1071,8 @@ async function dump(env) {
 // 있는 파일만 골라 경로 목록으로 돌려준다(GraphQL 한 번)
 async function existing(env, files, dirs) {
   const parts = [];
-  files.forEach((f, i) => parts.push(`f${i}: object(expression: ${JSON.stringify("HEAD:" + f)}) { ... on Blob { oid } }`));
-  dirs.forEach((d, i) => parts.push(`d${i}: object(expression: ${JSON.stringify("HEAD:" + d)}) { ... on Tree { entries { name type } } }`));
+  files.forEach((f, i) => parts.push(`f${i}: object(expression: ${JSON.stringify("HEAD:" + at(env, f))}) { ... on Blob { oid } }`));
+  dirs.forEach((d, i) => parts.push(`d${i}: object(expression: ${JSON.stringify("HEAD:" + at(env, d))}) { ... on Tree { entries { name type } } }`));
   const d = await gql(env, `query($o:String!,$r:String!){repository(owner:$o,name:$r){${parts.join(" ")}}}`);
   const repo = (d && d.repository) || {};
   const out = [];
@@ -1029,13 +1087,18 @@ async function existing(env, files, dirs) {
 // 여러 파일을 커밋 하나로 지운다(Git Data API)
 async function deletePaths(env, paths, message) {
   if (!paths.length) return;
+  await commitTree(env, paths.map((p) => ({ path: at(env, p), mode: "100644", type: "blob", sha: null })), message);
+}
+
+// 파일 여러 개를 커밋 하나로 넣거나 지운다. path 는 저장소 맨 위부터 적은 것
+async function commitTree(env, entries, message) {
   for (let i = 0; i < 3; i++) {
     const ref = await gh(env, `${dataRepo(env)}/git/ref/heads/main`);
     const head = ref.object.sha;
     const commit = await gh(env, `${dataRepo(env)}/git/commits/${head}`);
     const tree = await gh(env, `${dataRepo(env)}/git/trees`, {
       method: "POST",
-      body: { base_tree: commit.tree.sha, tree: paths.map((p) => ({ path: p, mode: "100644", type: "blob", sha: null })) },
+      body: { base_tree: commit.tree.sha, tree: entries },
     });
     const next = await gh(env, `${dataRepo(env)}/git/commits`, { method: "POST", body: { message, tree: tree.sha, parents: [head] } });
     try {
@@ -1090,7 +1153,7 @@ async function gh(env, path, opt = {}) {
 
 // max 를 주면 그보다 큰 파일은 풀기 전에 거절한다(code "big")
 async function readFile(env, path, ref, max) {
-  const d = await gh(env, `${dataRepo(env)}/contents/${encPath(path)}${ref ? "?ref=" + ref : ""}`, { allow404: true });
+  const d = await gh(env, `${dataRepo(env)}/contents/${encPath(at(env, path))}${ref ? "?ref=" + ref : ""}`, { allow404: true });
   if (!d || Array.isArray(d)) return null;
   if (max && (typeof d.size === "number" ? d.size : String(d.content || "").length * 0.75) > max) throw fail(413, "파일이 너무 커요", "big");
   let b64 = d.content;
@@ -1110,7 +1173,7 @@ async function readJSON(env, path, ref, max) {
 async function writeFile(env, path, bytes, sha, message) {
   const b = { message, content: bytesToB64(bytes) };
   if (sha) b.sha = sha;
-  const d = await gh(env, `${dataRepo(env)}/contents/${encPath(path)}`, { method: "PUT", body: b });
+  const d = await gh(env, `${dataRepo(env)}/contents/${encPath(at(env, path))}`, { method: "PUT", body: b });
   return d && d.content && d.content.sha;
 }
 
@@ -1132,7 +1195,7 @@ async function update(env, path, fn, message, max) {
 // 폴더 안 JSON 파일들을 한 번에 읽는다(GraphQL). 파일이 커서 잘려 온 것은 하나씩 다시 읽는다(한 번에 5개까지).
 const DIR_QUERY = "query($o:String!,$r:String!,$e:String!){repository(owner:$o,name:$r){object(expression:$e){... on Tree{entries{name object{... on Blob{text isTruncated}}}}}}}";
 async function listDir(env, dir) {
-  const d = await gql(env, DIR_QUERY, { e: "HEAD:" + dir });
+  const d = await gql(env, DIR_QUERY, { e: "HEAD:" + at(env, dir) });
   const obj = d && d.repository && d.repository.object;
   const out = [];
   const cut = [];
@@ -1159,7 +1222,7 @@ async function freeFileDirs(env, id) {
   const r = await fetch(GH + "/graphql", {
     method: "POST",
     headers: { Authorization: "Bearer " + env.GH_TOKEN, "User-Agent": "cosmetic-qa-chat", "Content-Type": "application/json" },
-    body: JSON.stringify({ query: DIR_QUERY, variables: { o: env.OWNER, r: env.DATA_REPO, e: "HEAD:meta" } }),
+    body: JSON.stringify({ query: DIR_QUERY, variables: { o: env.OWNER, r: env.DATA_REPO, e: "HEAD:" + at(env, "meta") } }),
     cache: "no-store",
   });
   if (!r.ok) throw new Error("GitHub GraphQL " + r.status);

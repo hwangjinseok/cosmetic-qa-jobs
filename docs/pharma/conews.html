@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko" data-side="pharma">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<title>회사 소식 | 제약 품질 채용</title>
+<meta name="description" content="제약 회사별 실적, 공장과 투자, GMP와 인증, 허가와 신약, 회수와 처분, 대표와 임원 인사, 채용 소식">
+<link rel="preload" href="../fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=28">
+</head>
+<body data-page="conews">
+<nav class="sides" aria-label="화장품과 제약 바꾸기"><div class="sides-in">
+  <a href="../conews.html"><i aria-hidden="true">Q</i>화장품 품질 채용</a>
+  <a class="on" aria-current="true" href="index.html"><i aria-hidden="true">약</i>제약 품질 채용</a>
+</div></nav>
+<nav class="gnav"><div class="gnav-in">
+  <a class="brand" href="index.html" aria-label="제약 품질 채용"><span>제약 품질 채용</span></a>
+  <a href="index.html">공고</a>
+  <a href="companies.html">회사</a>
+  <a href="guide.html">준비</a>
+  <a href="conews.html" class="on">소식</a>
+  <a href="calendar.html">캘린더</a>
+  <a href="saved.html">지원 현황<b class="n" id="fav-n"></b></a>
+  <a href="chat.html" data-short="첨삭">첨삭.이력서.면접 (클로드)</a>
+</div></nav>
+<header class="tile parchment slim"><div class="wrap">
+  <nav class="ptabs" aria-label="소식"><h1>회사 소식</h1><a href="news.html">식약처 소식</a></nav>
+  <p class="count" id="count"></p>
+  <input class="search" type="search" id="f-q" placeholder="회사, 제목 검색" aria-label="검색">
+</div></header>
+<div class="subnav"><div class="wrap">
+  <button type="button" class="chip on" data-cat="" aria-pressed="true">전체</button>
+  <button type="button" class="chip" data-cat="실적" aria-pressed="false">실적</button>
+  <button type="button" class="chip" data-cat="공장과 투자" aria-pressed="false">공장과 투자</button>
+  <button type="button" class="chip" data-cat="GMP와 인증" aria-pressed="false">GMP와 인증</button>
+  <button type="button" class="chip" data-cat="허가와 신약" aria-pressed="false">허가와 신약</button>
+  <button type="button" class="chip" data-cat="회수와 처분" aria-pressed="false">회수와 처분</button>
+  <button type="button" class="chip" data-cat="대표와 임원 인사" aria-pressed="false">대표와 임원 인사</button>
+  <button type="button" class="chip" data-cat="채용" aria-pressed="false">채용</button>
+  <select class="chip" id="f-co" aria-label="회사"></select>
+</div></div>
+<main class="section list"><div class="wrap">
+  <div id="news"></div>
+  <p class="more"><button type="button" class="btn ghost" id="more" hidden>더 보기</button></p>
+</div></main>
+<footer><div class="wrap">
+  <p>출처: 히트뉴스, 팜뉴스, 의학신문, 더바이오, 의약뉴스 RSS, DART 오늘의 공시</p>
+  <p><a href="status.html">수집 현황</a> · <a href="data/feed.xml">새 공고 RSS</a></p>
+</div></footer>
+<script src="pharma.js?v=1"></script>
+<script src="../sync.js?v=4"></script>
+<script src="../app.js?v=19"></script>
+</body>
+</html>

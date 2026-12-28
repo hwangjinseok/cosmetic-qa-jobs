@@ -10,12 +10,16 @@ on:
       conv:
         description: "대화 번호"
         required: true
+      side:
+        description: "제약 품질 채용이면 pharma"
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: answer-${{ inputs.conv }}
+  group: answer-${{ inputs.side }}${{ inputs.conv }}
   cancel-in-progress: false
 
 jobs:
@@ -74,6 +78,7 @@ jobs:
         timeout-minutes: 30   # 이 단계가 멈춰 있어도 아래 저장 단계가 돌 시간을 남긴다(answer.py BUDGET 28분)
         env:
           CONV: ${{ inputs.conv }}
+          SIDE: ${{ inputs.side }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           LIVE_KEY: ${{ steps.prep.outputs.key }}
           CLAUDE_USER: claudeuser
@@ -89,6 +94,7 @@ jobs:
         if: always()
         env:
           CONV: ${{ inputs.conv }}
+          SIDE: ${{ inputs.side }}
           LIVE_KEY: ${{ steps.prep.outputs.key }}
           INSTALL: ${{ steps.install.outcome }}
           T: ${{ secrets.CHAT_GH_TOKEN }}

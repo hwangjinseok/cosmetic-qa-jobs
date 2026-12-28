@@ -83,7 +83,7 @@ jobs:
         env:
           # 이 실행을 시작한 시각. 수집기가 status.json 의 ci_run 으로 적는다
           CI_STARTED: ${{ steps.gate.outputs.started }}
-        run: python -u collector/collect.py --batch 10
+        run: python -u collector/collect.py --batch 10 --others 12
         continue-on-error: true
         timeout-minutes: 25
       - id: enrich
@@ -176,7 +176,7 @@ jobs:
             echo "깨진 파일을 되돌림: $f"
             git checkout -- "$f" 2>/dev/null || rm -f "$f"
           done
-          git add docs/data
+          git add docs/data docs/pharma/data/exams.json   # 토익 회차는 제약 쪽 시험 일정에도 같이 적는다
           git diff --cached --quiet || git commit -m "공고 데이터 갱신"
           # 같은 때에 다른 변경이 올라오면 push 가 밀린다. 받아서 다시 올리기를 세 번까지 한다
           for i in 1 2 3; do
@@ -214,6 +214,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           STARTED: ${{ needs.collect-and-deploy.outputs.started }}
         run: |
+          # 제약 쪽 수집. 3시간이 안 지났으면 저쪽에서 바로 끝난다
+          gh workflow run pharma.yml --repo "$GITHUB_REPOSITORY" --ref main || true
           wait=$(( STARTED + 1800 - $(date +%s) ))
           if [ "$wait" -gt 0 ]; then echo "다음 수집까지 ${wait}초 대기"; sleep "$wait"; fi
           gh workflow run collect.yml --repo "$GITHUB_REPOSITORY" --ref main

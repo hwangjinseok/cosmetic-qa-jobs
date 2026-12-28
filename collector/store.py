@@ -5,6 +5,7 @@
 그래서 옆에 임시 파일(이름 뒤에 .tmp)로 끝까지 쓴 다음 이름을 바꿔 끼운다. 도중에 멈추면 원래 파일이 그대로 남는다.
 """
 import os
+import time
 from pathlib import Path
 
 
@@ -14,4 +15,11 @@ def write_text(path, text):
     data = text.encode("utf-8", "replace")
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_bytes(data)
-    os.replace(tmp, path)
+    for left in range(9, -1, -1):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:      # 윈도에서 다른 프로그램이 그 파일을 읽는 중이면 잠깐 거절된다
+            if not left:
+                raise
+            time.sleep(0.3)

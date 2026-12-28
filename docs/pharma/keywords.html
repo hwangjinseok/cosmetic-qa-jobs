@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko" data-side="pharma">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<title>우대사항 | 제약 품질 채용</title>
+<meta name="description" content="제약 QA 공고의 자격요건과 우대사항에 나오는 조건">
+<link rel="preload" href="../fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=28">
+</head>
+<body data-page="keywords">
+<nav class="sides" aria-label="화장품과 제약 바꾸기"><div class="sides-in">
+  <a href="../keywords.html"><i aria-hidden="true">Q</i>화장품 품질 채용</a>
+  <a class="on" aria-current="true" href="index.html"><i aria-hidden="true">약</i>제약 품질 채용</a>
+</div></nav>
+<nav class="gnav"><div class="gnav-in">
+  <a class="brand" href="index.html" aria-label="제약 품질 채용"><span>제약 품질 채용</span></a>
+  <a href="index.html">공고</a>
+  <a href="companies.html">회사</a>
+  <a href="guide.html" class="on">준비</a>
+  <a href="conews.html">소식</a>
+  <a href="calendar.html">캘린더</a>
+  <a href="saved.html">지원 현황<b class="n" id="fav-n"></b></a>
+  <a href="chat.html" data-short="첨삭">첨삭.이력서.면접 (클로드)</a>
+</div></nav>
+<div class="ptoc"><button type="button" class="ptoc-btn" id="ptoc-btn" aria-expanded="false" aria-controls="pside"><span class="ptoc-lab">목차</span><span class="ptoc-cur" id="ptoc-cur">우대사항</span></button></div>
+<div class="prep">
+<nav class="pside" id="pside" aria-label="준비 목차"><div class="pside-in">
+  <a class="pside-pg" href="guide.html">용어와 면접</a>
+  <a class="pside-pg" href="essay.html">자기소개서</a>
+  <a class="pside-pg" href="keywords.html" aria-current="page">우대사항</a>
+  <a class="pside-pg" href="exams.html">시험 일정</a>
+</div></nav>
+<main class="pmain section list">
+<header class="phead">
+  <h1>우대사항</h1>
+  <p class="count" id="count"></p>
+</header>
+<div class="pbar fix">
+  <button type="button" class="chip on" data-sec="" aria-pressed="true">본문 전체</button>
+  <button type="button" class="chip" data-sec="must" aria-pressed="false">자격요건</button>
+  <button type="button" class="chip" data-sec="plus" aria-pressed="false">우대사항</button>
+  <button type="button" class="chip" data-sec="work" aria-pressed="false">담당업무</button>
+  <span class="gap"></span>
+  <button type="button" class="chip" data-toggle="entry" aria-pressed="false">신입 가능</button>
+  <button type="button" class="chip" data-toggle="closed" aria-pressed="false">마감 포함</button>
+  <button type="button" class="chip reset" data-reset hidden>초기화</button>
+</div>
+  <h2>공고에 나온 비율</h2>
+  <div id="keywords"></div>
+  <div id="list"></div>
+</main>
+</div>
+<footer><div class="wrap">
+  <p>공고 출처: 사람인, 잡코리아</p>
+  <p><a href="status.html">수집 현황</a> · <a href="data/feed.xml">새 공고 RSS</a></p>
+</div></footer>
+<script src="pharma.js?v=1"></script>
+<script src="../sync.js?v=4"></script>
+<script src="../app.js?v=19"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko" data-side="pharma">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<title>자기소개서 | 제약 품질 채용</title>
+<meta name="description" content="제약 회사별 자기소개서 문항과 문항 유형별 작성 팁">
+<link rel="preload" href="../fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=28">
+</head>
+<body data-page="essay">
+<nav class="sides" aria-label="화장품과 제약 바꾸기"><div class="sides-in">
+  <a href="../essay.html"><i aria-hidden="true">Q</i>화장품 품질 채용</a>
+  <a class="on" aria-current="true" href="index.html"><i aria-hidden="true">약</i>제약 품질 채용</a>
+</div></nav>
+<nav class="gnav"><div class="gnav-in">
+  <a class="brand" href="index.html" aria-label="제약 품질 채용"><span>제약 품질 채용</span></a>
+  <a href="index.html">공고</a>
+  <a href="companies.html">회사</a>
+  <a href="guide.html" class="on">준비</a>
+  <a href="conews.html">소식</a>
+  <a href="calendar.html">캘린더</a>
+  <a href="saved.html">지원 현황<b class="n" id="fav-n"></b></a>
+  <a href="chat.html" data-short="첨삭">첨삭.이력서.면접 (클로드)</a>
+</div></nav>
+<div class="ptoc"><button type="button" class="ptoc-btn" id="ptoc-btn" aria-expanded="false" aria-controls="pside"><span class="ptoc-lab">목차</span><span class="ptoc-cur" id="ptoc-cur">자기소개서</span></button></div>
+<div class="prep">
+<nav class="pside" id="pside" aria-label="준비 목차"><div class="pside-in">
+  <a class="pside-pg" href="guide.html">용어와 면접</a>
+  <a class="pside-pg" href="essay.html" aria-current="page">자기소개서</a>
+  <div class="pside-sub" id="pside-sub"></div>
+  <a class="pside-pg" href="keywords.html">우대사항</a>
+  <a class="pside-pg" href="exams.html">시험 일정</a>
+</div></nav>
+<main class="pmain section list">
+<header class="phead">
+  <h1>자기소개서</h1>
+  <p class="count" id="count"></p>
+  <input class="search" type="search" id="f-q" placeholder="회사, 직무, 문항 검색" aria-label="검색">
+</header>
+<div class="pbar fix" data-show="types questions tip">
+  <select class="chip" id="f-co" aria-label="회사"></select>
+  <button type="button" class="chip" data-qa aria-pressed="false" data-show="types questions">품질 직무</button>
+  <select class="chip" id="f-type" aria-label="문항 유형" data-show="questions"></select>
+</div>
+
+
+<section class="guide" data-toc="questions">
+  <h2>회사별 문항</h2>
+  <div id="essays"></div>
+</section>
+
+<section class="guide" data-toc="tip" data-label="유형별 작성 팁">
+  <h2>문항 유형별 작성 팁</h2>
+  <div id="tips"></div>
+</section>
+
+<section class="guide" data-toc="length">
+  <h2>글자 수별 구성</h2>
+  <dl class="terms">
+    <div><dt>300 ~ 500자</dt><dd>결론 한 문장, 사례 하나, QA 업무와 잇는 한 문장. 배경 설명은 한 줄로.</dd></div>
+    <div><dt>700 ~ 800자</dt><dd>소제목, 상황 두 문장, 행동 네다섯 문장, 결과와 배운 점. 확인하고 기록한 행동이 절반 이상.</dd></div>
+    <div><dt>1,000자 이상</dt><dd>사례 둘 또는 한 사례를 단계별로. 일탈 보고서처럼 현상, 원인, 조치, 재발 방지 순서로 쓰면 흐름이 선명함.</dd></div>
+    <div><dt>여러 가지를 묻는 문항</dt><dd>물은 순서대로 번호를 붙여 답. 빠진 항목이 없는지 확인.</dd></div>
+    <div><dt>글자 수 기준</dt><dd>공백 포함인지 제외인지, 자 기준인지 byte 기준인지 지원서 화면에서 확인. 제한의 90% 이상 채우기.</dd></div>
+    <div><dt>제출 전 확인</dt><dd>회사명과 공장 이름, 제형, 품목 이름 오기. 다른 회사 지원서에서 가져온 문장. GMP 용어의 띄어쓰기와 약어 풀이.</dd></div>
+  </dl>
+</section>
+
+<section class="guide" data-toc="source" data-label="QA 소재">
+  <h2>제약 QA 지원자가 쓸 소재</h2>
+  <dl class="terms">
+    <div><dt>제약사 인턴, 계약직</dt><dd>제조기록서와 로그북에서 빈칸, 시각, 서명, 계산을 확인한 일. 확인한 문서의 이름과 건수, 찾은 오류의 종류, 누구에게 알리고 어떻게 보완됐는지까지. 직접 한 일과 옆에서 본 일을 나눠 쓰기.</dd></div>
+    <div><dt>문서 업무</dt><dd>SOP 배포와 회수, 최신본 확인, 교육 기록 정리, 스캔과 보관. 개정 번호와 시행일을 맞춰 본 장면이 있으면 문서관리로 연결.</dd></div>
+    <div><dt>실사, 자율점검 보조</dt><dd>요청 자료 찾기, 목록 만들기, 현장 동행. 어떤 자료를 왜 먼저 봤는지 한 문장으로.</dd></div>
+    <div><dt>전공 실험</dt><dd>분석화학, 기기분석, 미생물, 세포 배양 실험의 노트 기록, 반복 측정, 무균 조작. 결과가 기준에서 벗어났을 때 원인을 찾은 순서는 일탈 조사와 연결.</dd></div>
+    <div><dt>화학공학 지식</dt><dd>증류, 건조, 혼합, 열전달, 공정 제어 수업. 과립과 건조, 동결건조, 제조용수 계통을 이해하는 바탕으로 연결.</dd></div>
+    <div><dt>GMP 교육, 실습</dt><dd>갱의, 칭량, 과립, 타정, 청정실 실습에서 지킨 절차 하나와 그 이유. 수료증 이름만 적지 않기.</dd></div>
+    <div><dt>자격증</dt><dd>품질경영기사는 관리도와 샘플링, 화학분석기사는 기기분석과 기록, 바이오 분야 기사는 배양과 정제로 QA 업무와 연결.</dd></div>
+    <div><dt>엑셀, 데이터</dt><dd>함수와 피벗으로 자료를 대조하거나 추이를 그린 경험. 제품품질평가, 안정성 추이, 일탈 목록 관리와 연결.</dd></div>
+    <div><dt>영어</dt><dd>PIC/S, ICH, FDA 문서를 읽은 경험이나 영문 자료 요약. 해외 실사, 고객사 메일 대응과 연결.</dd></div>
+    <div><dt>아르바이트</dt><dd>유통기한, 냉장 온도, 재고 선입선출, 점검표. 정해진 절차를 지킨 장면만 짧게.</dd></div>
+    <div><dt>회사 조사</dt><dd>회사 탭의 제형, 공장, 해외 GMP 승인과 최근 이슈. 공고의 담당업무와 우대사항. 소식 탭의 식약처 고시와 회수 공표.</dd></div>
+    <div><dt>쓰지 않는 표현</dt><dd>사람을 살리는 일이라는 말만 있는 지원 동기, 꼼꼼한 성격이라는 말만 있는 문장, 옆에서 본 업무를 처리했다고 쓴 문장, 회사 안의 품목 이름과 문서 번호 같은 비밀 정보.</dd></div>
+  </dl>
+</section>
+<section class="guide" data-toc="types">
+  <h2>문항 유형</h2>
+  <div id="types"></div>
+</section>
+
+<nav class="pnext" id="pnext" aria-label="이전, 다음" hidden></nav>
+</main>
+</div>
+<footer><div class="wrap">
+  <p>문항 출처: 잡코리아 합격자소서, 링커리어 합격 자소서. 문항과 글자 수만 싣고 원문은 각 사이트로 연결</p>
+  <p><a href="status.html">수집 현황</a> · <a href="data/feed.xml">새 공고 RSS</a></p>
+</div></footer>
+<script src="pharma.js?v=1"></script>
+<script src="../sync.js?v=4"></script>
+<script src="../app.js?v=19"></script>
+</body>
+</html>

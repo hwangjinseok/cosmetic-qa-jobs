@@ -412,7 +412,7 @@ def t_check_fit():
     p = r["calls"][0]["prompt"]
     for k in ["# 이번 부탁: 제출 전 점검", "다른 회사 이름 후보: 아모레퍼시픽", "제한: 공백 포함 500자", "공백 포함 %d자" % len(text), "## 점검할 글\n" + text, "지원하는 회사: 코스맥스"]:
         check("check: 프롬프트에 " + k, k in p, p[-900:])
-    check("check: AI 티 후보", "코드로 찾은 AI 티 후보: 걸린 곳 없음" in p)
+    check("check: AI 티 후보", "코드로 찾은 AI 티 후보: 걸린 표현 1가지" in p and "회사 칭찬으로 여는 말" in p)
     check("check: 예약 안내 없음", "예약 부탁이 없어서" not in p)
     r = case("cfit000001", [{"role": "user", "text": "바이트 120으로 맞춰 줘", "at": at(1), "task": {"kind": "fit", "text": "가나다 " * 50, "limit": 120, "unit": "바이트"}}])
     p = r["calls"][0]["prompt"]
@@ -484,6 +484,16 @@ def t_fork_sched_plan():
     check("grill: 시작 안내", "그릴미: 바로 쓰지 말고" in c["prompt"] and "캐묻기(그릴미)" in c["system"])
     check("grill: 안 쓸 때는 규칙 없음", "캐묻기(그릴미)" not in case("cnogrill01", [{"role": "user", "text": "첨삭해 줘", "at": at(1)}])["calls"][0]["system"])
     check("style: 규칙과 도구", "AI가 쓴 티 빼기" in c["system"] and (WORK / "tools" / "ai_check.py").exists())
+    r = case("cpolish001", [{"role": "user", "text": "지원동기 첨삭 [[AITELL]]", "at": at(1)}])
+    a = r["result"]["answer"]
+    check("polish: 티가 남으면 한 번 더 부름", len(r["calls"]) == 2 and r["calls"][1]["system"].startswith("너는 한국어 문장을 다듬는다") and r["calls"][1]["effort"] in ("low", None), len(r["calls"]))
+    check("polish: 도구 없이 빈 폴더에서", not r["calls"][1]["tools"] and "참고 자료" not in r["calls"][1]["prompt"])
+    check("polish: 걸린 문장만 바뀜", "입고 기록의 빈칸부터" in a["text"] and "기여하는 인재" not in a["text"] and "11건" in a["text"] and "마지막 문장은 직접" in a["text"] and a["text"].count("```") == 2, a["text"])
+    check("polish: 과정 보기", any(s[1] == "문장 다듬기" for s in a["steps"]))
+    r = case("cpolish002", [{"role": "user", "text": "지원동기 첨삭 [[AITELLBAD]]", "at": at(1)}])
+    check("polish: 숫자가 바뀌면 버림", len(r["calls"]) == 2 and "기여하는 인재" in r["result"]["answer"]["text"] and "40건" not in r["result"]["answer"]["text"])
+    check("polish: 깨끗하면 안 부름", len(case("cpolish003", [{"role": "user", "text": "첨삭해 줘", "at": at(1)}])["calls"]) == 1)
+    check("polish: 지침보다 앞섬", "지침과 상관없이 늘 지킨다" in c["system"])
     r = case("cgrill0002", [{"role": "user", "text": "소재", "at": at(1), "grill": True}, {"role": "assistant", "text": "```질문\n1. 무엇을 했나요?\n```", "at": at(2)},
                             {"role": "user", "text": "1. 무엇을 했나요?\n입고 기록", "at": at(3)}])
     check("grill: 이어 가기", "그릴미를 이어 가는 중(지금까지 1차례 물음)" in r["calls"][0]["prompt"])

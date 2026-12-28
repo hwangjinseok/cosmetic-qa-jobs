@@ -68,7 +68,7 @@ a:hover { text-decoration: underline; }
 .tile { padding: 52px 0 40px; }
 .tile.slim { padding: 40px 0 6px; }
 .tile.slim .wrap { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; }
-.tile h1 { font-size: 44px; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; margin: 0; }
+.tile h1 { font-size: 44px; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; margin: 0; overflow-wrap: anywhere; }
 .tile.slim h1 { font-size: 32px; }
 .tile.slim .count { margin: 0; font-size: 32px; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; color: var(--blue); font-variant-numeric: tabular-nums; }
 .tile .eyebrow { display: inline-block; margin: 0 0 14px; padding: 6px 12px; border-radius: 9px; background: var(--blue-soft); color: var(--blue-text); font-size: 14px; font-weight: 700; line-height: 1.3; }
@@ -2259,3 +2259,50 @@ button.help-st { cursor: pointer; }
   .fresh .fr-d { margin-left: auto; }
 }
 /* ===== 2026-12-21 새 자료 (끝) ===== */
+
+/* ---------- 화장품과 제약 바꾸기(맨 위 단추 두 개) ---------- */
+html[data-side="pharma"] .gnav a.brand::before { content: "약"; font-size: 15px; }
+:root { --sbh: 62px; --sb: 62px; }
+/* 기업조사 두 칸 표: 긴 주소가 표를 화면 밖으로 밀지 않게 */
+.rcard td.k + td:last-child { overflow-wrap: anywhere; }
+.sides { background: var(--white); }
+.sides-in { max-width: 1240px; margin: 0 auto; padding: 12px 24px 6px; display: grid; grid-template-columns: repeat(2, 238px); gap: 8px; }
+.sides a { display: flex; align-items: center; justify-content: center; gap: 9px; height: 44px; border-radius: 14px; background: var(--g100); color: var(--g700); font-size: 17px; font-weight: 750; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; transition: background .12s; }
+.sides a:hover { background: var(--g200); }
+.sides a:focus-visible { outline: 2.5px solid var(--olive); outline-offset: 2px; }
+.sides i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; background: var(--white); color: var(--olive-text); font-style: normal; font-size: 14px; font-weight: 800; line-height: 1; }
+.sides a.on, .sides a.on:hover { background: var(--olive); color: #fff; }
+.sides a.on i { background: #fff; color: #5f7422; }
+[data-theme="dark"] .sides a.on, [data-theme="dark"] .sides a.on:hover { color: #14170c; }
+.gnav a.brand span { display: none !important; }
+.gnav a.brand { margin-right: 10px; }
+.nav-sheet { top: calc(64px + var(--sb)); }
+.cw { height: calc(100dvh - 64px - var(--sbh)); }
+.lock { min-height: calc(100dvh - 64px - var(--sbh)); }
+@media (max-width: 1023px) { .pside { top: calc(126px + var(--sb)); max-height: calc(100dvh - 146px - var(--sb)); } }
+@media (max-width: 767px) {
+  :root { --sbh: 54px; --sb: 54px; }
+  .sides-in { grid-template-columns: 1fr 1fr; padding: 8px 12px 4px; gap: 6px; }
+  .sides a { height: 42px; font-size: 15.5px; gap: 7px; border-radius: 13px; }
+  .sides i { width: 24px; height: 24px; font-size: 13px; border-radius: 8px; }
+  .nav-sheet { top: calc(56px + var(--sb)); }
+  .cw { height: calc(100dvh - 56px - var(--sbh)); }
+  .lock { min-height: calc(100dvh - 56px - var(--sbh)); }
+  .cw-side { top: calc(56px + var(--sb)); }
+  .pside { top: calc(118px + var(--sb)); max-height: calc(100dvh - 130px - var(--sb)); }
+}
+@media (max-width: 359px) { .sides a { font-size: 14px; } .sides i { display: none; } }
+@media print { .sides { display: none; } }
+
+/* 제약 쪽 기준 표: 한 갈래에 표가 여럿이라 표 제목 위를 띄우고, 휴대폰에서 세 칸 이하 표는 옆으로 밀지 않고 보게 한다 */
+html[data-side="pharma"] .prep .tbl + .caption { margin-top: 28px; }
+@media (max-width: 640px) {
+  html[data-side="pharma"] .prep .tbl table.plain.lim:not(:has(th:nth-child(4))) { min-width: 0; }
+  html[data-side="pharma"] .prep .tbl table.plain.lim:not(:has(th:nth-child(4))) th, html[data-side="pharma"] .prep .tbl table.plain.lim:not(:has(th:nth-child(4))) td { padding: 12px 10px; font-size: 14px; line-height: 1.5; }
+  html[data-side="pharma"] .prep .tbl table.plain.lim td:first-child { white-space: normal; min-width: 84px; }
+  /* 기업조사 표도 옆으로 밀리지 않게 제목 칸은 줄을 바꾼다. 그래도 넘치는 표(app.js 가 fit 을 붙인다)만 긴 이름을 칸 안에서 끊는다 */
+  html[data-side="pharma"] .rcard th { white-space: normal; }
+  html[data-side="pharma"] .rcard th, html[data-side="pharma"] .rcard td { padding-right: 9px; }
+  html[data-side="pharma"] .rcard th:last-child, html[data-side="pharma"] .rcard td:last-child { padding-right: 0; min-width: 92px; }
+  html[data-side="pharma"] .rcard .tbl.fit th, html[data-side="pharma"] .rcard .tbl.fit td { min-width: 76px; overflow-wrap: anywhere; }
+}

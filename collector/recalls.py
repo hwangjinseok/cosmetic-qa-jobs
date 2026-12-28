@@ -18,15 +18,19 @@ from datetime import datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
 
+import side
 import store
 
-DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
+DATA = side.DATA
 KST = timezone(timedelta(hours=9))
-USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmetic-qa-jobs)"
+USER_AGENT = side.USER_AGENT
 HOST = "https://www.consumer.go.kr"
-BASE = HOST + "/user/ftc/consumer/recallInfo/627/"
-LIST_URL = BASE + "selectRecallInfoInternalList.do?hbrdSe=1&searchCondition1=0206&page={page}&row=30"
-DETAIL_URL = BASE + "selectRecallInfoInternalDetail.do?recallSn={sn}&searchCondition1=0206"
+MENU, CODE, KIND = ("624", "0204", "의약품") if side.PHARMA else ("627", "0206", "화장품")   # 소비자24 메뉴 번호와 품목 번호
+BASE = HOST + "/user/ftc/consumer/recallInfo/" + MENU + "/"
+LIST_URL = BASE + "selectRecallInfoInternalList.do?hbrdSe=1&searchCondition1=" + CODE + "&page={page}&row=30"
+DETAIL_URL = BASE + "selectRecallInfoInternalDetail.do?recallSn={sn}&searchCondition1=" + CODE
+# 제약 쪽: 한약재(약초) 회수는 싣지 않는다. 이산화황, 중금속, 잔류농약처럼 약초에만 있는 시험 이름이거나 사유가 성상(관능)뿐인 리콜명령
+HERB = re.compile(r"이산화황|중금속|카드뮴|잔류농약|벤조피렌|곰팡이독소|회분|확인시험|정량법|순도시험\s*\[?\(?\d|이물-|관능|성상|주피")
 DELAY_SEC = 2.5
 MAX_PAGES = 5
 CISS = "https://www.ciss.go.kr"
@@ -53,6 +57,10 @@ CISS_VIEW = CISS + "/www/selectBbsNttPrductView.do?key=738&pKnd=&bKnd=brknews&nt
 
 ITEM = re.compile(r'<li class="structured-item">(.*?)(?=<li class="structured-item">|</ul>\s*</div>\s*<div class="pag|\Z)', re.S)
 PAIR = re.compile(r'<strong class="key">\s*(.*?)\s*</strong>\s*<span class="value">(.*?)</span>', re.S)
+
+
+def herbal(row):
+    return side.PHARMA and row.get("kind") == "리콜명령" and "영업자" not in row.get("reason", "") and bool(HERB.search(row.get("reason", "")))
 
 
 def text(html):
@@ -138,6 +146,8 @@ def main():
         sys.exit(1)
 
     new = 0
+    skip = set(old.get("skip") or [])   # 전에 상세를 읽고 뺀 한약재 회수. 다시 받지 않는다
+    rows = [r for r in rows if r["sn"] not in skip]
     for row in rows:
         prev = known.get(row["sn"])
         if prev and prev.get("kind"):
@@ -155,9 +165,11 @@ def main():
     for sn, prev in known.items():
         if sn not in seen:
             rows.append(prev)
+    skip.update(r["sn"] for r in rows if herbal(r))
+    rows = [r for r in rows if r["sn"] not in skip]
     rows.sort(key=lambda r: (r["start"], r["sn"]), reverse=True)
-    abroad = overseas(old.get("overseas") or [], args.backfill)
-    store.write_text(path, json.dumps({"checked": today, "slot": half_day(datetime.now(KST)), "source": "소비자24 리콜-화장품(식품의약품안전처 공표)", "items": rows, "overseas": abroad}, ensure_ascii=False, indent=1) + "\n")
+    abroad = [] if side.PHARMA else overseas(old.get("overseas") or [], args.backfill)   # 해외 판매차단 안내는 화장품만
+    store.write_text(path, json.dumps({"checked": today, "slot": half_day(datetime.now(KST)), "source": "소비자24 리콜-" + KIND + "(식품의약품안전처 공표)", "items": rows, "overseas": abroad, **({"skip": sorted(skip)} if skip else {})}, ensure_ascii=False, indent=1) + "\n")
     print(f"회수 공표 {len(rows)}건, 새로 읽은 상세 {new}건, 해외 판매차단 {len(abroad)}건")
 
 

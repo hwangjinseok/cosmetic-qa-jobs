@@ -3,6 +3,7 @@
 먼저 시험 서버를 켠다: python tools/chat_test/serve.py 8791 (사이트 전체와, 가짜 GitHub 로 도는 첨삭 탭)
 python tools/help_shots.py [키 ...]   키(start, postings, chat-1 등)를 주면 그것만 다시 찍는다(help.json 은 전체를 다시 쓴다)
                                       키를 none 으로 주면 아무것도 찍지 않고 help.json 글만 다시 쓴다
+제약 쪽: SITE_SIDE=pharma 를 주면 /pharma/ 화면을 찍어 docs/pharma/help 에 쓴다. 글은 아래 PAGES 에서 PH_TEXT, PH_STEP 으로 바꾼다
 필요: pip install playwright pillow, 브라우저는 설치된 Edge 를 쓴다.
 첨삭 탭, 캘린더, 연습 기록은 가짜 서버(boot.js, 시험용 비밀번호 test1234)에서 예시 자료를 만들어 찍는다.
 진짜 서버(*.workers.dev)와 raw.githubusercontent.com 으로 가는 요청은 모두 막는다.
@@ -18,9 +19,10 @@ import time
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("HELP_BASE", "http://localhost:8791/")   # 다른 포트로 시험할 때 HELP_BASE 로 바꾼다
+PH = os.environ.get("SITE_SIDE") == "pharma"   # 제약 품질 채용 쪽 사용법
+BASE = os.environ.get("HELP_BASE", "http://localhost:8791/") + ("pharma/" if PH else "")   # 다른 포트로 시험할 때 HELP_BASE 로 바꾼다
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.environ.get("HELP_OUT") or os.path.join(REPO, "docs", "help")   # 시험 삼아 찍을 때는 HELP_OUT 에 다른 폴더
+OUT = os.environ.get("HELP_OUT") or os.path.join(REPO, "docs", *(["pharma"] if PH else []), "help")   # 시험 삼아 찍을 때는 HELP_OUT 에 다른 폴더
 DSF = 1.5
 W = 1280
 PW = "test1234"   # 로컬 시험 서버(boot.js)의 시험용 비밀번호
@@ -137,6 +139,9 @@ def M(sel, title, text="", **kw):
 
 
 # ---------------------------------------------------------------- 페이지별 준비
+CO, CO_ID = ("유한양행", "yuhan") if PH else ("코스맥스", "")   # 첨삭 탭 예시 대화에 나오는 회사
+
+
 def go(pg, url, sel):
     pg.goto(BASE + url, wait_until="networkidle")
     wait(pg, sel)
@@ -150,8 +155,8 @@ def scroll_to(pg, sel, off=70):
 # 이 브라우저에 남은 내 자료(즐겨찾기, 열쇠, 받아 둔 자료, 첨삭 탭 기록)를 지운다
 def reset_local(pg):
     pg.evaluate("""() => {
-      Object.keys(localStorage).forEach((k) => { if (/^(cq\\.|cqj\\.fav|cqj\\.cal|chat-)/.test(k)) localStorage.removeItem(k); });
-      localStorage.setItem('cq.migrated', '1');
+      Object.keys(localStorage).forEach((k) => { if (/^(ph:)?(cq\\.|cqj\\.fav|cqj\\.cal|chat-)/.test(k)) localStorage.removeItem(k); });
+      ['', 'ph:'].forEach((p) => localStorage.setItem(p + 'cq.migrated', '1'));
       sessionStorage.clear();
     }""")
 
@@ -168,8 +173,11 @@ def prep_fw_menu(pg):
 
 def prep_postings(pg):
     go(pg, "index.html", ".posts li")
-    pg.click('[data-job="QA"]')
+    if not PH:
+        pg.click('[data-job="QA"]')
     pg.click("#f-more")
+    pg.wait_for_timeout(300)
+    pg.click('[data-toggle="dorm"]')   # 조건을 하나 골라야 '초기화'가 나온다
     pg.wait_for_timeout(300)
     pg.evaluate("() => scrollTo(0, 0)")
 
@@ -207,7 +215,7 @@ def company_id(pg):
     go(pg, "companies.html", ".cards .card")
     return pg.evaluate("""() => {
       const cards = [...document.querySelectorAll('.cards .card')];
-      const c = cards.find((x) => /기업조사/.test(x.textContent) && /CGMP/.test(x.textContent) && x.querySelector('.open'))
+      const c = cards.find((x) => /기업조사/.test(x.textContent) && (/CGMP/.test(x.textContent) || document.documentElement.dataset.side) && x.querySelector('.open'))
         || cards.find((x) => /기업조사/.test(x.textContent) && x.querySelector('.open')) || cards[0];
       return new URL(c.querySelector('.card-link').href).search;
     }""")
@@ -222,7 +230,7 @@ def show_posts(pg):
 
 
 def open_company(pg):
-    go(pg, "company.html?id=goodai", "#company > *")
+    go(pg, "company.html?id=" + ("boryung" if PH else "goodai"), "#company > *")
     if not pg.is_visible("#company .facts"):
         go(pg, "company.html" + company_id(pg), "#company header")
 
@@ -234,7 +242,7 @@ def prep_company(pg):
 
 def data_json(name, default):
     try:
-        return json.load(open(os.path.join(REPO, "docs", "data", name), encoding="utf-8"))
+        return json.load(open(os.path.join(REPO, "docs", *(["pharma"] if PH else []), "data", name), encoding="utf-8"))
     except (OSError, ValueError):
         return default
 
@@ -306,9 +314,12 @@ def prep_guide_phone(pg):
 
 
 # 연습 카드: 정해 둔 질문을 띄우고, 말하기로 받아 적은 뒤 멈춘 화면
-IV_Q = "완제품 시험에서 부적합(기준일탈)이 나오면 어떻게 하겠습니까?"
+IV_Q = "제조기록서를 검토하다가 서명이 빠진 칸을 발견하면 어떻게 하겠습니까?" if PH else "완제품 시험에서 부적합(기준일탈)이 나오면 어떻게 하겠습니까?"
 SAY = ("먼저 해당 제조단위를 보류하고 품질책임자에게 보고하겠습니다. 다음으로 시험 과정에 실수가 없었는지 기기와 시약, 계산을 확인하겠습니다. "
        "실수가 없다면 제조 기록과 원료까지 살펴 원인을 찾고, 다시 생기지 않도록 절차를 고치겠습니다.")
+if PH:
+    SAY = ("먼저 그 제조번호의 출하 검토를 멈추고, 빠진 칸이 어떤 작업인지 확인하겠습니다. 다음으로 작업자와 확인자에게 실제로 한 일인지 설비 기록과 함께 묻겠습니다. "
+           "한 일이 맞으면 절차에 따라 날짜와 사유를 적어 보완하고, 근거가 없으면 일탈로 올려 품질 영향을 평가하겠습니다.")
 
 
 def open_drill(pg):
@@ -384,10 +395,11 @@ def prep_essay(pg):
 
 def prep_essay_tips(pg):
     pg.goto("about:blank")
-    go(pg, "essay.html?c=cosmax#tip", "#essays .es-co")
+    go(pg, "essay.html?c=" + (CO_ID or "cosmax") + "#tip", "#essays .es-co")
     wait(pg, "#tips .es-kinds")
-    if not pg.is_visible('#tips [data-kind="ODM"].on'):
-        pg.click('#tips [data-kind="ODM"]')
+    kind = "완제의약품" if PH else "ODM"
+    if not pg.is_visible('#tips [data-kind="%s"].on' % kind):
+        pg.click('#tips [data-kind="%s"]' % kind)
         pg.wait_for_timeout(300)
     pg.evaluate("() => { const d = document.querySelector('#tips details[data-tk=\"motive\"]'); if (d) d.open = true; }")
     pg.wait_for_timeout(200)
@@ -444,7 +456,8 @@ SEED_TODO = """async () => {
   const p = ps.find((x) => x.status === 'open' && !x.dup && x.company_id && x.deadline >= day(1) && x.deadline <= day(3));
   if (p) CQ.set('fav', p.id, { at: now, snap: { id: p.id, company: p.company, company_id: p.company_id, title: p.title, url: p.url, job: p.job, source: p.source, deadline: p.deadline, first_seen: p.first_seen, status: p.status } });
   Object.keys(CQ.get('favco')).forEach((k) => CQ.set('favco', k, null));
-  const c = Object.keys(fr.companies).find((k) => rs[k] && fr.companies[k].some((x) => x.k === 'news'));
+  const today = ps.filter((x) => x.status === 'open' && !x.dup && x.company_id && String(x.first_seen).slice(0, 10) === day(0)).sort((a, b) => !!b.entry - !!a.entry)[0] || {};
+  const c = Object.keys(fr.companies).find((k) => rs[k] && fr.companies[k].some((x) => x.k === 'news')) || today.company_id;
   if (c) CQ.set('favco', c, { at: now });
 }"""
 IV_DAY = {"d": ""}
@@ -615,26 +628,26 @@ def chat_seed(pg):
     go(pg, "index.html", ".posts li")
     reset_local(pg)
     chat_login(pg)
-    prompt_click(pg, '[data-act="f-new"]', "코스맥스 QA")
+    prompt_click(pg, '[data-act="f-new"]', CO + " QA")
     prompt_click(pg, '[data-act="f-new"]', "모의 면접")
     # 폴더 안 폴더와 폴더 지침
-    fmenu_pick(pg, "코스맥스 QA", "하위 폴더 만들기", "1차 면접")
-    fmenu_pick(pg, "코스맥스 QA", "폴더 지침")
+    fmenu_pick(pg, CO + " QA", "하위 폴더 만들기", "1차 면접")
+    fmenu_pick(pg, CO + " QA", "폴더 지침")
     wait(pg, "#fg-t")
-    pg.fill("#fg-t", "ODM 회사예요. 고객사 기준과 출하 일정을 함께 생각해서 봐 줘.")
+    pg.fill("#fg-t", "완제의약품 회사예요. 품목 수가 많은 공장이라는 점을 생각해서 봐 줘." if PH else "ODM 회사예요. 고객사 기준과 출하 일정을 함께 생각해서 봐 줘.")
     pg.click('#fg-f button[type="submit"]')
     pg.wait_for_timeout(800)
     # 폴더 안에서 새 질문
-    fclick(pg, "코스맥스 QA", "f-add")
-    chat_ask(pg, "코스맥스 품질보증 지원동기 첨삭해 줘. 700자 제한이고, 실험 기록 경험을 살리고 싶어.\n\n" + DRAFT)
+    fclick(pg, CO + " QA", "f-add")
+    chat_ask(pg, CO + " 품질보증 지원동기 첨삭해 줘. 700자 제한이고, 실험 기록 경험을 살리고 싶어.\n\n" + DRAFT)
     fclick(pg, "1차 면접", "f-add")
     chat_ask(pg, "OOS와 일탈의 차이를 면접에서 1분 안에 말하는 법")
     pg.click("#new")
     pg.wait_for_timeout(400)
-    chat_ask(pg, "화장품 QC 신입 면접에서 나올 질문 10개 뽑아 줘")
+    chat_ask(pg, ("제약 QA" if PH else "화장품 QC") + " 신입 면접에서 나올 질문 10개 뽑아 줘")
     # 모의 면접: 준비 탭 연습에서 'Claude에게 평가받기'를 누른 것처럼 들어온다
     before = answers(pg)
-    pg.evaluate("""(o) => { sessionStorage.setItem('cq.iv', JSON.stringify(o)); location.hash = '#iv'; }""",
+    pg.evaluate("""(o) => { sessionStorage.setItem((document.documentElement.dataset.side ? 'ph:' : '') + 'cq.iv', JSON.stringify(o)); location.hash = '#iv'; }""",
                 {"type": "실무 면접", "question": IV_Q, "answer": SAY, "secs": 23, "chars": len(SAY.replace(" ", "")), "source": "drill"})
     pg.wait_for_function("() => /면접 답변 평가해 줘/.test(document.getElementById('msgs').innerText)", timeout=20000)
     wait_answer(pg, 0)
@@ -671,23 +684,24 @@ def prep_chat(pg):
     open_conv(pg, "지원동기")
     pg.fill("#q", "")
     msgs_scroll(pg, "top")
-    fmenu(pg, "코스맥스 QA", True)
+    fmenu(pg, CO + " QA", True)
     pg.hover("#msgs .msg.me .bub")   # 질문 아래 줄은 마우스를 올려야 보인다
     pg.wait_for_timeout(300)
 
 
 def prep_chat_block(pg):
     chat_seed(pg)
-    fmenu(pg, "코스맥스 QA", False)
+    fmenu(pg, CO + " QA", False)
     open_conv(pg, "지원동기")
-    msgs_scroll(pg, "bottom")
+    pg.evaluate("() => { const b = document.querySelector('#msgs .blk'); const m = document.getElementById('msgs'); m.scrollTop += b.getBoundingClientRect().top - m.getBoundingClientRect().top - 60; }")
+    pg.wait_for_timeout(300)
     pg.click('#msgs [data-act="chk-menu"]')
     wait(pg, ".cq-menu")
 
 
 def prep_chat_diff(pg):
     chat_seed(pg)
-    fmenu(pg, "코스맥스 QA", False)
+    fmenu(pg, CO + " QA", False)
     open_conv(pg, "지원동기")
     pg.click('#msgs [data-act="diff"]')
     wait(pg, ".df")
@@ -699,7 +713,7 @@ def prep_chat_diff(pg):
 
 def prep_chat_plus(pg):
     chat_seed(pg)
-    fmenu(pg, "코스맥스 QA", False)
+    fmenu(pg, CO + " QA", False)
     open_conv(pg, "지원동기")
     if pg.locator("#msgs .df").count():   # 앞 화면에서 연 비교는 닫는다
         pg.click('#msgs [data-act="diff"]')
@@ -727,7 +741,7 @@ def prep_chat_grill(pg):
     pg.wait_for_timeout(200)
     pg.locator(".cq-menu .cq-mi", has_text="그릴미").click()
     pg.keyboard.press("Escape")
-    chat_ask(pg, "코스맥스 지원동기에 쓸 소재를 찾고 싶어")
+    chat_ask(pg, CO + " 지원동기에 쓸 소재를 찾고 싶어")
     pg.locator('#msgs [data-act="gq-o"]', has_text="추천대로").click()
     pg.locator("#msgs .gq-t").nth(1).fill("첫 주에 로트 번호 칸이 비어 있는 기록을 11건 찾았어")
     pg.evaluate("() => document.activeElement.blur()")
@@ -743,9 +757,9 @@ def prep_chat_next(pg):
 
 def prep_chat_live(pg):
     chat_seed(pg)
-    fmenu(pg, "코스맥스 QA", False)
+    fmenu(pg, CO + " QA", False)
     open_conv(pg, "지원동기")
-    pg.evaluate("() => localStorage.setItem('chat-model', 'opus')")
+    pg.evaluate("() => localStorage.setItem((document.documentElement.dataset.side ? 'ph:' : '') + 'chat-model', 'opus')")
     chat_ask(pg, "지원동기 첫 문장을 세 가지 버전으로 다시 써 줘", wait_done=False)
     pg.wait_for_function("() => /답을 쓰는 중/.test((document.getElementById('live-st') || {}).textContent || '')", timeout=30000)
     chat_ask(pg, "두 번째 버전으로 700자 전체를 다시 써 줘", wait_done=False)
@@ -758,7 +772,7 @@ def prep_chat_live(pg):
 
 def open_iv_conv(pg):
     chat_seed(pg)
-    fmenu(pg, "코스맥스 QA", False)
+    fmenu(pg, CO + " QA", False)
     open_conv(pg, "면접 답변 평가")
     pg.evaluate("() => { const t = document.querySelector('#msgs .thumb'); if (t) t.scrollIntoView({ block: 'center' }); }")
     pg.wait_for_function("() => [...document.querySelectorAll('#msgs .thumb img')].every((i) => i.complete && i.naturalWidth > 0)", timeout=15000)
@@ -787,7 +801,7 @@ def prep_chat_docs(pg):
     pg.locator("#main a.btn", has_text="서류 추가").first.click()
     wait(pg, "#de-title")
     pg.fill("#de-title", "이력서")
-    pg.fill("#de-text", "학력: OO대학교 화학과 졸업 예정\n전공 실험: 분석화학, 기기분석(HPLC, UV-Vis), 미생물학 실험\n자격: 화학분석기사 필기 합격, 토익 850\n경험: 학부연구생 6개월, 시험법 조건 검토와 실험노트 관리\n교육: 화장품 GMP 기초 교육 이수")
+    pg.fill("#de-text", "학력: OO대학교 화학과 졸업 예정\n전공 실험: 분석화학, 기기분석(HPLC, UV-Vis), 미생물학 실험\n자격: 화학분석기사 필기 합격, 토익 850\n경험: 학부연구생 6개월, 시험법 조건 검토와 실험노트 관리\n교육: %s GMP 기초 교육 이수" % ("의약품" if PH else "화장품"))
     pg.evaluate("() => scrollTo(0, 0)")
     pg.wait_for_timeout(400)
 
@@ -821,8 +835,8 @@ PAGES = [
              M(".theme", "다크 모드", "스위치를 켜면 화면이 어두워져. 고른 값은 이 기기에 저장돼.", at="b", pad=2),
          ]),
              dict(img="start-fw.webp", prep=prep_fw_menu, vh=330, clip=".fw-menu, .fw-btn", pad=40, caption="폭죽 단추를 누르면", marks=[
-                 M('[data-fw="pop"]', "폭죽 터트리기", "화면 위로 불꽃이 3초쯤 터지고 사라져. 여러 번 누르면 더 많이 터져.", at="l", pad=3),
-                 M('[data-fw="video"]', "폭죽 영상 보기", "불꽃놀이 영상 창이 열려. 1시간 불꽃놀이와 서울세계불꽃축제 공식 영상(2026 한국팀, 영국팀, 미국팀, 2024 하이라이트) 중에 골라 보고, 닫으면 영상도 멈춰.", at="l", pad=3),
+                 M(".fw-menu button", "폭죽 터트리기", "화면 위로 불꽃이 3초쯤 터지고 사라져. 여러 번 누르면 더 많이 터져.", has="터트리기", at="l", pad=3),
+                 M(".fw-menu button", "폭죽 영상 보기", "불꽃놀이 영상 창이 열려. 1시간 불꽃놀이와 서울세계불꽃축제 공식 영상(2026 한국팀, 영국팀, 미국팀, 2024 하이라이트) 중에 골라 보고, 닫으면 영상도 멈춰.", has="영상 보기", at="l", pad=3),
              ])],
          tips=["별을 눌러 둔 공고와 회사, 캘린더 일정, 면접 평가 기록은 첨삭 탭 비밀번호를 **한 번 넣은 기기끼리 똑같이** 보여. 넣기 전에는 이 기기에만 있어.",
                "고른 필터, 연습 카드 표시(준비됨, 미흡), 다크 모드는 이 기기에만 저장돼.",
@@ -913,7 +927,7 @@ PAGES = [
     dict(key="guide", tab="용어와 면접", title="준비: 용어와 면접",
          lead="화장품 QA, QC 면접에 나오는 용어, 기준, 면접 질문, 실제 회수 사례를 정리해 둔 곳이야. 카드로 한 장씩 말하며 연습하고 Claude에게 평가받을 수 있어.",
          shots=[
-             dict(img="guide-1.webp", prep=prep_guide, vh=820, caption="읽기", marks=[
+             dict(img="guide-1.webp", prep=prep_guide, vh=980 if PH else 820, caption="읽기", marks=[
                  M(".pside-in > .pside-pg", "준비 안의 탭", "용어와 면접, 자기소개서, 우대사항, 시험 일정으로 옮겨 가.", all=True, at="tr"),
                  M(".pside-grp.open", "목차", "용어, 기준, 면접 질문, 면접 연습, 회수 사례로 묶여 있어. 누른 부분만 오른쪽에 보이고, 묶음 이름을 누르면 접고 펼쳐.", at="r"),
                  M('.pside-grp[data-grp="drill"] .pside-gh', "면접 연습", "면접 질문과 용어를 카드로 한 장씩 연습하는 '연습 카드'와, Claude에게 평가받은 답이 모이는 '기록'이 있어.", at="r"),
@@ -1077,7 +1091,7 @@ PAGES = [
              dict(img="chat-0.webp", prep=prep_chat_lock, vh=560, caption="들어가기", marks=[
                  M("#lock-pw", "비밀번호", "처음 한 번 넣고 '들어가기'를 누르면 이 기기에서는 다음부터 바로 열려. 캘린더, 지원 현황 맞추기, 연습 기록도 같은 비밀번호로 열려."),
              ]),
-             dict(img="chat-1.webp", prep=prep_chat, vh=860, caption="대화 화면", marks=[
+             dict(img="chat-1.webp", prep=prep_chat, vh=920, caption="대화 화면", marks=[
                  M("#new", "새 질문", "새 대화를 열어."),
                  M("#find", "대화 검색", "띄어 쓴 낱말이 제목이나 내용에 모두 들어 있는 대화를 찾아. 찾은 자리가 목록에 같이 보여."),
                  M(".cw-fold.top", "폴더", "'+ 새 폴더'로 만들어. 폴더에 마우스를 올리면 +와 ⋯가 보여(휴대폰은 늘 보여). +는 그 폴더에 새 질문이야. 폴더 안에 폴더를 한 단계 더 만들 수 있고, 대화나 폴더를 끌어다 넣어.", all=True, at="tr"),
@@ -1088,20 +1102,20 @@ PAGES = [
                  M(".msg.me .msg-meta", "내 질문 아래", "질문에 마우스를 올리면(휴대폰은 질문을 누르면) 글자 수, 복사, 고치기, 자주 쓰는 부탁에 추가가 보여. 고치기를 누르면 질문을 고쳐 그 자리부터 다시 물어.", at="l"),
                  M(".cw-foot", "사용량 안내", "Claude 사용량은 매주 목요일 오전 11시에 다시 채워져.", at="t"),
              ]),
-             dict(img="chat-2.webp", prep=prep_chat_block, vh=860, clip="#msgs .msg.ai .blk, .cq-menu", pad=12, caption="첨삭본 상자", marks=[
+             dict(img="chat-2.webp", prep=prep_chat_block, vh=920, clip="#msgs .msg.ai .blk, .cq-menu", pad=12, caption="첨삭본 상자", marks=[
                  M("#msgs .blk-h", "첨삭본", "고쳐 쓴 글은 상자로 따로 나오고 글자 수가 붙어."),
                  M('#msgs [data-act="copy-blk"]', "복사", "상자 글만 복사해.", at="bl"),
                  M('#msgs [data-act="diff"]', "비교", "원래 글과 견줘서 바뀐 곳을 보여 줘(아래 화면).", at="b"),
                  M(".cq-menu", "점검", "'점검'을 누르면 열려. 따로 검토는 누가 썼는지 모르는 사람이 처음 읽듯 이 글만 같은 기준으로 다시 평가해. 제출 전 점검은 다른 회사 이름, 맞춤법, 글자 수, 문항에 다 답했는지 확인해. 글자 수 맞춤은 글자 수와 세는 방법(공백 포함, 공백 제외, 바이트)을 넣으면 그 제한에 맞춰 고쳐 줘.", at="r"),
                  M('#msgs [data-act="save-menu"]', "저장", "내 서류, 답변 모음(회사와 문항을 붙여 모아 두기. 회사를 비우면 공통에 들어가고, Claude 피드백도 같이 담겨서 답변을 누르면 나와), 내보내기(텍스트, Word) 중에 골라.", at="tr"),
              ]),
-             dict(img="chat-3.webp", prep=prep_chat_diff, vh=860, clip="#msgs .blk", pad=12, caption="비교", marks=[
+             dict(img="chat-3.webp", prep=prep_chat_diff, vh=920, clip="#msgs .blk", pad=12, caption="비교", marks=[
                  M("#msgs .df-bar", "바뀐 곳", "바뀐 곳 수와 합친 글의 글자 수야. '모두 받기', '모두 원래대로'로 한꺼번에 정해."),
                  M("#msgs .df-h:not(.off)", "지운 곳, 넣은 곳", "'비교'를 누르면 원래 글과 견줘 보여 줘. 빨간 줄은 지운 글, 파란 글은 넣은 글이야. 옆 '원래대로'를 누르면 그곳만 원래 글로 돌아가.", at="t"),
                  M("#msgs .df-h.off", "받기", "원래 글로 돌린 곳이야. '받기'를 누르면 고친 글로 다시 바꿔.", at="l"),
                  M("#msgs .df .blk-a", "합친 글 복사, 저장", "고른 대로 합친 글을 복사하거나 내 서류, 답변 모음에 저장해.", at="l"),
              ]),
-             dict(img="chat-4.webp", prep=prep_chat_plus, vh=860, clip=".cv-form, .cq-menu", pad=12, caption="입력칸과 + 메뉴", marks=[
+             dict(img="chat-4.webp", prep=prep_chat_plus, vh=920, clip=".cv-form, .cq-menu", pad=12, caption="입력칸과 + 메뉴", marks=[
                  M("#q-plus", "+", "누르면 메뉴가 열려.", at="l"),
                  M(".cq-menu .cq-mi", "파일 첨부", "PDF, Word, 엑셀, 한글, 사진 등을 한 번에 10개, 하나에 20MB까지 붙여. 입력칸에 끌어다 놓거나 붙여 넣어도 돼.", has="파일 첨부", at="r"),
                  M(".cq-menu .cq-mi", "대화 불러오기", "다른 대화를 5개까지 골라 같이 보내. 앞에서 한 이야기를 이어서 물을 때 좋아.", has="대화 불러오기", at="r"),
@@ -1113,7 +1127,7 @@ PAGES = [
                  M("#q-mic", "말로 입력", "누르고 말하면 입력칸에 글로 적혀. 다시 누르면 멈춰.", at="b"),
                  M("#q-go", "보내기", "누르거나 Enter를 쳐. Shift+Enter는 줄바꿈이야.", at="tr"),
              ]),
-             dict(img="chat-10.webp", prep=prep_chat_grill, vh=1000, clip="#msgs .gq", pad=26, caption="그릴미로 캐묻기", marks=[
+             dict(img="chat-10.webp", prep=prep_chat_grill, vh=1060, clip="#msgs .gq", pad=26, caption="그릴미로 캐묻기", marks=[
                  M("#msgs .gq-r", "추천", "방향을 고르는 질문에는 Claude가 추천하는 답이 붙어. 너만 아는 일을 묻는 질문에는 추천이 없어.", at="r"),
                  M("#msgs .gq .pick-o", "보기", "누르면 아래 칸에 채워져. 한 번 더 누르면 지워져.", at="r"),
                  M("#msgs .gq-t", "답 칸", "편하게 적어. 다 안 적어도 되고, 빈칸은 건너뛴 걸로 보내져. 쓰다가 새로 고침해도 남아 있어.", at="tr"),
@@ -1121,10 +1135,10 @@ PAGES = [
                  M('#msgs [data-act="gq-stop"]', "그만 묻고 정리", "그만 묻고, 지금까지 나온 이야기를 정리해 줘.", at="b"),
                  M('#msgs [data-act="gq-go"]', "답 보내기", "적은 답을 한 번에 보내. 더 물을 게 있으면 다음 질문이 와.", at="tr"),
              ]),
-             dict(img="chat-11.webp", prep=prep_chat_next, vh=860, clip="#msgs div.nq", pad=26, caption="이어서 물어보기", marks=[
+             dict(img="chat-11.webp", prep=prep_chat_next, vh=920, clip="#msgs div.nq", pad=26, caption="이어서 물어보기", marks=[
                  M("#msgs div.nq .nq-b", "Q1, Q2, Q3", "방금 답을 읽고 더 깊이 들어가거나 다른 쪽으로 넓혀 볼 질문이야. 누르면 그대로 물어봐. 지난 답의 질문은 접혀 있으니 '이어서 물어보기'를 눌러 펼쳐.", all=True, at="r"),
              ]),
-             dict(img="chat-5.webp", prep=prep_chat_live, vh=860, caption="답을 쓰는 동안", marks=[
+             dict(img="chat-5.webp", prep=prep_chat_live, vh=920, caption="답을 쓰는 동안", marks=[
                  M(".live-st", "진행 상황", "생각하는 중, 자료 찾는 중, 답을 쓰는 중과 걸린 시간이 나오고 글자가 실시간으로 써져. 기다리는 동안 다른 창을 봐도 돼. 답이 오면 탭 제목 앞에 '답이 왔어요'가 붙어."),
                  M("#q-stop", "멈추기", "보내기 옆의 '멈추기'를 누르면 지금까지 쓴 데까지 남기고 멈춰.", at="tr"),
                  M(".msg.me", "기다리는 질문", "답을 쓰는 중에 보낸 질문은 줄을 서 있다가 앞 답이 끝나면 바로 시작해. '지금 바로 질문하기'를 누르면 쓰던 답을 멈추고 이 질문부터 답해. 멈춘 답은 쓴 데까지 남아 있어. '고치기', '취소'도 돼.", has="두 번째 버전", pad=8),
@@ -1142,7 +1156,7 @@ PAGES = [
                  M('#msgs [data-act="cont-new"]', "새 탭에서 이어 가기", "대화가 아주 길어지면 생겨. 새 대화를 열고 지금 대화를 붙여서 이어 가.", at="b"),
                  M("#msgs .pick", "선택 단추", "Claude가 되물을 때 나와. 단추를 누르면 그 답으로 바로 이어 가.", at="tl"),
              ]),
-             dict(img="chat-8.webp", prep=prep_chat_docs, vh=860, caption="내 서류 추가하기('내 서류'를 누르고 '서류 추가')", marks=[
+             dict(img="chat-8.webp", prep=prep_chat_docs, vh=920, caption="내 서류 추가하기('내 서류'를 누르고 '서류 추가')", marks=[
                  M("#de-title", "제목", "이력서, 자기소개서처럼 알아보기 쉬운 이름을 적어."),
                  M("#de-kind", "종류", "서류 종류를 골라.", at="tr"),
                  M("#de-file", "파일 올리기", "PDF, Word, 한글 같은 파일을 고르면 글자를 뽑아 내용 칸에 넣어 줘. 글자를 못 뽑는 파일(한글, PPT 등)은 원본으로 저장되고 Claude가 필요할 때 열어 봐.", at="tr"),
@@ -1159,6 +1173,7 @@ PAGES = [
          ],
          tips=["공고나 회사를 붙인 대화는 위쪽 줄에 회사 이름과 지원 단계가 보여. 회사 이름을 누르면 기업조사로, 단계를 누르면 지원 현황의 그 공고로 가.",
                "답을 쓰는 동안 다른 대화로 옮겨 가거나 창을 닫아도 답은 계속 써져. 여러 대화를 동시에 물어볼 수 있고, 끝나면 목록에 '새 답'이 붙어.",
+               "첨삭본이랑 면접 답변은 AI가 쓴 느낌이 나는 문장이 남으면 그 문장만 한 번 더 다듬어서 나와. 늘 켜져 있으니까 따로 누를 건 없어.",
                "Claude가 만든 파일(Word, 엑셀, PDF 등)은 답 아래에서 내려받아.",
                "사용량은 Claude 구독과 함께 써. 한도에 걸리면 다시 쓸 수 있는 시각이 나오고, 그 뒤에 '다시 시도'를 눌러.",
                "공고 카드의 '지원 준비', 연습의 'Claude에게 평가받기'를 누르면 이 화면으로 와서 그 공고나 답변이 붙은 채로 시작해. 공고가 붙은 대화는 머리 아래에 회사, 공고, 마감이 보여.",
@@ -1174,17 +1189,86 @@ PAGES = [
 ]
 
 
+# 제약 쪽 글: (단추 이름, 화면) 이 달라지는 칸은 PH_STEP, 낱말만 다른 곳은 PH_TEXT 로 바꾼다. None 이면 그 칸을 뺀다
+PH_STEP = {
+    ("company-3.webp", "새 소식"): None if not data_json("fresh.json", {}).get("companies") else "",
+    ("start.webp", "공고"): "지금 접수 중인 제약 QA 공고가 다 모여 있어.",
+    ("start.webp", "회사"): "제약, 의료기기 회사 목록이랑 회사별 정보, 기업조사를 볼 수 있어.",
+    ("postings-1.webp", "직무"): None,
+    ("postings-1.webp", "요약 숫자"): "오늘 마감, 3일 안에 마감, 새 공고가 지금 고른 경력 안에서 몇 건인지 보여 줘. 누르면 그 공고만 봐. 맨 오른쪽 칸은 전체 공고와 신입을 한 번에 오가.",
+    ("postings-1.webp", "신입, 경력"): "둘 중 하나만 골라져. 한 번 더 누르면 풀려. 처음에는 신입이 켜져 있어.",
+    ("postings-2.webp", "조건"): "직무, 경력, 지역, 고용형태, 학력, 급여(적힌 공고만), 기숙사, 통근버스, 교대근무 같은 조건과 출처야.",
+    ("companies.webp", "업종, 지역, 사원 수"): "완제의약품, 바이오의약품, 원료의약품, 위탁생산, 수입·유통, 의료기기와 시도, 사원 수(50명 미만, 50~299명, 300명 이상)로 걸러. 사원 수를 고르면 사원 수를 모르는 회사는 빠져.",
+    ("companies.webp", "CGMP 적합업소"): None,
+    ("companies.webp", "회사 카드"): "로고(없으면 이름 첫 글자), 회사 이름, 업종과 규모, 하는 일, 위치와 설립 연도와 사원 수, QA 근무지와 채용 방식, 접수 중 공고 수, 표시(기업조사, 새 소식 수), 홈페이지가 있어. 이름을 누르면 상세 페이지로 가.",
+    ("essay-2.webp", "회사 유형"): "공통, 완제의약품, 바이오의약품, 원료의약품, 위탁생산, 수입·유통, 의료기기 중에 골라. 회사를 골라 정해졌으면 옆에 회사 이름이 붙어.",
+    ("essay-1.webp", "품질 직무"): "품질 직무 지원자가 받은 문항만 남겨.",
+    ("keywords.webp", "직무"): None,
+    ("conews.webp", "분류"): "실적, 공장과 투자, GMP와 인증, 허가와 신약, 회수와 처분, 대표와 임원 인사, 채용으로 걸러.",
+}
+PH_TEXT = [
+    ("화장품 품질(QA, QC) 채용 공고", "제약 품질보증(QA) 채용 공고"),
+    ("접수 중인 화장품 품질 공고 가운데 QA 신입 공고부터", "접수 중인 제약 QA 공고 가운데 신입 공고부터"),
+    ("새로 올라온 QA 신입 공고 수야", "새로 올라온 신입 공고 수야"),
+    ("한 번에 20건씩 보여 주고 '더 보기'로 더 불러와. QA를 고르면 아래에 QC와 품질 공고가 '비슷한 공고'로 따로 나와.", "한 번에 20건씩 보여 주고 '더 보기'로 더 불러와. QA와 QC를 같이 뽑는 공고도 들어 있어."),
+    ("국내 화장품 회사를 규모", "제약, 의료기기 회사를 규모"),
+    ("업종, 지역, CGMP 같은 조건", "업종, 지역 같은 조건"),
+    ("사람인 회사 정보, CGMP 적합업소, 최근 6개월", "사람인 회사 정보, 최근 6개월"),
+    ("매달 첫 목요일에", "매달 둘째 목요일에"),
+    ("화장품 QA, QC 면접에 나오는", "제약 QA 면접에 나오는"),
+    ("화장품 QA 지원자가", "제약 QA 지원자가"),
+    ("토익, 맞춤형화장품조제관리사, 화학분석기사와 품질경영기사의", "토익, 화학분석기사, 품질경영기사, 바이오화학제품제조기사의"),
+    ("업계 신문과 DART 공시에서 화장품 회사 소식을", "제약 신문과 DART 공시에서 제약, 의료기기 회사 소식을"),
+    ("식약처 누리집의 화장품 관련", "식약처 누리집의 의약품 관련"),
+    ("최근 화장품 규제 변화", "최근 의약품 규제 변화"),
+    ("사원 수, 매출, 평균 연봉, CGMP, 접수 중 공고로", "사원 수, 매출, 평균 연봉, 접수 중 공고로"),
+]
+# 두 쪽에 다 붙는 안내(맨 위 단추)
+SIDE_TIP = "맨 위 큰 단추 두 개로 '화장품 품질 채용'과 '제약 품질 채용'을 오가. 공고, 회사, 준비 자료, 지원 현황, 캘린더, 첨삭 대화가 모두 따로고 비밀번호만 같아."
+
+
+def pharma_text(t):
+    for a, b in PH_TEXT:
+        t = t.replace(a, b)
+    return t
+
+
+def pharma_pages():
+    for P in PAGES:
+        if not data_json("research_upd.json", {}):   # 월간 보강을 한 번도 안 했으면 보강 그림은 뺀다
+            P["shots"] = [s for s in P["shots"] if s["img"] != "company-4.webp"]
+        P["lead"] = pharma_text(P.get("lead", ""))
+        P["tips"] = [pharma_text(t) for t in P.get("tips", [])]
+        for s in P["shots"]:
+            keep = []
+            for m in s["marks"]:
+                key = (s["img"], m["step"][0])
+                if key in PH_STEP and PH_STEP[key] is None:
+                    continue
+                m["step"][1] = PH_STEP.get(key) or pharma_text(m["step"][1])
+                keep.append(m)
+            s["marks"] = keep
+        left = [t for t in [P["lead"]] + P["tips"] + [m["step"][1] for s in P["shots"] for m in s["marks"]] if t != SIDE_TIP and re.search(r"화장품|CGMP|브랜드사|ODM", t)]
+        for t in left:
+            print("  화장품 글이 남음", P["key"], t[:80])
+
+
+next(P for P in PAGES if P["key"] == "start")["tips"].insert(0, SIDE_TIP)
+
+
 # saved.html, calendar.html, guide.html 에도 가짜 서버(boot.js)를 끼운다(serve.py 가 chat.html 에 하듯이)
 def inject_boot(route):
     r = route.fetch()
     body = r.text()
     if "/__t/boot.js" not in body:
-        body = body.replace('<script src="sync.js', '<script src="/__t/boot.js"></script>\n<script src="sync.js', 1)
+        body = re.sub(r'(<script src="(?:\.\./)?sync\.js)', r'<script src="/__t/boot.js"></script>\n\1', body, count=1)
     route.fulfill(status=200, body=body, headers={"content-type": "text/html; charset=utf-8", "cache-control": "no-store"})
 
 
 def main():
     only = set(sys.argv[1:])
+    if PH:
+        pharma_pages()
     os.makedirs(OUT, exist_ok=True)
     old = {}
     hp = os.path.join(OUT, "help.json")
@@ -1203,7 +1287,7 @@ def main():
         ctx.route("**/guide.html*", inject_boot)
         ctx.route("**/calendar.html*", inject_boot)
         ctx.add_init_script("""try { localStorage.setItem('theme', 'light');
-          Object.keys(localStorage).forEach((k) => { if (k.indexOf('cqj.f.') === 0 || k === 'cqj.visit') localStorage.removeItem(k); }); } catch (e) {}
+          Object.keys(localStorage).forEach((k) => { if (/^(ph:)?(cqj\\.f\\.|cqj\\.visit$)/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
           document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = 'html { scroll-behavior: auto !important; } .toast { display: none !important; }'; document.head.appendChild(st); });""")
         ctx.add_init_script(FAKE_SPEECH)
         pg = ctx.new_page()

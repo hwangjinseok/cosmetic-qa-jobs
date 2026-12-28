@@ -21,8 +21,10 @@
   "use strict";
   if (window.CQ) return;
   var RAW = "https://raw.githubusercontent.com/hwangjinseok/cosmetic-qa-jobs/main/docs/data/chat_api.json";
+  // 제약 쪽(docs/pharma)은 이 기기의 저장 이름과 서버 주소를 따로 써서 화장품 쪽 자료와 섞이지 않는다. 비밀번호 열쇠만 같이 쓴다
+  var SITE = window.SITE || {}, PRE = SITE.pre || "";
   var NAMES = ["fav", "favco", "cal", "bank", "mem", "iv", "sched", "prefs"];
-  var TOKEN = "chat-token", CACHE = "cq.cache.", PEND = "cq.pending";
+  var TOKEN = "chat-token", CACHE = PRE + "cq.cache.", PEND = PRE + "cq.pending";
 
   function ls(k, v) {
     try {
@@ -43,13 +45,13 @@
   function ready() {
     if (apiP) return apiP;
     apiP = (async function () {
-      var urls = ["data/chat_api.json?t=" + Date.now(), RAW + "?t=" + Date.now()];
+      var urls = [(SITE.root || "") + "data/chat_api.json?t=" + Date.now(), RAW + "?t=" + Date.now()];
       for (var i = 0; i < urls.length; i++) {
         try {
           var r = await fetch(urls[i], { cache: "no-store" });
           if (!r.ok) continue;
           var d = await r.json();
-          if (d && /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$)/.test(d.url)) return d.url.replace(/\/+$/, "");
+          if (d && /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$)/.test(d.url)) return d.url.replace(/\/+$/, "") + (SITE.api || "");
         } catch (e) {}
       }
       apiP = null;  // 다음에 다시 찾는다
@@ -141,7 +143,7 @@
 
   // 예전에 이 기기에만 저장하던 즐겨찾기를 한 번 옮긴다. 서버에 이미 있는 항목은 건드리지 않는다(add).
   (function migrate() {
-    if (ls("cq.migrated")) return;
+    if (PRE || ls("cq.migrated")) return;
     var f = parse(ls("cqj.fav")) || {}, c = parse(ls("cqj.favco")) || {};
     [["fav", f], ["favco", c]].forEach(function (x) {
       var name = x[0], src = x[1];

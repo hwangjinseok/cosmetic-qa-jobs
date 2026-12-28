@@ -37,6 +37,10 @@ ITEM = re.compile(r'<li class="list_box">(.*?)</li>', re.S)
 SKIP = {"대한화장품협회"}
 
 
+# 회원사 목록의 이름이 다른 목록과 달라 같은 회사가 두 번 나오는 곳
+SAME = {"한방미인화장품HBMIC": "한방미인화장품"}
+
+
 def clean(name):
     name = re.sub(r"\(구[ ,].*$", "", name)
     return re.sub(r"\(주\)|㈜|주식회사|\(유\)|유한회사|\(재\)", "", name).strip()
@@ -115,7 +119,7 @@ def main():
     today = datetime.now(KST).date().isoformat()
     out = [{
         "id": "k-" + hashlib.md5(norm(r["name"]).encode("utf-8")).hexdigest()[:10],
-        "name": clean(r["name"]), "group": "", "type": "", "business": "",
+        "name": SAME.get(clean(r["name"]), clean(r["name"])), "group": "", "type": "", "business": "",
         "site": short(r["address"]), "hiring": "", "process": "", "career_url": "",
         "homepage": r["homepage"], "kcia": r["member"], "kcia_base": today,
     } for r in rows]

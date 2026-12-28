@@ -1,6 +1,23 @@
 (function () {
   "use strict";
 
+  // 화장품 쪽과 제약 쪽(docs/pharma)이 이 파일을 같이 쓴다. 제약 화면은 pharma.js 가 window.SITE 에 이름, 업종, 자소서 팁, 회수 사유 같은 값을 넣어 두고, 없으면 화장품 값을 쓴다.
+  // PRE: 이 기기에 저장하는 이름 앞에 붙는 말. 두 쪽의 필터, 외움 표시, 연습 기록이 섞이지 않게 한다
+  var SITE = window.SITE || {}, PRE = SITE.pre || "";
+
+  // 맨 위의 화장품, 제약 단추 줄(.sides)은 화면을 내리면 같이 올라간다. 메뉴 아래에 고정으로 뜨는 창들이 그 높이를 --sb 로 읽는다
+  (function () {
+    var bar = document.querySelector(".sides"), last = -1;
+    if (!bar) return;
+    function set() {
+      var b = Math.max(0, Math.round(bar.getBoundingClientRect().bottom));
+      if (b !== last) { last = b; document.documentElement.style.setProperty("--sb", b + "px"); }
+    }
+    set();
+    addEventListener("scroll", set, { passive: true });
+    addEventListener("resize", set);
+  })();
+
   // 다크 모드 스위치. 고른 값은 이 브라우저에만 저장하고, 고른 적이 없으면 기기 설정을 따른다
   (function () {
     var nav = document.querySelector(".gnav-in");
@@ -377,6 +394,7 @@
   function isAgency(p) { return !!agencyIds[p.company_id] || /채용\s*대행|헤드헌팅|서치펌/.test(p.title || ""); }
   // 업종: 직접 넣은 값이 먼저. 없으면 사업 내용과 업종 이름에서 용기, 원료, 제조, 유통을 가린다
   function kindOf(c, i) {
+    if (SITE.kindOf) return SITE.kindOf(c, i);
     if (c.type === "ODM" || c.type === "제조") return "제조, ODM";
     if (c.type) return c.type;
     var ind = i.industry || "", t = (c.business || "") + " " + ind, made = /화장품 제조업/.test(ind);
@@ -387,7 +405,7 @@
     return "";
   }
   // 사업 내용 원문에서 화장품과 이어지는 묶음만 남긴다(부동산 임대, 태양광 발전 같은 곁가지는 뺀다)
-  var BIZ_KEY = /화장품|화장용|미용|뷰티|향수|비누|마스크팩|용기|패키지|부자재|원료|소재|계면활성|세제|치약|스킨|헤어|네일|OEM|ODM/i;
+  var BIZ_KEY = SITE.bizKey || /화장품|화장용|미용|뷰티|향수|비누|마스크팩|용기|패키지|부자재|원료|소재|계면활성|세제|치약|스킨|헤어|네일|OEM|ODM/i;
   var BIZ_ACT = /제조|도소매|도매|소매|판매|무역|수출|수입|유통|연구|개발|전자상거래|서비스/;
   function bizShort(b, ind) {
     // 화장품이 나오는 첫 묶음만 쓰고, 그 안에서도 화장품과 상관없는 항목(광물자원 중개 등)은 뺀다
@@ -478,11 +496,12 @@
   var known = {};
 
   // 이 브라우저에만 두는 값(필터 기억, 지난 방문 등)
+  function lsName(key) { return key === "cqj.snow" ? key : PRE + key; }   // 눈은 두 쪽이 같이 쓴다
   function store(key) {
-    try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; }
+    try { return JSON.parse(localStorage.getItem(lsName(key))) || {}; } catch (e) { return {}; }
   }
   function keep(key, v) {
-    try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {}
+    try { localStorage.setItem(lsName(key), JSON.stringify(v)); } catch (e) {}
   }
   // 즐겨찾기는 sync.js(window.CQ)의 fav(공고), favco(회사)에 둔다. 이 기기에 바로 저장하고, 비밀번호를 넣은 기기끼리는 서버로 맞춘다
   var CQ = window.CQ;
@@ -522,7 +541,7 @@
   function goPrep(p, kind, more) {
     if (CQ && p.id && !favs()[p.id]) { var now = new Date().toISOString(); CQ.set("fav", p.id, { at: now, u: now, snap: snapOf(p) }); }
     try {
-      sessionStorage.setItem("cq.prep", JSON.stringify(Object.assign({ kind: kind, id: p.id || "", company: p.company || "", company_id: p.company_id || "", title: p.title || "", url: p.url || "",
+      sessionStorage.setItem(PRE + "cq.prep", JSON.stringify(Object.assign({ kind: kind, id: p.id || "", company: p.company || "", company_id: p.company_id || "", title: p.title || "", url: p.url || "",
         job: p.job || "", career: p.career || "", deadline: p.deadline || "", deadline_text: p.deadline_text || "" }, more || {})));
     } catch (e) {}
     location.href = "chat.html#prep";
@@ -675,7 +694,8 @@
   }
   // 단추와 고르기 칸을 state 에 맞춘다
   function paint(state, selects) {
-    document.querySelectorAll("[data-job]").forEach(function (x) { var on = x.dataset.job === state.job; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+    var part = SITE.qaOnly && (state.entry || state.exp || state.temp);   // 제약 쪽의 전체는 신입, 경력, 인턴을 고르지 않았을 때 켜진다
+    document.querySelectorAll("[data-job]").forEach(function (x) { var on = x.dataset.job === state.job && !part; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
     document.querySelectorAll("[data-sec]").forEach(function (x) { var on = x.dataset.sec === state.sec; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
     document.querySelectorAll("[data-toggle]").forEach(function (x) { var on = !!state[x.dataset.toggle]; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
     (selects || []).forEach(function (m) {
@@ -759,6 +779,7 @@
       if (CARD_COND.indexOf(v) < 0 && !(/^수습 \d+개월$/.test(v) && v !== "수습 3개월")) return;
       meta.push('<span class="cond' + (v === "교대근무" ? " warn" : "") + '">' + esc(v) + "</span>");
     });
+    if (SITE.side && /(?:^|[^제])약사(?![법회])/.test(p.title)) meta.push('<span class="cond warn">약사 면허</span>');
     if (isAgency(p)) meta.push('<span class="cond re" title="채용 대행사가 올린 공고">채용 대행</span>');
     meta.push('<span class="src">' + esc(p.source) + "</span>");
     return '<li class="post' + (p.status === "closed" ? " closed" : "") + '" data-post="' + esc(p.id) + '"><div class="post-main">' +
@@ -839,7 +860,8 @@
       var posts = res[0].map(expire).map(ownerOf), types = {}, groups = {}, researched = {}, byId = {}, coBy = {};
       res[1].forEach(function (c) { coBy[c.id] = c; types[c.id] = c.kind; groups[c.id] = c.group; known[c.id] = 1; if (c.research) researched[c.id] = 1; });
       posts.forEach(function (p) { byId[p.id] = p; });
-      var state = { job: "QA", entry: true, exp: false, registered: false, closed: false, pay: false, dorm: false, bus: false, meal: false, noshift: false, type: "", group: "", sido: "", emp: "", sort: "deadline", q: "", fresh: false };
+      var JOB = SITE.qaOnly ? "all" : "QA";   // 제약 쪽은 공고가 모두 QA 라 직무를 고르지 않는다
+      var state = { job: JOB, entry: true, exp: false, registered: false, closed: false, pay: false, dorm: false, bus: false, meal: false, noshift: false, temp: false, type: "", group: "", sido: "", emp: "", sort: "deadline", q: "", fresh: false };
       // 처음 보이는 조건이 QA 신입으로 바뀌어 기억 이름도 새로 쓴다(예전에 기억한 '전체'가 그대로 펴지지 않게)
       var mem = memory("postings2", state, ["q", "fresh"]), SELECTS = [["f-type", "type"], ["f-group", "group"], ["f-sido", "sido"], ["f-emp", "emp"], ["f-sort", "sort"]];
       var CONDS = [["dorm", "기숙사"], ["bus", "통근버스"], ["meal", "식사·식대"]];
@@ -875,6 +897,7 @@
         if (state.emp && (p.employment || "").indexOf(state.emp) < 0) return false;
         for (var k = 0; k < CONDS.length; k++) if (state[CONDS[k][0]] && !has(p, CONDS[k][1])) return false;
         if (state.noshift && has(p, "교대근무")) return false;
+        if (state.temp && !/인턴|계약|전환/.test(p.employment || "")) return false;
         if (state.fresh && !isNew(p)) return false;
         if (q && (p.company + " " + p.title + " " + p.region).toLowerCase().indexOf(q) < 0) return false;
         return true;
@@ -887,7 +910,7 @@
       }
       // 머리 숫자는 지금 고른 직무와 신입, 경력 기준으로 센다(아래 목록과 숫자가 맞게). 넷째 칸은 QA 신입과 전체 공고를 한 번에 오간다
       function tiles() {
-        var mine = state.job === "QA" && state.entry && !state.exp;
+        var mine = state.job === JOB && state.entry && !state.exp && !state.temp;
         var live = posts.filter(function (p) { return p.status === "open" && jobOk(p) && levelOk(p); });
         function num(fn) { return live.filter(fn).length; }
         var nNew = num(isNew), other = posts.filter(function (p) { return p.status === "open" && (mine || (isQA(p) && p.entry)); }).length;
@@ -1000,7 +1023,7 @@
           return;
         }
         if (!e.target.closest('[data-todo="new"]')) return;
-        state.job = "QA"; state.entry = true; state.exp = false; state.fresh = true;
+        state.job = JOB; state.entry = true; state.exp = false; state.temp = false; state.fresh = true;
         redraw();
         box.scrollIntoView({ block: "start", behavior: "smooth" });
       });
@@ -1010,7 +1033,7 @@
       document.querySelectorAll("[data-job]").forEach(function (b) {
         b.addEventListener("click", function () {
           state.job = b.dataset.job;
-          if (state.job === "all") { state.entry = false; state.exp = false; }   // 전체는 직무와 신입, 경력을 한 번에 푼다
+          if (state.job === "all") { state.entry = false; state.exp = false; state.temp = false; }   // 전체는 직무와 신입, 경력을 한 번에 푼다
           redraw();
         });
       });
@@ -1039,8 +1062,8 @@
         if (e.type === "keydown") { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); }
         var k = t.dataset.tile;
         if (k === "fresh") state.fresh = !state.fresh;
-        else if (k === "all") { state.job = "all"; state.entry = false; state.exp = false; }
-        else { state.job = "QA"; state.entry = true; state.exp = false; }
+        else if (k === "all") { state.job = "all"; state.entry = false; state.exp = false; state.temp = false; }
+        else { state.job = JOB; state.entry = true; state.exp = false; state.temp = false; }
         redraw();
         var again = statsEl.querySelector('[data-tile="' + (k === "fresh" ? "fresh" : k === "all" ? "mine" : "all") + '"]');
         if (again && e.type === "keydown") again.focus();
@@ -1191,7 +1214,7 @@
       var box = document.getElementById("company");
       if (!c) { box.innerHTML = '<section class="section"><div class="wrap"><p class="empty">회사를 찾지 못했어요</p></div></section>'; return; }
       var eg = res[3] ? essayGroups(res[3], res[4], res[5])[c.id] : null;
-      document.title = c.name + " | 화장품 품질 채용";
+      document.title = c.name + " | " + (SITE.name || "화장품 품질 채용");
       var mine = res[1].map(expire).map(ownerOf).filter(function (p) { return p.company_id === id; });
       var i = c.info;
       var open = mine.filter(function (p) { return p.status === "open"; }).sort(byDeadline);
@@ -1265,14 +1288,15 @@
 
       var rows = [["설립", i.founded], ["기업형태", i.form], ["사원수", i.employees], ["매출액", i.revenue], [i.pay ? i.pay.year + "년 평균연봉(사람인 추정)" : "", payText(i)], ["업종", i.industry],
         ["사업내용", i.business], ["대표자", i.ceo], ["주소", i.address], ["홈페이지에 표기된 인증", (i.certs || []).join(", ")],
-        ["대한화장품협회", c.kcia || ""]]
+        [SITE.assoc || "대한화장품협회", c.kcia || ""]]
         .filter(function (r) { return r[1]; })
         .map(function (r) { return "<tr><th>" + r[0] + "</th><td>" + esc(r[1]) + "</td></tr>"; }).join("");
       var infoHtml = rows ? "<h2>회사 정보</h2>" + (i.csn ? '<p class="caption">사람인 기업정보</p>' : "") +
         '<table class="plain kv">' + rows + "</table>" : "";
       if (c.cgmp) {
-        infoHtml += '<h2' + (rows ? ' class="next"' : "") + '>CGMP 적합업소</h2><p class="caption">식약처 화장품 GMP 적합업소 현황, ' + esc(c.cgmp_base.replace(/-/g, ".")) + " 기준</p>" +
-          '<div class="tbl"><table class="plain cg"><thead><tr><th>제조소</th><th>적합 판정일</th><th>범위</th></tr></thead><tbody>' +
+        var gm = SITE.gmp || { title: "CGMP 적합업소", note: "식약처 화장품 GMP 적합업소 현황", heads: ["제조소", "적합 판정일", "범위"] };
+        infoHtml += '<h2' + (rows ? ' class="next"' : "") + ">" + gm.title + '</h2><p class="caption">' + gm.note + ", " + esc(c.cgmp_base.replace(/-/g, ".")) + " 기준</p>" +
+          '<div class="tbl"><table class="plain cg"><thead><tr>' + gm.heads.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" +
           c.cgmp.map(function (g) { return "<tr><td>" + esc(g.address) + "</td><td>" + esc(g.date.replace(/-/g, ".")) + "</td><td>" + esc(g.scope) + "</td></tr>"; }).join("") + "</tbody></table></div>";
       }
 
@@ -1281,9 +1305,9 @@
         var names = {};
         [c.name].concat(c.aliases || []).forEach(function (n) { names[normName(n)] = 1; });
         var hit = res[2].items.filter(function (x) { return names[normName(x.company)] || (x.maker && names[normName(x.maker)]); });
-        recallHtml = '<h2 class="next">회수와 판매중지 공표</h2><p class="caption">소비자24 리콜-화장품</p>' +
+        recallHtml = '<h2 class="next">회수와 판매중지 공표</h2><p class="caption">' + RECALL_NOTE + "</p>" +
           (hit.length ? recallRows(hit, false) : '<p class="empty">공표된 회수가 없어요.</p>') +
-          '<p class="more"><a href="https://nedrug.mfds.go.kr/pbp/CCBAO01/getList?searchTypeCode=C" target="_blank" rel="noopener">식약처 화장품 행정처분 조회</a></p>';
+          '<p class="more"><a href="' + (SITE.penalty || ["https://nedrug.mfds.go.kr/pbp/CCBAO01/getList?searchTypeCode=C"])[0] + '" target="_blank" rel="noopener">' + (SITE.penalty || ["", "식약처 화장품 행정처분 조회"])[1] + "</a></p>";
       }
 
       var coNewsHtml = "";
@@ -1324,10 +1348,15 @@
           if (on) { a.setAttribute("aria-current", "true"); if (a.scrollIntoView && a.parentNode.scrollWidth > a.parentNode.clientWidth) a.scrollIntoView({ block: "nearest", inline: "center" }); }
           else a.removeAttribute("aria-current");
         });
+        fitTables();
         if (!scroll) return;
         var lay = box.querySelector(".co-lay"), navH = (document.querySelector(".gnav") || {}).offsetHeight || 0;
         var top = lay.getBoundingClientRect().top + window.scrollY - navH - 8;
         if (window.scrollY > top) window.scrollTo(0, top);
+      }
+      // 휴대폰에서 칸을 다 줄여도 옆으로 넘치는 기업조사 표에만 표시를 붙인다(모양은 style.css)
+      function fitTables() {
+        box.querySelectorAll("#research-body .tbl").forEach(function (t) { if (t.clientWidth && t.scrollWidth > t.clientWidth + 1) t.classList.add("fit"); });
       }
       showGroup(location.hash.slice(1), false);
       window.addEventListener("hashchange", function () { showGroup(location.hash.slice(1), true); });
@@ -1343,6 +1372,7 @@
         document.getElementById("research-note").textContent = (rd.length === 3 ? rd[0] + "년 " + +rd[1] + "월 " + +rd[2] + "일 조사" : "") + (ed ? ", " + ed + " 보강" : "");
         var body = document.getElementById("research-body");
         body.innerHTML = researchCards(html);
+        fitTables();
         // 마지막 보강 때 새로 넣거나 고친 줄(data-u 가 고친 날과 같은 것)에 표시를 붙인다
         if (c.upd && c.upd.e) body.querySelectorAll('[data-u="' + String(c.upd.e).replace(/[^0-9-]/g, "") + '"]').forEach(function (x) { x.classList.add("u-new"); });
       }).catch(function () {
@@ -2253,8 +2283,11 @@
 
   // 회수·판매중지 공표 한 건
   var RECALL_URL = "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/627/selectRecallInfoInternalDetail.do?searchCondition1=0206&recallSn=";
+  var RECALL_NOTE = SITE.recallNote || "소비자24 리콜-화장품";
+  // 자료에 주소(u)가 있으면 그것을, 없으면 소비자24 번호로 만든 주소를 쓴다
+  function recallUrl(x) { return httpUrl(x.u) || (SITE.recallUrl || RECALL_URL) + encodeURIComponent(x.sn); }
   // 회수 사유별 근거와 기준. 공표 사유 문구를 위에서부터 맞춰 보고 처음 맞는 것으로 묶는다
-  var WHY = [
+  var WHY = SITE.why || [
     { k: "미생물 한도 초과", re: /미생물|세균|진균/, grade: "나등급",
       law: "화장품 안전기준 등에 관한 규정 제6조(유통화장품 안전관리 기준) 미생물 한도. 화장품법 제15조 제5호",
       std: ["총호기성생균수: 영유아용 제품류, 눈 화장용 제품류 500개/g(mL) 이하", "물휴지: 세균, 진균 각각 100개/g(mL) 이하", "그 밖의 화장품: 1,000개/g(mL) 이하", "대장균, 녹농균, 황색포도상구균 불검출"],
@@ -2286,7 +2319,7 @@
     return '<div class="tbl"><table class="plain rc"><thead><tr>' + (withCompany ? "<th>업체</th>" : "") + "<th>공표일</th><th>제품</th><th>사유</th><th>구분</th></tr></thead><tbody>" +
       items.map(function (x) {
         return "<tr data-find>" + (withCompany ? "<td>" + esc(cleanName(x.company)) + (x.maker && normName(x.maker) !== normName(x.company) ? '<small>제조 ' + esc(cleanName(x.maker)) + "</small>" : "") + "</td>" : "") +
-          "<td>" + esc(x.start.replace(/-/g, ".")) + '</td><td><a href="' + RECALL_URL + encodeURIComponent(x.sn) + '" target="_blank" rel="noopener">' + esc(x.product) + "</a></td><td>" + esc(x.reason) + "</td><td>" + esc(x.kind) + "</td></tr>";
+          "<td>" + esc(x.start.replace(/-/g, ".")) + '</td><td><a href="' + esc(recallUrl(x)) + '" target="_blank" rel="noopener">' + esc(x.product) + "</a></td><td>" + esc(x.reason) + "</td><td>" + esc(x.kind) + "</td></tr>";
       }).join("") + "</tbody></table></div>";
   }
 
@@ -2332,7 +2365,7 @@
     var mustBox = document.querySelector(".terms.must");
     if (mustBox) {
       var mustDone = {}, mustLeft = false;
-      try { mustDone = JSON.parse(localStorage.getItem("cqj.must") || "{}") || {}; } catch (e) {}
+      try { mustDone = JSON.parse(localStorage.getItem(PRE + "cqj.must") || "{}") || {}; } catch (e) {}
       var paintMust = function () {
         mustBox.querySelectorAll("[data-must]").forEach(function (el) {
           var on = !!mustDone[el.dataset.must];
@@ -2346,7 +2379,7 @@
         if (!b) return;
         var k = b.closest("[data-must]").dataset.must;
         if (mustDone[k]) delete mustDone[k]; else mustDone[k] = 1;
-        try { localStorage.setItem("cqj.must", JSON.stringify(mustDone)); } catch (x) {}
+        try { localStorage.setItem(PRE + "cqj.must", JSON.stringify(mustDone)); } catch (x) {}
         paintMust();
       });
       var leftBtn = document.querySelector("[data-must-left]");
@@ -2364,7 +2397,7 @@
     } });
     opt("recalls.json", null).then(function (d) {
       if (!d || !d.items.length) return;
-      document.getElementById("recall-note").textContent = "소비자24 리콜-화장품";
+      document.getElementById("recall-note").textContent = RECALL_NOTE;
       var co = document.getElementById("rc-co"), cnt = {};
       d.items.forEach(function (x) { var c = cleanName(x.company); cnt[c] = (cnt[c] || 0) + 1; });
       co.innerHTML = '<option value="">전체 회사 ' + d.items.length + "건</option>" + Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a] || a.localeCompare(b); }).map(function (c) {
@@ -2384,7 +2417,7 @@
           return '<article class="why" data-find><header><h3>' + w.k + '</h3><span class="why-n">' + by[w.k].length + "건</span>" + (w.grade ? '<span class="why-g">위해성 ' + w.grade + "</span>" : "") + "</header><dl>" +
             "<dt>근거</dt><dd>" + esc(w.law) + "</dd>" + (w.std ? "<dt>기준</dt><dd>" + ul(w.std) + "</dd>" : "") + "<dt>QA 확인 지점</dt><dd>" + ul(w.qa) + "</dd>" +
             '<dt>공표 사례</dt><dd><ul class="why-case">' + by[w.k].map(function (x) {
-              return "<li><span>" + esc(x.start.replace(/-/g, ".")) + "</span>" + esc(cleanName(x.company)) + ' <a href="' + RECALL_URL + encodeURIComponent(x.sn) + '" target="_blank" rel="noopener">' + esc(x.product) + "</a><em>" + esc(x.reason) + "</em></li>";
+              return "<li><span>" + esc(x.start.replace(/-/g, ".")) + "</span>" + esc(cleanName(x.company)) + ' <a href="' + esc(recallUrl(x)) + '" target="_blank" rel="noopener">' + esc(x.product) + "</a><em>" + esc(x.reason) + "</em></li>";
             }).join("") + "</ul></dd></dl></article>";
         }).join("");
         document.getElementById("recalls").innerHTML = recallRows(items, true);
@@ -2405,6 +2438,7 @@
   // 면접 질문과 용어 연습. 화면에 있는 질문과 용어를 그대로 카드로 쓰고, 표시와 답변은 이 브라우저에만 저장한다.
   // 면접 질문은 말로 답할 수 있고(voice.js), 답변을 첨삭 탭으로 넘겨 평가받는다. 평가 기록(iv)은 "기록"에서 본다
   var IV_TYPE = { "직무 이해": "실무 면접", "상황 대응": "실무 면접", "법규와 기준 지식": "실무 면접", "시험과 분석 지식": "실무 면접", "문서와 데이터": "실무 면접", "지원 동기와 역량": "인사 면접", "신입 공통": "인사 면접" };
+  Object.keys(SITE.ivType || {}).forEach(function (k) { IV_TYPE[k] = SITE.ivType[k]; });
   var IV_ORDER = ["실무 면접", "인사 면접", "임원 면접", "섞어서"];
   var MIC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5"/></svg>';
   function ivType(t) {
@@ -2643,7 +2677,7 @@
       var a = ta.value.trim();
       if (!a) return;
       var o = { type: it.type || "", question: it.q || "", answer: a, secs: said.secs, chars: said.secs ? said.chars : ivChars(a), source: "drill" };
-      try { sessionStorage.setItem("cq.iv", JSON.stringify(o)); } catch (e) {}
+      try { sessionStorage.setItem(PRE + "cq.iv", JSON.stringify(o)); } catch (e) {}
       location.href = "chat.html#iv";
     }
     function next() {
@@ -2872,7 +2906,7 @@
   }
 
   // 회사 소식: 업계지와 DART 공시에서 실적, 공장과 투자, CGMP와 인증, 회수와 처분, 대표와 임원 인사, 채용만 모은 것
-  var CO_CAT = { "실적": "qa", "공장과 투자": "qc", "회수와 처분": "warn" };
+  var CO_CAT = SITE.coCat || { "실적": "qa", "공장과 투자": "qc", "회수와 처분": "warn" };
   function coNewsRows(items, withCompany) {
     var t0 = todayKST();
     return '<ul class="posts">' + items.map(function (x) {
@@ -2920,7 +2954,7 @@
   // 자기소개서: 문항 유형과 유형별 작성 팁
   // ask: 이 유형에서 면접관이 보는 것. pairs: 작성 포인트([현업자 관점, 지원자 관점] 짝, 공통). byKind: 회사 유형별 작성 포인트(회사마다 달라지는 문항만)
   // find: 소재 찾기. bad: 감점 포인트. follow: 면접 꼬리 질문
-  var ESSAY_TYPES = [
+  var ESSAY_TYPES = SITE.essayTypes || [
     { key: "motive", label: "지원 동기", re: /지원\s*(동기|이유|계기)|지원한\s*(동기|이유)|지원하게 된|왜\s.*(지원|선택)|선택하는 기준|입사.{0,6}(동기|이유)/,
       ask: "왜 품질 직무인지, 왜 이 회사 품질인지 두 가지. 이 회사 공장과 제품을 알고 지원했는지",
       pairs: [["품질을 검사로만 아는지, 기준을 정하고 지키게 하는 일로 아는지 봐요", "첫 문단에 직무 이유와 회사 이유를 함께. 품질을 검사가 아니라 기준을 정하고 지키게 하는 일로 이해했다는 것이 드러나게"],
@@ -3040,12 +3074,14 @@
   }
   // 같은 문항을 하나로 본다. 앞 번호, [신입 1] 같은 머리, 글자 수 표기, 띄어쓰기와 문장부호를 뺀다(수집기 qkey 와 같다)
   function qKey(q) {
-    return q.replace(/\[[^\]]*\]/g, "").replace(/[(\[]\s*(최대|최소|공백|한글)[^)\]]*[)\]]?/g, "").replace(/[^가-힣A-Za-z0-9]/g, "").replace(/^\d+/, "");
+    return q.replace(/\[[^\]]*\]/g, "").replace(/[(\[]\s*(최대|최소|공백|한글|필수입력|\d{3,4}\s*[)\]~])[^)\]]*[)\]]?/g, "").replace(/[^가-힣A-Za-z0-9]/g, "").replace(/^\d+/, "");
   }
   var ESSAY_SINCE = 2020;
   // 회사별로 2020년 이후 문항을 모은다. 같은 문항은 하나로 합치고 나온 시기, 직무, 글자 수, 원문을 모은다
   function essayGroups(d, tips, dropped) {
-    var groups = {}, tipBy = (tips && tips.companies) || {};
+    var groups = {}, tipBy = (tips && tips.companies) || {}, short = {};
+    // "지원동기"처럼 짧은 문항은 회사별 팁이 있을 때만 보여 준다(잘려 온 소제목과 가리려고)
+    Object.keys(tipBy).forEach(function (cid) { tipBy[cid].forEach(function (tp) { tp.qs.forEach(function (q) { short[cid + "|" + qKey(q)] = 1; }); }); });
     Object.keys((d && d.companies) || {}).forEach(function (k) {
       var c = d.companies[k], cid = idmap[k] || k;
       if (dropped(k, c.name) || dropped(cid, c.name)) return;
@@ -3057,7 +3093,7 @@
         if (at > g.last) g.last = at;
         x.qs.forEach(function (qq) {
           var key = qKey(qq[0]);
-          if (key.length < 6) return;
+          if (key.length < 6 && !short[cid + "|" + key]) return;
           var e = g.qs[key];
           if (!e) { e = g.qs[key] = { key: key, text: qq[0], when: [], last: 0, limits: [], jobs: [], qa: false, srcs: [], lim: 0, limAt: 0 }; g.order.push(e); }
           if (e.when.indexOf(w) < 0) e.when.push(w);
@@ -3087,7 +3123,7 @@
     return list && list.length ? "<div><h4" + (cls ? ' class="' + cls + '"' : "") + ">" + h + "</h4><ul>" + list.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "";
   }
   // 작성 포인트를 현업자 관점과 지원자 관점으로 짝지어 보여 준다(유형별 팁). 회사별 팁은 목록 그대로.
-  var KINDS = ["브랜드사", "ODM", "원료", "용기"];
+  var KINDS = SITE.kinds || ["브랜드사", "ODM", "원료", "용기"];
   function kindPairs(t, kind) { return (kind && t.byKind && t.byKind[kind]) || t.pairs; }
   function pairsBox(pairs, kind) {
     return '<div class="es-pairs"><h4>작성 포인트' + (kind ? '<span class="es-kind">' + esc(kind) + "</span>" : "") + '</h4><div class="es-pair hd" aria-hidden="true"><span>현업자 관점</span><span>지원자 관점</span></div>' +

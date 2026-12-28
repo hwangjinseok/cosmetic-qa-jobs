@@ -3,6 +3,7 @@
 exam.toeic.co.kr 의 시험일정 표(회차, 시험일시, 성적발표일시, 정기접수, 특별추가)를 읽는다.
 새 연도 일정이 올라오면 저절로 이어진다. 맞춤형화장품조제관리사와 기사 일정은 공식 페이지가 그림, PDF 라 손으로 넣은 것을 그대로 둔다.
 
+제약 쪽(docs/pharma/data/exams.json)의 토익 항목에도 같은 회차를 채운다.
 하루 한 번(한국 시간 새벽 6시대 수집 때)만 받는다. --force 로 바로 받는다.
 받지 못했거나 표가 이상하면(회차가 너무 적거나 날짜가 비면) 파일을 그대로 둔다.
 성적 발표가 반년 넘게 지난 회차는 지운다.
@@ -18,6 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "data" / "exams.json"
+PHARMA_OUT = OUT.parent.parent / "pharma" / "data" / "exams.json"
 KST = timezone(timedelta(hours=9))
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 URL = "https://exam.toeic.co.kr/receipt/examSchList.php"
@@ -76,10 +78,23 @@ def merge(old, new, today):
     return sorted(rows, key=lambda r: (r["date"], r["round"]))
 
 
-def save(data):
-    tmp = OUT.with_suffix(".json.tmp")
+def save(data, out=None):
+    out = out or OUT
+    tmp = out.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    os.replace(tmp, OUT)
+    os.replace(tmp, out)
+
+
+def share(toeic, checked):
+    """제약 쪽 시험 일정의 토익 회차를 화장품 쪽과 똑같이 맞춘다"""
+    try:
+        data = json.loads(PHARMA_OUT.read_text(encoding="utf-8"))
+        mine = next(x for x in data["exams"] if x.get("short") == "토익")
+    except (OSError, ValueError, KeyError, StopIteration, TypeError):
+        return
+    if mine.get("rounds") != toeic.get("rounds"):
+        mine["rounds"], data["checked"] = toeic["rounds"], checked
+        save(data, PHARMA_OUT)
 
 
 def main():
@@ -109,11 +124,13 @@ def main():
         return
     rounds = merge(toeic.get("rounds") or [], new, now.date())
     if rounds == toeic.get("rounds"):
+        share(toeic, data.get("checked"))
         print("시험 일정: 바뀐 것 없음", len(rounds))
         return
     toeic["rounds"] = rounds
     data["checked"] = now.date().isoformat()
     save(data)
+    share(toeic, data["checked"])
     print("시험 일정: 토익", len(rounds), "회차")
 
 

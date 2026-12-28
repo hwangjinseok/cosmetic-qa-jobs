@@ -36,8 +36,9 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
-OUT = os.path.join(DOCS, "data", "logo")
-MAP = os.path.join(DOCS, "data", "logos.json")
+SIDE = "pharma/" if os.environ.get("SITE_SIDE") == "pharma" else ""      # 제약 쪽은 SITE_SIDE=pharma 로 돌린다
+OUT = os.path.join(DOCS, SIDE, "data", "logo")
+MAP = os.path.join(DOCS, SIDE, "data", "logos.json")
 sys.path.insert(0, os.path.join(ROOT, "collector"))
 try:
     from collect import USER_AGENT          # 공고 수집기와 같은 이름으로 요청한다
@@ -60,6 +61,36 @@ SKIP = {
     "cosvision": "흐린 그림",   # 코스비전
     "g-9e69146510": "깨진 그림",   # 녹십초화장품
     "k-8afa46f26a": "흐린 그림",   # 에코바이오의학연구소
+    # 제약 쪽
+    "handok": "흐린 그림",   # 한독
+    "hyundaipharm": "흐린 그림",   # 현대약품
+    "j-c3c4b4e463": "잘린 그림",   # 셀락바이오
+    "l-0bef94e7cd": "흐린 그림",   # 셀비온
+    "l-a454ff8b8b": "잘린 그림",   # 이엔셀
+    "l-a5aa63c3a9": "흐린 그림",   # 셀트리온제약
+    "l-dc8b5f28b8": "다른 상표 아이콘",   # 대한뉴팜
+    "otsuka": "잘린 그림",   # 한국오츠카제약
+    "samsungbiologics": "회사 것이 아닌 아이콘",   # 삼성바이오로직스
+    "w-4f47f0c215": "흐린 그림",   # 새한제약
+    "cellbion": "흐린 그림",   # 셀비온
+    "celltrionpharm": "흐린 그림",   # 셀트리온제약
+    "dhnp": "다른 상표 아이콘",   # 대한뉴팜
+    "encell": "잘린 그림",   # 이엔셀
+    "itchem": "흐린 그림",   # 아이티켐
+    "j-74a0841528": "회사 것이 아닌 아이콘",   # 리엔젠
+    "j-ed6edb66ce": "잘린 그림",   # 이젠임플란트
+    "l-4105dd3a1c": "흐린 그림",   # 티앤엘
+    "l-64ee60a172": "왓츠앱 아이콘",   # 비스토스
+    "medicakorea": "흐린 그림",   # 메디카코리아
+    "l-e63ec95fc5": "그림이 거의 비어 있음",   # 셀바스헬스케어
+    "s-639cd0bbf2": "글자가 너무 작음",   # 선메딕스
+    "saehan": "흐린 그림",   # 새한제약
+    "u-30b01ab2e0": "잘린 그림",   # 박스터코리아
+    "u-9c45f10369": "글자가 너무 작음",   # 넥스팜코리아
+    "u-b66d28682f": "흐린 그림",   # 그린제약
+    "u-ec8c81ed6a": "흐린 그림",   # 신흥
+    "u-f5b81d6263": "회사 것이 아닌 아이콘",   # 미래바이오제약
+    "u-fa2897068c": "잘린 그림",   # 엔비케이제약
 }
 # 사이트 만드는 도구의 기본 아이콘(그림 지문). 회사 것이 아니므로 받지 않는다
 DEFAULT_ICONS = {
@@ -332,7 +363,7 @@ def companies():
                 route.fulfill(status=200, body=body, headers={"content-type": "application/javascript; charset=utf-8"})
             pg.route("**/app.js*", hook)
             pg.route(lambda u: "127.0.0.1" not in u, lambda r: r.abort())
-            pg.goto("http://127.0.0.1:%d/companies.html" % srv.server_address[1], wait_until="load")
+            pg.goto("http://127.0.0.1:%d/%scompanies.html" % (srv.server_address[1], SIDE), wait_until="load")
             pg.wait_for_function("() => window.__gc")
             cos = pg.evaluate("() => window.__gc().then(a => a.map(c => ({ id: c.id, name: c.name, homepage: c.homepage || '' })))")
             b.close()

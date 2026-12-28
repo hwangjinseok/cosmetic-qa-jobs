@@ -22,13 +22,16 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import side
 import store
 
-DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
+DATA = side.DATA
 OUT = DATA / "fresh.json"
 KST = timezone(timedelta(hours=9))
 LISTS = ["companies.json", "companies_auto.json", "companies_gmp.json", "companies_kcia.json"]
 RECALL_URL = "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/627/selectRecallInfoInternalDetail.do?searchCondition1=0206&recallSn="
+if side.PHARMA:
+    RECALL_URL = "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/624/selectRecallInfoInternalDetail.do?searchCondition1=0204&recallSn="
 PER_COMPANY = 20
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 

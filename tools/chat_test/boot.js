@@ -31,6 +31,7 @@
     return out;
   }
   const log = [];
+  const SIDE = document.documentElement.dataset.side || "";   // 제약 쪽 화면(/pharma/chat.html)이면 "pharma"
 
   async function github(url, init) {
     init = init || {};
@@ -42,24 +43,22 @@
     let g;
     if (p === "/graphql") {
       const b = JSON.parse(body), q = b.query, v = b.variables || {};
-      if (q.includes('HEAD:user\\"') || q.includes('HEAD:user"')) { const es = dirEntries("user", true); return J({ data: { repository: { object: es.length ? { entries: es } : null } } }); }
       if (q.includes("meta:object")) {  // /state2: 대화 목록과 설정을 한 번에
-        const es = dirEntries("meta", true), sf = files.get("settings.json");
-        return J({ data: { repository: { meta: es.length ? { entries: es } : null, settings: sf ? blob("settings.json", sf) : null } } });
+        const md = v.a.replace(/^HEAD:/, ""), sp = v.b.replace(/^HEAD:/, ""), es = dirEntries(md, true), sf = files.get(sp);
+        return J({ data: { repository: { meta: es.length ? { entries: es } : null, settings: sf ? blob(sp, sf) : null } } });
       }
       if (v.e && files.has(v.e.replace(/^HEAD:/, ""))) return J({ data: { repository: { object: blob(v.e.replace(/^HEAD:/, ""), files.get(v.e.replace(/^HEAD:/, ""))) } } });
       if (v.e && /\.json$/.test(v.e)) return J({ data: { repository: { object: null } } });
-      if (q.includes('HEAD:convs\\"') || q.includes('HEAD:convs"')) return J({ data: { repository: { object: { entries: dirEntries("convs", true) } } } });
       if (v.e) { const es = dirEntries(v.e.replace(/^HEAD:/, ""), true); return J({ data: { repository: { object: es.length ? { entries: es } : null } } }); }
-      const repo = {}, re = /(\w+): object\(expression: "HEAD:([^"]+)"\) \{ \.\.\. on (Blob|Tree)/g;
+      const repo = {}, re = /(\w+): object\(expression: "HEAD:([^"]+)"\) \{ \.\.\. on (Blob|Tree) \{ (entries \{ name type oid)?/g;
       let mm;
       while ((mm = re.exec(q))) {
         if (mm[3] === "Blob") repo[mm[1]] = files.has(mm[2]) ? { oid: files.get(mm[2]).sha } : null;
-        else { const es = dirEntries(mm[2], false); repo[mm[1]] = es.length ? { entries: es } : null; }
+        else { const es = dirEntries(mm[2], false).map((e) => (mm[4] ? { ...e, oid: files.get(mm[2] + "/" + e.name).sha } : e)); repo[mm[1]] = es.length ? { entries: es } : null; }
       }
       return J({ data: { repository: repo } });
     }
-    if (p === "/repos/o/site/actions/workflows/answer.yml/dispatches") { dispatch(JSON.parse(body).inputs.conv); return new Response(null, { status: 204 }); }
+    if (p === "/repos/o/site/actions/workflows/answer.yml/dispatches") { const i = JSON.parse(body).inputs; dispatch(i.conv, i.side || ""); return new Response(null, { status: 204 }); }
     if ((g = p.match(/^\/repos\/o\/r\/contents\/(.+)$/))) {
       const path = g[1];
       if (m === "GET") {
@@ -80,9 +79,9 @@
     if (p === "/repos/o/r/commits") { const path = u.searchParams.get("path"); return J(commits.filter((c) => c.path === path).map((c) => ({ sha: c.sha, commit: { committer: { date: c.date } } }))); }
     if (p === "/repos/o/r/git/ref/heads/main") return J({ object: { sha: headSha } });
     if (/^\/repos\/o\/r\/git\/commits\/.+/.test(p) && m === "GET") return J({ tree: { sha: "base" } });
-    if (p === "/repos/o/r/git/trees" && m === "POST") { const s = "tree" + (++seq); trees.set(s, JSON.parse(body).tree.map((t) => t.path)); return J({ sha: s }); }
+    if (p === "/repos/o/r/git/trees" && m === "POST") { const s = "tree" + (++seq); trees.set(s, JSON.parse(body).tree); return J({ sha: s }); }
     if (p === "/repos/o/r/git/commits" && m === "POST") { const s = "commit" + (++seq); commitTree.set(s, JSON.parse(body).tree); return J({ sha: s }); }
-    if (p === "/repos/o/r/git/refs/heads/main" && m === "PATCH") { const b = JSON.parse(body); for (const path of trees.get(commitTree.get(b.sha)) || []) files.delete(path); headSha = b.sha; return J({}); }
+    if (p === "/repos/o/r/git/refs/heads/main" && m === "PATCH") { const b = JSON.parse(body); for (const t of trees.get(commitTree.get(b.sha)) || []) { const src = t.sha && [...files.values()].find((f) => f.sha === t.sha); if (src) files.set(t.path, { sha: src.sha, bytes: src.bytes }); else files.delete(t.path); } headSha = b.sha; return J({}); }
     return J({ message: "가짜 GitHub: 모르는 요청 " + m + " " + p }, 500);
   }
 
@@ -106,7 +105,7 @@
     return mod.default;
   });
   // 사이트 자료(/data/*.json)는 그대로 두고, 서버의 /data 와 /data/<이름> 만 가짜 서버로 보낸다
-  const API = /^\/((login|password|admin|state|state2|settings|folders|ask|upload|file|dump|conv|live|docs)(\/|$)|data(\/[a-z]+)?$)/;
+  const API = /^(\/pharma)?\/((login|password|admin|state|state2|settings|folders|ask|upload|file|dump|conv|live|docs|seed)(\/|$)|data(\/[a-z]+)?$)/;
   async function callWorker(url, init) {
     const worker = await workerP;
     init = init || {};
@@ -136,8 +135,8 @@
     const k = await crypto.subtle.importKey("raw", enc.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
     return Array.from(new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(msg))), (b) => b.toString(16).padStart(2, "0")).join("");
   }
-  async function runnerCall(conv, path, data) {
-    const r = await callWorker(location.origin + "/live/" + conv + path, { method: "POST", headers: { "Content-Type": "application/json", "X-Live-Key": await hmac(env.GH_TOKEN, "live-v1:" + conv) }, body: JSON.stringify(data) });
+  async function runnerCall(conv, path, data, side) {
+    const r = await callWorker(location.origin + (side ? "/" + side : "") + "/live/" + conv + path, { method: "POST", headers: { "Content-Type": "application/json", "X-Live-Key": await hmac(env.GH_TOKEN, "live-v1:" + conv) }, body: JSON.stringify(data) });
     return r.json();
   }
   // 시험용 낱말: "선택"(되묻기 블록), "그릴미"(질문 묶음), "기억", "예약", "평가"(모의 면접 평가), "길게"(새 탭 권유와 요약),
@@ -145,7 +144,7 @@
   function answerFor(q) {
     if (/선택/.test(q)) return "어떤 면접을 준비할지 먼저 알려 주세요.\n\n```선택\n어떤 면접을 준비할까요?\n- 실무 면접\n- 인사 면접\n- 임원 면접\n- 섞어서\n```\n";
     if (/그만 묻고/.test(q)) return "### 정한 것\n\n- 지원동기는 원료 입고 기록을 맡은 일로 쓴다\n\n### 아직 빈 곳\n\n- 고친 뒤 누락이 몇 건으로 줄었는지\n\n```선택\n이대로 쓸까요?\n- 이대로 써 줘\n- 고칠 게 있어\n```\n";
-    if (/그릴미|캐물|\(건너뜀\)/.test(q)) return "원료 입고 기록을 맡은 일이 품질보증 업무와 가장 가까워요. 세 가지만 더 알면 쓸 수 있어요.\n\n```질문\n1. 지원동기를 어느 경험으로 쓸까요?\n추천: 원료 입고 기록을 맡은 일. 품질보증 업무와 바로 이어져요\n- 안정성 시험 보조\n- 화장품 동아리 제형 실험\n2. 기록이 빠지는 걸 처음 어떻게 알았나요?\n3. 양식을 고친 뒤 누락이 얼마나 줄었고, 어떻게 확인했나요?\n```\n";
+    if (/그릴미|캐물|\(건너뜀\)/.test(q)) return "원료 입고 기록을 맡은 일이 품질보증 업무와 가장 가까워요. 세 가지만 더 알면 쓸 수 있어요.\n\n```질문\n1. 지원동기를 어느 경험으로 쓸까요?\n추천: 원료 입고 기록을 맡은 일. 품질보증 업무와 바로 이어져요\n- 안정성 시험 보조\n- " + (SIDE ? "정제 압출 조건 실습" : "화장품 동아리 제형 실험") + "\n2. 기록이 빠지는 걸 처음 어떻게 알았나요?\n3. 양식을 고친 뒤 누락이 얼마나 줄었고, 어떻게 확인했나요?\n```\n";
     if (/마크다운/.test(q)) return richAnswer();
     let extra = "";
     if (/평가/.test(q)) extra += "\n### 면접 답변 평가\n\n결론을 먼저 말한 점이 좋아요. 수치가 하나 있으면 더 설득력 있어요.\n";
@@ -173,24 +172,24 @@
       "```면접평가\n{\"score\": 4}\n```\n\n끝 문단이에요.\n";
   }
   const chain = new Map();
-  function dispatch(conv) {
-    const p = (chain.get(conv) || Promise.resolve()).then(() => runOnce(conv)).catch((e) => console.error("가짜 실행기", e));
-    chain.set(conv, p);
+  function dispatch(conv, side) {
+    const k = side + ":" + conv, p = (chain.get(k) || Promise.resolve()).then(() => runOnce(conv, side)).catch((e) => console.error("가짜 실행기", e));
+    chain.set(k, p);
   }
-  async function runOnce(conv) {
+  async function runOnce(conv, side) {
     await sleep(1500);
-    const metaP = "meta/" + conv + ".json", convP = "convs/" + conv + ".json";
+    const pre = side ? side + "/" : "", metaP = pre + "meta/" + conv + ".json", convP = pre + "convs/" + conv + ".json";
     const meta = readJ(metaP), c = readJ(convP);
     if (!meta || !c || !c.messages.length || c.messages[c.messages.length - 1].role !== "user") return;
     const last = c.messages[c.messages.length - 1], run = meta.run || "", t0 = Date.now();
     let stop = false;
     const st = { run, st: "start", detail: "", m: 0, text: "", stats: {}, done: false };
-    const send = async () => { if ((await runnerCall(conv, "", st)).stop) stop = true; };
+    const send = async () => { if ((await runnerCall(conv, "", st, side)).stop) stop = true; };
     await send();
     const steps = [["think", "", 2500]];
     if (/평가|첨삭/.test(last.text)) steps.push(["docs", "이력서.md", 900]);
-    if (/자료|회사/.test(last.text)) steps.push(["site", "코스맥스.txt", 1300]);
-    if (/웹|검색/.test(last.text)) steps.push(["web", "화장품 QA 신입 채용", 1300]);
+    if (/자료|회사/.test(last.text)) steps.push(["site", SIDE ? "유한양행.txt" : "코스맥스.txt", 1300]);
+    if (/웹|검색/.test(last.text)) steps.push(["web", SIDE ? "제약 QA 신입 채용" : "화장품 QA 신입 채용", 1300]);
     for (const [code, detail, ms] of steps) { if (stop) break; st.st = code; st.detail = detail; await send(); await sleep(ms); }
     const full = answerFor((last.grill ? "그릴미 " : "") + (last.text || "(파일만 보냄)"));
     if (!stop) {
@@ -226,26 +225,26 @@
       if (!stop && !/```(선택|질문)/.test(full)) msg.next = ["남은 누락 2건도 같이 쓰면 오히려 더 믿음이 갈까?", "양식을 바꿔서가 아니라 다들 익숙해져서 줄었다고 하면 뭐라고 하지?", "하루에 수백 로트를 만드는 공장이면 이 방법은 어디서 막힐까?"];
       const q = last.text || "";
       if (!stop && /기억/.test(q)) {  // answer.py 처럼 기억을 user/mem.json 에 넣고 답에 표시
-        const mem = readJ("user/mem.json") || {}, id = "m" + Date.now().toString(36);
+        const mem = readJ(pre + "user/mem.json") || {}, id = "m" + Date.now().toString(36);
         mem[id] = { topic: "경험", text: "학부연구생 6개월, 시험법 조건 검토와 실험노트 관리", src: { conv, at: now }, at: now, u: now };
         const old = /잊어/.test(q) && Object.keys(mem).find((k) => k !== id);
         msg.memory = [{ id, op: "add", topic: "경험", text: mem[id].text }];
         if (old) { msg.memory.push({ id: old, op: "del", topic: mem[old].topic || "기타", text: mem[old].text || "" }); delete mem[old]; }
-        writeJ("user/mem.json", mem);
+        writeJ(pre + "user/mem.json", mem);
       }
       if (!stop && /예약/.test(q)) {
-        const sc = readJ("user/sched.json") || {}, id = "s" + Date.now().toString(36);
+        const sc = readJ(pre + "user/sched.json") || {}, id = "s" + Date.now().toString(36);
         sc[id] = { title: "아침 공고 정리", prompt: "새 공고를 정리해 줘", rule: { type: "daily", time: "08:00" }, enabled: true, model: "opus", effort: "high", created: now, u: now, src: { conv } };
-        writeJ("user/sched.json", sc);
+        writeJ(pre + "user/sched.json", sc);
         msg.schedule = [{ id, title: "아침 공고 정리", when: "매일 08:00" }];
       }
       if (!stop && /평가/.test(q)) {
         const secs = (last.voice && last.voice.secs) || 72, chars = (last.voice && last.voice.chars) || 330;
         msg.eval = { type: (last.iv && last.iv.type) || "실무 면접", question: (last.iv && last.iv.question) || "OOS가 나오면 어떻게 하나요?", score: 4, secs, cpm: Math.round(chars / secs * 60),
           good: ["결론을 먼저 말했어요", "절차를 순서대로 설명했어요"], fix: ["재시험 기준을 한 문장 더 넣어 보세요"] };
-        const iv = readJ("user/iv.json") || {};
+        const iv = readJ(pre + "user/iv.json") || {};
         iv["v" + Date.now().toString(36)] = { at: now, type: msg.eval.type, question: msg.eval.question, answer: q.slice(0, 300), secs, cpm: msg.eval.cpm, score: 4, good: msg.eval.good, fix: msg.eval.fix, conv, u: now };
-        writeJ("user/iv.json", iv);
+        writeJ(pre + "user/iv.json", iv);
       }
       if (!stop && /길게/.test(q)) {
         msg.suggest_new = true;
@@ -254,14 +253,14 @@
       if (/파일/.test(last.text) && !stop) {
         const path = "outputs/" + conv + "/" + c2.messages.length + "-결과.txt";
         const bytes = enc.encode("시험용 결과 파일입니다.\n");
-        put(path, bytes);
+        put(pre + path, bytes);
         msg.files = [{ name: "결과.txt", path, size: bytes.length }];
       }
       c2.messages.push(msg);
       writeJ(convP, c2);
     }
     writeJ(metaP, { ...readJ(metaP), status: "idle", error: null, updated: now });
-    await runnerCall(conv, "/next", {});
+    await runnerCall(conv, "/next", {}, side);
   }
 
   // 5분마다 도는 예약(cron)을 지금 한 번 돌린다

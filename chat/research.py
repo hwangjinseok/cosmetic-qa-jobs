@@ -2,6 +2,7 @@
 
 research.yml 이 매달 첫 목요일 오후 1시(한국 시간)에 돌린다. Claude 구독 사용량을 쓴다.
 사용 한도에 걸리거나 시간이 모자라 남은 회사는 다음 목요일 같은 시각에 이어서 한다.
+제약 쪽(docs/pharma)은 research-pharma.yml 이 SIDE=pharma, SITE_SIDE=pharma 로 둘째 목요일 오후 1시에 돌린다. 자료와 관심 회사, 기준은 모두 제약 것을 쓴다.
 
   python3 chat/research.py gate    이번에 돌 차례인지 본다(GITHUB_OUTPUT 에 go=true 또는 false)
   python3 chat/research.py plan    대상 회사를 고르고 기사 본문을 미리 받아 둔다. 비공개 저장소(private/)의 관심 회사를 읽는다
@@ -39,14 +40,16 @@ import answer as A  # noqa: E402
 import chatlib as L  # noqa: E402
 import fresh as F  # noqa: E402
 
-DATA = ROOT / "docs" / "data"
-PRIV = ROOT / "private"
+PHARMA = os.environ.get("SIDE") == "pharma"
+DATA = ROOT / "docs" / "pharma" / "data" if PHARMA else ROOT / "docs" / "data"
+PRIV = ROOT / "private" / "pharma" if PHARMA else ROOT / "private"
 STATE = Path(os.environ.get("RESEARCH_DIR") or ROOT / "research_work")   # 실행기만 읽는 폴더(대상 목록, 통과한 글)
 WORK = Path(os.environ.get("WORK_DIR") or STATE / "work")                # Claude 가 도는 폴더
 UPD = DATA / "research_upd.json"
 RUN = DATA / "research_run.json"
 KST = timezone(timedelta(hours=9))
-USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmetic-qa-jobs)"
+USER_AGENT = "qa-jobs-bot/0.1" if PHARMA else "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmetic-qa-jobs)"
+FIRST_DAY = 8 if PHARMA else 1    # 그 달의 첫 목요일(1일부터), 제약은 둘째 목요일(8일부터). 사용 한도를 나눠 쓰려고 한 주 뒤에 돈다
 
 MODEL = os.environ.get("RESEARCH_MODEL") if os.environ.get("RESEARCH_MODEL") in A.MODELS else "opus"
 EFFORT = os.environ.get("RESEARCH_EFFORT") if os.environ.get("RESEARCH_EFFORT") in A.EFFORTS else "high"
@@ -113,6 +116,19 @@ SYSTEM = """너는 화장품 품질(QA, QC) 신입 지원자가 읽는 회사별
 - notes 는 반영한 사실마다 한 줄. t 는 15자 안팎의 명사구, u 는 근거로 읽은 글의 주소.
 - 고치지 않았으면 {"changed": false, "notes": []}
 """
+if PHARMA:
+    for _a, _b in (
+        ("너는 화장품 품질(QA, QC) 신입 지원자가", "너는 제약, 의료기기 품질보증(QA) 신입 지원자가"),
+        ("- CGMP, ISO 22716 같은 품질 인증을 새로 받음, 회수, 행정처분, 품질 사고", "- 국내외 GMP 적합판정과 승인(식약처, FDA, EMA, PIC/S, WHO PQ), 의료기기 인증(ISO 13485, CE MDR, FDA 510(k), MDSAP), 실사 지적(Form 483, Warning Letter), 회수, 제조업무정지 같은 행정처분, 품질 사고\n- 신약, 바이오시밀러의 허가와 큰 위탁생산(CMO, CDMO) 계약. 생산과 품질 업무가 늘어나는 것만"),
+        ("- 신제품, 마케팅, 행사, 사회공헌, 캠페인, 작은 표창", "- 일반의약품과 건강기능식품 신제품, 마케팅, 학술행사, 사회공헌, 캠페인, 작은 표창, 초기 임상 소식"),
+        ("공장 설비, MES, 자동화, 생산 능력처럼", "공장 설비, MES, LIMS, 자동화, 생산 능력처럼"),
+        ('"품질 직무와 채용"이나 "전형"에 반영한다. 경력 공고는 넣지 않는다.', '"QA 직무와 채용"이나 "전형"에 반영한다. 경력 공고와 QC 만 뽑는 공고는 넣지 않는다.'),
+        ("- 품질 인증, 회수, 처분은", "- GMP 적합판정, 실사, 회수, 처분은"),
+        ("현업 용어는 그대로 쓴다(CGMP, ISO 22716, Audit, Spec, OOS, CAPA).", "현업 용어는 그대로 쓴다(GMP, Audit, OOS, CAPA, 밸리데이션, 데이터 완전성)."),
+    ):
+        if SYSTEM.count(_a) != 1:
+            raise SystemExit("제약 지침을 바꿀 자리를 찾지 못함: " + _a[:20])
+        SYSTEM = SYSTEM.replace(_a, _b)
 
 ALLOWED = {"div", "h2", "h3", "table", "thead", "tbody", "tr", "td", "th", "ul", "li", "p", "dl", "dt", "dd", "br"}
 CLASSES = {"blk", "k", "n", "note", "pts", "pt", "pt-src", "pt-t", "pt-d", "iqs", "iq", "iq-q"}
@@ -394,8 +410,8 @@ def prompt_of(row, day):
         out.append("지난번에 살펴본 날: %s" % row["base"])
     out.append("")
     if row["web"]:
-        out.append("new.md 의 자료를 보고, WebSearch 로도 %s 뒤의 이 회사 소식을 찾아본다(공시, 인수, 합병, 상장, 공장, 증설, CGMP, 회수, 행정처분, 대표이사, 실적, 신입 채용). "
-                   "찾은 것은 주소를 WebFetch 로 읽고 같은 기준으로 반영한다. 두세 번 찾아 새로운 것이 없으면 그만 찾는다." % row["base"])
+        out.append("new.md 의 자료를 보고, WebSearch 로도 %s 뒤의 이 회사 소식을 찾아본다(공시, 인수, 합병, 상장, 공장, 증설, %s, 회수, 행정처분, 대표이사, 실적, 신입 채용). "
+                   "찾은 것은 주소를 WebFetch 로 읽고 같은 기준으로 반영한다. 두세 번 찾아 새로운 것이 없으면 그만 찾는다." % (row["base"], "GMP 실사와 승인" if PHARMA else "CGMP"))
     else:
         out.append("new.md 의 자료를 보고 research.html 에 반영할 것이 있으면 반영한다.")
     return "\n".join(out) + "\n"
@@ -527,7 +543,7 @@ def store():
 
 # ---------- 돌 차례인지 ----------
 def due(event, day, state):
-    """이번에 돌지. 예약 실행은 매주 목요일에 오지만 첫 목요일에만 돌고, 그 달에 남은 회사가 있으면 다음 목요일에도 돈다."""
+    """이번에 돌지. 예약 실행은 매주 목요일에 오지만 첫 목요일(제약은 둘째 목요일)에만 돌고, 그 달에 남은 회사가 있으면 다음 목요일에도 돈다."""
     if event != "schedule":
         return True
     d = date.fromisoformat(day)
@@ -535,7 +551,7 @@ def due(event, day, state):
         return False
     month, last = state.get("month"), str(state.get("day") or state.get("at") or "")[:10]
     if month != day[:7]:
-        return d.day <= 7
+        return FIRST_DAY <= d.day < FIRST_DAY + 7
     return int(state.get("left") or 0) > 0 and last != day
 
 

@@ -13,9 +13,10 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import side
 import store
 
-OUT = Path(__file__).resolve().parent.parent / "docs" / "data" / "status.json"
+OUT = side.DATA / "status.json"
 KST = timezone(timedelta(hours=9))
 
 

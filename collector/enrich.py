@@ -25,19 +25,19 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+import side
 import store
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "docs" / "data"
+DATA = side.DATA
 KST = timezone(timedelta(hours=9))
 
-USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmetic-qa-jobs)"
+USER_AGENT = side.USER_AGENT
 SEARCH_URL = "https://www.saramin.co.kr/zf_user/search/company?searchword={kw}"
 COMPANY_URL = "https://www.saramin.co.kr/zf_user/company-info/view?csn={csn}"
 DELAY_SEC = 2.0
 RETRY_DAYS = 3   # 읽다가 실패한 회사를 다시 읽어 보기까지 두는 날 수
 AGENCY = re.compile(r"헤드헌팅|인재|파견|아웃소싱|인력|서치펌|채용대행")
-COSMETIC = re.compile(r"화장품|코스메틱|뷰티|미용|향수|cosmetic", re.I)
+COSMETIC = re.compile(r"화장품|코스메틱|뷰티|(?<!이용 및 )미용|향수|cosmetic", re.I)
 RELATED = re.compile(r"용기|포장|플라스틱|화학|원료|의약|제약|바이오|도매|유통|전자상거래|지주|생활용품|건강기능", re.I)
 
 CANDIDATES_JS = """() => [...document.querySelectorAll('.item_corp')].map(it => {
@@ -69,6 +69,10 @@ CERTS = [
     ("COSMOS", re.compile(r"COSMOS|ECOCERT", re.I)),
     ("FDA OTC", re.compile(r"FDA\s*OTC|OTC\s*(등록|인증|실사)", re.I)),
 ]
+
+if side.PHARMA:   # 제약 쪽: 의약품 업종이면 같은 회사로 볼 근거가 되고, 인증은 GMP 를 찾는다
+    COSMETIC, CERTS = side.PHARMA_COMPANY, side.CERTS
+    RELATED = re.compile(r"화학|원료|연구개발|지주|건강기능|의료", re.I)
 
 
 def clean(name):
@@ -219,6 +223,8 @@ def find(sar, t):
         if norm(n) not in [norm(x) for x in names]:
             names.append(n)
     need = 2   # 화장품 업종이거나, 소재지 시·군·구가 맞아야 받아들인다(이름만 같은 다른 회사를 막는다)
+    if side.PHARMA and t["kind"] == "hand":
+        need = 0   # 제약 쪽에서 직접 조사한 회사는 이름이 널리 알려져 이름만 같아도 받아들인다(LG화학처럼 업종이 제약이 아닌 곳이 있다)
     for n in names[:2]:
         cands = sar.candidates(n)
         if not cands:

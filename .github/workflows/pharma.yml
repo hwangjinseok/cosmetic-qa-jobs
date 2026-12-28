@@ -1,0 +1,163 @@
+name: 제약 공고 수집
+
+# 제약 품질 채용(docs/pharma)의 공고, 회사 정보, 소식, 회수 공표를 3시간에 한 번 모은다.
+# 화장품 수집(collect.yml)이 한 번 돌 때마다 이 실행을 부르고, 지난 수집 뒤 시간이 얼마 안 지났으면 바로 끝난다.
+# 여기서는 저장만 한다. 사이트에는 30분마다 도는 collect.yml 이 올린다.
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "지난 수집 뒤 시간이 얼마 안 지났어도 바로 수집"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pharma
+  cancel-in-progress: false
+
+env:
+  SITE_SIDE: pharma
+
+jobs:
+  pharma:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: gate
+        name: 지난 수집 뒤 시간이 충분히 지났는지 확인
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, time
+          from datetime import datetime
+          try:
+              last = json.load(open("docs/pharma/data/status.json", encoding="utf-8")).get("ci_run")
+              age = time.time() - datetime.fromisoformat(last).timestamp() if last else 1e9
+          except Exception:
+              age = 1e9
+          go = os.environ.get("FORCE") == "true" or age >= 165 * 60
+          print("go=" + ("true" if go else "false"))
+          print("started=%d" % time.time())
+          PY
+      - name: Playwright 설치
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          pip install -r collector/requirements.txt
+          for i in 1 2 3; do python -m playwright install --with-deps chromium && break; [ $i = 3 ] && exit 1; sleep $((i * 30)); done
+      - id: listed
+        name: 상장 제약사 목록 받기(한 달에 한 번)
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/listed.py
+        continue-on-error: true
+        timeout-minutes: 3
+      - id: careers
+        name: 자사 채용 사이트 공고 받기
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/careers.py
+        continue-on-error: true
+        timeout-minutes: 20
+      - id: collect
+        name: 공고 수집
+        if: steps.gate.outputs.go == 'true'
+        env:
+          CI_STARTED: ${{ steps.gate.outputs.started }}
+        run: python -u collector/collect.py --batch 80 --others 10 --times 40 --live 40
+        continue-on-error: true
+        timeout-minutes: 40
+      - id: enrich
+        name: 새로 들어온 회사의 정보 채우기
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/enrich.py --limit 15
+        continue-on-error: true
+        timeout-minutes: 15
+      - id: pay
+        name: 회사 평균연봉 채우기
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/pay.py --limit 15
+        continue-on-error: true
+        timeout-minutes: 5
+      - id: scope
+        name: 제약 회사가 아닌 곳 빼기
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/scope.py
+        continue-on-error: true
+        timeout-minutes: 2
+      - id: essays
+        name: 회사별 자기소개서 문항 받기
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/essays.py --limit 6
+        continue-on-error: true
+        timeout-minutes: 8
+      - id: news
+        name: 식약처 의약품 소식 받기(하루 두 번)
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/news.py
+        continue-on-error: true
+        timeout-minutes: 5
+      - id: recalls
+        name: 의약품 회수 공표 받기(하루 두 번)
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/recalls.py
+        continue-on-error: true
+        timeout-minutes: 8
+      - id: company_news
+        name: 회사별 소식 받기
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/company_news.py
+        continue-on-error: true
+        timeout-minutes: 5
+      - id: fresh
+        name: 기업조사 뒤 새로 잡힌 자료 모으기
+        if: steps.gate.outputs.go == 'true'
+        run: python -u collector/fresh.py
+        continue-on-error: true
+        timeout-minutes: 2
+      - name: 단계별 결과 적기
+        if: steps.gate.outputs.go == 'true'
+        env:
+          STEP_listed: ${{ steps.listed.outcome }}
+          STEP_careers: ${{ steps.careers.outcome }}
+          STEP_collect: ${{ steps.collect.outcome }}
+          STEP_enrich: ${{ steps.enrich.outcome }}
+          STEP_pay: ${{ steps.pay.outcome }}
+          STEP_scope: ${{ steps.scope.outcome }}
+          STEP_essays: ${{ steps.essays.outcome }}
+          STEP_news: ${{ steps.news.outcome }}
+          STEP_recalls: ${{ steps.recalls.outcome }}
+          STEP_company_news: ${{ steps.company_news.outcome }}
+          STEP_fresh: ${{ steps.fresh.outcome }}
+        run: python -u collector/steps.py
+        continue-on-error: true
+        timeout-minutes: 1
+      - name: 수집 결과 저장
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in docs/pharma/data/*.json; do
+            python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$f" 2>/dev/null && continue
+            echo "깨진 파일을 되돌림: $f"
+            git checkout -- "$f" 2>/dev/null || rm -f "$f"
+          done
+          # 시험 일정은 화장품 수집이 채우므로 여기서는 건드리지 않는다
+          git checkout -- docs/pharma/data/exams.json 2>/dev/null || true
+          git add docs/pharma/data
+          git diff --cached --quiet || git commit -m "제약 공고 데이터 갱신"
+          for i in 1 2 3 4; do
+            git pull --rebase && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 10))
+          done
+          exit 1

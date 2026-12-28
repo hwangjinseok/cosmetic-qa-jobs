@@ -22,6 +22,7 @@
   var MAX_FILE = 20 * 1024 * 1024;
   var MAX_FILES = 10;
   var TOUCH = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  var SITE = window.SITE || {}, PRE = SITE.pre || "";
   var RAW = "https://raw.githubusercontent.com/hwangjinseok/cosmetic-qa-jobs/main/docs/data/chat_api.json";
   // 기억 주제, + 메뉴에 넣을 수 있는 기능, 처음 메뉴(prefs._menu 가 없을 때)
   var TOPICS = ["경험", "강점", "약점", "면접", "취향", "회사", "기타"];
@@ -63,7 +64,9 @@
   try { S.closed = JSON.parse(store("chat-folders-closed") || "{}") || {}; } catch (e) { S.closed = {}; }
 
   // ---------- 도구 ----------
+  // 제약 쪽은 이름 앞에 PRE 를 붙여 따로 저장한다. 비밀번호 열쇠만 두 쪽이 같이 쓴다
   function store(k, v) {
+    if (k !== "chat-token") k = PRE + k;
     try {
       if (v === undefined) return localStorage.getItem(k);
       if (v === null) localStorage.removeItem(k);
@@ -443,13 +446,13 @@
 
   // ---------- 시작과 잠금 ----------
   async function findApi() {
-    var urls = ["data/chat_api.json?t=" + Date.now(), RAW + "?t=" + Date.now()];
+    var urls = [(SITE.root || "") + "data/chat_api.json?t=" + Date.now(), RAW + "?t=" + Date.now()];
     for (var i = 0; i < urls.length; i++) {
       try {
         var r = await fetch(urls[i], { cache: "no-store" });
         if (!r.ok) continue;
         var d = await r.json();
-        if (d && /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$)/.test(d.url)) return d.url.replace(/\/+$/, "");
+        if (d && /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$)/.test(d.url)) return d.url.replace(/\/+$/, "") + (SITE.api || "");
       } catch (e) {}
     }
     return "";
@@ -528,6 +531,10 @@
   function fids(list) { return (list || []).map(function (f) { return f.id; }); }
   async function loadState() {
     var r = await getState();
+    // 제약 쪽을 처음 열면 화장품 쪽의 이력서와 경험 정리 서류를 한 번 옮겨 온다(서버가 옮긴 때를 적어 두어 두 번 하지 않는다)
+    if (SITE.api && !(r.settings && r.settings.seeded)) {
+      try { await api("POST", "/seed", {}); r = await getState(); } catch (e) { if (e.status === 401) throw e; }
+    }
     S.convs = r.convs || [];
     S.settings = r.settings || {};
     S.folders = r.folders || [];
@@ -3593,7 +3600,7 @@
   }
   async function startIv() {
     var d = null;
-    try { d = JSON.parse(sessionStorage.getItem("cq.iv") || "null"); sessionStorage.removeItem("cq.iv"); } catch (e) {}
+    try { d = JSON.parse(sessionStorage.getItem(PRE + "cq.iv") || "null"); sessionStorage.removeItem(PRE + "cq.iv"); } catch (e) {}
     history.replaceState(null, "", location.pathname + location.search);
     var f = S.folders.find(function (x) { return x.name === "모의 면접"; });
     S.newFolder = f ? f.id : "";
@@ -3712,7 +3719,7 @@
   }
   function startPrep() {
     var d = null;
-    try { d = JSON.parse(sessionStorage.getItem("cq.prep") || "null"); sessionStorage.removeItem("cq.prep"); } catch (e) {}
+    try { d = JSON.parse(sessionStorage.getItem(PRE + "cq.prep") || "null"); sessionStorage.removeItem(PRE + "cq.prep"); } catch (e) {}
     var p = d && typeof d === "object" ? postClean(d) : null;
     newWithPost(p);
     if (!p) return;
@@ -3751,7 +3758,7 @@
     if (post && pick < 0) { list.unshift({ p: post, st: "", g: 0, u: "" }); pick = 0; }
     // 넣을 항목: 지난번에 켜 둔 항목을 기억한다. 처음 항목에 없는 이름은 직접 추가한 항목
     var saved = null;
-    try { saved = (localStorage.getItem("chat-resume-items") || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean); } catch (e) {}
+    try { saved = (localStorage.getItem(PRE + "chat-resume-items") || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean); } catch (e) {}
     if (!saved || !saved.length) saved = null;
     var items = RESUME_ITEMS.concat((saved || []).filter(function (x) { return RESUME_ITEMS.indexOf(x) < 0; })).slice(0, 20);
     openModal("이력서 만들기", '<form class="cq-form" id="rf">' +
@@ -3881,7 +3888,7 @@
         var boxes = all('input[name="rf-doc"]'), on = boxes.filter(function (b) { return b.checked; });
         // 하나도 고르지 않았으면 한 번 알리고, 다시 누르면 서류 없이 만든다
         if (boxes.length && !on.length && !noneOk) { noneOk = true; el("#rf-docs-l").open = true; err("고른 서류가 없어요. 서류 없이 물어보면서 만들려면 만들기를 한 번 더 눌러요"); return; }
-        if (fm === "new") { try { localStorage.setItem("chat-resume-items", want); } catch (e) {} }
+        if (fm === "new") { try { localStorage.setItem(PRE + "chat-resume-items", want); } catch (e) {} }
         // 모두 골랐으면 보내지 않는다(나중에 넣은 서류도 쓰게). 하나도 안 골랐으면 빈 목록을 보낸다
         var docs = boxes.length && on.length < boxes.length ? on.map(function (b) { return { id: b.value, title: firstLine(b.dataset.t, 24) }; }) : null;
         var body = v === "base" ? "" : el("#rf-body").value.replace(/\r\n/g, "\n").trim();

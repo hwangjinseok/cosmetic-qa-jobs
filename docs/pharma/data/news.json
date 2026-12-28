@@ -1,0 +1,834 @@
+{
+ "checked": "2026-12-28",
+ "slot": "2026-12-28 아침",
+ "items": [
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "45272",
+   "title": "2026년 의약품 허가특허연계제도 영향평가 결과보고서",
+   "date": "2026-12-24",
+   "dept": "의약품허가총괄과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45272"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50621",
+   "title": "[보도참고] 식약처, 중증 의약품 부작용 피해 환자 진료비 지급 확대",
+   "date": "2026-12-21",
+   "dept": "의약품안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50621"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50620",
+   "title": "[보도참고] 식약처, 바이오의약품 공동심사 ‘OPEN’ 활성화 나선다",
+   "date": "2026-12-21",
+   "dept": "유전자재조합의약품과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50620"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50617",
+   "title": "[보도참고] 식약처, 임상시험용의약품 제조·품질관리기준(GMP) 국제조화 추진",
+   "date": "2026-12-18",
+   "dept": "의약품품질과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50617"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50616",
+   "title": "[보도참고] 식약처, 「임상시험용의약품 표시 등에 관한 규정」 제정",
+   "date": "2026-12-18",
+   "dept": "임상정책과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50616"
+  },
+  {
+   "board": "m_207",
+   "kind": "고시 제·개정",
+   "seq": "15222",
+   "title": "「희귀의약품 지정에 관한 규정」 일부개정 고시 알림",
+   "date": "2026-12-18",
+   "dept": "",
+   "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=15222"
+  },
+  {
+   "board": "m_207",
+   "kind": "고시 제·개정",
+   "seq": "15221",
+   "title": "「의약품 제조 및 품질관리에 관한 규정」 일부개정고시(제2026-89호, 2026.12.18.)",
+   "date": "2026-12-18",
+   "dept": "",
+   "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=15221"
+  },
+  {
+   "board": "m_207",
+   "kind": "고시 제·개정",
+   "seq": "15220",
+   "title": "「임상시험용의약품 표시 등에 관한 규정」 제정고시(제2026-88호, 2026.12.18.)",
+   "date": "2026-12-18",
+   "dept": "",
+   "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=15220"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50613",
+   "title": "[보도참고자료] 식약처 바이오의약품 분야 민·관 협력 성과 공유",
+   "date": "2026-12-17",
+   "dept": "바이오의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50613"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50605",
+   "title": "[보도참고] 퇴장방지의약품의 의약품 부작용 피해구제 부담금 한시적 면제 기간 연장",
+   "date": "2026-12-15",
+   "dept": "의약품안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50605"
+  },
+  {
+   "board": "m_207",
+   "kind": "고시 제·개정",
+   "seq": "15216",
+   "title": "「의약품 병용금기 성분 등의 지정에 관한 규정」 일부개정고시",
+   "date": "2026-12-15",
+   "dept": "",
+   "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=15216"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50599",
+   "title": "[보도참고] 식약처, AI 활용 의약품 개발 돕는 가이드라인 제정",
+   "date": "2026-12-14",
+   "dept": "순환신경계약품과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50599"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50591",
+   "title": "식약처, 임신중지의약품 품목허가",
+   "date": "2026-12-09",
+   "dept": "의약품허가총괄과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50591"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50590",
+   "title": "[보도참고] 식약처, 영유아 호흡기세포융합바이러스(RSV) 예방 항체의약품 개발 안내서 마련",
+   "date": "2026-12-09",
+   "dept": "유전자재조합의약품과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50590"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50581",
+   "title": "[보도참고] 식약처, ‘NEXT-G, 의약품 심사의 미래를 설계하다’ 주제로 워크숍 개최",
+   "date": "2026-12-07",
+   "dept": "의약품규격과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50581"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50580",
+   "title": "[보도참고] 의사 필수연수 교육에 ‘의약품 부작용 피해구제’ 과정 신설",
+   "date": "2026-12-07",
+   "dept": "의약품안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50580"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "45264",
+   "title": "제14기 의약품안전지킴이 모집",
+   "date": "2026-12-07",
+   "dept": "의약품관리과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45264"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50572",
+   "title": "[보도참고] 식약처, ‘임상시험용의약품 GMP 평가 운영지침’ 개정",
+   "date": "2026-12-03",
+   "dept": "의약품품질과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50572"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50565",
+   "title": "식약처 의약품 AI 심사 보조시스템 ‘심비’ 첫 가동",
+   "date": "2026-12-02",
+   "dept": "식의약인공지능전환추진단",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50565"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50545",
+   "title": "[부처합동] 정부, 국가필수의약품 안정공급 강화 위해 민·관 협력 체계구축",
+   "date": "2026-11-27",
+   "dept": "의약품관리지원팀",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50545"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50544",
+   "title": "[보도참고] 식약처, 무균의약품 GMP 이행지원 가이드라인 2종 제정",
+   "date": "2026-11-27",
+   "dept": "의약품품질과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50544"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50538",
+   "title": "[보도참고] 식약처, 의약품 부작용 예측을 위한 통합 데이터 플랫폼 시범운영 착수",
+   "date": "2026-11-27",
+   "dept": "독성연구과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50538"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50533",
+   "title": "해외 밀반입부터 국내 불법 판매까지, 무허가 수입 의약품 등 유통 일당 적발",
+   "date": "2026-11-26",
+   "dept": "위해사범중앙조사단",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50533"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50524",
+   "title": "[보도참고] 약 봉투에서 만나는 의약품 부작용 피해구제 제도, QR코드로 간편하게",
+   "date": "2026-11-25",
+   "dept": "의약품안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50524"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50523",
+   "title": "[보도참고] 식약처, 국내 의약품 개발 지원을 위한 특허정보 공개",
+   "date": "2026-11-25",
+   "dept": "의약품허가총괄과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50523"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "45259",
+   "title": "자료보호 및 재심사 기간 종료 예정 의약품 등재특허 정보 공개",
+   "date": "2026-11-24",
+   "dept": "의약품허가총괄과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45259"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "44322",
+   "title": "「의약품 병용금기 성분 등의 지정에 관한 규정」 일부개정고시안 행정예고(식품의약품안전처 공고 제2026-554호)",
+   "date": "2026-11-16",
+   "dept": "의약품안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=44322"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "44321",
+   "title": "「바이오의약품 원료물질 및 원료의약품의 수입절차 특례 등에 관한 규정」 제정고시안 행정예고(식품의약품안전처 공고 제 2026-553호)",
+   "date": "2026-11-13",
+   "dept": "바이오의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=44321"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "44316",
+   "title": "첨단바이오의약품 안전 및 지원에 관한 규칙 일부개정령(안) 입법예고 알림(공고 제2026-533호)",
+   "date": "2026-11-06",
+   "dept": "바이오의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=44316"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "44314",
+   "title": "「의약품 등의 허가 등에 관한 수수료 규정」 일부고시개정(안)(공고 제2026-544호, 2026.11.6.)",
+   "date": "2026-11-06",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=44314"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "44313",
+   "title": "「임상시험용의약품 표시 등에 관한 규정」 제정고시(안) 행정예고(식품의약품안전처 공고 제2026-540호)",
+   "date": "2026-11-05",
+   "dept": "임상정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=44313"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50457",
+   "title": "[보도참고] 식약처, 한약(생약)제제 GMP 질의응답집 개정",
+   "date": "2026-10-30",
+   "dept": "한약정책과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50457"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50454",
+   "title": "[보도참고] 식약처, ‘의약품 사전 GMP 평가 지침’ 전면 개정… 절차·제출자료 명확화",
+   "date": "2026-10-30",
+   "dept": "의약품품질과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50454"
+  },
+  {
+   "board": "m_207",
+   "kind": "고시 제·개정",
+   "seq": "15203",
+   "title": "「의약품의 품목허가·신고·심사 규정」 일부개정 고시 알림",
+   "date": "2026-10-30",
+   "dept": "",
+   "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=15203"
+  },
+  {
+   "board": "m_207",
+   "kind": "고시 제·개정",
+   "seq": "15202",
+   "title": "「한약(생약)제제 등의 품목허가·신고에 관한 규정」 일부개정고시(식품의약품안전처 고시 제2026-73호)",
+   "date": "2026-10-30",
+   "dept": "",
+   "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=15202"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "44307",
+   "title": "「희귀의약품 지정에 관한 규정」 일부개정고시(안)(공고 제2026-522호, 2026.10.29.)",
+   "date": "2026-10-29",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=44307"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "44302",
+   "title": "‘의약외품 범위 지정 검토위원회 구성 및 운영에 관한 규정’제정안 행정예고(식품의약품안전처 공고 제2026-507호)",
+   "date": "2026-10-23",
+   "dept": "의약외품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=44302"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "45238",
+   "title": "2028년도 의약품 동등성 재평가 대상 품목 사전 알림",
+   "date": "2026-10-06",
+   "dept": "의약품안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45238"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "45229",
+   "title": "2026년 의약품 동등성 재평가 결과 공시(2차)",
+   "date": "2026-09-10",
+   "dept": "의약품안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45229"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "45228",
+   "title": "2026년 의약품 동등성 재평가 결과 공시(1차)",
+   "date": "2026-09-10",
+   "dept": "의약품안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45228"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "45227",
+   "title": "2024년 의약품 동등성 재평가 결과 공시(5차)",
+   "date": "2026-09-10",
+   "dept": "의약품안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45227"
+  },
+  {
+   "board": "m_207",
+   "kind": "고시 제·개정",
+   "seq": "15194",
+   "title": "「의약품의 품목허가·신고·심사 규정」 일부개정 고시 알림",
+   "date": "2026-09-04",
+   "dept": "",
+   "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=15194"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50278",
+   "title": "[보도참고] 식약처, 제약혁신기술 국제세미나·교육으로 제약업계 GMP 역량 높인다",
+   "date": "2026-08-18",
+   "dept": "의약품품질과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50278"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "45214",
+   "title": "2026년 하반기 의약품 허가특허연계제도 교육 실시(9.2.~9.3.)",
+   "date": "2026-08-10",
+   "dept": "의약품허가총괄과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45214"
+  },
+  {
+   "board": "m_207",
+   "kind": "고시 제·개정",
+   "seq": "15185",
+   "title": "「의약품 표준제조기준」 일부개정고시 (제2026-57호, 2026. 8. 6.)",
+   "date": "2026-08-06",
+   "dept": "",
+   "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=15185"
+  },
+  {
+   "board": "m_207",
+   "kind": "고시 제·개정",
+   "seq": "15180",
+   "title": "「의약품 병용금기 성분 등의 지정에 관한 규정」 일부개정고시",
+   "date": "2026-07-21",
+   "dept": "",
+   "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=15180"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50211",
+   "title": "[보도참고] 식약처-제약협회, 글로벌 GMP 이행 기술 지원을 위한 ‘GMP 핫라인’ 본격 가동",
+   "date": "2026-07-20",
+   "dept": "의약품품질과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50211"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "45200",
+   "title": "2026 CELL-UP 첨단바이오의약품 규제지원사업 캘린더(하반기 업데이트)",
+   "date": "2026-07-10",
+   "dept": "세포유전자치료제과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45200"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "45197",
+   "title": "'26년 한약(생약)제제 의약품 동등성 재평가 대상 품목 사전 알림",
+   "date": "2026-07-03",
+   "dept": "한약정책과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45197"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "45186",
+   "title": "「의약품 AI 심사 보조 시스템」 서비스 명칭 공모전 알림",
+   "date": "2026-06-22",
+   "dept": "정보화담당관",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45186"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "45180",
+   "title": "2027년도 향정신성의약품 원료 예상소요량 제출 요청",
+   "date": "2026-06-12",
+   "dept": "마약정책과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45180"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50058",
+   "title": "[보도참고] 식약처, 한-아세안 규제 협력 및 최신 GMP 정책 동향 논의",
+   "date": "2026-06-08",
+   "dept": "의약품품질과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50058"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "49997",
+   "title": "[보도참고] 식약처-제약바이오협회, 제1회 의약품 GMP 연례세미나 개최",
+   "date": "2026-05-19",
+   "dept": "의약품품질과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=49997"
+  },
+  {
+   "board": "m_207",
+   "kind": "고시 제·개정",
+   "seq": "15165",
+   "title": "「의약품동등성시험기준」 일부개정 고시 알림",
+   "date": "2026-04-29",
+   "dept": "",
+   "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=15165"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "44238",
+   "title": "「약사법 시행령」 일부개정령(안) 입법예고(식품의약품안전처 공고 제2026-180호)",
+   "date": "2026-04-10",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=44238"
+  },
+  {
+   "board": "m_207",
+   "kind": "고시 제·개정",
+   "seq": "15161",
+   "title": "「의약품 등의 허가 등에 관한 수수료 규정」 일부개정 고시 알림",
+   "date": "2026-04-09",
+   "dept": "",
+   "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=15161"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "45151",
+   "title": "2026년 의약품 시판 후 안전관리 정책설명회",
+   "date": "2026-03-30",
+   "dept": "의약품안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45151"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "45147",
+   "title": "2026 CELL-UP 첨단바이오의약품 규제지원사업 캘린더(상반기 업데이트)",
+   "date": "2026-03-27",
+   "dept": "세포유전자치료제과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45147"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "45131",
+   "title": "2026년 의약품 시판 후 안전관리 실태조사 기본계획 알림",
+   "date": "2026-02-27",
+   "dept": "의약품안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45131"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "49118",
+   "title": "[보도참고] 식약처, 한-아세안 간 GMP 규제조화 위한 논의의 장 마련",
+   "date": "2025-06-16",
+   "dept": "의약품품질과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=49118"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "48777",
+   "title": "[보도참고] 식약처, '바이오의약품 해외 제조소 사전 GMP 실태조사 주요 보완사항 사례집' 발간",
+   "date": "2024-12-26",
+   "dept": "바이오의약품품질관리과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=48777"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "48718",
+   "title": "[보도참고] 식약처, ‘한-아세안 의약품 GMP 콘퍼런스’ 개최",
+   "date": "2024-12-03",
+   "dept": "의약품품질과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=48718"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "48699",
+   "title": "식약처, 국제적 GMP 관리 역량 재확인",
+   "date": "2024-11-25",
+   "dept": "의약품품질과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=48699"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "44901",
+   "title": "바이오의약품 원료물질 제조소 GMP 인증 평가 신청 안내",
+   "date": "2024-10-22",
+   "dept": "바이오의약품품질관리과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=44901"
+  },
+  {
+   "board": "m_207",
+   "kind": "고시 제·개정",
+   "seq": "14959",
+   "title": "약사법 위반사실 공표에 관한 규정 (식약처 고시 2024-9호)",
+   "date": "2024-02-07",
+   "dept": "",
+   "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=14959"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "43894",
+   "title": "약사법 위반사실 공표에 관한 규정 제정고시안(2024-032호)",
+   "date": "2024-01-23",
+   "dept": "의약품관리과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=43894"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "43872",
+   "title": "「약사법 시행령」 일부개정령(안) 입법예고(식품의약품안전처 공고 제2023-571호)",
+   "date": "2023-12-12",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=43872"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "44719",
+   "title": "「의약외품 자율도입 GMP 공정 밸리데이션 제조업체 교육」 안내",
+   "date": "2023-11-02",
+   "dept": "의약외품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=44719"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "43810",
+   "title": "「약사법 시행령」일부개정령(안) 입법예고(식품의약품안전처 공고 제2023-358호)",
+   "date": "2023-07-20",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=43810"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "43673",
+   "title": "「약사법 시행령」 일부개정령(안) 입법예고",
+   "date": "2022-07-29",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=43673"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "43521",
+   "title": "「약사법 시행령」 일부개정령(안) 입법예고",
+   "date": "2021-08-19",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=43521"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "43487",
+   "title": "「약사법」 일부개정법률(안) 입법예고",
+   "date": "2021-06-26",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=43487"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "43923",
+   "title": "2020년 한-아세안 의약품 GMP 컨퍼런스 개최 안내(11.27(금))",
+   "date": "2020-11-16",
+   "dept": "의약품품질과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=43923"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "43361",
+   "title": "「약사법」 일부개정법률안 입법예고",
+   "date": "2020-10-06",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=43361"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "43340",
+   "title": "「약사법」 일부개정법률(안) 입법예고",
+   "date": "2020-08-20",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=43340"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "43287",
+   "title": "약사법 시행령 일부개정령안 입법예고 알림",
+   "date": "2020-05-15",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=43287"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "43162",
+   "title": "「약사법 시행령」 일부개정령(안) 입법예고(제2019-434호) 알림",
+   "date": "2019-09-23",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=43162"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "43042",
+   "title": "약사법 시행령 및 의약품 등의 안전에 관한 규칙 일부개정령(안) 입법예고 알림",
+   "date": "2019-02-22",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=43042"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "42315",
+   "title": "한약재 GMP 제조업체 현황(18.6.5 기준)",
+   "date": "2018-06-07",
+   "dept": "한약정책과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=42315"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "40445",
+   "title": "「약사법 시행령」 일부개정령(안) 입법예고 알림",
+   "date": "2018-01-31",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=40445"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "40341",
+   "title": "한약재 GMP 제조업체 현황(18.1.18 기준)",
+   "date": "2018-01-23",
+   "dept": "한약정책과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=40341"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "39223",
+   "title": "약사법 시행령 일부개정령(안) 재입법예고",
+   "date": "2017-10-27",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=39223"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "39058",
+   "title": "한약재 GMP 제조업체 현황(17.9.29 기준)",
+   "date": "2017-10-12",
+   "dept": "한약정책과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=39058"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "38804",
+   "title": "약사법 시행령 일부개정령(안) 입법예고 알림",
+   "date": "2017-09-15",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=38804"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "37856",
+   "title": "한약재 GMP 제조업체 현황(17.4.30 기준)",
+   "date": "2017-07-04",
+   "dept": "한약정책과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=37856"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "35157",
+   "title": "한약재 GMP 제조업체 현황(16.12.31 기준)",
+   "date": "2017-01-09",
+   "dept": "한약정책과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=35157"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "34762",
+   "title": "약사법 시행령 일부개정령(안) 입법예고 알림",
+   "date": "2016-12-09",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=34762"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "33011",
+   "title": "한약재 GMP 제조업체 현황('16.8.6 기준)",
+   "date": "2016-08-17",
+   "dept": "한약정책과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=33011"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "31770",
+   "title": "약사법 일부개정법률안 재입법예고",
+   "date": "2016-05-24",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=31770"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "27692",
+   "title": "약사법 시행령 일부개정령(안) 입법예고",
+   "date": "2015-06-01",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=27692"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "27163",
+   "title": "약사법 일부개정법률(안) 입법예고",
+   "date": "2015-04-10",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=27163"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "26668",
+   "title": "약사법 시행령 일부개정령(안) 입법예고",
+   "date": "2015-02-27",
+   "dept": "의약품정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=26668"
+  }
+ ]
+}

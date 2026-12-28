@@ -1,0 +1,24 @@
+{
+ "skip": "QA\\s*(Ops\\s*)?Engineer|Automation|광고|소프트웨어|게임|화장품",
+ "bundle": true,
+ "sites": [
+  {"key": "yuhan", "company": "yuhan", "kind": "recruiter", "base": "https://yuhan.recruiter.co.kr"},
+  {"key": "hanmi", "company": "hanmi", "kind": "recruiter", "base": "https://hanmi.recruiter.co.kr"},
+  {"key": "daewon", "company": "daewon", "kind": "recruiter", "base": "https://daewonpharm.recruiter.co.kr"},
+  {"key": "dkpharm", "company": "dongkook", "kind": "recruiter", "base": "https://dkpharm.recruiter.co.kr"},
+  {"key": "huons", "company": "huons", "kind": "recruiter", "base": "https://huonsgroup.recruiter.co.kr", "by_name": true},
+  {"key": "jeil", "company": "jeil", "kind": "recruiter", "base": "https://jeil.recruiter.co.kr"},
+  {"key": "hyundaipharm", "company": "hyundaipharm", "kind": "greeting", "base": "https://recruit.hyundaipharm.co.kr"},
+  {"key": "lgchem", "company": "lgchem", "kind": "lg", "base": "https://careers.lg.com", "list": "/apply", "pick_name": "LG화학"},
+  {"key": "samjin", "company": "samjin", "kind": "recruiter", "base": "https://samjinpharm.recruiter.co.kr"},
+  {"key": "ckd", "company": "chongkundang", "kind": "recruiter", "base": "https://ckd.recruiter.co.kr"},
+  {"key": "daewoong", "company": "daewoong", "kind": "recruiter", "base": "https://daewoong.recruiter.co.kr", "by_name": true},
+  {"key": "hkinnon", "company": "hkinnon", "kind": "recruiter", "base": "https://kolmar.recruiter.co.kr", "by_name": true},
+  {"key": "cosmaxpharma", "company": "cosmaxpharma", "kind": "recruiter", "base": "https://cosmax.recruiter.co.kr", "by_name": true},
+  {"key": "genuone", "company": "genuone", "kind": "recruiter", "base": "https://genuone.recruiter.co.kr", "by_name": true},
+  {"key": "kyongbo", "company": "kyungbo", "kind": "recruiter", "base": "https://kyongbo.recruiter.co.kr"},
+  {"key": "donga", "company": "dongast", "kind": "greeting", "base": "https://applydongasocio.career.greetinghr.com", "by_name": true},
+  {"key": "hugel", "company": "hugel", "kind": "greeting", "base": "https://hugel.career.greetinghr.com"},
+  {"key": "ildong", "company": "ildong", "kind": "ninehire", "base": "https://careers.ildong.com", "list": "/apply"}
+ ]
+}

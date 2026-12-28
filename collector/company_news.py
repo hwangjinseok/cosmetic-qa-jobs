@@ -18,11 +18,12 @@ from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
+import side
 import store
 
 KST = timezone(timedelta(hours=9))
-USER_AGENT = "cosmetic-qa-jobs-bot/0.1 (+https://github.com/hwangjinseok/cosmetic-qa-jobs)"
-DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
+USER_AGENT = side.USER_AGENT
+DATA = side.DATA
 OUT = DATA / "company_news.json"
 DELAY_SEC = 2.5
 KEEP_DAYS = 183
@@ -59,6 +60,10 @@ DART_CATS = [
     ("공장과 투자", re.compile(r"신규시설투자|유형자산\s*취득|타법인주식및출자증권\s*취득|회사합병|영업양수|회사분할|주식교환")),
     ("대표와 임원 인사", re.compile(r"대표이사\s*변경|대표이사변경")),
 ]
+if side.PHARMA:
+    FEEDS, LISTS = side.FEEDS, side.NEWS_LISTS
+    CATS = [(k, re.compile(v, re.I)) for k, v in side.FEED_CATS]
+    NOT = re.compile(side.FEED_NOT, re.I)
 JOSA = "은는이가을를의에와과도로만"
 
 
@@ -167,7 +172,7 @@ def rss_items(src, url):
             date.fromisoformat(day)
         except ValueError:
             continue
-        out.append({"t": text(t.group(1)), "u": text(link.group(1)).replace("http://", "https://"), "d": day, "s": src})
+        out.append({"t": text(t.group(1)), "u": text(link.group(1)) if side.PHARMA and "newsmp" in url else text(link.group(1)).replace("http://", "https://"), "d": day, "s": src})
     return out
 
 
@@ -190,11 +195,23 @@ def dart_items(cos):
     return out
 
 
+def iso_day(s):
+    """목록에 적힌 날짜(2026-12-28, 2026.12.28 09:19, 올해 글은 12.28 15:52)를 YYYY-MM-DD 로"""
+    m = re.search(r"(20\d\d)[.\-](\d\d)[.\-](\d\d)", s)
+    if m:
+        return "-".join(m.groups())
+    m = re.search(r"(\d\d)[.\-](\d\d)", s)
+    today = datetime.now(KST).date().isoformat()
+    day = today[:4] + "-" + "-".join(m.groups()) if m else today
+    return day if day <= today else str(int(today[:4]) - 1) + day[4:]
+
+
 def backfill(pages, find, allowed, only=""):
     got = []
     for src, list_url, view_url, pat in LISTS:
         if only and src != only:
             continue
+        last = None
         for page in range(1, pages + 1):
             url = list_url.format(page=page)
             if not allowed(url):
@@ -205,10 +222,11 @@ def backfill(pages, find, allowed, only=""):
             except Exception as e:
                 print("FAIL", src, page, str(e)[:60])
                 break
-            if not rows:
+            if not rows or rows == last:   # 끝 쪽 뒤로는 같은 쪽을 되풀이하는 곳이 있다
                 break
+            last = rows
             for no, title, day in rows:
-                got.append({"t": text(title), "u": view_url.format(no=no), "d": day, "s": src})
+                got.append({"t": text(title), "u": view_url.format(no=no), "d": iso_day(day), "s": src})
             if page % 20 == 0:
                 print(src, page, "쪽", rows[-1][2])
     return got
