@@ -492,6 +492,17 @@ def t_fork_sched_plan():
     check("polish: 과정 보기", any(s[1] == "문장 다듬기" for s in a["steps"]))
     r = case("cpolish002", [{"role": "user", "text": "지원동기 첨삭 [[AITELLBAD]]", "at": at(1)}])
     check("polish: 숫자가 바뀌면 버림", len(r["calls"]) == 2 and "기여하는 인재" in r["result"]["answer"]["text"] and "40건" not in r["result"]["answer"]["text"])
+    r = case("cskill0001", [{"role": "user", "text": "꼬리 질문 뽑아 줘", "at": at(1), "task": {"kind": "follow", "text": "입고 기록을 고쳤습니다.", "company": "코스맥스", "question": "협업"}}])
+    p = r["calls"][0]["prompt"]
+    for k in ["# 이번 부탁: 꼬리 질문 뽑기", "- 지원하는 회사: 코스맥스", "- 문항: 협업", "## 볼 글\n입고 기록을 고쳤습니다.", "## 같은 회사에 이미 쓴 답(답변 모음)\n### 지원 동기\nBANK 본문"]:
+        check("skill: 꼬리 질문 " + k, k in p, p[-900:])
+    r = case("cskill0002", [{"role": "user", "text": "공고 맞춤표", "at": at(1), "task": {"kind": "match", "text": "입고 기록을 고쳤습니다."}}])
+    p = r["calls"][0]["prompt"]
+    check("skill: 맞춤표", "# 이번 부탁: 공고 맞춤표" in p and "이 대화에 붙은 공고 없음" in p and "이미 쓴 답" not in p, p[-900:])
+    r = case("cskill0003", [{"role": "user", "text": "첨삭 [[NUM]]", "at": at(1)}])
+    check("skill: 근거 없는 숫자 알림", r["result"]["answer"]["text"].count("확인할 숫자: 47%.") == 1, r["result"]["answer"]["text"])
+    r = case("cskill0004", [{"role": "user", "text": "첨삭 [[NUM]] 누락이 47% 줄었어", "at": at(1)}])
+    check("skill: 대화에 있으면 안 알림", "확인할 숫자" not in r["result"]["answer"]["text"], r["result"]["answer"]["text"])
     check("polish: 깨끗하면 안 부름", len(case("cpolish003", [{"role": "user", "text": "첨삭해 줘", "at": at(1)}])["calls"]) == 1)
     check("polish: 지침보다 앞섬", "지침과 상관없이 늘 지킨다" in c["system"])
     r = case("cgrill0002", [{"role": "user", "text": "소재", "at": at(1), "grill": True}, {"role": "assistant", "text": "```질문\n1. 무엇을 했나요?\n```", "at": at(2)},

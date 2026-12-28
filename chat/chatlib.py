@@ -13,7 +13,7 @@ KST = timezone(timedelta(hours=9), "KST")
 UTC = timezone.utc
 WEEK = "월화수목금토일"
 ITEM_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,100}$")
-TASK_NAMES = {"review": "따로 검토", "check": "제출 전 점검", "fit": "글자 수 맞춤"}
+TASK_NAMES = {"review": "따로 검토", "check": "제출 전 점검", "fit": "글자 수 맞춤", "follow": "꼬리 질문 뽑기", "match": "공고 맞춤표"}
 
 
 # ---------- 시간 ----------

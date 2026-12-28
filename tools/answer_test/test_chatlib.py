@@ -9,6 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "chat"))
 import charcount  # noqa: E402
 import aicheck  # noqa: E402
+import skills  # noqa: E402
 import polish  # noqa: E402
 import chatlib as L  # noqa: E402
 
@@ -245,6 +246,27 @@ class Next(unittest.TestCase):
 
     def test_note(self):
         self.assertIn("내놓은 것: 가나다라 / 마바사아", " ".join(L.msg_notes({"role": "assistant", "text": "x", "next": ["가나다라", "마바사아"]})))
+
+
+class Skills(unittest.TestCase):
+    def nums(self, body, *src):
+        return skills.missing_numbers("설명 77건\n```첨삭본 1\n%s\n```\n" % body, src)
+
+    def test_numbers(self):
+        self.assertEqual(self.nums("기록 1,200건을 6개월 정리해 15% 줄였습니다.", "6개월", "1200건"), ["15%"])
+        self.assertEqual(self.nums("3명과 두 달 일했습니다.", "세 명"), [])
+        self.assertEqual(self.nums("ISO 13485와 ICH Q10, PIC/S를 공부했습니다."), [])
+        self.assertEqual(self.nums("입사 3년 안에 심사원 자격을 따고 1년 차에는 문서를 익히겠습니다."), [])
+        self.assertEqual(self.nums("2.5%를 1.2%로 낮췄습니다.", "2.5%"), ["1.2%"])
+        self.assertEqual(skills.number_note("블록 없는 답 99건", []), "")
+        self.assertEqual(skills.number_note("```첨삭본\n기록 6건\n```", ["여섯 번"]), "")
+
+    def test_same_company(self):
+        bank = {"a": {"company": "(주)가나제약", "question": "지원동기", "text": "답 A"}, "b": {"company": "가나제약", "question": "협업", "text": "답 B"},
+                "c": {"company": "다라", "question": "협업", "text": "답 C"}, "d": {"company": "가나제약", "text": ""}, "e": None}
+        self.assertEqual(skills.same_company(bank, "가나제약", "지원동기"), "### 협업\n답 B")
+        self.assertEqual(skills.same_company(bank, "가나제약", "", "답 A"), "### 협업\n답 B")
+        self.assertEqual((skills.same_company(bank, ""), skills.same_company(None, "가나제약")), ("", ""))
 
 
 class Polish(unittest.TestCase):

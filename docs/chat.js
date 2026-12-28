@@ -26,7 +26,7 @@
   var RAW = "https://raw.githubusercontent.com/hwangjinseok/cosmetic-qa-jobs/main/docs/data/chat_api.json";
   // 기억 주제, + 메뉴에 넣을 수 있는 기능, 처음 메뉴(prefs._menu 가 없을 때)
   var TOPICS = ["경험", "강점", "약점", "면접", "취향", "회사", "기타"];
-  var FEATS = { file: "파일 첨부", refs: "대화 불러오기", plan: "계획 먼저 보기", grill: "그릴미로 캐묻기", review: "따로 검토", check: "제출 전 점검", fit: "글자 수 맞춤", prompts: "자주 쓰는 부탁" };
+  var FEATS = { file: "파일 첨부", refs: "대화 불러오기", plan: "계획 먼저 보기", grill: "그릴미로 캐묻기", review: "따로 검토", check: "제출 전 점검", follow: "꼬리 질문 뽑기", match: "공고 맞춤표", fit: "글자 수 맞춤", prompts: "자주 쓰는 부탁" };
   var FEAT_KEYS = Object.keys(FEATS);
   var DEF_MENU = FEAT_KEYS.map(function (k) { return { type: "feature", key: k }; }).concat([
     { type: "prompt", id: "piv5", label: "모의 면접 5문항", text: "모의 면접 5문항 해 줘. 한 문항씩 물어봐 줘" },
@@ -36,7 +36,8 @@
   var FORM_TEXT = { "new": "양식 없음(Word로 새로 만들기)", hwpx: "한글 양식 파일", docx: "Word 양식 파일" };
   var RESUME_ITEMS = ["인적 사항", "학력", "경력", "직무 경험", "자격증", "교육", "보유 기술"];
   var UNITS = ["공백 포함", "공백 제외", "바이트"];
-  var TASKS = { review: "따로 검토", check: "제출 전 점검", fit: "글자 수 맞춤" };
+  var TASKS = { review: "따로 검토", check: "제출 전 점검", follow: "꼬리 질문 뽑기", match: "공고 맞춤표", fit: "글자 수 맞춤" };
+  var TASK_SAY = { review: "따로 검토해 줘", check: "제출 전 점검해 줘", follow: "꼬리 질문 뽑아 줘", match: "공고 맞춤표 만들어 줘" };
   var DOWS = ["일", "월", "화", "수", "목", "금", "토"];
   var KST = 9 * 3600 * 1000;
   var MAX_REFS = 5;
@@ -2305,7 +2306,7 @@
       if (phone()) list.push({ label: "모델", note: pickLabel(), sub: function () { return pickItems().slice(1); } }, { sep: true });  // 위 ‹ 모델 과 겹치는 첫 제목 줄은 뺀다
       ["file", "refs"].forEach(function (k) { var x = feat(k); if (x) list.push(x); });
       group("답하는 방식", ["plan", "grill"], S.plan ? "계획 먼저" : S.grill ? "그릴미" : "");
-      group("점검", ["review", "check", "fit"]);
+      group("점검", ["review", "check", "follow", "match", "fit"]);
       var pr = feat("prompts");
       if (pr) list.push(pr);
       list.push({ sep: true }, { label: "편집", cls: "ed", run: editMenu });
@@ -2356,7 +2357,7 @@
       return menuItems().filter(function (x) { return x.type === "prompt"; }).map(function (p) { return { label: promptName(p), run: function () { fillPrompt(p.text); } }; })
         .concat({ sep: true }, { label: "+ 부탁 추가", run: function () { promptForm({}); } });
     } };
-    if (k === "review" || k === "check") return { label: label, run: function () { inputTask(k); } };
+    if (TASK_SAY[k]) return { label: label, run: function () { inputTask(k); } };
     if (k === "fit") return { label: label, run: function () { fitAsk(anchor, null); } };
     return null;
   }
@@ -2593,7 +2594,7 @@
     setTimeout(function () { if (!rec.done) endRec(rec, {}); }, 2500);
   }
 
-  // ---------- 첨삭본 단추: 점검(따로 검토, 제출 전 점검, 글자 수 맞춤)과 저장 ----------
+  // ---------- 첨삭본 단추: 점검(따로 검토, 제출 전 점검, 꼬리 질문 뽑기, 공고 맞춤표, 글자 수 맞춤)과 저장 ----------
   async function sendTask(kind, text, o) {
     o = o || {};
     var task = { kind: kind, text: text }, vis;
@@ -2601,13 +2602,15 @@
       task.limit = o.limit;
       task.unit = o.unit;
       vis = o.unit === "바이트" ? num(o.limit) + "바이트로 맞춰 줘" : o.unit + " " + num(o.limit) + "자로 맞춰 줘";
-    } else if (kind === "check") {
-      var cur = S.cur, g = await Promise.race([guessCtx(), new Promise(function (ok) { setTimeout(function () { ok({}); }, 1500); })]);
+    } else if (kind === "review") vis = TASK_SAY[kind];
+    else {
+      var cur = S.cur, p = kind === "check" ? null : convPost(), g = await Promise.race([guessCtx(), new Promise(function (ok) { setTimeout(function () { ok({}); }, 1500); })]);
       if (S.cur !== cur) return;
-      if (g.company) task.company = g.company;
+      var co = (p && p.company) || g.company;  // 공고가 붙은 대화는 그 공고의 회사에 맞춘다
+      if (co) task.company = co;
       if (g.question) task.question = g.question;
-      vis = "제출 전 점검해 줘";
-    } else vis = "따로 검토해 줘";
+      vis = TASK_SAY[kind];
+    }
     if (o.withText) vis += "\n\n" + text;
     sendJob({ text: vis, task: task });
   }
@@ -2626,6 +2629,8 @@
     openMenu(anchor, [
       { label: "따로 검토", run: function () { sendTask("review", blk.text); } },
       { label: "제출 전 점검", run: function () { sendTask("check", blk.text); } },
+      { label: "꼬리 질문 뽑기", run: function () { sendTask("follow", blk.text); } },
+      { label: "공고 맞춤표", run: function () { sendTask("match", blk.text); } },
       { label: "글자 수 맞춤", run: function () { fitAsk(anchor, blk); } },
       { label: "빈 내용 캐묻기 (그릴미)", run: function () {
         sendJob({ text: "「" + blk.title + "」(" + firstLine(blk.text, 30) + "…)에서 내용이 빈 곳을 그릴미로 캐물어 줘", grill: true });

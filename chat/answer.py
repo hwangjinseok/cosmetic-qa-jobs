@@ -30,6 +30,7 @@ import aicheck  # noqa: E402
 import charcount  # noqa: E402
 import chatlib as L  # noqa: E402
 import polish  # noqa: E402
+import skills  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 # 제약 품질 채용 화면에서 온 질문(answer.yml 의 side)이면 사이트 자료는 docs/pharma, 비공개 자료는 private/pharma 만 쓴다
@@ -57,7 +58,7 @@ EFFORTS = {"low", "medium", "high", "xhigh", "max"}
 FALLBACK = {"fable": "opus", "opus": "sonnet", "sonnet": "haiku"}
 NO_EFFORT = {"haiku"}
 TOOLS = "Read,Grep,Glob,Write,Edit,Bash,WebSearch,WebFetch"
-TASKS = ("review", "check", "fit")
+TASKS = ("review", "check", "fit", "follow", "match")
 UNITS = charcount.UNITS
 MAX_IV = 3000
 MAX_SCHED = 200
@@ -257,6 +258,8 @@ SUMMARY_PROMPT = """너는 긴 대화의 앞부분을 요약한다. 대화는 �
 - 한국어 목록으로, 8000자 안에서 쓴다. 인사말 없이 요약만 쓴다."""
 
 # 제약 쪽에서 바꿔 쓰는 말과 더 붙이는 규칙. 나머지 규칙은 화장품 쪽과 같다
+BASE_PROMPT = BASE_PROMPT.replace("\n되묻기\n", "\n" + skills.NATURAL + "\n\n" + skills.OVERLAP_RULE + "\n\n되묻기\n", 1)
+
 PHARMA_WORDS = [
     ("화장품 QA(품질보증), QC 직무에 신입 전형으로", "제약, 의료기기 회사 QA(품질보증) 직무에 신입 전형으로"),
     ("화장품 QA, QC 신입 채용에서", "제약회사 QA 신입 채용에서"),
@@ -1202,9 +1205,20 @@ def limit_of(task, user_texts):
     return lim, (unit or "공백 포함"), guessed
 
 
-def task_section(task, user_texts, names, cids):
-    """제출 전 점검, 글자 수 맞춤에 붙이는 부탁과 코드로 센 값"""
+def task_section(task, user_texts, names, cids, post=None):
+    """점검 메뉴의 부탁에 붙이는 지시문과 코드로 센 값"""
     text = str(task.get("text") or "")
+    if task["kind"] in ("follow", "match"):
+        company = str(task.get("company") or (post or {}).get("company") or "").strip()
+        rows = [
+            skills.FOLLOW if task["kind"] == "follow" else skills.MATCH,
+            "",
+            "- 지원하는 회사: %s" % (company or ("대화에서 짐작: " + company_basics(cids[0])[0] if cids else "모름")),
+            "- 문항: %s" % (task.get("question") or L.guess_question(user_texts) or "모름(대화에서 찾아본다)"),
+        ]
+        if task["kind"] == "match":
+            rows.append("- 공고: %s" % ("위 \"이 대화의 지원 공고\"" if post and not post_only_company(post) else "이 대화에 붙은 공고 없음. 대화에 공고 본문이 있으면 그것으로 한다"))
+        return "\n".join(rows + ["", "## 볼 글", text])
     lim, unit, guessed = limit_of(task, user_texts)
     c = charcount.counts(text)
     count_line = "코드로 센 지금 글자 수: 공백 포함 %d자, 공백 제외 %d자, 바이트 %d" % (c["공백 포함"], c["공백 제외"], c["바이트"])
@@ -1402,6 +1416,28 @@ def review_prompt(task, msgs, user_texts, cids):
     return "\n\n".join(parts)
 
 
+def readable_files(local):
+    """대화에 올린 파일의 글. 코드로 읽을 수 없는 파일(Word, PDF, 그림 등)이 있으면 None"""
+    out = []
+    for p in sorted((WORK / "files").rglob("*")) if (WORK / "files").exists() else []:
+        if not p.is_file():
+            continue
+        if p.suffix.lower() not in (".txt", ".md", ".csv", ".json", ".html"):
+            return None
+        out.append(p.read_text(encoding="utf-8", errors="ignore"))
+    return out
+
+
+def check_numbers(answer, docs, files, sources):
+    """사실 지킴이: 제출할 글의 숫자 가운데 서류, 기억, 대화, 자료에 없는 것을 답 끝에 알린다. 못 읽은 파일이 있으면 틀리게 알릴 수 있어 하지 않는다"""
+    if files is None or any(d.get("file") and not str(d.get("text") or "").strip() for d in docs):
+        return
+    note = skills.number_note(answer["text"], sources + files + [d.get("text", "") for d in docs])
+    if note:
+        answer["text"] += note
+        print("근거를 못 찾은 숫자 알림")
+
+
 def polish_answer(answer, task, user_texts, model, live):
     """제출할 글에 AI 티가 남았으면 그 문장만 한 번 더 다듬는다. 다듬기가 실패하거나 멈춰도 원래 답은 그대로 쓴다"""
     steps = answer.get("steps") or []
@@ -1454,6 +1490,9 @@ def answer_run(conv_id, conv, meta, settings, model, effort, guide, live):
     ref_text = "\n\n".join(L.ref_context(P["convs"][r], P["metas"].get(r) or {"id": r}, L.folder_path(folders, (P["metas"].get(r) or {}).get("folder")),
                                          budget=min(15000, 45000 // len(refs))) for r in refs) if refs else ""
     mem_text = L.memory_list(P["mem"])
+    co = str((task or {}).get("company") or (post or {}).get("company") or (company_basics(cids[0])[0] if len(cids) == 1 else ""))
+    wrote = skills.same_company(P["bank"], co, (task or {}).get("question") or "", (task or {}).get("text") or "")
+    files_text = readable_files(local)
     now_dt = L.utcnow()
     out = {"summary": None, "suggest_new": False}
     # Claude가 비공개 저장소를 건드리지 못하게 실행 전에 지운다(store 단계에서 다시 받는다). 제약 쪽 질문이어도 화장품 쪽까지 모두 지운다
@@ -1503,6 +1542,8 @@ def answer_run(conv_id, conv, meta, settings, model, effort, guide, live):
         ]
         if post:
             sections.append(("## 이 대화의 지원 회사\n" if post_only_company(post) else "## 이 대화의 지원 공고\n") + post_section(post))
+        if wrote:
+            sections.append("## 같은 회사에 이미 쓴 답(답변 모음)\n" + (L.clip(wrote, 2000) if slim else wrote))
         if ref_text:
             sections.append("## 참고 대화(지원자가 이번 질문에 붙인 다른 대화)\n" + (L.clip(ref_text, 10000) if slim else ref_text))
         sections.append("# 지금까지 대화\n" + (hist_text or "없음(첫 질문)"))
@@ -1510,7 +1551,7 @@ def answer_run(conv_id, conv, meta, settings, model, effort, guide, live):
         if notes:
             sections.append("## 이번 질문 정보\n" + "\n".join("- " + n for n in notes))
         if task:
-            sections.append(task_section(task, user_texts, names, cids))
+            sections.append(task_section(task, user_texts, names, cids, post))
         elif resume and resume.get("form") in RESUME_FORMS:
             if resume.get("base") or not post:
                 sections.append("## 공통 이력서 만들기\n" + BASE_RESUME_GUIDE % RESUME_FORMS[resume["form"]])
@@ -1560,6 +1601,10 @@ def answer_run(conv_id, conv, meta, settings, model, effort, guide, live):
             polish_answer(answer, task, user_texts, model, live)
         except Exception as e:   # 다듬다가 문제가 생겨도 이미 나온 답은 그대로 보낸다
             print("문장 다듬기를 건너뜀", type(e).__name__)
+        try:
+            check_numbers(answer, P["docs"], files_text, user_texts + [(task or {}).get("text") or "", mem_text, comp, wrote, ref_text, post_section(post) if post else "", now_dt.isoformat()])
+        except Exception as e:
+            print("숫자 확인을 건너뜀", type(e).__name__)
     print("기억 %d건, 예약 %d건, 면접 평가 %d건%s" % (len(out.get("memory_ops") or []), len(out.get("schedule_ops") or []), 1 if ev else 0,
                                              ", 대화 요약" if out["summary"] else ""))
     return out
