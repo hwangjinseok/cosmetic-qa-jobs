@@ -2025,6 +2025,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "w-d17db7a515",
+  "name": "신세대",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-7c39259f8f",
   "name": "실크코스메틱",
   "group": "중소기업",
