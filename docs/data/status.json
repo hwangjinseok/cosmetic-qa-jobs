@@ -1,6 +1,6 @@
 {
- "last_run": "2026-12-30T07:42:54+09:00",
- "ci_run": "2026-12-30T07:42:38+09:00",
+ "last_run": "2026-12-30T08:13:20+09:00",
+ "ci_run": "2026-12-30T08:12:54+09:00",
  "cursor": 18,
  "cursor_others": 0,
  "checked_now": [
@@ -9,7 +9,7 @@
   "더파운더즈"
  ],
  "ok": true,
- "ok_at": "2026-12-30T07:42:54+09:00",
+ "ok_at": "2026-12-30T08:13:20+09:00",
  "open": 354,
  "closed": 303,
  "new": 0,
@@ -182,8 +182,8 @@
    "ok": false,
    "found": 0,
    "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-30T07:42:54+09:00",
-   "fails": 102
+   "at": "2026-12-30T08:13:20+09:00",
+   "fails": 103
   },
   {
    "company_id": "goodai",
@@ -191,17 +191,17 @@
    "ok": false,
    "found": 0,
    "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-30T07:42:54+09:00",
-   "fails": 102
+   "at": "2026-12-30T08:13:20+09:00",
+   "fails": 103
   },
   {
    "company_id": "founders",
    "name": "더파운더즈",
    "ok": false,
    "found": 0,
-   "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-30T07:42:54+09:00",
-   "fails": 102
+   "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EB%8D%94%ED%8C%8C%E",
+   "at": "2026-12-30T08:13:20+09:00",
+   "fails": 103
   },
   {
    "company_id": "lnp",
@@ -785,7 +785,7 @@
    "ok": true,
    "found": 60,
    "error": "",
-   "at": "2026-12-30T07:42:54+09:00"
+   "at": "2026-12-30T08:13:20+09:00"
   },
   {
    "company_id": null,
@@ -793,7 +793,7 @@
    "ok": true,
    "found": 43,
    "error": "",
-   "at": "2026-12-30T07:42:54+09:00"
+   "at": "2026-12-30T08:13:20+09:00"
   },
   {
    "company_id": null,
@@ -1049,12 +1049,12 @@
    "ok": true,
    "found": 15,
    "error": "",
-   "at": "2026-12-30T07:42:54+09:00"
+   "at": "2026-12-30T08:13:20+09:00"
   }
  ],
  "failures": 4,
  "steps": {
-  "at": "2026-12-30T07:49:17+09:00",
+  "at": "2026-12-30T08:19:30+09:00",
   "careers": "success",
   "collect": "success",
   "company_news": "success",
