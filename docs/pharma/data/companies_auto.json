@@ -1695,6 +1695,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "w-56f217a6b0",
+  "name": "소야그린텍",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 화성시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "j-473133433e",
   "name": "솔렌도스",
   "group": "",
@@ -1768,6 +1783,21 @@
   "agency": true,
   "auto": true,
   "not_cosmetic": false
+ },
+ {
+  "id": "w-8ddd3d811f",
+  "name": "슈어어시스트",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "경기 의왕시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
  },
  {
   "id": "s-d065dafaf0",

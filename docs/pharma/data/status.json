@@ -1,6 +1,6 @@
 {
- "last_run": "2026-12-29T14:47:45+09:00",
- "ci_run": "2026-12-29T14:42:52+09:00",
+ "last_run": "2026-12-29T17:41:54+09:00",
+ "ci_run": "2026-12-29T17:41:15+09:00",
  "cursor": 10,
  "cursor_others": 0,
  "checked_now": [
@@ -9,10 +9,10 @@
   "셀트리온제약"
  ],
  "ok": true,
- "ok_at": "2026-12-29T14:47:45+09:00",
- "open": 193,
+ "ok_at": "2026-12-29T17:41:54+09:00",
+ "open": 195,
  "closed": 19,
- "new": 0,
+ "new": 2,
  "sources": [
   {
    "company_id": "lgchem",
@@ -91,27 +91,27 @@
    "name": "삼성바이오에피스",
    "ok": false,
    "found": 0,
-   "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-29T14:47:45+09:00",
-   "fails": 6
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%82%BC%EC%84%",
+   "at": "2026-12-29T17:41:54+09:00",
+   "fails": 7
   },
   {
    "company_id": "celltrion",
    "name": "셀트리온",
    "ok": false,
    "found": 0,
-   "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-29T14:47:45+09:00",
-   "fails": 6
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%85%80%ED%8A%",
+   "at": "2026-12-29T17:41:54+09:00",
+   "fails": 7
   },
   {
    "company_id": "celltrionpharm",
    "name": "셀트리온제약",
    "ok": false,
    "found": 0,
-   "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-29T14:47:45+09:00",
-   "fails": 6
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EC%85%80%ED%8A%",
+   "at": "2026-12-29T17:41:54+09:00",
+   "fails": 7
   },
   {
    "company_id": "hugel",
@@ -494,18 +494,18 @@
   {
    "company_id": null,
    "name": "잡코리아 검색(제약 품질보증, 제약 QA, 의약품 품질보증, 바이오 QA, GMP QA, 제약 밸리데이션, 의료기기 품질보증, 의료기기 QA, 의료기기 RA QA, 체외진단 QA, ISO 13485 QA)",
-   "ok": true,
-   "found": 56,
-   "error": "",
-   "at": "2026-12-29T14:47:45+09:00"
+   "ok": false,
+   "found": 0,
+   "error": "Page.goto: Timeout 30000ms exceeded.",
+   "at": "2026-12-29T17:41:54+09:00"
   },
   {
    "company_id": null,
    "name": "고용24 검색(제약 품질보증, 의약품 QA, 제약 QA, 의료기기 품질보증, 의료기기 QA)",
-   "ok": false,
-   "found": 0,
-   "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-29T14:47:45+09:00"
+   "ok": true,
+   "found": 13,
+   "error": "",
+   "at": "2026-12-29T17:41:54+09:00"
   },
   {
    "company_id": null,
@@ -654,7 +654,7 @@
  ],
  "failures": 4,
  "steps": {
-  "at": "2026-12-29T14:54:47+09:00",
+  "at": "2026-12-29T17:52:27+09:00",
   "careers": "success",
   "collect": "success",
   "company_news": "success",

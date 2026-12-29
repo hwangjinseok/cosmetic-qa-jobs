@@ -1,6 +1,16 @@
 {
- "at": "2026-12-29T11:51:49+09:00",
+ "at": "2026-12-29T17:52:27+09:00",
  "companies": {
+  "bnckorea": [
+   {
+    "k": "post",
+    "c": "QA",
+    "d": "2026-12-29",
+    "t": "품질보증팀 QA팀원 모집",
+    "u": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=55937327&infoTypeCd=CSI&infoTypeGroup=tb_workinfogubun",
+    "s": "고용24"
+   }
+  ],
   "celltrion": [
    {
     "k": "news",
