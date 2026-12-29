@@ -1,4 +1,35 @@
 {
- "at": "2026-12-28T16:35:35+09:00",
- "companies": {}
+ "at": "2026-12-29T11:51:49+09:00",
+ "companies": {
+  "celltrion": [
+   {
+    "k": "news",
+    "c": "허가와 신약",
+    "d": "2026-12-29",
+    "t": "셀트리온, 자가면역질환 신약 한·미 임상 1상 신청",
+    "u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82135",
+    "s": "히트뉴스"
+   }
+  ],
+  "l-122baeee52": [
+   {
+    "k": "news",
+    "c": "허가와 신약",
+    "d": "2026-12-29",
+    "t": "앱클론, ‘네스페셀’ 국내 허가 신청 채비…튀르키예 이어 추가 L/O 추진",
+    "u": "https://www.thebionews.net/news/articleView.html?idxno=31863",
+    "s": "더바이오"
+   }
+  ],
+  "u-8056fe7b93": [
+   {
+    "k": "news",
+    "c": "허가와 신약",
+    "d": "2026-12-29",
+    "t": "지엘팜텍, 안구건조증 신약 ‘레코듀’ 태국 진출…최대 1250만달러 규모 계약",
+    "u": "https://www.thebionews.net/news/articleView.html?idxno=31873",
+    "s": "더바이오"
+   }
+  ]
+ }
 }

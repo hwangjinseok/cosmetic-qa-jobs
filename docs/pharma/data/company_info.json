@@ -2699,6 +2699,9 @@
   "revenue": "1,054억 4,407만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=bGRuZGt4R0lOMU1lWmZ2Q25rcWcxQT09"
  },
+ "j-ccfbfb5707": {
+  "tried": "2026-12-29"
+ },
  "j-d4bb3b6b59": {
   "address": "경기 용인시 처인구 이동읍 덕성산단2로 30",
   "business": "의료기기, 수술로봇,의료기기, 수술기구,기타무역업,비주거용 건물 임대업(점포, 자기땅)",
@@ -8632,6 +8635,9 @@
   "pay_checked": "2026-12-28",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=T1Y5S1RVbURXN1ZNbHFKUlZDeWVmdz09"
  },
+ "s-55e8536ac5": {
+  "tried": "2026-12-28"
+ },
  "s-58ad08cf04": {
   "address": "경북 경산시 남천면 남천로 693",
   "business": "생물학적 제제 제조",
@@ -9466,6 +9472,9 @@
   "pay_checked": "2026-12-28",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=ZS9nNDdXYk85RFRnWGNIakU5NnI5Zz09"
  },
+ "s-b4b1dfcddc": {
+  "tried": "2026-12-28"
+ },
  "s-baaac583f1": {
   "checked": "2026-12-28"
  },
@@ -9612,6 +9621,9 @@
   "pay_checked": "2026-12-28",
   "revenue": "165억 3,466만원",
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=VEhWY2FLUWNWVkJUMU5KNlJrYVp0dz09"
+ },
+ "s-c94738a3dc": {
+  "tried": "2026-12-28"
  },
  "s-cf59884e45": {
   "address": "경기 성남시 분당구 판교로 335",
@@ -13506,15 +13518,15 @@
   "home_checked": "2026-12-28",
   "homepage": "https://www.telcon.co.kr/",
   "industry": "제약·보건·바이오",
-  "revenue": "122억원",
-  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=N0Z2cDRXeVkrL3lRdHRHMmtnZnlCdz09",
   "pay": {
-   "year": 2025,
    "avg": "6,015",
+   "max": "7,352",
    "min": "3,728",
-   "max": "7,352"
+   "year": 2025
   },
-  "pay_checked": "2026-12-28"
+  "pay_checked": "2026-12-28",
+  "revenue": "122억원",
+  "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=N0Z2cDRXeVkrL3lRdHRHMmtnZnlCdz09"
  },
  "w-4a1d5c6756": {
   "address": "충북 충주시 충주산단7로 53",

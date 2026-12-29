@@ -1,8 +1,35 @@
 {
-"checked": "2026-12-28T22:30+09:00",
-"slot": "2026-12-28 저녁",
+"checked": "2026-12-29T11:51+09:00",
+"slot": "2026-12-29 아침",
 "fail": [],
 "items": [
+{
+"t": "셀트리온, 자가면역질환 신약 한·미 임상 1상 신청",
+"u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82135",
+"d": "2026-12-29",
+"s": "히트뉴스",
+"id": "celltrion",
+"co": "셀트리온",
+"c": "허가와 신약"
+},
+{
+"t": "지엘팜텍, 안구건조증 신약 ‘레코듀’ 태국 진출…최대 1250만달러 규모 계약",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31873",
+"d": "2026-12-29",
+"s": "더바이오",
+"id": "u-8056fe7b93",
+"co": "지엘팜텍",
+"c": "허가와 신약"
+},
+{
+"t": "앱클론, ‘네스페셀’ 국내 허가 신청 채비…튀르키예 이어 추가 L/O 추진",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31863",
+"d": "2026-12-29",
+"s": "더바이오",
+"id": "l-122baeee52",
+"co": "앱클론",
+"c": "허가와 신약"
+},
 {
 "t": "한미그룹 임원 인사... 최인영 한미약품 대표, 사장 승진",
 "u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82078",
@@ -155,6 +182,15 @@
 "id": "yuyu",
 "co": "유유제약",
 "c": "실적"
+},
+{
+"t": "바이엘 코리아, '앰벨비스트' 국내 품목허가 획득",
+"u": "https://www.pharmnews.com/news/articleView.html?idxno=309342",
+"d": "2026-12-28",
+"s": "팜뉴스",
+"id": "u-e31256c39d",
+"co": "바이엘코리아",
+"c": "허가와 신약"
 },
 {
 "t": "일동·대원제약, P-CAB 신약 동시 허가 신청… 5000억 시장 '정조준'",

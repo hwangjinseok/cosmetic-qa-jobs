@@ -1,7 +1,16 @@
 {
- "checked": "2026-12-28",
- "slot": "2026-12-28 아침",
+ "checked": "2026-12-29",
+ "slot": "2026-12-29 아침",
  "items": [
+  {
+   "board": "m_207",
+   "kind": "고시 제·개정",
+   "seq": "15229",
+   "title": "「의약품 등의 허가 등에 관한 수수료 규정」일부개정 고시 알림(제2026-102호, 2026.12.29.)",
+   "date": "2026-12-29",
+   "dept": "",
+   "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=15229"
+  },
   {
    "board": "m_74",
    "kind": "공지",
@@ -111,6 +120,15 @@
    "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50599"
   },
   {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "44347",
+   "title": "「의료기기 품목 및 품목별 등급에 관한 규정」 개정고시(안) 행정예고(식품의약품안전처 공고 제2026-595호)",
+   "date": "2026-12-14",
+   "dept": "의료기기정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=44347"
+  },
+  {
    "board": "m_99",
    "kind": "보도자료",
    "seq": "50591",
@@ -127,6 +145,15 @@
    "date": "2026-12-09",
    "dept": "유전자재조합의약품과",
    "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50590"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "44342",
+   "title": "「의료기기 허가·신고·심사 등에 관한 규정」 일부개정고시(안) 행정예고(식품의약품안전처 공고 제2026-594호)",
+   "date": "2026-12-08",
+   "dept": "의료기기정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=44342"
   },
   {
    "board": "m_99",
@@ -172,6 +199,15 @@
    "date": "2026-12-02",
    "dept": "식의약인공지능전환추진단",
    "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50565"
+  },
+  {
+   "board": "m_209",
+   "kind": "입법·행정예고",
+   "seq": "44340",
+   "title": "「체외진단의료기기 제조 및 품질관리 기준」 일부개정고시안 행정예고(식품의약품안전처 공고 제2026 - 584호)",
+   "date": "2026-12-02",
+   "dept": "혁신진단기기정책과",
+   "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=44340"
   },
   {
    "board": "m_99",
@@ -345,6 +381,24 @@
    "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45238"
   },
   {
+   "board": "m_207",
+   "kind": "고시 제·개정",
+   "seq": "15196",
+   "title": "「의료기기 부작용 등 안전성 정보 관리에 관한 규정」일부개정고시(식품의약품안전처고시 제2026-67호, 2026.9.22.)",
+   "date": "2026-09-22",
+   "dept": "",
+   "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=15196"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50352",
+   "title": "[보도참고] 디지털의료기기 GMP 제도 알기 쉽게 알려드려요",
+   "date": "2026-09-16",
+   "dept": "디지털의료제품지원총괄과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50352"
+  },
+  {
    "board": "m_74",
    "kind": "공지",
    "seq": "45229",
@@ -379,6 +433,15 @@
    "date": "2026-09-04",
    "dept": "",
    "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=15194"
+  },
+  {
+   "board": "m_207",
+   "kind": "고시 제·개정",
+   "seq": "15192",
+   "title": "「의료기기 시판 후 조사에 관한 규정」 일부개정고시(식품의약품안전처고시 제2026-63호, 2026.8.31.)",
+   "date": "2026-08-31",
+   "dept": "",
+   "url": "https://www.mfds.go.kr/brd/m_207/view.do?seq=15192"
   },
   {
    "board": "m_99",
@@ -442,6 +505,15 @@
    "date": "2026-07-03",
    "dept": "한약정책과",
    "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=45197"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "50159",
+   "title": "[보도참고] 의료기기 GMP 심사원 전문성 글로벌 수준으로 높인다",
+   "date": "2026-07-02",
+   "dept": "의료기기관리과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=50159"
   },
   {
    "board": "m_74",
@@ -536,11 +608,29 @@
   {
    "board": "m_99",
    "kind": "보도자료",
+   "seq": "49540",
+   "title": "[보도참고] 의료현장에 필수적인 의료기기, GMP 우선심사로 공급 안전망 확보한다",
+   "date": "2025-12-09",
+   "dept": "의료기기관리과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=49540"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
    "seq": "49118",
    "title": "[보도참고] 식약처, 한-아세안 간 GMP 규제조화 위한 논의의 장 마련",
    "date": "2025-06-16",
    "dept": "의약품품질과",
    "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=49118"
+  },
+  {
+   "board": "m_99",
+   "kind": "보도자료",
+   "seq": "48904",
+   "title": "[보도참고] 식약처, 신속한 ‘의료기기 제조？품질관리GMP 심사’를 위한 제도 개선",
+   "date": "2025-03-11",
+   "dept": "의료기기관리과",
+   "url": "https://www.mfds.go.kr/brd/m_99/view.do?seq=48904"
   },
   {
    "board": "m_99",
@@ -687,6 +777,15 @@
    "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=43287"
   },
   {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "43730",
+   "title": "'20년도 의료기기 국내 GMP 인증과정 교욱자료 배포",
+   "date": "2020-02-26",
+   "dept": "의료기기관리과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=43730"
+  },
+  {
    "board": "m_209",
    "kind": "입법·행정예고",
    "seq": "43162",
@@ -694,6 +793,24 @@
    "date": "2019-09-23",
    "dept": "의약품정책과",
    "url": "https://www.mfds.go.kr/brd/m_209/view.do?seq=43162"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "43437",
+   "title": "2019년도 제2차 의료기기 해외 GMP 인증 과정 교육 알림",
+   "date": "2019-06-11",
+   "dept": "의료기기관리과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=43437"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "43358",
+   "title": "2019년도 제1차 의료기기 해외 GMP 인증 과정 교육 알림",
+   "date": "2019-04-30",
+   "dept": "의료기기관리과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=43358"
   },
   {
    "board": "m_209",
@@ -707,11 +824,29 @@
   {
    "board": "m_74",
    "kind": "공지",
+   "seq": "42997",
+   "title": "2018년도 제2차 의료기기 해외 GMP 인증과정 교육 알림",
+   "date": "2018-08-31",
+   "dept": "의료기기관리과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=42997"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
    "seq": "42315",
    "title": "한약재 GMP 제조업체 현황(18.6.5 기준)",
    "date": "2018-06-07",
    "dept": "한약정책과",
    "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=42315"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "42087",
+   "title": "2018년도 제1차「의료기기 해외 GMP 인증 과정」교육 안내",
+   "date": "2018-05-24",
+   "dept": "의료기기관리과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=42087"
   },
   {
    "board": "m_209",
@@ -730,6 +865,15 @@
    "date": "2018-01-23",
    "dept": "한약정책과",
    "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=40341"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "39369",
+   "title": "2017년 의료기기 GMP 업체 종사자 교육(의료기기 제조시설 이물관리 이해) 안내",
+   "date": "2017-11-03",
+   "dept": "의료기기안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=39369"
   },
   {
    "board": "m_209",
@@ -770,6 +914,24 @@
   {
    "board": "m_74",
    "kind": "공지",
+   "seq": "37722",
+   "title": "2017년 제1차 의료기기 해외 GMP 인증과정 교육장 변경 안내",
+   "date": "2017-06-26",
+   "dept": "의료기기안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=37722"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "37440",
+   "title": "2017년 제1차「 의료기기 해외 GMP 인증 과정」교육 알림",
+   "date": "2017-05-31",
+   "dept": "의료기기안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=37440"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
    "seq": "35157",
    "title": "한약재 GMP 제조업체 현황(16.12.31 기준)",
    "date": "2017-01-09",
@@ -788,11 +950,38 @@
   {
    "board": "m_74",
    "kind": "공지",
+   "seq": "34337",
+   "title": "2016년 제2차「 의료기기 해외 GMP 인증 과정」교육 알림",
+   "date": "2016-11-11",
+   "dept": "의료기기안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=34337"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
    "seq": "33011",
    "title": "한약재 GMP 제조업체 현황('16.8.6 기준)",
    "date": "2016-08-17",
    "dept": "한약정책과",
    "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=33011"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "32109",
+   "title": "2016년도 제1차「의료기기 해외 GMP 인증 과정」교육 실시 알림",
+   "date": "2016-06-16",
+   "dept": "의료기기안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=32109"
+  },
+  {
+   "board": "m_74",
+   "kind": "공지",
+   "seq": "31910",
+   "title": "2016년도「의료기기 국내 GMP 인증 과정」제7차 교육 실시 알림",
+   "date": "2016-06-01",
+   "dept": "의료기기안전평가과",
+   "url": "https://www.mfds.go.kr/brd/m_74/view.do?seq=31910"
   },
   {
    "board": "m_209",

@@ -300,6 +300,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-ccfbfb5707",
+  "name": "다우진유전자연구소",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "서울 금천구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "j-16f985dd25",
   "name": "다원메닥스",
   "group": "",
@@ -2742,7 +2757,7 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=amhxSml2VmJPSmZrUXNYbXA5RUZQZz09",
   "agency": false,
   "auto": true,
-  "not_cosmetic": true
+  "not_cosmetic": false
  },
  {
   "id": "s-7ad37f62e7",
@@ -3357,7 +3372,7 @@
   "saramin_url": "https://www.saramin.co.kr/zf_user/company-info/view?csn=U1NLb2RnMUp4RENCZG1nb3k2WllIdz09",
   "agency": false,
   "auto": true,
-  "not_cosmetic": false
+  "not_cosmetic": true
  },
  {
   "id": "s-673c62de0f",

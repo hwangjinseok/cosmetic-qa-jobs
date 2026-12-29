@@ -2266,6 +2266,16 @@
      ]
     },
     {
+     "id": "lk-26497",
+     "src": "링커리어",
+     "url": "https://linkareer.com/cover-letter/26497",
+     "year": 2020,
+     "half": "하반기",
+     "kind": "신입",
+     "job": "MD",
+     "qs": []
+    },
+    {
      "id": "jk-145033",
      "src": "잡코리아",
      "url": "https://www.jobkorea.co.kr/starter/PassAssay/View/145033",
@@ -2283,16 +2293,6 @@
        0
       ]
      ]
-    },
-    {
-     "id": "lk-26497",
-     "src": "링커리어",
-     "url": "https://linkareer.com/cover-letter/26497",
-     "year": 2020,
-     "half": "하반기",
-     "kind": "신입",
-     "job": "MD",
-     "qs": []
     }
    ]
   },
@@ -5698,11 +5698,6 @@
    "checked": "2026-12-17",
    "items": []
   },
-  "g-8f9206ce63": {
-   "name": "엘지생활건강",
-   "checked": "2026-12-17",
-   "items": []
-  },
   "g-9ffb139b6d": {
    "name": "예그리나",
    "checked": "2026-12-17",
@@ -6203,11 +6198,6 @@
   },
   "k-11da717b28": {
    "name": "씨에이치하모니",
-   "checked": "2026-12-17",
-   "items": []
-  },
-  "k-19b359f62c": {
-   "name": "씨제이올리브영",
    "checked": "2026-12-17",
    "items": []
   },
