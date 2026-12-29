@@ -5025,6 +5025,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "w-30bd5ee72a",
+  "name": "피플케어코리아",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "서울 강서구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "s-60ae662540",
   "name": "피피와이씨바이오",
   "group": "중소기업",
@@ -5361,6 +5376,21 @@
   "type": "",
   "business": "",
   "site": "전북 남원시",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
+  "id": "w-54cdcde9c4",
+  "name": "（주）코웰",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "서울 강남구",
   "hiring": "",
   "process": "",
   "career_url": "",
