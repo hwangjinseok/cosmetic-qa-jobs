@@ -300,6 +300,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-ccfbfb5707",
+  "name": "다우진유전자연구소",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "서울 금천구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "j-16f985dd25",
   "name": "다원메닥스",
   "group": "",
