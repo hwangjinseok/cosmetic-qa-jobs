@@ -1,6 +1,6 @@
 {
- "last_run": "2026-12-29T17:04:08+09:00",
- "ci_run": "2026-12-29T17:03:44+09:00",
+ "last_run": "2026-12-29T17:34:30+09:00",
+ "ci_run": "2026-12-29T17:34:00+09:00",
  "cursor": 18,
  "cursor_others": 0,
  "checked_now": [
@@ -9,10 +9,10 @@
   "더파운더즈"
  ],
  "ok": true,
- "ok_at": "2026-12-29T17:04:08+09:00",
- "open": 352,
+ "ok_at": "2026-12-29T17:34:30+09:00",
+ "open": 353,
  "closed": 301,
- "new": 0,
+ "new": 1,
  "sources": [
   {
    "company_id": "amorepacific",
@@ -182,8 +182,8 @@
    "ok": false,
    "found": 0,
    "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%ED%8C%8C%EB%A7%88%E",
-   "at": "2026-12-29T17:04:08+09:00",
-   "fails": 73
+   "at": "2026-12-29T17:34:30+09:00",
+   "fails": 74
   },
   {
    "company_id": "goodai",
@@ -191,8 +191,8 @@
    "ok": false,
    "found": 0,
    "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EA%B5%AC%EB%8B%A4%E",
-   "at": "2026-12-29T17:04:08+09:00",
-   "fails": 73
+   "at": "2026-12-29T17:34:30+09:00",
+   "fails": 74
   },
   {
    "company_id": "founders",
@@ -200,8 +200,8 @@
    "ok": false,
    "found": 0,
    "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EB%8D%94%ED%8C%8C%E",
-   "at": "2026-12-29T17:04:08+09:00",
-   "fails": 73
+   "at": "2026-12-29T17:34:30+09:00",
+   "fails": 74
   },
   {
    "company_id": "lnp",
@@ -785,15 +785,15 @@
    "ok": true,
    "found": 57,
    "error": "",
-   "at": "2026-12-29T17:04:08+09:00"
+   "at": "2026-12-29T17:34:30+09:00"
   },
   {
    "company_id": null,
    "name": "고용24 검색(화장품 품질, 화장품 QC, 화장품 QA)",
    "ok": true,
-   "found": 41,
+   "found": 42,
    "error": "",
-   "at": "2026-12-29T17:04:08+09:00"
+   "at": "2026-12-29T17:34:30+09:00"
   },
   {
    "company_id": null,
@@ -1049,12 +1049,12 @@
    "ok": true,
    "found": 14,
    "error": "",
-   "at": "2026-12-29T17:04:08+09:00"
+   "at": "2026-12-29T17:34:30+09:00"
   }
  ],
  "failures": 4,
  "steps": {
-  "at": "2026-12-29T17:10:10+09:00",
+  "at": "2026-12-29T17:40:30+09:00",
   "careers": "success",
   "collect": "success",
   "company_news": "success",
