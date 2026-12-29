@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T17:52:27+09:00",
+ "at": "2026-12-29T20:57:50+09:00",
  "companies": {
   "bnckorea": [
    {
@@ -21,6 +21,44 @@
     "s": "히트뉴스"
    }
   ],
+  "dongast": [
+   {
+    "k": "news",
+    "c": "허가와 신약",
+    "d": "2026-12-29",
+    "t": "동아에스티, 국산 당뇨병 신약 기반 3제 복합제 ‘슈가노바서방정’ 국내 허가",
+    "u": "https://www.thebionews.net/news/articleView.html?idxno=31880",
+    "s": "더바이오"
+   }
+  ],
+  "j-9a7af4406b": [
+   {
+    "k": "post",
+    "c": "QA",
+    "d": "2026-12-29",
+    "t": "(주)현대메디텍 의료기기 품질인허가(QA/RA) 채용",
+    "u": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=55955442&infoTypeCd=CSI&infoTypeGroup=tb_workinfogubun",
+    "s": "고용24"
+   }
+  ],
+  "jwpharma": [
+   {
+    "k": "news",
+    "c": "허가와 신약",
+    "d": "2026-12-29",
+    "t": "JW중외제약, 2주 1회 투여 GLP-1 비만 신약 임상 3상 진입",
+    "u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82149",
+    "s": "히트뉴스"
+   },
+   {
+    "k": "news",
+    "c": "허가와 신약",
+    "d": "2026-12-29",
+    "t": "JW중외제약 '보팡글루타이드', 비만 국내 임상 3상 IND 승인",
+    "u": "https://www.pharmnews.com/news/articleView.html?idxno=309353",
+    "s": "팜뉴스"
+   }
+  ],
   "l-122baeee52": [
    {
     "k": "news",
@@ -28,6 +66,36 @@
     "d": "2026-12-29",
     "t": "앱클론, ‘네스페셀’ 국내 허가 신청 채비…튀르키예 이어 추가 L/O 추진",
     "u": "https://www.thebionews.net/news/articleView.html?idxno=31863",
+    "s": "더바이오"
+   }
+  ],
+  "l-51b1f9f7bf": [
+   {
+    "k": "news",
+    "c": "공장과 투자",
+    "d": "2026-12-29",
+    "t": "시작도 안 한 신약 플랫폼이 5000억?… HLB 합병가치 논란",
+    "u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82128",
+    "s": "히트뉴스"
+   }
+  ],
+  "s-838a077d06": [
+   {
+    "k": "news",
+    "c": "공장과 투자",
+    "d": "2026-12-29",
+    "t": "분당차병원, 상급종합병원으로 새로운 도약 다짐",
+    "u": "https://www.bosa.co.kr/news/articleView.html?idxno=3019986",
+    "s": "의학신문"
+   }
+  ],
+  "samsungbiologics": [
+   {
+    "k": "news",
+    "c": "공장과 투자",
+    "d": "2026-12-29",
+    "t": "삼성바이오로직스, 유럽 제약사와 CMO 계약 2738억원 규모로 확대",
+    "u": "https://www.thebionews.net/news/articleView.html?idxno=31885",
     "s": "더바이오"
    }
   ],
@@ -39,6 +107,14 @@
     "t": "지엘팜텍, 안구건조증 신약 ‘레코듀’ 태국 진출…최대 1250만달러 규모 계약",
     "u": "https://www.thebionews.net/news/articleView.html?idxno=31873",
     "s": "더바이오"
+   },
+   {
+    "k": "news",
+    "c": "허가와 신약",
+    "d": "2026-12-29",
+    "t": "지엘팜텍 안구건조증 신약, 태국 향한 첫발...최대 167억원 계약",
+    "u": "https://www.pharmnews.com/news/articleView.html?idxno=309349",
+    "s": "팜뉴스"
    }
   ]
  }
