@@ -1,6 +1,6 @@
 {
- "last_run": "2026-12-29T14:02:13+09:00",
- "ci_run": "2026-12-29T14:01:55+09:00",
+ "last_run": "2026-12-29T14:32:54+09:00",
+ "ci_run": "2026-12-29T14:32:23+09:00",
  "cursor": 18,
  "cursor_others": 0,
  "checked_now": [
@@ -9,10 +9,10 @@
   "더파운더즈"
  ],
  "ok": true,
- "ok_at": "2026-12-29T14:02:13+09:00",
+ "ok_at": "2026-12-29T14:32:54+09:00",
  "open": 352,
  "closed": 300,
- "new": 2,
+ "new": 0,
  "sources": [
   {
    "company_id": "amorepacific",
@@ -182,26 +182,26 @@
    "ok": false,
    "found": 0,
    "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-29T14:02:13+09:00",
-   "fails": 67
+   "at": "2026-12-29T14:32:54+09:00",
+   "fails": 68
   },
   {
    "company_id": "goodai",
    "name": "구다이글로벌",
    "ok": false,
    "found": 0,
-   "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-29T14:02:13+09:00",
-   "fails": 67
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EA%B5%AC%EB%8B%",
+   "at": "2026-12-29T14:32:54+09:00",
+   "fails": 68
   },
   {
    "company_id": "founders",
    "name": "더파운더즈",
    "ok": false,
    "found": 0,
-   "error": "Page.goto: Timeout 30000ms exceeded.",
-   "at": "2026-12-29T14:02:13+09:00",
-   "fails": 67
+   "error": "Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EB%8D%94%ED%8C%",
+   "at": "2026-12-29T14:32:54+09:00",
+   "fails": 68
   },
   {
    "company_id": "lnp",
@@ -785,7 +785,7 @@
    "ok": true,
    "found": 56,
    "error": "",
-   "at": "2026-12-29T14:02:13+09:00"
+   "at": "2026-12-29T14:32:54+09:00"
   },
   {
    "company_id": null,
@@ -793,7 +793,7 @@
    "ok": true,
    "found": 41,
    "error": "",
-   "at": "2026-12-29T14:02:13+09:00"
+   "at": "2026-12-29T14:32:54+09:00"
   },
   {
    "company_id": null,
@@ -1049,12 +1049,12 @@
    "ok": true,
    "found": 14,
    "error": "",
-   "at": "2026-12-29T14:02:13+09:00"
+   "at": "2026-12-29T14:32:54+09:00"
   }
  ],
  "failures": 4,
  "steps": {
-  "at": "2026-12-29T14:09:16+09:00",
+  "at": "2026-12-29T14:42:17+09:00",
   "careers": "success",
   "collect": "success",
   "company_news": "success",
