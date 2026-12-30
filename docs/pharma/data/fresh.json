@@ -1,6 +1,16 @@
 {
- "at": "2026-12-30T12:05:24+09:00",
+ "at": "2026-12-30T18:04:51+09:00",
  "companies": {
+  "binex": [
+   {
+    "k": "news",
+    "c": "GMP와 인증",
+    "d": "2026-12-30",
+    "t": "바이넥스 오송공장, 美 FDA 실사 완료에 '상한가' 축포",
+    "u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82213",
+    "s": "히트뉴스"
+   }
+  ],
   "bnckorea": [
    {
     "k": "post",
