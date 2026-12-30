@@ -1485,6 +1485,21 @@
   "not_cosmetic": true
  },
  {
+  "id": "w-6853e58a7a",
+  "name": "브이티코스메틱",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "서울 강남구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": false
+ },
+ {
   "id": "s-892569503e",
   "name": "비비파트너스",
   "group": "중소기업",
