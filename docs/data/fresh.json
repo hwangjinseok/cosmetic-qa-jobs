@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T14:26:07+09:00",
+ "at": "2026-12-30T14:55:26+09:00",
  "companies": {
   "aekyung": [
    {
@@ -265,6 +265,16 @@
     "t": "화장품 용기 품질팀 인원 모집",
     "u": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55893578",
     "s": "사람인"
+   }
+  ],
+  "s-04e3fead54": [
+   {
+    "k": "post",
+    "c": "QA",
+    "d": "2026-12-30",
+    "t": "[이노코스텍] 화장품 용기 품질보증 담당자 채용",
+    "u": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=55963306&infoTypeCd=CSI&infoTypeGroup=tb_workinfogubun",
+    "s": "고용24"
    }
   ],
   "s-17c19cee70": [
