@@ -1,8 +1,62 @@
 {
-"checked": "2026-12-29T20:57+09:00",
-"slot": "2026-12-29 저녁",
+"checked": "2026-12-30T12:05+09:00",
+"slot": "2026-12-30 아침",
 "fail": [],
 "items": [
+{
+"t": "시지바이오, 무세포동종진피 기반 제품 중동 등 14개국 공급계약",
+"u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82180",
+"d": "2026-12-30",
+"s": "히트뉴스",
+"id": "u-4deea04071",
+"co": "시지바이오",
+"c": "공장과 투자"
+},
+{
+"t": "유한양행, AI 신약 개발 플랫폼 '유니버스' 내년 상반기 구축 완료 목표",
+"u": "https://www.pharmnews.com/news/articleView.html?idxno=309372",
+"d": "2026-12-30",
+"s": "팜뉴스",
+"id": "yuhan",
+"co": "유한양행",
+"c": "허가와 신약"
+},
+{
+"t": "큐로셀, '림카토' 상업 투여 개시…실사용 데이터 확보 논의",
+"u": "https://www.pharmnews.com/news/articleView.html?idxno=309370",
+"d": "2026-12-30",
+"s": "팜뉴스",
+"id": "u-e34abefb16",
+"co": "큐로셀",
+"c": "GMP와 인증"
+},
+{
+"t": "시지바이오, '리알로인젝트파인' 중동·북아프리카 14개국 공급 계약",
+"u": "https://www.pharmnews.com/news/articleView.html?idxno=309369",
+"d": "2026-12-30",
+"s": "팜뉴스",
+"id": "u-4deea04071",
+"co": "시지바이오",
+"c": "공장과 투자"
+},
+{
+"t": "유유제약 옛 안양공장, 국가등록문화유산으로 지정",
+"u": "https://www.pharmnews.com/news/articleView.html?idxno=309368",
+"d": "2026-12-30",
+"s": "팜뉴스",
+"id": "yuyu",
+"co": "유유제약",
+"c": "공장과 투자"
+},
+{
+"t": "오스코텍 “세비도플레닙 제형 변경 임상 결과, 임상3상 계획에 영향 없어”",
+"u": "https://www.thebionews.net/news/articleView.html?idxno=31902",
+"d": "2026-12-30",
+"s": "더바이오",
+"id": "oscotec",
+"co": "오스코텍",
+"c": "허가와 신약"
+},
 {
 "t": "셀트리온, 자가면역질환 신약 한·미 임상 1상 신청",
 "u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82135",

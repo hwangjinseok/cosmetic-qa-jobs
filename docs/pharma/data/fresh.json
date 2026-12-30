@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T20:57:50+09:00",
+ "at": "2026-12-30T12:05:24+09:00",
  "companies": {
   "bnckorea": [
    {
@@ -79,6 +79,16 @@
     "s": "히트뉴스"
    }
   ],
+  "oscotec": [
+   {
+    "k": "news",
+    "c": "허가와 신약",
+    "d": "2026-12-30",
+    "t": "오스코텍 “세비도플레닙 제형 변경 임상 결과, 임상3상 계획에 영향 없어”",
+    "u": "https://www.thebionews.net/news/articleView.html?idxno=31902",
+    "s": "더바이오"
+   }
+  ],
   "s-838a077d06": [
    {
     "k": "news",
@@ -99,6 +109,24 @@
     "s": "더바이오"
    }
   ],
+  "u-4deea04071": [
+   {
+    "k": "news",
+    "c": "공장과 투자",
+    "d": "2026-12-30",
+    "t": "시지바이오, 무세포동종진피 기반 제품 중동 등 14개국 공급계약",
+    "u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82180",
+    "s": "히트뉴스"
+   },
+   {
+    "k": "news",
+    "c": "공장과 투자",
+    "d": "2026-12-30",
+    "t": "시지바이오, '리알로인젝트파인' 중동·북아프리카 14개국 공급 계약",
+    "u": "https://www.pharmnews.com/news/articleView.html?idxno=309369",
+    "s": "팜뉴스"
+   }
+  ],
   "u-8056fe7b93": [
    {
     "k": "news",
@@ -114,6 +142,36 @@
     "d": "2026-12-29",
     "t": "지엘팜텍 안구건조증 신약, 태국 향한 첫발...최대 167억원 계약",
     "u": "https://www.pharmnews.com/news/articleView.html?idxno=309349",
+    "s": "팜뉴스"
+   }
+  ],
+  "u-e34abefb16": [
+   {
+    "k": "news",
+    "c": "GMP와 인증",
+    "d": "2026-12-30",
+    "t": "큐로셀, '림카토' 상업 투여 개시…실사용 데이터 확보 논의",
+    "u": "https://www.pharmnews.com/news/articleView.html?idxno=309370",
+    "s": "팜뉴스"
+   }
+  ],
+  "yuhan": [
+   {
+    "k": "news",
+    "c": "허가와 신약",
+    "d": "2026-12-30",
+    "t": "유한양행, AI 신약 개발 플랫폼 '유니버스' 내년 상반기 구축 완료 목표",
+    "u": "https://www.pharmnews.com/news/articleView.html?idxno=309372",
+    "s": "팜뉴스"
+   }
+  ],
+  "yuyu": [
+   {
+    "k": "news",
+    "c": "공장과 투자",
+    "d": "2026-12-30",
+    "t": "유유제약 옛 안양공장, 국가등록문화유산으로 지정",
+    "u": "https://www.pharmnews.com/news/articleView.html?idxno=309368",
     "s": "팜뉴스"
    }
   ]
