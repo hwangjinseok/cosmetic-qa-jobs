@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T01:46:01+09:00",
+ "at": "2026-12-30T14:26:07+09:00",
  "companies": {
   "aekyung": [
    {
@@ -232,6 +232,14 @@
    }
   ],
   "pnclabs": [
+   {
+    "k": "post",
+    "c": "품질",
+    "d": "2026-12-30",
+    "t": "[일자리매칭플랫폼] (주)피앤씨랩스 화장품 제조업 품질관련 각 부문 (주간/야간) 채용 모집",
+    "u": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=236095&infoTypeCd=KOS&infoTypeGroup=tb_workinfogubun",
+    "s": "고용24"
+   },
    {
     "k": "post",
     "c": "품질",
