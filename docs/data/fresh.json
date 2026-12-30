@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T14:55:26+09:00",
+ "at": "2026-12-30T18:26:43+09:00",
  "companies": {
   "aekyung": [
    {
@@ -37,6 +37,16 @@
     "t": "내년 상반기 K-뷰티 IPO 시험대... 비앤비코리아·구다이글로벌 3사 상장 추진",
     "u": "https://www.cosinkorea.com/news/article.html?no=58994",
     "s": "코스인코리아"
+   }
+  ],
+  "clio": [
+   {
+    "k": "news",
+    "c": "CGMP와 인증",
+    "d": "2026-12-30",
+    "t": "클리오, 유네스코 세계유산위원회 유공 국무총리표창 수상",
+    "u": "https://www.cosmorning.com/news/article.html?no=54283",
+    "s": "코스모닝"
    }
   ],
   "cosmaxneo": [
@@ -191,6 +201,16 @@
     "t": "화장품/식품 원료 분석 및 QC(품질관리) 연구원",
     "u": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=55955151&infoTypeCd=CSI&infoTypeGroup=tb_workinfogubun",
     "s": "고용24"
+   }
+  ],
+  "k-3a2a9736ce": [
+   {
+    "k": "news",
+    "c": "CGMP와 인증",
+    "d": "2026-12-30",
+    "t": "대한뷰티산업진흥원, 강유안 대표 ‘해양수산부장관 표창’ 수상",
+    "u": "https://www.cosinkorea.com/news/article.html?no=59033",
+    "s": "코스인코리아"
    }
   ],
   "k-e30a314dc1": [
