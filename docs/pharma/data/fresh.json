@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T18:04:51+09:00",
+ "at": "2026-12-31T03:09:17+09:00",
  "companies": {
   "binex": [
    {
@@ -29,6 +29,16 @@
     "t": "셀트리온, 자가면역질환 신약 한·미 임상 1상 신청",
     "u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82135",
     "s": "히트뉴스"
+   }
+  ],
+  "ckdbio": [
+   {
+    "k": "post",
+    "c": "QA",
+    "d": "2026-12-31",
+    "t": "QA팀 RA파트 사원 채용",
+    "u": "https://www.jobkorea.co.kr/Recruit/GI_Read/50611103",
+    "s": "잡코리아"
    }
   ],
   "dongast": [
