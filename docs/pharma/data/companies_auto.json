@@ -1245,6 +1245,21 @@
   "not_cosmetic": false
  },
  {
+  "id": "j-d5b5c09842",
+  "name": "벤처기업",
+  "group": "",
+  "type": "",
+  "business": "",
+  "site": "서울 강서구",
+  "hiring": "",
+  "process": "",
+  "career_url": "",
+  "saramin_url": "",
+  "agency": false,
+  "auto": true,
+  "not_cosmetic": true
+ },
+ {
   "id": "w-8ea5d3e056",
   "name": "보콜",
   "group": "",
