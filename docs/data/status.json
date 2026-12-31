@@ -1,6 +1,6 @@
 {
- "last_run": "2026-12-31T08:26:57+09:00",
- "ci_run": "2026-12-31T08:26:37+09:00",
+ "last_run": "2026-12-31T08:57:29+09:00",
+ "ci_run": "2026-12-31T08:56:54+09:00",
  "cursor": 18,
  "cursor_others": 0,
  "checked_now": [
@@ -9,10 +9,10 @@
   "더파운더즈"
  ],
  "ok": true,
- "ok_at": "2026-12-31T08:26:57+09:00",
+ "ok_at": "2026-12-31T08:57:29+09:00",
  "open": 348,
  "closed": 313,
- "new": 1,
+ "new": 0,
  "sources": [
   {
    "company_id": "amorepacific",
@@ -182,8 +182,8 @@
    "ok": false,
    "found": 0,
    "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%ED%8C%8C%EB%A7%88%E",
-   "at": "2026-12-31T08:26:57+09:00",
-   "fails": 151
+   "at": "2026-12-31T08:57:29+09:00",
+   "fails": 152
   },
   {
    "company_id": "goodai",
@@ -191,8 +191,8 @@
    "ok": false,
    "found": 0,
    "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EA%B5%AC%EB%8B%A4%E",
-   "at": "2026-12-31T08:26:57+09:00",
-   "fails": 151
+   "at": "2026-12-31T08:57:29+09:00",
+   "fails": 152
   },
   {
    "company_id": "founders",
@@ -200,8 +200,8 @@
    "ok": false,
    "found": 0,
    "error": "Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchword=%EB%8D%94%ED%8C%8C%E",
-   "at": "2026-12-31T08:26:57+09:00",
-   "fails": 151
+   "at": "2026-12-31T08:57:29+09:00",
+   "fails": 152
   },
   {
    "company_id": "lnp",
@@ -785,7 +785,7 @@
    "ok": true,
    "found": 61,
    "error": "",
-   "at": "2026-12-31T08:26:57+09:00"
+   "at": "2026-12-31T08:57:29+09:00"
   },
   {
    "company_id": null,
@@ -793,7 +793,7 @@
    "ok": true,
    "found": 45,
    "error": "",
-   "at": "2026-12-31T08:26:57+09:00"
+   "at": "2026-12-31T08:57:29+09:00"
   },
   {
    "company_id": null,
@@ -1049,12 +1049,12 @@
    "ok": true,
    "found": 12,
    "error": "",
-   "at": "2026-12-31T08:26:57+09:00"
+   "at": "2026-12-31T08:57:29+09:00"
   }
  ],
  "failures": 3,
  "steps": {
-  "at": "2026-12-31T08:33:24+09:00",
+  "at": "2026-12-31T09:05:21+09:00",
   "careers": "success",
   "collect": "success",
   "company_news": "success",
