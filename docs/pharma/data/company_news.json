@@ -1,8 +1,26 @@
 {
-"checked": "2026-12-30T18:04+09:00",
-"slot": "2026-12-30 저녁",
+"checked": "2026-12-31T11:49+09:00",
+"slot": "2026-12-31 아침",
 "fail": [],
 "items": [
+{
+"t": "HLB 합병 최대 걸림돌은 '돈'… 자금 확보 어쩌나",
+"u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82176",
+"d": "2026-12-31",
+"s": "히트뉴스",
+"id": "l-51b1f9f7bf",
+"co": "HLB",
+"c": "공장과 투자"
+},
+{
+"t": "시지바이오 '페이스템', 말레이시아 의료기기청 품목 허가 받아",
+"u": "https://www.pharmnews.com/news/articleView.html?idxno=309397",
+"d": "2026-12-31",
+"s": "팜뉴스",
+"id": "u-4deea04071",
+"co": "시지바이오",
+"c": "허가와 신약"
+},
 {
 "t": "시지바이오, 무세포동종진피 기반 제품 중동 등 14개국 공급계약",
 "u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82180",
@@ -65,6 +83,15 @@
 "id": "binex",
 "co": "바이넥스",
 "c": "GMP와 인증"
+},
+{
+"t": "당뇨병약 '슈가논'의 새로운 짝꿍… 동아ST, 엠파글리플로진 3제 허가",
+"u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82214",
+"d": "2026-12-30",
+"s": "히트뉴스",
+"id": "dongast",
+"co": "동아에스티",
+"c": "허가와 신약"
 },
 {
 "t": "셀트리온, 자가면역질환 신약 한·미 임상 1상 신청",
