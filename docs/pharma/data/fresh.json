@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T11:49:40+09:00",
+ "at": "2026-12-31T20:51:08+09:00",
  "companies": {
   "binex": [
    {
@@ -22,6 +22,14 @@
    }
   ],
   "celltrion": [
+   {
+    "k": "news",
+    "c": "허가와 신약",
+    "d": "2026-12-31",
+    "t": "셀트리온, ‘스테키마’ 오토인젝터 제형 국내 품목허가 획득",
+    "u": "https://www.thebionews.net/news/articleView.html?idxno=31946",
+    "s": "더바이오"
+   },
    {
     "k": "news",
     "c": "허가와 신약",
@@ -57,6 +65,36 @@
     "t": "동아에스티, 국산 당뇨병 신약 기반 3제 복합제 ‘슈가노바서방정’ 국내 허가",
     "u": "https://www.thebionews.net/news/articleView.html?idxno=31880",
     "s": "더바이오"
+   }
+  ],
+  "estipharm": [
+   {
+    "k": "news",
+    "c": "실적",
+    "d": "2026-12-31",
+    "t": "에스티팜, 연매출 4000억원 돌파 전망에도 수익성 개선은 과제",
+    "u": "http://www.newsmp.com/news/articleView.html?idxno=260270",
+    "s": "의약뉴스"
+   }
+  ],
+  "huons": [
+   {
+    "k": "news",
+    "c": "대표와 임원 인사",
+    "d": "2026-12-31",
+    "t": "윤성태 회장, 휴온스·휴온스글로벌 경영 맡는다…송수영 대표 사임",
+    "u": "https://www.thebionews.net/news/articleView.html?idxno=31947",
+    "s": "더바이오"
+   }
+  ],
+  "ildong": [
+   {
+    "k": "news",
+    "c": "대표와 임원 인사",
+    "d": "2026-12-31",
+    "t": "일동제약그룹 임원 인사",
+    "u": "https://www.pharmnews.com/news/articleView.html?idxno=309403",
+    "s": "팜뉴스"
    }
   ],
   "j-450943d913": [
