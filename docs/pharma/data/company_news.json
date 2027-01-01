@@ -1,8 +1,26 @@
 {
-"checked": "2026-12-31T20:51+09:00",
-"slot": "2026-12-31 저녁",
+"checked": "2027-01-01T12:01+09:00",
+"slot": "2027-01-01 아침",
 "fail": [],
 "items": [
+{
+"t": "CDMO 인허가 지원, HLB 합병서류 오류, 46호 국산 신약 경쟁…",
+"u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82239",
+"d": "2027-01-01",
+"s": "히트뉴스",
+"id": "l-51b1f9f7bf",
+"co": "HLB",
+"c": "공장과 투자"
+},
+{
+"t": "[HIT알공] 송수영 휴온스 대표 사임…윤성태 회장 직무대행",
+"u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82248",
+"d": "2027-01-01",
+"s": "히트뉴스",
+"id": "huons",
+"co": "휴온스",
+"c": "대표와 임원 인사"
+},
 {
 "t": "HLB 합병 최대 걸림돌은 '돈'… 자금 확보 어쩌나",
 "u": "https://www.hitnews.co.kr/news/articleView.html?idxno=82176",
